@@ -262,6 +262,8 @@ export interface LookContext {
   system?: { name: string; rules: string[] } | null;
   company?: CompanyTold | null;
   assets?: DesignAsset[];
+  /** a review: the names of the project's other artboards, which it is not shown */
+  others?: string[];
 }
 
 /** The message for a look at the rendered result (the pictures go with it, one per artboard, in order). */
@@ -288,6 +290,8 @@ export function reviewUser(c: LookContext): string {
     ...section('Task', [
       `Review, do not change. The pictures are the artboards below as they rendered, in this order: ${c.artboards.map((a) => `${a.id} (${a.name})`).join(', ')}.`,
       `What the person asks of the review: “${cut(c.words, 800)}”`,
+      // (a review sees three artboards: what else the project holds is named, so it is never reported missing)
+      ...(c.others?.length ? [`Also in the project, not shown to you: ${c.others.map((n) => `“${cut(n, 60)}”`).join(', ')}. Judge only what you are shown; do not report as missing anything one of these may hold.`] : []),
       'Answer with <say> and <finding>s only (see Reviewing).',
     ]),
     ...project({ kind: 'design', format: c.artboards[0]?.format ?? '', memory: c.memory, system: c.system ?? null, assets: c.assets ?? [], comments: [], company: c.company ?? null }),

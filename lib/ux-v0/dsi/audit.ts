@@ -138,18 +138,23 @@ export function auditSystem(c: SystemContent): SystemFinding[] {
 }
 
 /**
- * The findings as lines a review is told: the first of each kind, then the second of each, to a number that can be
- * read — so a system with many copies of one colour does not crowd out the one thing said about its type.
+ * The findings in the order they are best read: the first of each kind, then the second of each — so a system with
+ * many copies of one colour does not crowd out the one thing said about its type.
  */
-export function auditSaid(fs: readonly SystemFinding[], n = 10): string[] {
+export function auditOrdered(fs: readonly SystemFinding[]): SystemFinding[] {
   const kinds = [...new Set(fs.map((f) => f.kind))];
-  const picked: SystemFinding[] = [];
-  for (let round = 0; picked.length < Math.min(n, fs.length) && round < fs.length; round++) for (const k of kinds) {
-    const f = fs.filter((x) => x.kind === k)[round];
-    if (f && picked.length < n) picked.push(f);
-  }
-  return picked.map((f) => {
-    const line = `In the system itself: ${f.text}`;
-    return line.length <= 200 ? line : `${line.slice(0, 199)}…`;
-  });
+  const by = new Map(kinds.map((k) => [k, fs.filter((x) => x.kind === k)]));
+  const out: SystemFinding[] = [];
+  for (let round = 0; out.length < fs.length; round++) for (const k of kinds) if (by.get(k)![round]) out.push(by.get(k)![round]);
+  return out;
+}
+
+/** The findings as lines a review is told, in that order, to a number that can be read. */
+export function auditSaid(fs: readonly SystemFinding[], n = 10): string[] {
+  return auditOrdered(fs)
+    .slice(0, n)
+    .map((f) => {
+      const line = `In the system itself: ${f.text}`;
+      return line.length <= 200 ? line : `${line.slice(0, 199)}…`;
+    });
 }

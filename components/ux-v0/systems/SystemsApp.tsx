@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contrastRatio } from '@/lib/ux/audit';
 import { approveAsset, importAsset } from '@/lib/ux-v0/dsi/assets';
-import { auditSystem } from '@/lib/ux-v0/dsi/audit';
+import { auditOrdered, auditSystem } from '@/lib/ux-v0/dsi/audit';
 import { productPalette } from '@/lib/ux-v0/dsi/adapters';
 import { census, colourCategory, topCategory, refreshRoles, TOP_CATEGORIES, type TopCategory } from '@/lib/ux-v0/dsi/classify';
 import { hexOf } from '@/lib/ux-v0/dsi/colour';
@@ -263,7 +263,7 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
   const c = rec.draft;
   const issues = useMemo(() => validate(c), [c]);
   // what its own values show, measured: read, never judged (lib/ux-v0/dsi/audit.ts)
-  const shows = useMemo(() => auditSystem(c), [c]);
+  const shows = useMemo(() => auditOrdered(auditSystem(c)), [c]);
   const changes = useMemo(() => draftChanges(rec), [rec]);
   const pal = productPalette(c);
   const cen = census(c);

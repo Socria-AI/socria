@@ -80,7 +80,18 @@ export interface InspectorProps {
   busy?: boolean;
 }
 
-const labelFor = (pick: ElementPick) => (pick.text ? `“${pick.text.slice(0, 40)}${pick.text.length > 40 ? '…' : ''}”` : pick.classes ? `the ${pick.tag} “${pick.classes.split(' ')[0]}”` : `the ${pick.tag}`);
+/** What a protected element is called, to the person and to the designer: its words, or what it is. */
+const THING: Record<string, string> = { img: 'picture', svg: 'drawing', path: 'line', video: 'video', button: 'button', a: 'link' };
+const labelFor = (pick: ElementPick) =>
+  pick.text
+    ? `“${pick.text.slice(0, 40)}${pick.text.length > 40 ? '…' : ''}”`
+    : pick.alt
+      ? `the ${THING[pick.tag] ?? pick.tag} “${pick.alt.slice(0, 40)}”`
+      : THING[pick.tag]
+        ? `the ${THING[pick.tag]}`
+        : pick.classes && pick.classes.split(' ')[0].length > 2
+          ? `the ${pick.tag} “${pick.classes.split(' ')[0]}”`
+          : `the ${pick.tag}`;
 
 export function Inspector({ pick, artboard, onEdit, onParent, onAsk, onFormat, onExport, onComment, pins, onState, onApprove, onReopen, onLockArtboard, onLockElement, onKeep, onRelease, onShow, onReview, extra, busy, brand, faces, onCompareType }: InspectorProps) {
   const [text, setText] = useState(pick?.text ?? '');

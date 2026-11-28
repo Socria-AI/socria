@@ -155,6 +155,7 @@ sec('what reaches the designer: the company apart from the project, and its pict
   sec('a file is what the person says it is');
   ok('a name is a logo when it says so as a word', AS.kindFromName('socria-logo.png', 'png') === 'logo' && AS.kindFromName('Acme_Logo_white.svg', 'svg') === 'logo' && AS.kindFromName('wordmark.svg', 'svg') === 'logo');
   ok('…a screen of a product called Logos is not a logo, nor is a screenshot of one', AS.kindFromName('logos-found.png', 'png') === 'image' && AS.kindFromName('logos-map-only.png', 'png') === 'image' && AS.kindFromName('logo-screenshot.png', 'png') === 'image', [AS.kindFromName('logos-found.png', 'png'), AS.kindFromName('logo-screenshot.png', 'png')]);
+  ok('…a file called a mark or a seal is a mark; a photograph called mark-something is a photograph', AS.kindFromName('logos-mark.png', 'png') === 'logo' && AS.logoRoleFromName('logos-mark.png') === 'mark' && AS.kindFromName('socria-one-seal.svg', 'svg') === 'logo' && AS.kindFromName('mark-at-the-offsite.jpg', 'jpeg') === 'image' && AS.kindFromName('benchmark.png', 'png') === 'image', [AS.kindFromName('logos-mark.png', 'png'), AS.kindFromName('mark-at-the-offsite.jpg', 'jpeg'), AS.kindFromName('benchmark.png', 'png')]);
   const shot = await imp('homepage-logo-area.png', png(1200, 800), { approved: true });
   ok('(a picture named for the logo is read as one, and approved it is protected)', shot.kind === 'logo' && shot.protected === true);
   let co = C.emptyCompany('Northlight', NOW);

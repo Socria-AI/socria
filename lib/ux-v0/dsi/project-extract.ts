@@ -27,7 +27,15 @@ async function logoAsset(svg: string, name: string, approved: boolean, src: Sour
 }
 
 /** A design system from one SocriaUX project (see the head of this file). */
-export async function extractFromProject(p: DesignProject, opts: { now?: number; artboards?: readonly string[] } = {}): Promise<ImportResult> {
+export async function extractFromProject(
+  p: DesignProject,
+  opts: {
+    now?: number;
+    artboards?: readonly string[];
+    /** the files of the company the project works within (its library): an approved logo the approved work places is carried */
+    library?: readonly BrandAsset[];
+  } = {}
+): Promise<ImportResult> {
   const now = opts.now ?? Date.now();
   const issues: ImportIssue[] = [];
   const notes = new Set<string>();
@@ -66,6 +74,12 @@ export async function extractFromProject(p: DesignProject, opts: { now?: number;
       if (id.display) put('font.family.display', 'fontFamily', id.display, carried);
       if (id.body) put('font.family.body', 'fontFamily', id.body, carried);
       id.faces.forEach((f, i) => put(`font.family.extra-${i + 1}`, 'fontFamily', f, 'imported'));
+      // the company's approved logo, where the approved work places it: carried as itself — the file, approved and
+      // protected as it is in the library (a picture placed from the library has its file's hash in its id)
+      const placed = new Set(from.flatMap((a) => [...a.html.matchAll(/asset:lib-([0-9a-f]{12})/g)].map((m) => m[1])));
+      const logos = (opts.library ?? []).filter((x) => x.kind === 'logo' && x.approved && !x.lowRes && placed.has(x.hash.slice(0, 12)));
+      for (const logo of logos.slice(0, 4)) if (!content.assets.some((x) => x.hash === logo.hash)) content.assets.push({ ...logo, protected: true, notes: [...logo.notes, `Placed on the approved work in ${p.name || 'the project'}; carried from the company's library as it is`].slice(0, 8) });
+      if (logos.length) notes.add(`${logos.length === 1 ? 'The approved logo' : `${logos.length} approved logos`} the approved work places ${logos.length === 1 ? 'is' : 'are'} carried from the company's library, unchanged and protected.`);
       const logoBoard = from.find((a) => a.name === id.logo?.from);
       if (id.logo) {
         const a = await logoAsset(id.logo.svg, p.name || 'Brand', logoBoard?.state === 'approved', { ...src, property: `${p.id}:${logoBoard?.id ?? 'logo'}` });

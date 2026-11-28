@@ -273,6 +273,35 @@ sec('a graphic or a board from the earlier editor, carried over');
   ok('the faces to load before measuring are those it is set in', L.legacyFaces(old).includes('Instrument Serif') && L.legacyFaces(old).includes('DM Mono'));
 }
 
+sec('when more is made than one look can take, what is measured wrong is looked at first');
+{
+  const s0 = D.emptyState('campaign', 'a3', 'Six pieces');
+  const six = Array.from({ length: 6 }, (_, i) => `<artboard id="new-${i + 1}" name="Piece ${i + 1}" format="instagram-square">${POSTER}</artboard>`).join('');
+  const looks = [];
+  // the fifth and sixth pieces have something measured wrong; the others are clean
+  const benchFor = (bad) => ({ picture: async () => 'data:image/jpeg;base64,AAAA', measure: async (doc, ids) => Object.fromEntries(ids.filter((id) => bad(doc.artboards.findIndex((a) => a.id === id))).map((id) => [id, ['words outside the artboard in data-sx="e2" (“Poster”)']])) });
+  const t = { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.map((id) => b.doc.artboards.findIndex((a) => a.id === id) + 1)); return { ok: true, text: b.mode === 'look' ? '<say>Fine.</say><ok/>' : `<say>Six.</say>${six}`, usage: null }; } };
+  let r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor((i) => i === 4 || i === 5), { parse, now: NOW });
+  ok('the first look is at the pieces with something measured wrong, then the first of the rest', looks.length === 1 && looks[0].join() === '5,6,1', looks);
+  ok('…with nothing left unseen that was measured wrong, there is no second look and nothing is said', !(r.turn.failed ?? []).some((x) => /not looked at/.test(x)), r.turn.failed);
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor((i) => i >= 1), { parse, now: NOW });
+  ok('five pieces measured wrong: two looks, three and then two — every one of them seen', looks.length === 2 && looks[0].join() === '2,3,4' && looks[1].join() === '5,6', looks);
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor(() => false), { parse, now: NOW });
+  ok('nothing measured wrong: one look at the first three, as before', looks.length === 1 && looks[0].join() === '1,2,3', looks);
+  // eight pieces, all measured wrong: two looks is the most; the rest is said, never passed off as checked
+  const eight = Array.from({ length: 8 }, (_, i) => `<artboard id="new-${i + 1}" name="Slide ${i + 1}" format="instagram-square">${POSTER}</artboard>`).join('');
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make eight slides' }, { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.length); return { ok: true, text: b.mode === 'look' ? '<ok/>' : eight, usage: null }; } }, benchFor(() => true), { parse, now: NOW });
+  const said = (r.turn.failed ?? []).filter((x) => /was not looked at as drawn/.test(x));
+  ok('eight pieces measured wrong: two looks of three, and the two unseen are named to the person with what was measured', looks.join() === '3,3' && said.length === 2 && /“Slide 7” was not looked at as drawn[^]*Measured on it: words outside the artboard/.test(said[0]), [looks, r.turn.failed]);
+  // a look's corrections across two looks are all carried out, in one version
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, { send: async (b) => ({ ok: true, text: b.mode === 'look' ? b.artboards.map((id) => `<edit artboard="${id}"><find>font-size:160px</find><replace>font-size:120px</replace></edit>`).join('') : six, usage: null }) }, benchFor((i) => i >= 1), { parse, now: NOW });
+  ok('what two looks correct is carried out on every artboard they saw, in the one version', r.looked.fixed === 5 && r.state.versions.length === 1 && r.state.doc.artboards.filter((a) => a.html.includes('font-size:120px')).length === 5, [r.looked, r.state.versions.length]);
+}
+
 sec('a broad change made by edits is looked at; an exact one is not');
 {
   const s0 = D.emptyState('poster', 'a3', 'A poster');
@@ -659,6 +688,14 @@ sec('proof that nobody gave; a page that is a page');
   const s0 = D.commit(D.emptyState('website', 'web-page', given), { artboards: [{ id: 'ab1', name: 'Home', format: 'web-page', width: 1440, height: 3200, medium: 'web', html: '<h1 data-sx="e1">Think for yourself.</h1><p data-sx="e2">Trusted by 12,000+ students.</p>', x: 0, y: 0 }], tokens: '' }, 'first', 'model', NOW);
   let seen = null;
   await FL.runReview(s0, { words: 'Review this', artboards: ['ab1'] }, { send: async (b) => ((seen = b), { ok: true, text: '<say>ok</say>', model: null, usage: null }) }, { picture: async () => 'data:image/jpeg;base64,AA', measure: async () => ({}) }, { now: NOW + 1 });
+  // a review sees three artboards at most: what else the project holds is named, never reported missing
+  {
+    const two = { artboards: [{ id: 'ab1', name: 'Colour', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Colour</p>', x: 0, y: 0 }, { id: 'ab2', name: 'Logo', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Logo</p>', x: 2000, y: 0 }], tokens: '' };
+    const rq = RQ.readDesignRequest({ mode: 'review', words: 'Audit this identity', doc: two, artboards: ['ab1'], pictures: ['data:image/jpeg;base64,AAAA'], memory: { brief: '', decisions: [], rejected: [] } }, (v) => (typeof v === 'string' ? v : null));
+    ok('a review is told what else the project holds, so a page it was not shown is never called missing', rq.ok && /Also in the project, not shown to you: “Logo”\. Judge only what you are shown; do not report as missing/.test(rq.user) && !/<artboard id="ab2">/.test(rq.user), rq.ok ? rq.user.slice(0, 500) : rq.error);
+    const one = RQ.readDesignRequest({ mode: 'review', words: 'Audit this identity', doc: { ...two, artboards: [two.artboards[0]] }, artboards: ['ab1'], pictures: ['data:image/jpeg;base64,AAAA'], memory: { brief: '', decisions: [], rejected: [] } }, (v) => (typeof v === 'string' ? v : null));
+    ok('…and when the review is shown everything, nothing is said of others', one.ok && !/not shown to you/.test(one.user));
+  }
   ok('a review is told of it, as found', seen.measured.ab1?.some((x) => /a figure nobody gave, found: [^\n]*12,000\+ students/.test(x)), seen.measured);
   const sys = PR.designSystem();
   ok('the instructions: a web page is written as a page, with what changes on a phone; proof is never invented', /sections in normal flow/.test(sys) && /@media \(max-width: 720px\)/.test(sys) && /Never invent proof\. No testimonials, customer names/.test(sys) && /not the usual order of a software landing page/.test(sys));

@@ -82,12 +82,14 @@ export function guidelinesDoc(rec: SystemRecord, o: { version?: number | 'latest
   const stack = (f: string | null, fallback: string) => (f ? `'${f.replace(/'/g, '')}', ${graphicFont(f)?.kind === 'serif' ? 'serif' : graphicFont(f)?.kind === 'mono' ? 'monospace' : fallback}` : fallback);
   const stamp = draft ? 'DRAFT — NOT APPROVED' : `Version ${n} · published ${day(rec.versions.find((v) => v.n === n)?.at ?? now)}`;
   const foot = `<footer class="gl-foot"><span>${esc(c.identity.name || rec.name)} — brand guidelines</span><span class="${draft ? 'gl-draft' : ''}">${esc(stamp)}</span></footer>`;
+  // (the pages take no typographic position of their own beyond being legible: labels are set as written, never
+  // forced into capitals — a brand that holds to sentence case is not contradicted by its own guidelines)
   const base = `.sx-root{background:${paper};color:${ink};font-family:${stack(body, 'sans-serif')};font-size:26px;line-height:1.45}
 .gl{position:absolute;inset:96px 120px 120px}
 .gl h1{margin:0 0 12px;font:400 104px/1.02 ${stack(display, 'serif')};letter-spacing:-0.01em}
 .gl h2{margin:0 0 40px;font:400 72px/1.05 ${stack(display, 'serif')}}
 .gl p{margin:0 0 14px;max-width:1100px}
-.gl-kicker{font-size:20px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin:0 0 28px}
+.gl-kicker{font-size:20px;letter-spacing:.02em;opacity:.74;margin:0 0 28px}
 .gl-foot{position:absolute;left:120px;right:120px;bottom:48px;display:flex;justify-content:space-between;font-size:18px;opacity:.7;border-top:1px solid currentColor;padding-top:14px}
 .gl-draft{color:#c0392b;font-weight:700;opacity:1;letter-spacing:.06em}
 .gl-small{font-size:20px;opacity:.72}`;

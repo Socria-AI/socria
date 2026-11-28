@@ -71,7 +71,7 @@ function design(body, stage) {
   const key = keyOf(body);
   const r = T.request.readDesignRequest(body, (v) => (typeof v === 'string' && /^data:image\//.test(v) ? v : null));
   const ans = `${EX}ans-${key}.txt`;
-  if (r.ok) calls.push({ stage, key, mode: r.mode, tier: r.tier, promptChars: r.user.length, pictures: r.images.length, systemFacts: (r.user.match(/In the system itself: /g) ?? []).length, answered: existsSync(ans), answerChars: existsSync(ans) ? readFileSync(ans, 'utf8').length : 0 });
+  if (r.ok) calls.push({ stage, key, mode: r.mode, tier: r.tier, promptChars: r.user.length, pictures: r.images.length, shown: (Array.isArray(body.artboards) ? body.artboards : []).map((id) => body.doc?.artboards?.find((a) => a.id === id)?.name ?? id), measuredOn: Object.fromEntries(Object.entries(body.measured ?? {}).map(([id, v]) => [body.doc?.artboards?.find((a) => a.id === id)?.name ?? id, v.length])), systemFacts: (r.user.match(/In the system itself: /g) ?? []).length, answered: existsSync(ans), answerChars: existsSync(ans) ? readFileSync(ans, 'utf8').length : 0 });
   if (existsSync(ans)) return readFileSync(ans, 'utf8');
   if (r.ok) {
     writeFileSync(`${EX}req-${key}.md`, r.user);
@@ -137,12 +137,18 @@ async function open(stage, cfg, systems = []) {
     page,
     errors,
     settle: (ms = 700) => page.waitForTimeout(ms),
+    /** every artboard on screen (the canvas pans and zooms: what is off it cannot be pointed at) */
+    fit: async () => {
+      await page.locator('.dx-head button:text-is("Fit")').click();
+      await page.waitForTimeout(800);
+    },
     idle: async () => {
       await page.waitForTimeout(400);
       await page.waitForFunction(() => !document.querySelector('.dx-phase'), null, { timeout: 180000 });
       await page.waitForTimeout(900);
     },
-    waiting: async () => (await page.locator('.dx-error').textContent().catch(() => '')) === 'Waiting for an answer.',
+    // (a request of this stage with no answer yet — a look as much as a write: the stage is not done)
+    waiting: async () => pending.some((x) => x.stage === stage) || (await page.locator('.dx-error').textContent().catch(() => '')) === 'Waiting for an answer.',
     project: () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('socria-ux-v0', 1); r.onsuccess = () => { const g = r.result.transaction('projects', 'readonly').objectStore('projects').get(window.__PROJECT_ID__); g.onsuccess = () => res(g.result ?? null); g.onerror = () => res(null); }; r.onerror = () => res(null); })),
     board: (name) => page.locator(`.dx-board:has(.dx-label-name:text-is("${name}"))`),
     clear: async () => {
@@ -192,7 +198,9 @@ async function open(stage, cfg, systems = []) {
 
 /** When Socria's systems are published in this run (a guidelines page prints the day). */
 const T0 = Date.UTC(2026, 10, 28, 9, 0, 0);
-const baseProject = (name, extra = {}) => ({ ...D.makeProject('create', name, T0), ...extra });
+// (a project's id is fixed by its name: what the page makes from it — artboard ids, and so the keys of the
+// requests that follow — is then the same on every run, and answers already given are found again)
+const baseProject = (name, extra = {}) => ({ ...D.makeProject('create', name, T0), id: `uxv0_${createHash('sha256').update(name).digest('hex').slice(0, 14)}`, ...extra });
 const linkTo = (rec) => ({ id: rec.id, name: rec.name, pin: 'latest', version: rec.published, overrides: {}, applied: {}, at: T0 });
 const stageOut = (id, v) => {
   report.stages[id] = { ...(report.stages[id] ?? {}), ...v, at: new Date().toISOString() };
@@ -292,14 +300,24 @@ async function stageB() {
   const byGroup = groups.map((g) => ({ group: g, faces: [...new Set(boards.filter((a) => a.group === g).flatMap((a) => T.pins.facesUsed(a, p.design.doc.tokens)))], grounds: [...new Set(boards.filter((a) => a.group === g).map((a) => T.identity.identityOf([a], p.design.doc.tokens).background))] }));
   ok('B', 'the three directions are set in different typefaces from one another', new Set(byGroup.map((x) => x.faces[0])).size === 3, byGroup);
   ok('B', 'the approved logo is placed as itself on every artboard that carries a logo (never redrawn as an SVG stand-in)', boards.filter((a) => a.html.includes(`asset:${LOGO}`)).length >= 3, boards.map((a) => a.html.includes(`asset:${LOGO}`)));
-  const look = calls.find((c) => c.stage === 'B' && c.mode === 'look');
-  ok('B', 'what was made is looked at once as drawn', !!look && look.pictures >= 1, look);
+  const looks = calls.filter((c) => c.stage === 'B' && c.mode === 'look');
+  ok('B', 'what was made is looked at as drawn: three artboards to a look, twice at most', looks.length >= 1 && looks.length <= 2 && looks.every((l) => l.answered && l.pictures >= 1 && l.pictures <= 3), looks);
+  // what was measured wrong before the look is what the look was told (and so which artboards it was shown)
+  const told = Object.assign({}, ...looks.map((l) => l.measuredOn));
+  ok('B', 'the look was shown the artboards with something measured wrong on them — among them the post whose headline ran past its edge', Object.keys(told).length >= 1 && Object.keys(told).every((n) => looks.some((l) => l.shown.includes(n))), { told, shown: looks.map((l) => l.shown) });
+  // after the look: the six measured again, as the workspace measures them
+  const nameOf = (id) => p.design.doc.artboards.find((a) => a.id === id)?.name ?? id;
+  const after = await w.page.evaluate(([doc, ids]) => window.__facts(doc, ids), [p.design.doc, p.design.doc.artboards.map((a) => a.id)]);
+  const left = Object.fromEntries(Object.entries(after).map(([id, v]) => [nameOf(id), v]));
+  const saidLeft = (p.design.turns.at(-1)?.failed ?? []).join(' ');
+  ok('B', 'after the look nothing runs past an edge or is cut off on any of the six (anything else still measured is recorded)', !Object.values(left).flat().some((x) => /run past the edge|cut off|outside the artboard/.test(x)), left);
+  void saidLeft;
   const files = await w.render('B');
   await w.page.locator('.dx-head button:text-is("Fit")').click();
   await w.settle(900);
   await w.page.screenshot({ path: `${RENDERS}B-workspace.png` });
   keep('B', p);
-  stageOut('B', { pending: false, words: B_WORDS, directions: byGroup, faces, grounds, renders: files, said: turnsOf(p).filter((t) => t.role === 'designer').map((t) => ({ text: t.text, failed: t.failed })), errors: w.errors });
+  stageOut('B', { pending: false, words: B_WORDS, directions: byGroup, faces, grounds, measuredBeforeLook: told, measuredAfterLook: left, looks: looks.map((l) => ({ shown: l.shown, answerChars: l.answerChars })), renders: files, said: turnsOf(p).filter((t) => t.role === 'designer').map((t) => ({ text: t.text, failed: t.failed })), errors: w.errors });
   ok('B', 'no errors on the page', w.errors.length === 0, w.errors);
   await w.close();
   return true;
@@ -324,9 +342,13 @@ async function stageC() {
     const before = p.design.doc.artboards.find((a) => a.name === dec.artboard);
     ok('C', 'the direction the person chose is there to work on', !!before, dec.artboard);
     // the person protects what is right: the element they named, and the logo
+    await w.fit();
     await w.select(dec.artboard);
     const frame = w.board(dec.artboard).frameLocator('iframe');
-    await frame.locator(dec.lock).first().click();
+    // (pointed at where the person would point: a part of it nothing else is drawn over — its upper left, at
+    // whatever size the canvas shows it)
+    const hb = await frame.locator(dec.lock).first().boundingBox();
+    await frame.locator(dec.lock).first().click({ position: { x: Math.max(2, hb.width * (dec.at?.x ?? 0.12)), y: Math.max(2, hb.height * (dec.at?.y ?? 0.18)) } });
     await w.settle(500);
     await w.page.locator('.dx-inspect button:text-is("Lock")').click();
     await w.settle(700);
@@ -400,14 +422,16 @@ async function stageD() {
   console.log('\n=== D · the approved identity as a design system ===');
   const from = saved('C');
   if (!from || !from.design.doc.artboards.some((a) => a.state === 'approved')) return (console.log('  (needs C, approved)'), false);
-  const ex = await D.extractFromProject(D.normalizeProject(from), { now: T0 + 20 });
+  // (as the import wizard draws it: the project, and the library of the company it works within)
+  const ex = await D.extractFromProject(D.normalizeProject(from), { now: T0 + 20, library: company.library.filter((i) => !i.retired).map((i) => i.asset) });
+  ok('D', 'the approved logo the approved artboards place is carried from the company’s library as it is: the same file, approved and protected', ex.content.assets.filter((a) => a.kind === 'logo').length === 1 && ex.content.assets[0].hash === logoItem.asset.hash && ex.content.assets[0].protected === true && ex.content.assets[0].approved === true, ex.content.assets.map((a) => [a.name, a.kind, a.approved, a.protected]));
   ok('D', 'a system is drawn from the approved artboards alone: their ground, ink, accent and faces', !ex.issues.some((i) => i.severity === 'error') && !!ex.content.tokens['color.background'] && !!ex.content.tokens['font.family.display'], ex.issues);
   const taken = Object.fromEntries(Object.entries(ex.content.tokens).map(([k, t]) => [k, t.value]));
   const approved = from.design.doc.artboards.filter((a) => a.state === 'approved');
   const rejected = from.design.doc.artboards.filter((a) => a.state !== 'approved');
   const facesOfRejected = [...new Set(rejected.flatMap((a) => T.pins.facesUsed(a, from.design.doc.tokens)))].filter((f) => !approved.some((a) => T.pins.facesUsed(a, from.design.doc.tokens).includes(f)));
   ok('D', 'nothing of the directions that were not approved is in it', facesOfRejected.every((f) => !JSON.stringify(taken).includes(f)), facesOfRejected);
-  const content = { ...ex.content, identity: { name: 'Socria', description: 'Socria exists to build artificial intelligence for one purpose: human enhancement.' }, assets: [...ex.content.assets, logoItem.asset] };
+  const content = { ...ex.content, identity: { name: 'Socria', description: 'Socria exists to build artificial intelligence for one purpose: human enhancement.' } };
   let c2 = D.addRule(content, 'Sentence case; headlines end with a full stop.', 'typography', 'soft').content;
   c2 = D.addRule(c2, 'Motion: nothing bounces.', 'other', 'soft').content;
   const drawn = D.analyzeBrand(c2);
@@ -824,7 +848,7 @@ for (const id of Object.keys(STAGES)) {
     await STAGES[id]();
   } catch (e) {
     fail++;
-    console.log(`  FAIL stage ${id} threw: ${String(e?.message ?? e).split('\n')[0].slice(0, 300)}`);
+    console.log(`  FAIL stage ${id} threw: ${String(e?.message ?? e).split('\n').slice(0, 6).join(' | ').slice(0, 700)}`);
     checks.push({ stage: id, name: 'the stage ran to its end', ok: false, detail: String(e?.message ?? e).slice(0, 500) });
   }
 }

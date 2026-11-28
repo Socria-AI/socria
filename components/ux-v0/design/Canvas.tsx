@@ -19,6 +19,8 @@ export interface ElementPick {
   tag: string;
   text: string;
   textual: boolean;
+  /** what a picture is said to show (its alt text), when it says */
+  alt?: string;
   classes: string;
   inline: string;
   parent: string | null;
@@ -54,7 +56,7 @@ function readMessage(artboard: string, m: any): FrameEvent | null {
     return {
       type: 'select',
       artboard,
-      pick: { artboard, id: String(m.id), tag: str(m.tag, 20), text: str(m.text, 200), textual: m.textual === true, classes: str(m.classes, 120), inline: str(m.inline, 600), parent: typeof m.parent === 'string' && ID.test(m.parent) ? m.parent : null, box: { x: Number(box.x) || 0, y: Number(box.y) || 0, w: Number(box.w) || 0, h: Number(box.h) || 0 }, style },
+      pick: { artboard, id: String(m.id), tag: str(m.tag, 20), text: str(m.text, 200), textual: m.textual === true, ...(str(m.alt, 80) ? { alt: str(m.alt, 80) } : {}), classes: str(m.classes, 120), inline: str(m.inline, 600), parent: typeof m.parent === 'string' && ID.test(m.parent) ? m.parent : null, box: { x: Number(box.x) || 0, y: Number(box.y) || 0, w: Number(box.w) || 0, h: Number(box.h) || 0 }, style },
     };
   }
   if (m.sx === 'move' && ID.test(String(m.id)) && Number.isFinite(m.dx) && Number.isFinite(m.dy)) return { type: 'move', artboard, id: String(m.id), dx: Math.max(-20000, Math.min(20000, m.dx)), dy: Math.max(-20000, Math.min(20000, m.dy)) };

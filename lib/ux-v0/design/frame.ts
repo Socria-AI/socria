@@ -198,7 +198,7 @@ export const INTERACT_SOURCE = String.raw`(function(){
     var r=el.getBoundingClientRect(), rr=root.getBoundingClientRect();
     var p=el.parentElement&&el.parentElement.closest?el.parentElement.closest('[data-sx]'):null;
     var onlyText=true; for(var j=0;j<el.childNodes.length;j++){var c=el.childNodes[j]; if(c.nodeType===1&&!/^(BR|SPAN|EM|STRONG|B|I)$/.test(c.tagName)){onlyText=false;break}}
-    return {sx:'select',id:el.getAttribute('data-sx'),tag:el.tagName.toLowerCase(),text:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,200),textual:onlyText&&!!(el.textContent||'').trim(),classes:(el.getAttribute('class')||'').slice(0,120),inline:(el.getAttribute('style')||'').slice(0,600),parent:p?p.getAttribute('data-sx'):null,box:{x:r.left-rr.left,y:r.top-rr.top,w:r.width,h:r.height},style:st};
+    return {sx:'select',id:el.getAttribute('data-sx'),tag:el.tagName.toLowerCase(),text:String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,200),textual:onlyText&&!!(el.textContent||'').trim(),alt:(el.getAttribute('alt')||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,80),classes:(el.getAttribute('class')||'').slice(0,120),inline:(el.getAttribute('style')||'').slice(0,600),parent:p?p.getAttribute('data-sx'):null,box:{x:r.left-rr.left,y:r.top-rr.top,w:r.width,h:r.height},style:st};
   };
   var choose=function(el){ selId=el?el.getAttribute('data-sx'):null; mark(el); place(sel,el); post(el?facts(el):{sx:'select',id:null}); };
   document.addEventListener('mousemove',function(e){ if(mode!=='select'||drag||editing) return; place(hov,target(e.target)); },true);
@@ -249,9 +249,13 @@ export const INTERACT_SOURCE = String.raw`(function(){
     var issues=[], texts=[], rr=root.getBoundingClientRect(), els=root.querySelectorAll('[data-sx]');
     for(var i=0;i<els.length&&issues.length<20;i++){
       var el=els[i], r=el.getBoundingClientRect(); if(!r.width||!r.height) continue;
-      var txt=(el.textContent||'').trim(); var own=false; for(var j=0;j<el.childNodes.length;j++){ if(el.childNodes[j].nodeType===3&&el.childNodes[j].textContent.trim()){own=true;break} }
+      var txt=String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim(); var own=false; for(var j=0;j<el.childNodes.length;j++){ if(el.childNodes[j].nodeType===3&&el.childNodes[j].textContent.trim()){own=true;break} }
       if(own&&(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)&&getComputedStyle(el).overflow!=='visible') issues.push({id:el.getAttribute('data-sx'),kind:'cut',text:txt.slice(0,60)});
       if(own&&(r.right>rr.right+1||r.bottom>rr.bottom+1||r.left<rr.left-1||r.top<rr.top-1)) issues.push({id:el.getAttribute('data-sx'),kind:'outside',text:txt.slice(0,60)});
+      // the words themselves, not their box: a line too long for its box runs on past it, and where that is past the
+      // artboard's edge it is cut there (the box sits inside the artboard, so only the words show it)
+      else if(own){ var tr=null; try{ var rg=document.createRange(); rg.selectNodeContents(el); tr=rg.getBoundingClientRect(); }catch(x){}
+        if(tr&&tr.width&&(tr.right>rr.right+2||tr.left<rr.left-2||tr.bottom>rr.bottom+4||tr.top<rr.top-4)) issues.push({id:el.getAttribute('data-sx'),kind:'past',text:txt.slice(0,60),by:Math.round(Math.max(tr.right-rr.right,rr.left-tr.left,tr.bottom-rr.bottom,rr.top-tr.top))}); }
       // words meant to be read, with where they sit and what they are set in: their contrast is measured on the picture
       if(own&&texts.length<40&&!(el.closest&&el.closest('[aria-hidden="true"]'))){ var cs=getComputedStyle(el); if(cs.visibility!=='hidden'&&parseFloat(cs.opacity)>0.9) texts.push({id:el.getAttribute('data-sx'),x:r.left-rr.left,y:r.top-rr.top,w:r.width,h:r.height,color:cs.color,size:parseFloat(cs.fontSize)||0,weight:parseInt(cs.fontWeight,10)||400,text:txt.slice(0,60)}); }
     }

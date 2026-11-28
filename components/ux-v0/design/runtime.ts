@@ -64,7 +64,7 @@ export async function assetData(assets: readonly DesignAsset[]): Promise<Map<str
 }
 
 /** An artboard drawn in a hidden frame and measured by its own script; nothing when it does not answer in time. */
-export function measureOffscreen(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, timeoutMs = 4000): Promise<{ issues: { id: string; kind: string; text: string }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null> {
+export function measureOffscreen(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, timeoutMs = 4000): Promise<{ issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null> {
   return new Promise((resolve) => {
     const f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts');
@@ -72,7 +72,7 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
     f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:-${a.width + 100}px;top:0;width:${a.width}px;height:${a.height}px;border:0;visibility:hidden;pointer-events:none`;
     let done = false;
-    const finish = (v: { issues: { id: string; kind: string; text: string }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null) => {
+    const finish = (v: { issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null) => {
       if (done) return;
       done = true;
       window.removeEventListener('message', on);
@@ -84,7 +84,7 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
       if (e.source !== f.contentWindow) return;
       const m = e.data;
       if (!m || typeof m !== 'object' || m.sx !== 'ready' || m.passive) return;
-      const issues = Array.isArray(m.issues) ? m.issues.filter((x: any) => x && typeof x.id === 'string' && typeof x.kind === 'string').slice(0, 20).map((x: any) => ({ id: String(x.id).slice(0, 12), kind: String(x.kind).slice(0, 12), text: String(x.text ?? '').slice(0, 60) })) : [];
+      const issues = Array.isArray(m.issues) ? m.issues.filter((x: any) => x && typeof x.id === 'string' && typeof x.kind === 'string').slice(0, 20).map((x: any) => ({ id: String(x.id).slice(0, 12), kind: String(x.kind).slice(0, 12), text: String(x.text ?? '').slice(0, 60), ...(typeof x.by === 'number' && Number.isFinite(x.by) && x.by > 0 ? { by: Math.min(9999, Math.round(x.by)) } : {}) })) : [];
       const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
       const texts: TextBox[] = Array.isArray(m.texts)
         ? m.texts
@@ -142,8 +142,14 @@ export function measureNarrow(a: DesignArtboard, tokens: string, assets: Readonl
 }
 
 /** Issues said in words, for the designer. */
-export function issuesSaid(issues: { id: string; kind: string; text: string }[]): string[] {
-  return issues.slice(0, 10).map((i) => (i.kind === 'cut' ? `words cut off in data-sx="${i.id}" (“${i.text}”)` : `words outside the artboard in data-sx="${i.id}" (“${i.text}”)`));
+export function issuesSaid(issues: { id: string; kind: string; text: string; by?: number }[]): string[] {
+  return issues.slice(0, 10).map((i) =>
+    i.kind === 'cut'
+      ? `words cut off in data-sx="${i.id}" (“${i.text}”)`
+      : i.kind === 'past'
+        ? `words run past the edge of the artboard${i.by ? ` by ${i.by} px` : ''} and are cut there, in data-sx="${i.id}" (“${i.text}”): make them fit (smaller, or broken onto another line)`
+        : `words outside the artboard in data-sx="${i.id}" (“${i.text}”)`
+  );
 }
 
 /** What a design is checked against beyond itself: its brand, its protected logos, what the person allowed. */
@@ -172,7 +178,9 @@ export function browserBench(assets: () => Promise<Map<string, string>>, brand?:
     async measure(doc: DesignDoc, ids: string[]) {
       const map = await assets();
       const out: Record<string, string[]> = {};
-      for (const id of ids.slice(0, 4)) {
+      // (a look takes three; when more were made, all of them are measured so the ones with a fault are found:
+      // lib/ux-v0/design/flow.ts)
+      for (const id of ids.slice(0, 12)) {
         const a = doc.artboards.find((x) => x.id === id);
         if (!a) continue;
         const m = await measureOffscreen(a, doc.tokens, map);
@@ -183,8 +191,9 @@ export function browserBench(assets: () => Promise<Map<string, string>>, brand?:
           const low = px ? contrastFacts(m.texts, px) : [];
           if (low.length) out[id] = [...(out[id] ?? []), ...low.map(contrastSaid)];
         }
-        // a web page is opened as it will be on a phone, and what does not fit there is said
-        if (a.medium === 'web' && a.width > 700 && !a.locked) {
+        // a web page is opened as it will be on a phone, and what does not fit there is said (a page that scrolls:
+        // an app screen is a window of one size, and is not asked to be another)
+        if (a.medium === 'web' && a.width > 700 && (a.format === 'web-page' || a.height >= a.width * 1.5) && !a.locked) {
           const narrow = await measureNarrow(a, doc.tokens, map);
           if (narrow && narrow.width > 390 + 4) out[id] = [...(out[id] ?? []), `on a phone, measured: opened 390 px wide, the page is ${narrow.width} px wide, so it scrolls sideways${narrow.over.length ? ` (what runs past the screen begins with “${narrow.over[0]}”)` : ''}; under @media (max-width: 720px) stack its columns and step its type down until nothing is wider than the screen`];
         }

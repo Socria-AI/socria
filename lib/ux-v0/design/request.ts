@@ -114,7 +114,7 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, boards.length).map(picture);
     if (!boards.length || pictures.length !== boards.length || pictures.some((p) => !p)) return { ok: false, error: 'The artboards and their pictures are needed.' };
     // a review is judgement about the whole: premium work; a look at what was just made is not
-    if (b.mode === 'review') return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets }), images: pictures as string[], tier: 'premium', why: 'a review' };
+    if (b.mode === 'review') return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets, others: doc.artboards.filter((a) => !boards.includes(a)).map((a) => a.name).slice(0, 24) }), images: pictures as string[], tier: 'premium', why: 'a review' };
     return { ok: true, mode: 'look', system: designSystem(), user: lookUser({ made: text(b.made, 400) || 'a change', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory }), images: pictures as string[], tier: 'economy', why: 'a look at the render' };
   }
 

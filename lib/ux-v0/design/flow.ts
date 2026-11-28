@@ -214,21 +214,34 @@ export async function runRequest(
   const rewritten = answer.blocks.filter((x) => x.kind === 'artboard').map((x) => applied.ids[(x as { id: string }).id] ?? (x as { id: string }).id);
   const broad = requestTier(r.words, s0.doc.artboards.length > 0).tier === 'premium';
   const edited = broad ? applied.touched.filter((id) => s0.doc.artboards.some((a) => a.id === id)) : [];
-  const lookAt = [...new Set([...rewritten, ...edited])].filter((id) => doc.artboards.some((a) => a.id === id)).slice(0, 3);
-  if (lookAt.length && !r.noLook && !o.signal?.aborted) {
+  const candidates = [...new Set([...rewritten, ...edited])].filter((id) => doc.artboards.some((a) => a.id === id));
+  // (three artboards to a look. When more were made, the ones with something measured wrong on them are looked at
+  // first; a second look is taken only where a measured fault would otherwise go unseen; what is still unseen and
+  // not clean is said to the person — never passed off as checked)
+  const unseen: string[] = [];
+  if (candidates.length && !r.noLook && !o.signal?.aborted) {
     o.onPhase?.('looking');
-    const l = await lookOnce(doc, lookAt, r.words, changedSentence(applied, doc), { ...s0, memory }, t, b, { ...o, system: r.system, company: r.company, library: r.library });
-    if (l) {
-      looked = l.looked;
+    const facts = candidates.length > 3 ? withFaces(await b.measure(doc, candidates).catch(() => ({})), doc, candidates) : null;
+    const troubled = (id: string) => (facts?.[id]?.length ?? 0) > 0;
+    const ranked = facts ? [...candidates.filter(troubled), ...candidates.filter((id) => !troubled(id))] : candidates;
+    const rounds = [ranked.slice(0, 3), ranked.slice(3).filter(troubled).slice(0, 3)].filter((ids) => ids.length);
+    const made = changedSentence(applied, doc);
+    for (const ids of rounds) {
+      if (o.signal?.aborted) break;
+      const l = await lookOnce(doc, ids, r.words, made, { ...s0, memory }, t, b, { ...o, system: r.system, company: r.company, library: r.library });
+      if (!l) break;
+      looked = looked ? { ok: looked.ok && l.looked.ok, said: [looked.said, l.looked.said].filter(Boolean).join(' '), fixed: looked.fixed + l.looked.fixed, held: looked.held + l.looked.held, failed: [...looked.failed, ...l.looked.failed] } : l.looked;
       doc = l.doc;
       if (l.usage) usage.push(l.usage);
     }
+    const seen = new Set(rounds.flat());
+    for (const id of ranked) if (!seen.has(id) && troubled(id)) unseen.push(`“${artboardOf(doc, id)?.name ?? 'An artboard'}” was not looked at as drawn (a look takes three artboards at a time, twice at most). Measured on it: ${facts![id].slice(0, 2).join('; ')}.`);
   }
 
   const changed = changedSentence(applied, doc);
   // what was made against what the person said to keep, as it stands after the look: said, never hidden
   const offPins = Object.entries(pinFacts(doc, [...new Set([...applied.touched, ...applied.made])], memory.pins)).map(([id, notes]) => `“${artboardOf(doc, id)?.name ?? 'An artboard'}” is ${notes.join('; and ')}.`);
-  const failed = [...applied.failed, ...(looked?.failed ?? []), ...offPins];
+  const failed = [...applied.failed, ...(looked?.failed ?? []), ...offPins, ...unseen.slice(0, 4)];
   const designChanged = applied.touched.length > 0 || applied.removed.length > 0 || applied.tokensChanged;
   const noted = applied.locked.length > 0 || applied.keep.length > 0 || applied.allow.length > 0;
   const said = designChanged || noted ? answer.say || changed : `${answer.say ? `${answer.say}\n\n` : ''}Nothing on the design changed.`;

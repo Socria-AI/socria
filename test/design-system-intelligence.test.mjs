@@ -542,6 +542,17 @@ sec('an identity explored as real work becomes a draft only from what was approv
   ok('it is a draft to review and publish, never published by being drawn out', D.newRecord(got.content, { now: 602 }).published === 0);
   const chosen = await D.extractFromProject(mk([logoBoard, rejected]), { now: 603, artboards: ['a2'] });
   ok('artboards chosen by hand are drawn from as they are — and nothing is carried as approved', chosen.content.tokens['font.family.display']?.value === 'Anton' && chosen.content.tokens['font.family.display'].provenance.status === 'imported' && [...chosen.notes].some((n) => /not approved: nothing is carried as approved/.test(n)), [...chosen.notes]);
+  // a company's own logo file, placed on the approved work from its library: carried as itself
+  const lib = { id: 'as_lib1', name: 'northlight-logo', kind: 'logo', format: 'png', mime: 'image/png', version: 1, approved: true, protected: true, role: 'primary', vector: false, width: 1080, height: 1080, bytes: 100, hash: 'ab12cd34ef56' + '0'.repeat(52), src: 'data:image/png;base64,AAAA', notes: [], provenance: { source: { kind: 'asset', ref: 'northlight-logo.png' }, importedAt: 1, status: 'imported', confidence: 1 } };
+  const other = { ...lib, id: 'as_lib2', name: 'old-logo', hash: 'ffffffffffff' + '1'.repeat(52) };
+  const draft = { ...lib, id: 'as_lib3', name: 'unapproved-logo', hash: '111111111111' + '2'.repeat(52), approved: false, protected: false };
+  const shot = { ...lib, id: 'as_lib4', name: 'screen', kind: 'image', hash: '222222222222' + '3'.repeat(52), protected: false };
+  const page = { id: 'a3', name: 'Landing', format: 'desktop-screen', width: 1440, height: 900, medium: 'web', x: 0, y: 0, state: 'approved', locked: true, html: `<style>.sx-root{background:#efe9dc;color:#1c1a17;font-family:'Inter',sans-serif}h1{font:600 120px/1 'Fraunces',serif}</style><img data-sx="e1" src="asset:lib-ab12cd34ef56" alt="Northlight logo"><img data-sx="e2" src="asset:lib-111111111111" alt=""><img data-sx="e3" src="asset:lib-222222222222" alt=""><h1 data-sx="e4">Read the building.</h1>` };
+  const withLib = await D.extractFromProject(mk([page, rejected]), { now: 604, library: [lib, other, draft, shot] });
+  ok('the company’s approved logo that the approved work places is carried from its library: the same file, approved and protected', withLib.content.assets.length === 1 && withLib.content.assets[0].hash === lib.hash && withLib.content.assets[0].protected === true && withLib.content.assets[0].src === lib.src && [...withLib.notes].some((n) => /The approved logo the approved work places is carried from the company's library, unchanged and protected/.test(n)), [withLib.content.assets.map((a) => a.name), [...withLib.notes]]);
+  ok('…a logo the approved work does not place, one not approved, and a picture that is not a logo are not', !withLib.content.assets.some((a) => ['old-logo', 'unapproved-logo', 'screen'].includes(a.name)));
+  const noLib = await D.extractFromProject(mk([page, rejected]), { now: 605 });
+  ok('…and with no library given, nothing is assumed', noLib.content.assets.length === 0);
 }
 
 sec('a family of systems: a product within the brand, an experiment beside it — nothing moves on its own');
