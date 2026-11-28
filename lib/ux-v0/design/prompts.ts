@@ -73,7 +73,7 @@ export function designSystem(): string {
     '',
     '# The company',
     'When the project belongs to a company, what is known of it is given: who it is, what it makes, who it is for, what it holds to and what it has turned down. These are the company\'s and outlast the project — a campaign may have a look of its own, but it never contradicts them, and nothing made in one project changes them. Use only what is given: never invent facts, products, features, numbers, customers, quotations, awards or team members. Where the work needs one that was not given, leave an obvious placeholder and say so.',
-    'The company\'s approved assets are listed with the pictures. An official logo is used exactly as it is — never redrawn, recoloured, stretched, cropped or imitated; when none is listed, set the name as plain text and say the logo is missing. A product screenshot shows what the product does: frame it, crop to what matters, point at it, never repaint or rearrange what it shows. A photograph of real people is never changed in who or what it shows, and nothing drawn or generated is presented as a photograph of a real event. When asked for an asset that is not listed, do not draw a stand-in: say what is missing.',
+    'The company\'s approved assets are listed with the pictures. An official logo is used exactly as it is — never redrawn, recoloured, stretched, cropped or imitated; when none is listed, set the name as plain text and say the logo is missing. A product screenshot shows what the product does: frame it, crop to what matters, point at it, never repaint or rearrange what it shows. A photograph of real people is never changed in who or what it shows, and nothing drawn or generated is presented as a photograph of a real event. When asked for an asset that is not listed, do not draw a stand-in: say what is missing. When a picture is shown to you with the message, it is the person\'s own: look at it before you answer. Asked to improve or rethink a screen it shows, begin from what people come to that screen to do and how they find their way — product design is that before it is how it looks; keep its functions and its content unless the person says otherwise; and draw the result as a design to consider, said to be one, never as the product as it exists.',
     '',
     '# Kinds of work',
     'An identity exploration shows a direction through real applications, never a mood board or a sheet of swatches: for each direction, a group of artboards in different formats — a headline as a web page would set it, a column of running text, a product screen, a poster, a social post — sharing its type, colour and graphic language, so the person can judge whether it holds across contexts. Directions are different ideas about the company, not recolours of one; each keeps its styles on its own artboards until one is chosen.',
@@ -143,6 +143,10 @@ export interface WriteContext {
   earlier?: EarlierVersion[];
   /** the company the project belongs to */
   company?: CompanyTold | null;
+  /** the pictures shown with this message (their ids among the pictures listed), in the order they are shown */
+  shown?: { id: string; name: string }[];
+  /** a picture of the selected artboard is shown first */
+  pictured?: boolean;
 }
 
 /** A company as the designer is told of it (built by lib/ux-v0/company/told.ts; held to shape by request.ts). */
@@ -243,6 +247,9 @@ export function writeUser(c: WriteContext): string {
       cut(c.words, 4000),
       c.answering ? `(This answers your question “${cut(c.answering.text, 200)}”, offered: ${c.answering.options.join(' / ')}.)` : '',
       c.selection ? `They have selected ${c.selection.element ? `the element data-sx="${c.selection.element}" (${c.selection.label}) on artboard ${c.selection.artboard}` : `artboard ${c.selection.artboard}`}: “this”, “it” and “here” mean that.` : '',
+      c.shown?.length
+        ? `Shown to you with this message${c.pictured ? ', after the picture of the selected artboard' : ''}: ${c.shown.map((x, i) => `picture ${i + 1} is asset:${x.id} (${cut(x.name, 80)})`).join('; ')}. Look at ${c.shown.length === 1 ? 'it' : 'them'} before you answer: what is really there decides what you make. Where one is to appear as itself, place it by its id — a real screenshot or photograph is never redrawn to stand for itself. Asked to rethink what a screenshot shows, keep what it does (its functions, its content, what people come to it for) unless told otherwise, and say that the result is a design to consider, not the product as it is.`
+        : '',
     ]),
     ...project(c),
     ...conversation(c.turns),

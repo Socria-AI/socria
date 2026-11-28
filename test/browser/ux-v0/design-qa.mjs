@@ -271,7 +271,9 @@ await page.locator('.dx-input').fill('use my picture behind the title');
 await page.locator('.dx-input').press('Enter');
 await page.waitForFunction(() => !document.querySelector('.dx-phase'), null, { timeout: 30000 });
 await settle(1200);
-ok('the designer is told of it (asset id, size) and the request carries no picture data', requests.at(-1).assets?.[0]?.id === st.assets[0].id && !/data:image/.test(JSON.stringify(requests.at(-1).assets)));
+ok('the designer is told of it (asset id, size); the list of pictures carries no picture data', requests.at(-1).assets?.[0]?.id === st.assets[0].id && !/data:image/.test(JSON.stringify(requests.at(-1).assets)));
+const wrote = requests.filter((r) => r.mode !== 'look' && r.mode !== 'review').at(-1);
+ok('a picture just attached is shown to the designer with the request: itself, no larger than it needs to be', wrote.shown?.length === 1 && wrote.shown[0].id === st.assets[0].id && /^data:image\/jpeg;base64,/.test(wrote.shown[0].src) && wrote.shown[0].src.length < 1_200_000, [wrote.mode, wrote.words, wrote.shown?.map((x) => [x.id, x.src?.slice(0, 30), x.src?.length])]);
 ok('the artboard draws it, from this browser, as data', await frame().locator('img').first().evaluate((el) => el.src.startsWith('data:image/') && el.naturalWidth > 0));
 
 console.log('\n=== notes on an element ===');

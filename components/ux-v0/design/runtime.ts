@@ -14,6 +14,7 @@ import { artboardHtml, artboardPixels, lookPicture, toDataUrl } from '@/lib/ux-v
 import { contrastFacts, contrastSaid, type TextBox } from '@/lib/ux-v0/design/contrast';
 import { brandFacts, brandSaid, integrityFacts, logoFacts, type Allowed, type BrandBasis, type ImageBox } from '@/lib/ux-v0/design/brandcheck';
 import { layoutSignature, motionFacts, placementFacts, repeatedLayout, repetitionSaid, resolutionFacts } from '@/lib/ux-v0/design/production';
+import { freezeAt, freezeCss } from '@/lib/ux-v0/design/motion';
 import type { Bench, Sent, Transport, WriteBody } from '@/lib/ux-v0/design/flow';
 import { operationId, post } from '../api';
 
@@ -102,7 +103,9 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
     };
     const timer = setTimeout(() => finish(null), timeoutMs);
     window.addEventListener('message', on);
-    f.srcdoc = frameDoc(a, tokens, { parse: parseHtml, nonce: makeNonce(), assets, interactive: true });
+    // (one that moves is measured as it rests — at its full length, when everything has arrived — not in mid-flight)
+    const still = a.seconds ? { ...a, html: freezeAt(a.html, a.seconds) } : a;
+    f.srcdoc = frameDoc(still, a.seconds ? freezeCss(tokens, a.seconds) : tokens, { parse: parseHtml, nonce: makeNonce(), assets, interactive: true });
     document.body.appendChild(f);
   });
 }
@@ -139,6 +142,42 @@ export function measureNarrow(a: DesignArtboard, tokens: string, assets: Readonl
     f.srcdoc = artboardHtml(a, tokens, assets).replace('</body>', `${probe}</body>`);
     document.body.appendChild(f);
   });
+}
+
+/**
+ * A picture of the person's as the designer is shown it: no larger than it needs to be to be read (its longest side
+ * held to `maxSide`), as a JPEG data address under the route's limit. Null when it cannot be drawn.
+ */
+export async function shownPicture(src: string, maxSide = 1280, maxBytes = 850_000): Promise<string | null> {
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = () => rej(new Error('not a picture'));
+      img.src = src;
+    });
+    const w0 = img.naturalWidth || 1000;
+    const h0 = img.naturalHeight || 1000;
+    let k = Math.min(1, maxSide / Math.max(w0, h0));
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w0 * k));
+      c.height = Math.max(1, Math.round(h0 * k));
+      const x = c.getContext('2d');
+      if (!x) return null;
+      // (a picture with a clear ground is shown on white: what it would look like on paper)
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.84);
+      if (url.length * 0.75 <= maxBytes) return url;
+      k *= 0.75;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /** Issues said in words, for the designer. */

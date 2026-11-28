@@ -44,6 +44,8 @@ export interface WriteBody {
   picture?: string | null;
   /** the earlier versions the words point at, with the artboards in question as they were */
   earlier?: EarlierVersion[];
+  /** the pictures the request is about, shown to the designer (two at most: just attached, or pointed at in words) */
+  shown?: { id: string; name: string; src: string }[];
   /** the company the project belongs to, as the designer is told of it (lib/ux-v0/company) */
   company?: unknown;
 }
@@ -74,6 +76,11 @@ export interface Request {
   company?: unknown;
   /** pictures the project may use beyond its own (the company's library), told to the designer with how each may be used */
   library?: { id: string; name: string; width: number; height: number; note?: string }[];
+  /**
+   * The pictures this request is about, for the designer to look at (a screenshot to rethink, a photograph to build
+   * around): each a picture the project or the library holds, as a data address, two at most.
+   */
+  shown?: { id: string; name: string; src: string }[];
 }
 
 export type Outcome =
@@ -174,7 +181,7 @@ export async function runRequest(
   };
   o.onPhase?.('writing');
   const sent = await t.send(
-    bodyOf(s0, r, { measured, ...(picture ? { picture } : {}), ...(earlier.length ? { earlier } : {}) }),
+    bodyOf(s0, r, { measured, ...(picture ? { picture } : {}), ...(earlier.length ? { earlier } : {}), ...(r.shown?.length ? { shown: r.shown.slice(0, 2) } : {}) }),
     (d, reset) => {
       raw = reset ? '' : raw + d;
       if (Date.now() - lastDraw > 350) {
@@ -223,7 +230,16 @@ export async function runRequest(
     o.onPhase?.('looking');
     const facts = candidates.length > 3 ? withFaces(await b.measure(doc, candidates).catch(() => ({})), doc, candidates) : null;
     const troubled = (id: string) => (facts?.[id]?.length ?? 0) > 0;
-    const ranked = facts ? [...candidates.filter(troubled), ...candidates.filter((id) => !troubled(id))] : candidates;
+    // (of those with nothing measured wrong, one of each kind before a second of any: a slide of a carousel and the
+    // story beside it tell a look more than three slides of the carousel)
+    const kindOf = (id: string) => {
+      const a = artboardOf(doc, id);
+      return a ? `${a.format}${a.seconds ? ' moving' : ''}` : '';
+    };
+    const clean = candidates.filter((id) => !troubled(id));
+    const kinds = new Set(candidates.filter(troubled).map(kindOf));
+    const fresh = clean.filter((id) => !kinds.has(kindOf(id)) && !!kinds.add(kindOf(id)));
+    const ranked = facts ? [...candidates.filter(troubled), ...fresh, ...clean.filter((id) => !fresh.includes(id))] : candidates;
     const rounds = [ranked.slice(0, 3), ranked.slice(3).filter(troubled).slice(0, 3)].filter((ids) => ids.length);
     const made = changedSentence(applied, doc);
     for (const ids of rounds) {

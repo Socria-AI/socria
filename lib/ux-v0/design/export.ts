@@ -57,8 +57,15 @@ export async function embeddedFonts(faces: readonly string[]): Promise<{ css: st
 }
 
 /** The artboard as an SVG document whose content is its HTML (see the head of this file). */
-export function artboardSvg(a: DesignArtboard, tokens: string, o: { fontCss: string; assets: ReadonlyMap<string, string>; background?: string | null; extraCss?: string }): string {
+export function artboardSvg(a: DesignArtboard, tokens: string, o: { fontCss: string; assets: ReadonlyMap<string, string>; background?: string | null; extraCss?: string; /** the moment to draw an artboard that moves (seconds); a still is drawn at rest */ at?: number }): string {
   const parser = new DOMParser();
+  // an artboard that moves is drawn as a still at rest — at its full length, when everything has arrived — never
+  // at its first instant, when nothing has (lib/ux-v0/design/motion.ts)
+  const at = o.at ?? (a.seconds ? a.seconds : null);
+  if (at != null) {
+    a = { ...a, html: freezeAt(a.html, at) };
+    tokens = freezeCss(tokens, at);
+  }
   const d = parser.parseFromString(`<!doctype html><html><body><div class="sx-root">${scopeFragment(a.html, o.assets)}</div></body></html>`, 'text/html');
   const root = d.body.firstElementChild as HTMLElement;
   const style = d.createElement('style');
@@ -441,7 +448,7 @@ export async function motionFrames(a: DesignArtboard, tokens: string, assets: Re
   for (let i = 0; i < plan.times.length; i++) {
     if (o.signal?.aborted) throw new Error('Stopped.');
     const t = plan.times[i];
-    const svg = artboardSvg({ ...a, html: freezeAt(a.html, t) }, freezeCss(tokens, t), { fontCss: fonts.css, assets, background: '#ffffff' });
+    const svg = artboardSvg(a, tokens, { fontCss: fonts.css, assets, background: '#ffffff', at: t });
     const { canvas } = await drawn(svg, w, h, '#ffffff');
     frames.push(await createImageBitmap(canvas));
     o.onProgress?.(i + 1, plan.times.length);

@@ -43,7 +43,7 @@ import { applyHandEdit, elementFacts, labelOf, type HandEdit } from '@/lib/ux-v0
 import { markFinding, runRequest, runReview } from '@/lib/ux-v0/design/flow';
 import { checkLocks } from '@/lib/ux-v0/design/locks';
 import { mergePins, pinsFrom } from '@/lib/ux-v0/design/pins';
-import { wantsReview } from '@/lib/ux-v0/design/request';
+import { wantsReview, wantsSeen } from '@/lib/ux-v0/design/request';
 import { firstRequest } from '@/lib/ux-v0/design/start';
 import { brandForDesign, type BrandForDesign } from '@/lib/ux-v0/design/brand';
 import { getCompany } from '@/lib/ux-v0/company/store';
@@ -69,7 +69,7 @@ import { Canvas, fitView, type ElementPick, type FrameEvent, type View } from '.
 import { Inspector } from './Inspector';
 import { Chat } from './Chat';
 import { CompareModal, HistoryPanel } from './Versions';
-import { assetData, brandOf, browserBench, deckFact, parseHtml, routeTransport, type BrandContext } from './runtime';
+import { assetData, brandOf, browserBench, deckFact, parseHtml, routeTransport, type BrandContext, shownPicture } from './runtime';
 import './design.css';
 
 type Busy = { phase: 'writing' | 'looking' | 'fixing' | 'reviewing'; say: string; started: number } | null;
@@ -316,7 +316,24 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       const more = beyond(words);
       // what was asked for that the company does not have: said at once, and told to the designer so nothing stands in
       if (more.absent.length) tell(`Not in ${company?.name ?? 'the company'}’s library: ${more.absent.join('; ')}. The designer is told not to invent it.`);
-      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library }, transport, bench, {
+      // the pictures the request is about are shown to the designer: those just attached, those the words name, and
+      // — asked to work from a screenshot or a photograph — the ones of the library the words point at. Two at most.
+      const pool = [...st.assets.map((x) => ({ id: x.id, name: x.name, note: x.note ?? '' })), ...more.library.filter((l) => !st.assets.some((x) => x.id === l.id)).map((l) => ({ id: l.id, name: l.name, note: l.note ?? '' }))];
+      const lower = words.toLowerCase();
+      const named = pool.filter((x) => x.name.replace(/\.[a-z0-9]+$/i, '').length >= 4 && lower.includes(x.name.replace(/\.[a-z0-9]+$/i, '').toLowerCase()));
+      const pointed = wantsSeen(words) ? pool.filter((x) => /screenshot|photograph|illustration/i.test(x.note) && !/\blogo\b|\bmark\b/i.test(x.note.split(';')[0])) : [];
+      const wanted = [...new Set([...fresh.current.slice().reverse(), ...named.map((x) => x.id), ...pointed.map((x) => x.id)])].filter((id) => pool.some((x) => x.id === id)).slice(0, 2);
+      const shownNow: { id: string; name: string; src: string }[] = [];
+      if (wanted.length) {
+        const data = await assetsNow();
+        for (const id of wanted) {
+          const src = data.get(id);
+          const pic = src ? await shownPicture(src) : null;
+          if (pic) shownNow.push({ id, name: pool.find((x) => x.id === id)!.name, src: pic });
+        }
+        if (shownNow.length) tell(`Shown to the designer: ${shownNow.map((x) => x.name).join(' and ')}.`);
+      }
+      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
         parse: parseHtml,
         signal: ctl.signal,
         onDraft: (doc, ans) => {
@@ -339,6 +356,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         setError(out.cancelled ? 'Stopped. Nothing changed.' : out.signIn ? 'Sign in to design with SocriaUX. Your work stays in this browser either way.' : out.error);
         return;
       }
+      // (the pictures attached for this request have been shown: the next request is not about them unless it says so)
+      fresh.current = [];
       // the outcome's turns already hold the person's words: replace the one shown at once
       update((x) => {
         const kept = x.turns.filter((t) => t.id !== pending.id);
@@ -352,7 +371,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       // a finding is applied when something was really changed for it
       if (o.finding && out.kind === 'done' && (out.applied.touched.length || out.applied.tokensChanged)) update((x) => markFinding(x, o.finding!, 'applied'));
     },
-    [bench, beyond, brand, company, pick, review, sel.artboard, sel.element, tell, transport, update]
+    [assetsNow, bench, beyond, brand, company, pick, review, sel.artboard, sel.element, tell, transport, update]
   );
 
   // the first design is asked for the moment a project begun in conversation opens
@@ -517,6 +536,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   };
 
   // ── pictures ──
+  // pictures attached since the last request: the next one is about them, and the designer is shown them
+  const fresh = useRef<string[]>([]);
   const attach = async (files: FileList) => {
     const added: DesignAsset[] = [];
     for (const f of Array.from(files).slice(0, 8)) {
@@ -528,6 +549,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       added.push({ id: newId('img'), name: r.ref.title || f.name, src: `upload:${r.ref.providerId}`, width: r.ref.width, height: r.ref.height });
     }
     if (!added.length) return;
+    fresh.current = [...fresh.current, ...added.map((a) => a.id)].slice(-4);
     update((x) => ({ ...x, assets: [...x.assets, ...added].slice(-60) }));
     setDraft((d) => `${d}${d ? ' ' : ''}(Added ${added.length === 1 ? `a picture: ${added[0].name}` : `${added.length} pictures`}.) `);
   };

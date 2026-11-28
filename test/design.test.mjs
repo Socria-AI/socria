@@ -290,6 +290,11 @@ sec('when more is made than one look can take, what is measured wrong is looked 
   looks.length = 0;
   r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor(() => false), { parse, now: NOW });
   ok('nothing measured wrong: one look at the first three, as before', looks.length === 1 && looks[0].join() === '1,2,3', looks);
+  // four pieces of two kinds: three slides of a carousel and a story that moves; only the first slide is measured wrong
+  const mixed = [1, 2, 3].map((i) => `<artboard id="new-${i}" name="Slide ${i}" format="instagram-square">${POSTER}</artboard>`).join('') + `<artboard id="new-4" name="Story" format="story" seconds="5">${POSTER}</artboard>`;
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'A carousel and a story' }, { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.map((id) => b.doc.artboards.find((a) => a.id === id).name)); return { ok: true, text: b.mode === 'look' ? '<ok/>' : mixed, usage: null }; } }, benchFor((i) => i === 0), { parse, now: NOW });
+  ok('of the pieces with nothing measured wrong, one of each kind is looked at before a second of any: the story is seen, not a third slide', looks.length === 1 && looks[0].join() === 'Slide 1,Story,Slide 2', looks);
   // eight pieces, all measured wrong: two looks is the most; the rest is said, never passed off as checked
   const eight = Array.from({ length: 8 }, (_, i) => `<artboard id="new-${i + 1}" name="Slide ${i + 1}" format="instagram-square">${POSTER}</artboard>`).join('');
   looks.length = 0;
@@ -688,6 +693,22 @@ sec('proof that nobody gave; a page that is a page');
   const s0 = D.commit(D.emptyState('website', 'web-page', given), { artboards: [{ id: 'ab1', name: 'Home', format: 'web-page', width: 1440, height: 3200, medium: 'web', html: '<h1 data-sx="e1">Think for yourself.</h1><p data-sx="e2">Trusted by 12,000+ students.</p>', x: 0, y: 0 }], tokens: '' }, 'first', 'model', NOW);
   let seen = null;
   await FL.runReview(s0, { words: 'Review this', artboards: ['ab1'] }, { send: async (b) => ((seen = b), { ok: true, text: '<say>ok</say>', model: null, usage: null }) }, { picture: async () => 'data:image/jpeg;base64,AA', measure: async () => ({}) }, { now: NOW + 1 });
+  // the pictures a request is about are shown to the designer: two at most, each one the project holds
+  {
+    const img = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+    const pic = (v) => (typeof v === 'string' && /^data:image\//.test(v) ? v : null);
+    const body = { mode: 'write', words: 'Rethink this screen: keep what it does, make it less cluttered.', doc: { artboards: [], tokens: '' }, memory: { brief: '', decisions: [], rejected: [] }, assets: [{ id: 'img1', name: 'workspace.png', width: 1360, height: 860 }, { id: 'img2', name: 'map.png', width: 1360, height: 860 }, { id: 'img3', name: 'third.png', width: 10, height: 10 }], shown: [{ id: 'img1', name: 'workspace.png', src: img }, { id: 'img2', name: 'map.png', src: img }, { id: 'img3', name: 'third.png', src: img }] };
+    const rq = RQ.readDesignRequest(body, pic);
+    ok('pictures shown with a request reach the designer as pictures: two at most, in order', rq.ok && rq.images.length === 2 && rq.images.every((u) => u === img), rq.ok ? rq.images.length : rq.error);
+    ok('…and it is told which they are, to look at them, and that a real screenshot is never redrawn to stand for itself', rq.ok && /Shown to you with this message: picture 1 is asset:img1 \(workspace\.png\); picture 2 is asset:img2 \(map\.png\)\. Look at them before you answer/.test(rq.user) && /never redrawn to stand for itself/.test(rq.user) && /a design to consider, not the product as it is/.test(rq.user), rq.ok ? rq.user.slice(0, 700) : '');
+    ok('…a design from a picture shown is premium work, whatever the words', rq.ok && rq.tier === 'premium' && /picture shown/.test(rq.why));
+    const stray = RQ.readDesignRequest({ ...body, shown: [{ id: 'nope', name: 'x', src: img }, { id: 'img1', name: 'workspace.png', src: 'https://example.com/a.png' }] }, pic);
+    ok('a picture the project does not hold, or one that is not picture data, is not shown', stray.ok && stray.images.length === 0 && !/Shown to you/.test(stray.user));
+    const sel = RQ.readDesignRequest({ ...body, doc: { artboards: [{ id: 'ab1', name: 'Screen', format: 'desktop-screen', width: 1440, height: 900, medium: 'web', html: '<p data-sx="e1">x</p>', x: 0, y: 0 }], tokens: '' }, selection: { artboard: 'ab1', element: null, label: 'artboard “Screen”' }, picture: img, shown: [body.shown[0]] }, pic);
+    ok('with a picture of the selected artboard, that comes first and the designer is told so', sel.ok && sel.images.length === 2 && /Shown to you with this message, after the picture of the selected artboard: picture 1 is asset:img1/.test(sel.user), sel.ok ? sel.user.slice(0, 500) : '');
+    ok('the words that ask to work from a picture are told from those that only place one', RQ.wantsSeen('Rethink this screen: keep what it does.') && RQ.wantsSeen('Redesign the screenshot of the Logic Map so it is less cluttered') && RQ.wantsSeen('Build the post around the photograph of the workshop') && !RQ.wantsSeen('Put the logo top left') && !RQ.wantsSeen('Make the headline bigger'), [RQ.wantsSeen('Rethink this screen: keep what it does.'), RQ.wantsSeen('Put the logo top left')]);
+    ok('the standing instructions say what a shown picture is for', /When a picture is shown to you with the message, it is the person's own: look at it before you answer/.test(PR.designSystem()) && /never as the product as it exists/.test(PR.designSystem()));
+  }
   // a review sees three artboards at most: what else the project holds is named, never reported missing
   {
     const two = { artboards: [{ id: 'ab1', name: 'Colour', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Colour</p>', x: 0, y: 0 }, { id: 'ab2', name: 'Logo', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Logo</p>', x: 2000, y: 0 }], tokens: '' };

@@ -44,6 +44,14 @@ export function wantsReview(words: string): boolean {
   return false;
 }
 
+/**
+ * Whether the words ask the designer to work from a picture that exists — to rethink a screen, to build around a
+ * photograph, to look at something — rather than only to place it.
+ */
+export const wantsSeen = (words: string): boolean =>
+  /\b(?:redesign|rethink|rework|reimagine|improve|declutter|simplify|clean up|analy[sz]e|audit|critique|review|look at|based on|work from|start from|build\b[^.?!]{0,40}?\baround|built around|inspired by|like (?:this|the)|match(?:ing)?|treat|crop|retouch)\b[^.?!]{0,120}\b(?:screen|screens|screenshot|screenshots|interface|ui|photo|photos|photograph|photographs|picture|pictures|image|images|illustration|mockup)\b/i.test(words) ||
+  /\b(?:this|that|the attached|attached|the uploaded|uploaded|these|those)\s+(?:screen|screenshot|interface|photo|photograph|picture|image|illustration|mockup)s?\b/i.test(words);
+
 export const wordsOfHtml = (html: string) =>
   html
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -126,13 +134,19 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
   const words_of = Object.fromEntries(doc.artboards.filter((x) => !focus.includes(x.id)).map((x) => [x.id, wordsOfHtml(x.html)]));
   const format = formatOf(text(b.format, 40))?.id ?? DEFAULT_FORMAT;
   const pic = picture(b.picture);
-  const t = requestTier(words, doc.artboards.length > 0);
+  // the pictures the request is about, shown to the designer: two at most, each one the project or the library holds
+  const shown = (Array.isArray(b.shown) ? b.shown : [])
+    .slice(0, 2)
+    .map((x: any) => ({ id: text(x?.id, 40), name: text(x?.name, 120) || 'picture', src: picture(x?.src) }))
+    .filter((x: { id: string; src: string | null }): x is { id: string; name: string; src: string } => /^[\w-]{1,40}$/.test(x.id) && !!x.src && assets.some((a: { id: string }) => a.id === x.id));
+  // (looking at a picture and designing from it is judgement about the whole, whatever the words)
+  const t = shown.length ? { tier: 'premium' as const, why: 'a design from a picture shown' } : requestTier(words, doc.artboards.length > 0);
   return {
     ok: true,
     mode: 'write',
     system: designSystem(),
-    user: writeUser({ words, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company }),
-    images: pic ? [pic] : [],
+    user: writeUser({ words, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
+    images: [...(pic ? [pic] : []), ...shown.map((x: { src: string }) => x.src)],
     tier: t.tier,
     why: t.why,
   };

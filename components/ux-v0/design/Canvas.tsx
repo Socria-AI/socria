@@ -222,8 +222,10 @@ export function Canvas(p: CanvasProps) {
           const dim = !!p.focus && !p.focus.has(a.id);
           return (
             <div key={a.id} className={`dx-board${isSel ? ' is-sel' : ''}${p.writing.has(a.id) ? ' is-writing' : ''}${a.state ? ` is-${a.state}` : ''}${a.locked ? ' is-locked' : ''}${dim ? ' is-dim' : ''}`} data-artboard={a.id} style={{ left: a.x, top: a.y, width: a.width, height: a.height }}>
-              {/* (held to the artboard's own width on screen, so it never lies over its neighbour's) */}
-              <div className="dx-label" style={{ transform: `scale(${1 / p.view.k})`, transformOrigin: 'left bottom', maxWidth: Math.max(150, Math.round(a.width * p.view.k)) }}>
+              {/* (held to the artboard's own width on screen, so it never lies over its neighbour's: with many
+                  artboards shown small, a name is cut short — its whole name is in its title — rather than laid
+                  across the next one. The selected artboard's actions sit on a row of their own above its name) */}
+              <div className="dx-label" style={{ transform: `scale(${1 / p.view.k})`, transformOrigin: 'left bottom', maxWidth: Math.max(22, Math.round((a.width + 60) * p.view.k)) }}>
                 {renaming === a.id ? (
                   <input
                     autoFocus
@@ -239,7 +241,7 @@ export function Canvas(p: CanvasProps) {
                     }}
                   />
                 ) : (
-                  <button type="button" className="dx-label-name" onClick={() => p.onSelectArtboard(a.id)} onDoubleClick={() => setRenaming(a.id)} title="Select; double-click to rename">
+                  <button type="button" className="dx-label-name" onClick={() => p.onSelectArtboard(a.id)} onDoubleClick={() => setRenaming(a.id)} title={`${a.name} — select; double-click to rename`}>
                     {a.name}
                   </button>
                 )}

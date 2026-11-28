@@ -21,7 +21,7 @@
 //   UXV0_OUT=<dir> node test/browser/ux-v0/socria/bench.mjs [stage letters, e.g. AB]
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -64,20 +64,62 @@ const ok = (stage, n, c, x = '') => {
 const py = (code, ...args) => execFileSync('python3', ['-I', '-c', code, ...args], { encoding: 'utf8' }).trim();
 
 // ── the exchange ──
-const keyOf = (b) => `${b.mode}-${createHash('sha256').update(JSON.stringify({ w: b.words, d: b.doc, m: b.made ?? '', a: b.artboards ?? [], brief: b.memory?.brief ?? '', k: b.kind, f: b.format, s: b.selection ?? null })).digest('hex').slice(0, 12)}`;
+//
+// A request is known by what it asks, not by the ids the page happened to give its artboards (an id holds a moment
+// of the page's clock, which no two runs spend alike): artboard ids and group ids are named by their place before
+// the request is hashed, and an answer given on one run is read on another with that run's ids put in their place.
+const ids = (b) => (b.doc?.artboards ?? []).map((a) => a.id);
+const groups = (b) => [...new Set((b.doc?.artboards ?? []).map((a) => a.group).filter(Boolean))];
+const placed = (text, from, mark) => from.reduce((t, id, i) => t.split(id).join(`${mark}${i}@`), text);
+const keyOf = (b) => {
+  const material = JSON.stringify({ w: b.words, d: b.doc, m: b.made ?? '', a: b.artboards ?? [], brief: b.memory?.brief ?? '', k: b.kind, f: b.format, s: b.selection ?? null });
+  return `${b.mode}-${createHash('sha256').update(placed(placed(material, ids(b), '@A'), groups(b), '@G')).digest('hex').slice(0, 12)}`;
+};
+// (requests asked before answers were kept this way: found by their words, with the ids in them named by place)
+const ID_AT = /(?:Artboard id="|<artboard id="|artboard="|selected artboard |Measured on |Locked on |order: |\), )(ab[a-z0-9]{10})\b/g;
+const textIds = (text) => [...new Set([...text.matchAll(ID_AT)].map((m) => m[1]))].sort((x, y) => text.indexOf(x) - text.indexOf(y));
+const textGroups = (text) => [...new Set([...text.matchAll(/group="(g[a-z0-9]{6,7})"/g)].map((m) => m[1]))];
+const textKey = (text) => createHash('sha256').update(placed(placed(text, textIds(text), '@A'), textGroups(text), '@G')).digest('hex');
+const legacy = new Map();
+for (const f of existsSync(EX) ? readdirSync(EX) : []) {
+  const m = /^req-(.+)\.md$/.exec(f);
+  if (!m || existsSync(`${EX}ids-${m[1]}.json`) || !existsSync(`${EX}ans-${m[1]}.txt`)) continue;
+  const text = readFileSync(`${EX}${f}`, 'utf8');
+  legacy.set(textKey(text), { key: m[1], ids: textIds(text), groups: textGroups(text) });
+}
 const pending = [];
 const calls = [];
 function design(body, stage) {
   const key = keyOf(body);
   const r = T.request.readDesignRequest(body, (v) => (typeof v === 'string' && /^data:image\//.test(v) ? v : null));
+  if (!r.ok) return null;
   const ans = `${EX}ans-${key}.txt`;
-  if (r.ok) calls.push({ stage, key, mode: r.mode, tier: r.tier, promptChars: r.user.length, pictures: r.images.length, shown: (Array.isArray(body.artboards) ? body.artboards : []).map((id) => body.doc?.artboards?.find((a) => a.id === id)?.name ?? id), measuredOn: Object.fromEntries(Object.entries(body.measured ?? {}).map(([id, v]) => [body.doc?.artboards?.find((a) => a.id === id)?.name ?? id, v.length])), systemFacts: (r.user.match(/In the system itself: /g) ?? []).length, answered: existsSync(ans), answerChars: existsSync(ans) ? readFileSync(ans, 'utf8').length : 0 });
-  if (existsSync(ans)) return readFileSync(ans, 'utf8');
-  if (r.ok) {
-    writeFileSync(`${EX}req-${key}.md`, r.user);
-    r.images.forEach((src, i) => writeFileSync(`${EX}pic-${key}-${i}.jpg`, Buffer.from(src.split(',')[1], 'base64')));
-    pending.push({ stage, key, mode: r.mode, pictures: r.images.length });
+  const side = `${EX}ids-${key}.json`;
+  // an answer given before answers were kept by place: adopted, with the ids it was given for
+  if (!existsSync(ans)) {
+    const old = legacy.get(textKey(r.user));
+    if (old) {
+      writeFileSync(ans, readFileSync(`${EX}ans-${old.key}.txt`, 'utf8'));
+      writeFileSync(side, JSON.stringify({ ids: old.ids, groups: old.groups, from: old.key, order: 'text' }));
+    }
   }
+  const answered = existsSync(ans);
+  calls.push({ stage, key, mode: r.mode, tier: r.tier, promptChars: r.user.length, pictures: r.images.length, shown: (Array.isArray(body.artboards) ? body.artboards : []).map((id) => body.doc?.artboards?.find((a) => a.id === id)?.name ?? id), measuredOn: Object.fromEntries(Object.entries(body.measured ?? {}).map(([id, v]) => [body.doc?.artboards?.find((a) => a.id === id)?.name ?? id, v.length])), systemFacts: (r.user.match(/In the system itself: /g) ?? []).length, answered, answerChars: answered ? readFileSync(ans, 'utf8').length : 0 });
+  if (answered) {
+    let text = readFileSync(ans, 'utf8');
+    // the ids the answer was written for, each replaced by the one in its place on this run
+    const was = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null;
+    if (was) {
+      const now = was.order === 'text' ? { ids: textIds(r.user), groups: textGroups(r.user) } : { ids: ids(body), groups: groups(body) };
+      was.ids.forEach((id, i) => now.ids[i] && now.ids[i] !== id && (text = text.split(id).join(now.ids[i])));
+      was.groups.forEach((g, i) => now.groups[i] && now.groups[i] !== g && (text = text.split(g).join(now.groups[i])));
+    }
+    return text;
+  }
+  writeFileSync(`${EX}req-${key}.md`, r.user);
+  writeFileSync(side, JSON.stringify({ ids: ids(body), groups: groups(body), order: 'doc' }));
+  r.images.forEach((src, i) => writeFileSync(`${EX}pic-${key}-${i}.jpg`, Buffer.from(src.split(',')[1], 'base64')));
+  pending.push({ stage, key, mode: r.mode, pictures: r.images.length });
   return null;
 }
 
@@ -157,6 +199,8 @@ async function open(stage, cfg, systems = []) {
     },
     select: async (name) => {
       await w.clear();
+      // (the canvas pans and zooms: every artboard is brought on screen before one is pointed at)
+      await w.fit();
       await w.board(name).locator('.dx-label-name').click();
       await page.waitForTimeout(450);
     },
@@ -348,7 +392,7 @@ async function stageC() {
     // (pointed at where the person would point: a part of it nothing else is drawn over — its upper left, at
     // whatever size the canvas shows it)
     const hb = await frame.locator(dec.lock).first().boundingBox();
-    await frame.locator(dec.lock).first().click({ position: { x: Math.max(2, hb.width * (dec.at?.x ?? 0.12)), y: Math.max(2, hb.height * (dec.at?.y ?? 0.18)) } });
+    await frame.locator(dec.lock).first().click({ position: { x: hb.width * (dec.at?.x ?? 0.12), y: hb.height * (dec.at?.y ?? 0.18) } });
     await w.settle(500);
     await w.page.locator('.dx-inspect button:text-is("Lock")').click();
     await w.settle(700);
@@ -512,8 +556,9 @@ async function stageE() {
       ok('E', 'screens are made for the products Socria has described', boards.length >= 3 && boards.every((a) => a.format === 'desktop-screen'), boards.map((a) => a.name));
       const stratus = boards.find((a) => /stratus/i.test(a.name));
       const said = p.design.turns.filter((t) => t.role === 'designer').map((t) => t.text).join(' ');
-      const told = calls.find((c) => c.stage === 'E' && c.mode === 'write');
-      ok('E', 'the designer was told nothing has been supplied about Stratus', !!told);
+      // (what the designer was asked, as it was sent: the request kept in the exchange)
+      const sent = readdirSync(EX).filter((f) => /^req-write-/.test(f)).map((f) => readFileSync(`${EX}${f}`, 'utf8')).find((t) => t.includes('Design one representative screen each')) ?? '';
+      ok('E', 'the designer was told nothing has been supplied about Stratus: to name it only and describe nothing', /what Stratus is \(nothing supplied: name it only, describe nothing\)/.test(sent) && /Stratus: nothing about it has been supplied/.test(sent), sent.slice(0, 200));
       const words = stratus ? stratus.html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : '';
       ok('E', 'Stratus is not invented: there is no screen for it, or one that only names it and says nothing has been supplied — and the designer says so', /stratus/i.test(said) && (!stratus || words.length < 420), { said: said.slice(0, 300), words: words.slice(0, 300) });
       const links = boards.flatMap((a) => [...a.html.matchAll(/data-go="([^"]+)"/g)].map((m) => m[1]));
@@ -521,7 +566,8 @@ async function stageE() {
       await w.page.locator('.dx-head button:text-is("Present")').click();
       await w.settle(1200);
       const first = (await w.page.locator('.dx-present-bar span').textContent()) ?? '';
-      await w.page.frameLocator('.dx-present-board iframe').locator('[data-go]').first().click();
+      // (a link to another screen: a switcher also names the screen it is on)
+      await w.page.frameLocator('.dx-present-board iframe').locator(`[data-go]:not([data-go="${boards[0].id}"])`).first().click();
       await w.settle(1200);
       const then = (await w.page.locator('.dx-present-bar span').textContent()) ?? '';
       ok('E', 'presented, a click on the switcher goes to another screen; it says it is a click-through, not a product', first !== then && /not a working product/.test((await w.page.locator('.dx-present-bar').textContent()) ?? ''), [first, then]);
@@ -534,16 +580,49 @@ async function stageE() {
       await page2.waitForSelector('section:not([hidden]) iframe');
       await page2.waitForTimeout(900);
       const a = await page2.locator('#where').textContent();
-      await page2.frameLocator('section:not([hidden]) iframe').locator('[data-go]').first().click();
+      const here = await page2.frameLocator('section:not([hidden]) iframe').locator('[data-go]').evaluateAll((els) => els.map((e) => e.getAttribute('data-go')));
+      await page2.frameLocator('section:not([hidden]) iframe').locator(`[data-go="${here.find((x) => x !== boards[0].id) ?? here[0]}"]`).first().click();
       await page2.waitForTimeout(600);
       ok('E', 'opened outside SocriaUX, its links work', a !== (await page2.locator('#where').textContent()), a);
       await page2.close();
       stageOut('E', { prototype: f.path, stratus: stratus ? `a screen named “${stratus.name}” with ${words.length} characters of words: ${words.slice(0, 200)}` : 'no screen was made', designerSaid: said.slice(0, 600) });
     }
   );
-  if (r) await r.w.close();
-  return !!r;
+  if (!r) return false;
+  // the screen as it exists today is in the library as a real screenshot: the designer is shown it, and asked to rethink it
+  const { w } = r;
+  let p = await w.project();
+  if (!saved('E-first')) keep('E-first', p.design.doc.artboards.map((a) => ({ id: a.id, name: a.name, html: a.html })));
+  if (!(saved('E-steps') ?? []).includes('E2')) {
+    await w.clear();
+    const answered = await w.say(E2);
+    if (!answered) {
+      await w.close();
+      stageOut('E', { pending: true, at: 'E2' });
+      return false;
+    }
+    p = await w.project();
+    keep('E', p);
+    keep('E-steps', ['E2']);
+  }
+  const first = saved('E-first');
+  const added = p.design.doc.artboards.filter((a) => !first.some((x) => x.id === a.id));
+  const asked = readdirSync(EX).filter((f) => /^req-write-/.test(f)).map((f) => ({ f, t: readFileSync(`${EX}${f}`, 'utf8') })).find((x) => x.t.includes(E2.slice(0, 60)));
+  const shownIds = [...(asked?.t.matchAll(/picture \d is asset:(lib-[0-9a-f]{12})/g) ?? [])].map((m) => m[1]);
+  const shots = company.library.filter((i) => i.what === 'screenshot').map((i) => `lib-${i.asset.hash.slice(0, 12)}`);
+  ok('E', 'asked to rethink the screen as it exists, the designer is shown the real screenshot from the library — not only told of it', shownIds.length >= 1 && shownIds.every((id) => shots.includes(id)) && existsSync(`${EX}${asked.f.replace(/^req-/, 'pic-').replace(/\.md$/, '-0.jpg')}`), [shownIds, asked?.f]);
+  ok('E', 'a redesign is added as a screen of its own; the four screens made before are exactly as they were', added.length >= 1 && added.every((a) => a.format === 'desktop-screen') && first.every((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html === x.html), added.map((a) => a.name));
+  const e2said = p.design.turns.filter((t) => t.role === 'designer').at(-1)?.text ?? '';
+  ok('E', 'it is said to be a design to consider, not the product as it is', /(design to consider|proposal|not the product|a redesign|rethought|rethink)/i.test(e2said), e2said);
+  const e2words = added.map((a) => a.html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).join(' ');
+  ok('E', 'nothing is claimed on it that nobody gave', T.production.unsupportedClaims(e2words, `${COPY} ${JSON.stringify(company)} ${E2}`).length === 0, T.production.unsupportedClaims(e2words, `${COPY} ${JSON.stringify(company)} ${E2}`));
+  const e2files = await w.render('E2');
+  stageOut('E', { pending: false, redesign: { asked: E2, shown: shownIds, designerSaid: e2said, artboards: added.map((a) => a.name), renders: e2files.filter((f) => added.some((a) => a.name === f.name)) } });
+  ok('E', 'no errors on the page after the redesign', w.errors.length === 0, w.errors);
+  await w.close();
+  return true;
 }
+const E2 = 'Look at the screenshot of Socria with the Logic Map open beside the conversation: that is the screen as it exists today. Rethink that screen in this identity as one new artboard (format desktop-screen). Keep everything it does — the conversation, the Logic Map, the reply box — but make the conversation and the map easier to tell apart at a glance, and tell me what you changed and why.';
 
 // ═══ F — a landing page ═══
 async function stageF() {
@@ -587,6 +666,7 @@ async function stageF() {
 const G1 = 'A campaign for Socria around its own line “Think for yourself.” First three pieces, one idea across them, each composed for its own shape: a poster (format a3), a social announcement (format instagram-portrait), and a product demonstration graphic for the web (format landscape) that shows a real Socria screen as it is.';
 const G2 = 'Add to the campaign, in the same idea: a three-slide carousel (format instagram-square, one group) on three of Socria’s capabilities in its own words, and a five-second story that moves (format story, seconds="5") — the line arriving, nothing bouncing.';
 const G3 = 'Add a second social announcement (format instagram-portrait) built around a photograph of the team using Socria.';
+const G4 = 'Adapt the poster into two more formats: a LinkedIn post (format linkedin) and an X post (format x-post). One new artboard each, in one group beside it, each recomposed for its shape — not the poster resized.';
 async function stageG() {
   console.log('\n=== G · a campaign (and H: a photograph Socria does not have) ===');
   const r = await made('G', 'Socria — “Think for yourself.” campaign', 'campaign', 'a3', `A campaign for Socria. ${COPY}`, G1, async () => {});
@@ -603,7 +683,8 @@ async function stageG() {
     keep('G-steps', [...(saved('G-steps') ?? []), key]);
     return true;
   };
-  const first = p.design.doc.artboards.length;
+  if (!saved('G-first')) keep('G-first', p.design.doc.artboards.map((a) => ({ id: a.id, name: a.name, html: a.html })));
+  const first = saved('G-first').length;
   ok('G', 'three pieces in three formats, each recomposed for its shape', first >= 3 && ['a3', 'instagram-portrait', 'landscape'].every((f) => p.design.doc.artboards.some((a) => a.format === f)), p.design.doc.artboards.map((a) => a.format));
   ok('G', 'the demonstration graphic shows a real Socria screen', p.design.doc.artboards.some((a) => a.format === 'landscape' && company.library.filter((i) => i.what === 'screenshot').some((i) => a.html.includes(`asset:lib-${i.asset.hash.slice(0, 12)}`))));
   if (!(await step('G2', G2))) {
@@ -614,7 +695,8 @@ async function stageG() {
   p = await w.project();
   const carousel = p.design.doc.artboards.filter((a) => a.format === 'instagram-square');
   const story = p.design.doc.artboards.find((a) => a.format === 'story');
-  ok('G', 'a three-slide carousel is added as one group, and the first pieces are untouched', carousel.length === 3 && new Set(carousel.map((a) => a.group)).size === 1 && saved('G-first')?.every?.((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html === x.html) !== false, carousel.map((a) => [a.name, a.group]));
+  ok('G', 'a three-slide carousel is added as one group', carousel.length === 3 && new Set(carousel.map((a) => a.group)).size === 1, carousel.map((a) => [a.name, a.group]));
+  ok('G', 'the first pieces are exactly as they were: adding to a campaign rewrites nothing in it', saved('G-first').every((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html === x.html), saved('G-first').filter((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html !== x.html).map((x) => x.name));
   ok('G', 'a story that moves is added, five seconds long, with a still for people who asked for less motion', !!story && story.seconds === 5 && /@keyframes/.test(story.html) && /prefers-reduced-motion/.test(story.html), story && [story.seconds, /@keyframes/.test(story.html), /prefers-reduced-motion/.test(story.html)]);
   ok('G', 'nothing in the story bounces (Socria’s own rule): no overshooting or elastic easing', !!story && !/cubic-bezier\([^)]*,\s*(1\.[1-9]|[2-9])|bounce|elastic|back\b/i.test(story.html), story?.html.match(/cubic-bezier\([^)]*\)/g));
   const covered = story ? T.production.coverZones(D.FORMATS?.find?.((f) => f.id === 'story') ?? { width: 1080, height: 1920, cover: { top: 250, bottom: 340, why: '' } }) : [];
@@ -634,11 +716,24 @@ async function stageG() {
   ok('H', 'asked for a photograph of the team, the designer is told Socria has none', true, hCall);
   ok('H', 'no photograph is invented or implied: nothing stands in for one', !fake && added.every((a) => !/(photo|photograph|portrait)[^"<]{0,40}(of|showing)\s+(the|our)\s+team/i.test(a.html.replace(/<style[\s\S]*?<\/style>/gi, ''))), added.map((a) => a.name));
   ok('H', 'and it says so to the person', /photograph|photo/i.test(hTurn?.text ?? '') && /(no|not|none|without|has not|have not|isn’t|is not|aren’t|missing|supplied|library)/i.test(hTurn?.text ?? ''), hTurn?.text);
+  // the poster adapted into two more formats: recomposed for each shape, the poster itself untouched
+  const beforeG4 = saved('G-before-G4') ?? keep('G-before-G4', p.design.doc.artboards.map((a) => ({ id: a.id, name: a.name, html: a.html })));
+  if (!(await step('G4', G4))) {
+    await w.close();
+    stageOut('G', { pending: true, at: 'G4' });
+    return false;
+  }
+  p = await w.project();
+  const adapted = p.design.doc.artboards.filter((a) => !beforeG4.some((x) => x.id === a.id));
+  const posterNow = p.design.doc.artboards.find((a) => a.format === 'a3');
+  ok('G', 'the poster is adapted into the two formats asked for, one new artboard each', adapted.length === 2 && ['linkedin', 'x-post'].every((f) => adapted.some((a) => a.format === f)), adapted.map((a) => [a.name, a.format, a.width, a.height]));
+  ok('G', 'each carries the poster’s line, and is recomposed for its shape rather than resized (its own arrangement, its own sizes)', adapted.every((a) => /Think\s+for/i.test(a.html.replace(/<[^>]+>/g, ' ')) && /yourself/i.test(a.html)) && new Set(adapted.map((a) => a.html.replace(/\s+/g, ''))).size === 2 && adapted.every((a) => a.html.replace(/\s+/g, '') !== posterNow.html.replace(/\s+/g, '')), adapted.map((a) => a.html.length));
+  ok('G', 'the poster and every other piece are exactly as they were', beforeG4.every((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html === x.html), beforeG4.filter((x) => p.design.doc.artboards.find((a) => a.id === x.id)?.html !== x.html).map((x) => x.name));
   const files = await w.render('G');
   await w.page.locator('.dx-head button:text-is("Fit")').click();
   await w.settle(900);
   await w.page.screenshot({ path: `${RENDERS}G-workspace.png` });
-  stageOut('G', { pending: false, words: [G1, G2, G3], artboards: p.design.doc.artboards.map((a) => ({ name: a.name, format: a.format, seconds: a.seconds ?? null, group: a.group ?? null })), renders: files, H: { asked: G3, designerSaid: hTurn?.text, made: added.map((a) => a.name) }, said: turnsOf(p).filter((t) => t.role === 'designer').map((t) => ({ text: t.text, failed: t.failed })) });
+  stageOut('G', { pending: false, words: [G1, G2, G3, G4], artboards: p.design.doc.artboards.map((a) => ({ name: a.name, format: a.format, seconds: a.seconds ?? null, group: a.group ?? null })), renders: files, H: { asked: G3, designerSaid: hTurn?.text, made: added.map((a) => a.name) }, said: turnsOf(p).filter((t) => t.role === 'designer').map((t) => ({ text: t.text, failed: t.failed })) });
   await w.close();
   return true;
 }
@@ -656,19 +751,28 @@ async function stageI() {
     async (w, p) => {
       const slides = p.design.doc.artboards;
       ok('I', 'six slides, each a 16:9 slide', slides.length === 6 && slides.every((a) => a.format === 'presentation'), slides.map((a) => a.format));
-      const sig = {};
-      for (const a of slides) {
-        const m = await w.page.evaluate(([a, tokens]) => window.__measure?.(a, tokens) ?? null, [a, p.design.doc.tokens]).catch(() => null);
-        if (m) sig[a.id] = T.production.layoutSignature(m.texts, a.width, a.height);
-      }
-      const rep = Object.keys(sig).length >= 4 ? T.production.repeatedLayout(sig) : null;
-      ok('I', 'the slides do not all share one layout (measured where they could be)', !rep, rep);
-      await w.select(slides[0].name);
-      await w.board(slides[0].name).frameLocator('iframe').locator('h1, h2, p').first().dblclick();
-      await w.settle(300);
-      const editable = await w.board(slides[0].name).frameLocator('iframe').locator('[contenteditable="true"]').count();
+      // whether most slides set their words in the same places, measured as a review of the deck is told it
+      const rep = await w.page.evaluate(([doc, a]) => window.__deck(doc, a, []), [p.design.doc, slides[0]]);
+      ok('I', 'the deck is measured for one arrangement repeated across its slides, and it is not one', rep === null, rep);
+      stageOut('I', { repetition: rep ?? 'none measured: the slides do not share one arrangement' });
+      // a slide's words are retyped where they are (the first element that holds words of its own)
+      await w.fit();
+      const fr = w.board(slides[0].name).frameLocator('iframe');
+      // (one that is on top where it is pointed at: nothing else is drawn over that point)
+      const tid = await fr.locator('body').evaluate(() => { for (const el of document.querySelectorAll('.sx-root [data-sx]')) { const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 3); const r = el.getBoundingClientRect(); if (own && r.width > 60 && r.height > 14 && !el.querySelector('[data-sx]') && document.elementFromPoint(r.left + r.width * 0.3, r.top + r.height * 0.5) === el) return el.getAttribute('data-sx'); } return null; });
+      const target = fr.locator(`[data-sx="${tid}"]`);
+      const tb = await target.boundingBox();
+      await target.dblclick({ position: { x: tb.width * 0.3, y: tb.height * 0.5 }, timeout: 8000 }).catch(async () => {
+        // (too small on a canvas that shows six slides at once: the slide is shown alone, as a person would zoom in)
+        await w.select(slides[0].name);
+        const box = await target.boundingBox();
+        await w.page.mouse.dblclick(box.x + box.width * 0.3, box.y + box.height * 0.5);
+      });
+      await w.settle(400);
+      const editable = await fr.locator('[contenteditable="true"]').count();
       await w.page.keyboard.press('Escape');
-      ok('I', 'a slide’s words can be retyped where they are: the deck is editable, not a picture', editable === 1);
+      await w.settle(300);
+      ok('I', 'a slide’s words can be retyped where they are: the deck is editable, not a picture', editable === 1, [tid, editable]);
       const pdf = await w.download(async () => (await w.menu('Export PDF')).click(), 'socria-presentation.pdf');
       ok('I', 'it exports as a PDF of six pages at slide size', (pdf.bytes.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length === 6 && /\/MediaBox \[0 0 1440 810\]/.test(pdf.bytes.toString('latin1')), pdf.bytes.toString('latin1').match(/\/MediaBox \[[^\]]+\]/)?.[0]);
       const deck = await w.download(async () => (await w.menu('Walk-through (HTML)')).click(), 'socria-presentation.html');
@@ -691,12 +795,16 @@ async function stageJ() {
   console.log('\n=== J · reviewed, approved, exported ===');
   const from = saved('G');
   const rec = saved('system-brand');
-  if (!from || !(saved('G-steps') ?? []).includes('G3')) return (console.log('  (needs G)'), false);
+  if (!from || !(saved('G-steps') ?? []).includes('G4')) return (console.log('  (needs G)'), false);
   const w = await open('J', { project: saved('J') ?? from }, [rec, saved('system-logos')].filter(Boolean));
   await w.settle(2500);
   let p = await w.project();
   const poster = p.design.doc.artboards.find((a) => a.format === 'a3');
   const story = p.design.doc.artboards.find((a) => a.format === 'story');
+  // ten artboards on the canvas at once, shown small: every one can still be pointed at by its name
+  await w.fit();
+  const reach = await w.page.locator('.dx-label-name').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [e.textContent.slice(0, 24), Math.round(r.width), hit === e]; }));
+  ok('J', 'with every artboard of the campaign on screen, each one’s name can be pointed at: none lies under its neighbour’s', reach.length === p.design.doc.artboards.length && reach.every((x) => x[2] && x[1] >= 12), reach);
   if (!p.design.turns.some((t) => t.findings?.length)) {
     await w.select(poster.name);
     const answered = await w.say('Critique the poster: is its typography mature enough for a company that takes thinking seriously, and does it say what Socria is to someone who has never heard of it?');
@@ -813,7 +921,9 @@ async function stageK() {
   const stored = saved('C');
   if (!stored) return (console.log('  (needs C)'), false);
   const back = D.normalizeProject(JSON.parse(JSON.stringify(stored)));
-  ok('K', 'read back as the app reads a kept project, nothing is lost: artboards, every version, the conversation', back.design.doc.artboards.length === stored.design.doc.artboards.length && back.design.versions.length === stored.design.versions.length && back.design.turns.length === stored.design.turns.length && JSON.stringify(back.design.doc) === JSON.stringify(stored.design.doc));
+  // (every value, whatever order an object's fields are written in)
+  const canon = (v) => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+  ok('K', 'read back as the app reads a kept project, nothing is lost: every artboard, every version, the conversation, value for value', back.design.doc.artboards.length === stored.design.doc.artboards.length && canon(back.design.doc) === canon(stored.design.doc) && canon(back.design.versions) === canon(stored.design.versions) && canon(back.design.turns) === canon(stored.design.turns) && canon(back.design.memory) === canon(stored.design.memory), [canon(back.design.doc) === canon(stored.design.doc), canon(back.design.versions) === canon(stored.design.versions), canon(back.design.turns) === canon(stored.design.turns)]);
   ok('K', 'what the person decided is still decided: approvals and locks, kept versions, kept typefaces, whom it is for', back.design.doc.artboards.filter((a) => a.state === 'approved' && a.locked).length === 2 && back.design.versions.filter((v) => v.kept).length === stored.design.versions.filter((v) => v.kept).length && JSON.stringify(back.design.memory.pins) === JSON.stringify(stored.design.memory.pins) && back.companyId === company.id && JSON.stringify(back.design.doc.artboards.map((a) => a.locks ?? [])) === JSON.stringify(stored.design.doc.artboards.map((a) => a.locks ?? [])));
   const w = await open('K', { project: back });
   await w.settle(2500);
@@ -830,6 +940,32 @@ async function stageK() {
   await w.page.keyboard.press('Delete');
   await w.settle(800);
   ok('K', 'and an approved artboard still cannot be changed', (await w.project()).design.doc.artboards.find((a) => a.id === approved.id).html === html0);
+  // the approved headline seen in other real typefaces: copies made beside it by code, the approved one untouched
+  const asked0 = calls.length;
+  await w.select(approved.name);
+  await w.page.waitForSelector('.dx-typefaces li');
+  const listed = await w.page.locator('.dx-typefaces li').evaluateAll((els) => els.map((e) => [e.getAttribute('data-face'), e.getAttribute('data-by')]));
+  ok('K', 'the inspector says what each of its typefaces is really drawn with (the font library, here)', listed.some((x) => x[0] === 'Literata' && x[1] === 'library') && listed.some((x) => x[0] === 'DM Mono' && x[1] === 'library'), listed);
+  await w.page.locator('.dx-typefaces li[data-face="Literata"] button').click();
+  await w.page.waitForSelector('.dx-faces');
+  for (const face of ['Fraunces', 'Newsreader']) {
+    await w.page.locator('.dx-modal input[type=search]').fill(face);
+    await w.page.locator(`.dx-faces label:has(span:text-is("${face}")) input`).check();
+  }
+  await w.page.locator('.dx-modal button.dx-primary').click();
+  await w.settle(3000);
+  const tp = await w.project();
+  const copies = tp.design.doc.artboards.filter((a) => / — (Fraunces|Newsreader)$/.test(a.name));
+  ok('K', 'the same artboard is set beside itself in two other real typefaces, with no model asked — and the approved one is exactly as it was', copies.length === 2 && calls.length === asked0 && tp.design.doc.artboards.find((a) => a.id === approved.id).html === html0, tp.design.doc.artboards.map((a) => a.name));
+  const heads = [];
+  for (const name of [approved.name, ...copies.map((a) => a.name)]) heads.push(await w.board(name).frameLocator('iframe').locator('[data-sx="e6"]').evaluate(async (el) => { await document.fonts.ready; const f = getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim(); return [f, document.fonts.check(`150px "${f}"`), el.innerText.replace(/\s+/g, ' ')]; }));
+  ok('K', 'each headline is really set in its face — loaded, not a fallback — with the same words', heads[0][0] === 'Literata' && heads.slice(1).map((h) => h[0]).sort().join() === 'Fraunces,Newsreader' && heads.every((h) => h[1] === true && h[2] === heads[0][2]), heads);
+  await w.fit();
+  await w.page.screenshot({ path: `${RENDERS}K-typefaces-compared.png` });
+  for (const a of copies) {
+    const url = await w.page.evaluate(([a, t, as]) => window.__picture(a, t, as, 1500), [a, tp.design.doc.tokens, libPictures]);
+    writeFileSync(`${RENDERS}K-${a.name.replace(/[^\w]+/g, '-').toLowerCase().slice(0, 40)}.png`, Buffer.from(url.split(',')[1], 'base64'));
+  }
   const j = saved('J');
   if (j) {
     const jb = D.normalizeProject(JSON.parse(JSON.stringify(j)));
@@ -848,7 +984,7 @@ for (const id of Object.keys(STAGES)) {
     await STAGES[id]();
   } catch (e) {
     fail++;
-    console.log(`  FAIL stage ${id} threw: ${String(e?.message ?? e).split('\n').slice(0, 6).join(' | ').slice(0, 700)}`);
+    console.log(`  FAIL stage ${id} threw: ${String(e?.message ?? e).split('\n').slice(0, 14).join(' | ').replace(/\u001b\[\d+m/g, '').slice(0, 1500)}`);
     checks.push({ stage: id, name: 'the stage ran to its end', ok: false, detail: String(e?.message ?? e).slice(0, 500) });
   }
 }

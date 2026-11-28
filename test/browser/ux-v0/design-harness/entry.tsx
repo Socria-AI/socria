@@ -28,7 +28,9 @@ createRoot(document.getElementById('root')!).render(
 
 // for the checks: an artboard as the export draws it (a data address), from the page's own code
 import { artboardPicture, toDataUrl } from '@/lib/ux-v0/design/export';
-import { assetData, browserBench } from '@/components/ux-v0/design/runtime';
+import { assetData, browserBench, deckFact } from '@/components/ux-v0/design/runtime';
+// …and whether a deck sets most of its slides the same way, as a review of one is told
+(window as any).__deck = async (doc: any, of: any, assets: any[] = []) => deckFact(doc, of, await assetData(assets));
 // …and what is measured on artboards, as the workspace measures it (the facts a look or a review is told)
 (window as any).__facts = async (doc: any, ids: string[], assets: any[] = []) => browserBench(async () => assetData(assets)).measure(doc, ids);
 (window as any).__picture = async (a: any, tokens: string, assets: any[] = [], maxSide = 1400) => {

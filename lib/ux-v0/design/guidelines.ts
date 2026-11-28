@@ -225,7 +225,7 @@ export function guidelinesDoc(rec: SystemRecord, o: { version?: number | 'latest
       page(
         'rules',
         'Rules',
-        `.gl-cols{display:grid;grid-template-columns:1fr 1fr;gap:72px}.gl-cols h3{margin:0 0 14px;font:600 24px/1.2 inherit;letter-spacing:.04em;text-transform:uppercase}
+        `.gl-cols{display:grid;grid-template-columns:1fr 1fr;gap:72px}.gl-cols h3{margin:0 0 14px;font:600 26px/1.2 inherit;letter-spacing:.01em}
 .gl-rules{margin:0;padding:0;list-style:none}.gl-rules li{padding:12px 0;border-top:1px solid rgba(128,128,128,.3);display:flex;flex-direction:column;gap:2px;font-size:23px;line-height:1.35}.gl-rules em{font-style:normal;font-size:17px;opacity:.65}`,
         `<p class="gl-kicker">Rules</p><div class="gl-cols"><div><h3>Requirements</h3>${hard.length ? `<ul class="gl-rules">${hard.slice(0, 7).map(li).join('')}</ul>` : '<p class="gl-small">The system states none. Nothing below is a requirement.</p>'}</div><div><h3>Principles</h3>${soft.length ? `<ul class="gl-rules">${soft.slice(0, 7).map(li).join('')}</ul>` : '<p class="gl-small">The system states none.</p>'}</div></div>`
       )

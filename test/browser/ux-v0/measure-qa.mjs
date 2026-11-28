@@ -66,6 +66,17 @@ const fluid = `<style>.sx-root{background:#fff;font-family:'Inter',sans-serif}.w
 f = await facts(board('fluid', fluid, { format: 'web-page', width: 1440, height: 2400, medium: 'web' }));
 ok('a web page written to change for a phone is not spoken of', !f.some((x) => /on a phone/.test(x)), f);
 
+console.log('\n=== an artboard that moves is drawn, and measured, at rest ===');
+// its words start off the sheet and unseen, and arrive: at its first instant there is nothing to see or to measure
+const moving = (color) => ({ ...board('moves', `<style>.sx-root{background:#ffffff;font-family:'Inter',sans-serif}.h{position:absolute;left:80px;top:400px;margin:0;font-size:120px;font-weight:800;color:${color};opacity:0;transform:translateX(-2400px);animation:in 1s .5s cubic-bezier(.2,.7,.2,1) forwards}@keyframes in{to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.h{animation:none;opacity:1;transform:none}}</style><h1 class="h" data-sx="e1">Arrived.</h1>`), seconds: 3 });
+const dark = async (a) => page.evaluate(async ([a]) => { const url = await window.__picture(a, '', [], 540); const img = new Image(); await new Promise((res) => { img.onload = res; img.src = url; }); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 90 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; }, [a]);
+const seen = await dark(moving('#111111'));
+ok('a still of it shows what it looks like when everything has arrived — not the empty sheet it starts as', seen > 2000, seen);
+f = await facts(moving('#111111'));
+ok('it is measured there too: words that start off the sheet and arrive are not “outside the artboard”', !f.some((x) => /outside the artboard|run past/.test(x)), f);
+f = await facts(moving('#c4c4c4'));
+ok('…and words that are unseen at its first instant are still measured for contrast, as they rest', f.some((x) => /low contrast, measured: “Arrived\.”/.test(x)), f);
+
 console.log('\n=== more than four artboards are all measured ===');
 const many = Array.from({ length: 7 }, (_, i) => ({ ...long(i === 5 ? 200 : 72), id: `m${i}`, name: `m${i}` }));
 const all = await page.evaluate(([doc, ids]) => window.__facts(doc, ids), [{ artboards: many, tokens: '' }, many.map((a) => a.id)]);

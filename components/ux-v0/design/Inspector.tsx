@@ -204,8 +204,9 @@ export function Inspector({ pick, artboard, onEdit, onParent, onAsk, onFormat, o
                   <p>
                     <strong>{f.name}</strong>. {f.note}
                   </p>
-                  {onCompareType && !artboard.locked ? (
-                    <button type="button" className="dx-btn dx-ghost dx-small" onClick={() => onCompareType(f.name)}>
+                  {/* (copies are made beside the artboard, as drafts: an approved or locked one is not changed by looking) */}
+                  {onCompareType ? (
+                    <button type="button" className="dx-btn dx-ghost dx-small" title="Copies are made beside it, as drafts. This artboard is not changed." onClick={() => onCompareType(f.name)}>
                       See it in other typefaces
                     </button>
                   ) : null}
