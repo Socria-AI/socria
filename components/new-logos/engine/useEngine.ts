@@ -7,7 +7,8 @@
 //   1. the layout (positions, groups) — applied at once, its exact inverse kept;
 //   2. the components — sent through the validated route (the same pure operations run on the server);
 //   3. nodes — a new workspace, a node renamed, archived or connected — through their own routes;
-//   4. the interface — selection, focus, filter, navigation, the library, inspection.
+//   4. a scenario made, discarded or renamed — logged on the server like any change, so undone the same way;
+//   5. the interface — selection, focus, filter, navigation, the library, inspection.
 // If a part fails, the parts already made are reversed, so a compound change happens whole or not at all. Every change
 // is recorded with how to reverse it (and to make it again): undo and redo walk that record, newest first; "undo
 // everything I just did" reverses the person's latest burst. Nothing here writes to storage but through those routes.
@@ -35,7 +36,7 @@ export interface Txn {
 }
 
 export interface EngineDeps {
-  R: Pick<RepApi, 'change' | 'undo'>;
+  R: Pick<RepApi, 'change' | 'undo' | 'scenarioAction'>;
   layout: { apply: (p: LayoutPatch) => void; current: () => CanvasLayout };
   nodes: {
     create: (type: 'objective', title: string) => Promise<{ ok: boolean; id?: string; error?: string }>;
@@ -46,7 +47,7 @@ export interface EngineDeps {
   };
   ui: (intent: UiIntent) => void;
   /** an analytical transformation: a question for the intelligence layer about these objects */
-  ask: (text: string, refs: string[]) => void;
+  ask: (text: string, refs: string[], task?: 'assess' | 'contradictions') => void;
 }
 
 export interface RunResult {
@@ -185,6 +186,15 @@ export function useEngine(deps: EngineDeps) {
         for (const p of [...parts].reverse()) await reverse(p);
         return { ok: false, error: why };
       };
+      // a scenario first: what follows (the interface, the assistant) happens in it
+      let made: string | null = null;
+      if (plan.scenario) {
+        const s = plan.scenario;
+        const r = await x.R.scenarioAction(s.do === 'create' ? { action: 'create', name: s.name, ...(s.assuming ? { assuming: s.assuming } : {}), ...(s.from ? { from: s.from } : {}), ...(s.ops?.length ? { ops: s.ops } : {}) } : s.do === 'discard' ? { action: 'discard', id: s.id } : { action: 'rename', id: s.id, name: s.name });
+        if (!r.ok) return fail(r.error ?? 'That could not be done.');
+        if (r.entry) parts.push({ kind: 'rep', entry: r.entry.id });
+        made = r.id ?? null;
+      }
       if (plan.layout && (plan.layout.items || plan.layout.groups)) {
         const before = x.layout.current();
         const inv = invertPatch(before, plan.layout);
@@ -192,7 +202,7 @@ export function useEngine(deps: EngineDeps) {
         parts.push({ kind: 'layout', undo: inv, redo: plan.layout });
       }
       if (plan.rep?.length) {
-        const r = await x.R.change(plan.rep, plan.label);
+        const r = await x.R.change(plan.rep, plan.label, plan.original ? { original: true } : undefined);
         if (!r.ok) return fail(r.error ?? 'Not saved.');
         if (r.entry) parts.push({ kind: 'rep', entry: r.entry.id });
       }
@@ -206,9 +216,13 @@ export function useEngine(deps: EngineDeps) {
         undone.current = [];
         bump();
       }
-      for (const u of plan.ui ?? []) x.ui(u);
+      for (const u of plan.ui ?? []) {
+        if (u.do === 'scenario' && u.id === '__made') {
+          if (made) x.ui({ do: 'scenario', id: made });
+        } else x.ui(u);
+      }
       for (const f of after) f();
-      if (plan.ask) x.ask(plan.ask.text, plan.ask.refs);
+      if (plan.ask) x.ask(plan.ask.text, plan.ask.refs, plan.ask.task);
       return { ok: true, label: plan.label, recorded: parts.length > 0 };
     },
     [undo, redo]

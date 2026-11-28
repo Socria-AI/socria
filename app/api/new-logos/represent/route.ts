@@ -17,6 +17,8 @@
 // leaves the representation empty.
 
 import { NextRequest, NextResponse } from 'next/server';
+import { contextOf } from '@/lib/new-logos/reasoning';
+import { materialise } from '@/lib/new-logos/scenarios';
 import OpenAI from 'openai';
 import { tracked } from '@/lib/openai-usage';
 import { chooseAuxModel, firstAccepted, tierOf } from '@/lib/model-router';
@@ -78,8 +80,14 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     .map((x) => ({ id: typeof x.id === 'string' && MSG_ID_RE.test(x.id) ? x.id : '', role: x.role as 'user' | 'assistant', content: (x.content as string).slice(0, LIMITS.message) }))
     .filter((x) => x.id !== msgId);
   const a = obj(b.about);
-  const about = a && typeof a.label === 'string' && a.label.trim() ? { label: clip(a.label, 80), of: clip(a.of, 90), lines: (Array.isArray(a.lines) ? a.lines : []).filter((l): l is string => typeof l === 'string').slice(0, 12).map((l) => clip(l, 220)) } : null;
-  const sourceIds = (Array.isArray(b.sourceIds) ? b.sourceIds : []).filter((x): x is string => typeof x === 'string' && SOURCE_ID_RE.test(x)).slice(0, 6);
+  const about = a && typeof a.label === 'string' && a.label.trim() ? { label: clip(a.label, 80), of: clip(a.of, 90), lines: (Array.isArray(a.lines) ? a.lines : []).filter((l): l is string => typeof l === 'string').slice(0, 24).map((l) => clip(l, 300)) } : null;
+  let sourceIds = (Array.isArray(b.sourceIds) ? b.sourceIds : []).filter((x): x is string => typeof x === 'string' && SOURCE_ID_RE.test(x)).slice(0, 6);
+  // what is selected on the canvas: the request is about these (ids of this representation's components), and a
+  // task when the request is analytical (assess what is marked; suggest contradictions)
+  const selection = [...new Set((Array.isArray(b.selection) ? b.selection : []).filter((x): x is string => typeof x === 'string' && /^[a-z][a-z0-9_]{1,39}$|^p_[A-Za-z0-9]{1,30}$/.test(x)))].slice(0, 40);
+  const task = b.task === 'assess' || b.task === 'contradictions' ? (b.task as 'assess' | 'contradictions') : undefined;
+  // a turn in a scenario: read and changed there, the original untouched (its message still taken in by the conversation)
+  const scenario = typeof b.scenario === 'string' && /^sc_[a-z0-9]{4,24}$/.test(b.scenario) ? b.scenario : undefined;
   const docIds = (Array.isArray(b.docIds) ? b.docIds : []).filter((x): x is string => typeof x === 'string' && DOC_ID_RE.test(x)).slice(0, 6);
 
   const store = supabaseRepresentationStore();
@@ -94,7 +102,14 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     if (e instanceof NlSetupError) return NextResponse.json({ ok: false, setup: false, error: 'Representations are not set up on this database yet.', code: 'setup' }, { status: 503 });
     throw e;
   }
-  const rep = loaded.record.rep;
+  const sc = scenario ? (loaded.record.scenarios ?? []).find((x) => x.id === scenario) : undefined;
+  if (scenario && !sc) return NextResponse.json({ ok: false, error: 'That scenario is no longer here.', code: 'not_found' }, { status: 404 });
+  const rep = sc ? materialise(loaded.record.rep, sc) : loaded.record.rep;
+  // the selection's meaning, from what is stored (never the screen): its components, how they relate, the documents
+  // they cite (whose passages are drawn below)
+  const chosen = selection.filter((id) => rep.items.some((i) => i.id === id));
+  const selected = chosen.length ? contextOf(rep, chosen) : null;
+  if (selected) sourceIds = [...new Set([...sourceIds, ...selected.sourceIds])].slice(0, 6);
 
   // what was said and is not yet represented (turns made in the other interface), and the last turns that are
   const untaken: TurnContext['untaken'] = [];
@@ -150,7 +165,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     }
 
     const { values } = valuesOf(rep);
-    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said });
+    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said, ...(selected ? { selected: { ids: chosen, lines: selected.lines } } : {}), ...(task ? { task } : {}), ...(sc ? { scenario: { name: sc.name, ...(sc.assuming ? { assuming: sc.assuming } : {}) } } : {}) });
     const openai = tracked(new OpenAI({ apiKey }), 'new-logos/represent');
     // by tier (lib/model-router.ts), as the other aux routes choose
     const routed = chooseAuxModel(tierOf(userId, plan), 'standard', process.env, process.env.OPENAI_MODEL_LOGOS_REPRESENT || process.env.OPENAI_MODEL_LOGOS || LOGOS_MODEL);
@@ -186,7 +201,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'The assistant’s answer could not be used. Your message is kept; try again.', code: 'model' }, { status: 502 });
     }
 
-    const r = await assistantTurn(store, userId, key, turn.ops, { at: Date.now(), turn: msgId, read: turn.read, alsoTaken: alsoTaken.slice(-40) });
+    const r = await assistantTurn(store, userId, key, turn.ops, { at: Date.now(), turn: msgId, read: turn.read, alsoTaken: alsoTaken.slice(-40), ...(scenario ? { scenario } : {}) });
     if (!r.ok) return NextResponse.json({ ok: false, error: r.error.message, code: r.error.code }, { status: statusOf(r.error.code) });
     if (willCharge && limitOf(plan, 'chats') !== null) {
       // atomic: two first turns racing for the month's last conversation cannot both be counted within it
@@ -200,6 +215,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       representation: now.record.rep,
       version: now.version,
       log: logLines(now.record.log),
+      scenarios: now.record.scenarios ?? [],
       entry: entry ? { id: entry.id, summary: entry.summary, read: entry.read ?? '' } : null,
       record: recordOf(now.record.rep, result.changes, after),
       changes: result.changes,

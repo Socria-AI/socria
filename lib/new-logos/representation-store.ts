@@ -23,6 +23,8 @@ export interface RepresentationStore {
   write(userId: string, key: string, record: RepRecord, expected: number, now: number): Promise<number | null>;
   /** the workspace is this person's: their conversation (the existing conversations table), or their objective */
   owns(userId: string, key: string): Promise<boolean>;
+  /** this person's workspaces' records, most recently changed first (never anyone else's) */
+  list(userId: string, limit: number): Promise<{ key: string; record: RepRecord; updated: number }[]>;
 }
 
 /** An in-memory store with the database's rules (one row per person and workspace, versions). For tests. */
@@ -54,6 +56,13 @@ export function memoryRepresentationStore(seed: { conversations?: { id: string; 
       if (!WORKSPACE_KEY_RE.test(key)) return false;
       const id = key.slice(2);
       return key.startsWith('c:') ? conversations.some((c) => c.id === id && c.user_id === userId) : objectives.some((o) => o.id === id && o.user_id === userId);
+    },
+    async list(userId, limit) {
+      return [...rows.values()]
+        .filter((r) => r.user_id === userId)
+        .sort((a, b) => b.updated_at - a.updated_at)
+        .slice(0, limit)
+        .map((r) => ({ key: r.key, record: copy(r.body) as RepRecord, updated: r.updated_at }));
     },
   };
 }

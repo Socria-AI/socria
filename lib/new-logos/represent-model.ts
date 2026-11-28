@@ -146,6 +146,9 @@ const KIND_SYN: Record<string, RepKind> = table({
   entity: 'entity', person: 'entity', actor: 'entity', party: 'entity', thing: 'entity', agent: 'entity', character: 'entity',
   unknown: 'unknown', missing: 'unknown', gap: 'unknown', open_question: 'unknown', clarify: 'unknown', clarifying_question: 'unknown', missing_information: 'unknown',
   caveat: 'caveat', warning: 'caveat', limit: 'caveat', limitation: 'caveat', risk: 'caveat', uncertainty: 'caveat', safety: 'caveat',
+  assumption: 'assumption', premise: 'assumption', presumption: 'assumption', supposition: 'assumption',
+  decision: 'decision', choice: 'decision', proposal: 'decision', proposed_decision: 'decision',
+  goal: 'goal', objective: 'goal', aim: 'goal',
   metric: 'metric', measure: 'metric', number: 'metric', stat: 'metric', statistic: 'metric', figure: 'metric', kpi: 'metric', value: 'metric',
   timeline: 'timeline', chronology: 'timeline', events: 'timeline', history: 'timeline',
   sequence: 'sequence', steps: 'sequence', process: 'sequence', procedure: 'sequence', plan: 'sequence', method: 'sequence',
@@ -157,10 +160,11 @@ const KIND_SYN: Record<string, RepKind> = table({
   diagram: 'diagram', flowchart: 'diagram', flow: 'diagram', schematic: 'diagram',
   media: 'media', image: 'media', picture: 'media',
 });
-const OP_SYN: Record<string, RepOp['op'] | 'set'> = table({
+const OP_SYN: Record<string, RepOp['op'] | 'set' | 'assess'> = table({
   add: 'add', create: 'add', new: 'add', insert: 'add',
   update: 'update', edit: 'update', revise: 'update', rewrite: 'update', rename: 'update', reword: 'update',
-  status: 'status', assess: 'status', reassess: 'status', rate: 'status', weigh: 'status',
+  status: 'status', reassess: 'status', rate: 'status', weigh: 'status',
+  assess: 'assess', evaluate: 'assess', judge: 'assess',
   answer: 'answer', resolve: 'answer',
   remove: 'remove', delete: 'remove', drop: 'remove',
   merge: 'merge', consolidate: 'merge', combine: 'merge',
@@ -168,7 +172,9 @@ const OP_SYN: Record<string, RepOp['op'] | 'set'> = table({
   unrelate: 'unrelate', disconnect: 'unrelate', unlink: 'unrelate',
   set: 'set', set_variable: 'set',
 });
-const STATUS_SYN: Record<string, HypothesisStatus> = table({
+const STATUS_SYN: Record<string, HypothesisStatus | 'held' | 'questioned' | 'wrong' | 'proposed' | 'made' | 'reversed'> = table({
+  held: 'held', holds: 'held', assumed: 'held', questioned: 'questioned', in_question: 'questioned', wrong: 'wrong', invalid: 'wrong', mistaken: 'wrong',
+  proposed: 'proposed', suggested: 'proposed', made: 'made', decided: 'made', reversed: 'reversed', withdrawn: 'reversed',
   open: 'open', unknown: 'open', undecided: 'open', possible: 'open',
   stronger: 'stronger', more_likely: 'stronger', likely: 'stronger', supported: 'stronger', strengthened: 'stronger', plausible: 'stronger',
   weaker: 'weaker', less_likely: 'weaker', unlikely: 'weaker', weakened: 'weaker', doubtful: 'weaker',
@@ -241,7 +247,8 @@ function relationOf(raw: Record<string, unknown>, from?: string): RepOp | null {
   const st = key(raw.status);
   const status = st === 'established' || st === 'solid' || st === 'known' || st === 'certain' || raw.established === true ? 'established' : 'unverified';
   const label = clip(raw.label ?? raw.words, 60);
-  return { op: 'relate', from: f, to: t, kind, status, ...(label ? { label } : {}) };
+  const why = clip(raw.why ?? raw.reason, 240);
+  return { op: 'relate', from: f, to: t, kind, status, ...(label ? { label } : {}), ...(why ? { why } : {}) } as RepOp;
 }
 
 /** One operation, reshaped into the vocabulary (and any connections an add carried with it). */
@@ -282,6 +289,15 @@ export function normalizeOp(raw: unknown): RepOp[] {
       }
       if (typeof set.answer === 'string') out.push({ op: 'answer', id, answer: set.answer });
       return out;
+    }
+    case 'assess': {
+      const id = str(o.id ?? o.target).trim();
+      const v = key(o.verdict ?? o.assessment ?? '');
+      const verdict = v === 'holds' || v === 'still_holds' || v === 'valid' || v === 'ok' ? 'holds' : v === 'doubtful' || v === 'uncertain' || v === 'unclear' || v === 'maybe' ? 'doubtful' : v === 'fails' || v === 'invalid' || v === 'no_longer_holds' || v === 'broken' ? 'fails' : null;
+      if (id && verdict) return [{ op: 'assess', id, verdict, ...(o.note ?? o.why ?? o.reason ? { note: str(o.note ?? o.why ?? o.reason) } : {}) }];
+      // an "assess" that is a standing ("ruled out"): a status change
+      const s = STATUS_SYN[key(o.status ?? o.to ?? o.value)];
+      return id && s ? [{ op: 'status', id, status: s, ...(o.because ?? o.reason ? { because: str(o.because ?? o.reason) } : {}) }] : [];
     }
     case 'status': {
       const id = str(o.id ?? o.target).trim();

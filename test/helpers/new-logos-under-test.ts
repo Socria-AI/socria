@@ -29,6 +29,16 @@ export { sanitizeSourceDoc } from '../../lib/docs/sanitize';
 export * as Rep from '../../lib/new-logos/representation';
 export * as RepOps from '../../lib/new-logos/representation-ops';
 export * as RepModel from '../../lib/new-logos/represent-model';
+// reasoning as a living system: dependencies, provenance, impact, reconsider marks, tensions, lenses
+export * as Reason from '../../lib/new-logos/reasoning';
+export * as Tensions from '../../lib/new-logos/tensions';
+export * as Lenses from '../../lib/new-logos/lenses';
+// other versions and earlier states: scenarios as deltas over the original, and the reasoning's history as events
+export * as Scen from '../../lib/new-logos/scenarios';
+export * as Replay from '../../lib/new-logos/replay';
+export * as Across from '../../lib/new-logos/across';
+export * as Study from '../../lib/new-logos/study';
+export * as StudyStore from '../../lib/new-logos/study-store';
 // the unified operation engine: spatial groups, placement, commands, intent, references, transformations
 export * as Groups from '../../lib/new-logos/groups';
 export * as RepLayout from '../../lib/new-logos/rep-layout';

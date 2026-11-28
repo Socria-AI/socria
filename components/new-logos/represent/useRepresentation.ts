@@ -8,8 +8,9 @@
 // time, on the version held: a batch refused because the representation changed meanwhile (the assistant's turn
 // landing) is made again on the newer state and sent again, so nothing the person did is lost or applied twice.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY_REPRESENTATION, sanitizeRepresentation, type Changes, type Representation } from '@/lib/new-logos/representation';
+import { deltaOf, materialise, sanitizeScenarios, type Scenario } from '@/lib/new-logos/scenarios';
 import { applyRepOps, type RepOp } from '@/lib/new-logos/representation-ops';
 import { coalesce, type ArtifactOp } from '@/lib/new-logos/artifact-ops';
 import type { LogLine } from '@/lib/new-logos/representation-service';
@@ -27,7 +28,18 @@ export interface TurnAnswer {
 export type TurnFailure = { ok: false; status: number; error: string; setup?: false };
 
 export interface RepApi {
+  /** what is shown: the original, or the scenario being looked at */
   rep: Representation;
+  /** the original, always */
+  base: Representation;
+  scenarios: Scenario[];
+  /** the scenario being looked at (changes go there), or null for the original */
+  active: string | null;
+  setActive: (id: string | null) => void;
+  /** a scenario made, discarded or renamed (logged on the server, so undoable) */
+  scenarioAction: (a: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; entry?: { id: string; summary: string } | null; error?: string }>;
+  /** back to just after a logged change, as a change of its own */
+  restore: (entryId: string) => Promise<{ ok: boolean; entry?: { id: string; summary: string } | null; error?: string }>;
   version: number;
   log: LogLine[];
   /** null until known; false when the database has no table for it yet */
@@ -36,7 +48,8 @@ export interface RepApi {
   /** items changed by the latest batch, for a quiet mark that fades */
   fresh: { added: Set<string>; revised: Set<string>; at: number };
   load: () => Promise<void>;
-  change: (ops: RepOp[], summary?: string) => Promise<{ ok: boolean; entry?: { id: string; summary: string } | null; error?: string }>;
+  /** the person's operations; in the scenario being looked at, unless `original` */
+  change: (ops: RepOp[], summary?: string, opts?: { original?: boolean }) => Promise<{ ok: boolean; entry?: { id: string; summary: string } | null; error?: string }>;
   /** back to before a logged change; the undo is itself a change (its entry undoes it again: redo) */
   undo: (entryId: string) => Promise<{ ok: boolean; summary?: string; entry?: string; error?: string }>;
   turn: (body: Record<string, unknown>, signal?: AbortSignal) => Promise<TurnAnswer | TurnFailure>;
@@ -47,24 +60,56 @@ export interface RepApi {
 const empty = (): Representation => ({ ...EMPTY_REPRESENTATION, items: [], relations: [], variables: [], turns: [] });
 const NO_FRESH = { added: new Set<string>(), revised: new Set<string>(), at: 0 };
 
+const ACTIVE_KEY = (key: string) => `nl.scenario.${key}`;
+
 export function useRepresentation(key: string, enabled: boolean): RepApi {
-  const [rep, setRep] = useState<Representation>(empty);
+  // the original (base) and its scenarios; what is shown is the scenario being looked at, or the original
+  const [base, setRep] = useState<Representation>(empty);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [active, setActiveState] = useState<string | null>(null);
+  const activeRef = useRef<string | null>(null);
+  const scRef = useRef<Scenario[]>([]);
+  scRef.current = scenarios;
+  const setActive = useCallback(
+    (id: string | null) => {
+      activeRef.current = id;
+      setActiveState(id);
+      try {
+        if (id) window.localStorage.setItem(ACTIVE_KEY(key), id);
+        else window.localStorage.removeItem(ACTIVE_KEY(key));
+      } catch {
+        /* storage refused: the choice lasts for this visit */
+      }
+    },
+    [key]
+  );
+  const rep = useMemo(() => materialise(base, scenarios.find((x) => x.id === active) ?? null), [base, scenarios, active]);
   const [version, setVersion] = useState(0);
   const [log, setLog] = useState<LogLine[]>([]);
   const [setup, setSetup] = useState<boolean | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [fresh, setFresh] = useState(NO_FRESH);
-  const cur = useRef({ rep, version });
-  cur.current = { rep, version };
+  const cur = useRef({ rep: base, version });
+  cur.current = { rep: base, version };
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const url = '/api/new-logos/representations';
 
-  const take = useCallback((j: { representation?: unknown; version?: unknown; log?: unknown }) => {
+  const take = useCallback((j: { representation?: unknown; version?: unknown; log?: unknown; scenarios?: unknown }) => {
     const r = sanitizeRepresentation(j.representation);
     const v = typeof j.version === 'number' ? j.version : 0;
     setRep(r);
     setVersion(v);
     if (Array.isArray(j.log)) setLog(j.log as LogLine[]);
+    if (Array.isArray(j.scenarios)) {
+      const scs = sanitizeScenarios(j.scenarios);
+      setScenarios(scs);
+      scRef.current = scs;
+      // a scenario discarded (or undone away) is no longer looked at
+      if (activeRef.current && !scs.some((x) => x.id === activeRef.current)) {
+        activeRef.current = null;
+        setActiveState(null);
+      }
+    }
     cur.current = { rep: r, version: v };
   }, []);
 
@@ -75,6 +120,17 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
     else if (j?.ok) {
       take(j);
       setSetup(true);
+      // the scenario looked at last time, if it is still there
+      try {
+        const was = window.localStorage.getItem(ACTIVE_KEY(key));
+        const scs = sanitizeScenarios(j.scenarios);
+        if (was && scs.some((x) => x.id === was)) {
+          activeRef.current = was;
+          setActiveState(was);
+        }
+      } catch {
+        /* storage refused */
+      }
     }
     setLoaded(true);
   }, [url, key, take]);
@@ -90,17 +146,32 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
     setFresh({ added: new Set(c.added ?? []), revised: new Set(c.revised ?? []), at: Date.now() });
   }, []);
 
-  const change = useCallback<RepApi['change']>(
-    (ops, summary) => {
-      const at = Date.now();
-      // shown at once
-      const local = applyRepOps(cur.current.rep, ops, { by: 'person', at });
+  /** Apply operations where they belong (the scenario looked at, or the original), shown at once. */
+  const applyLocal = useCallback((ops: RepOp[], at: number, scenario: string | null, baseRep: Representation, scs: Scenario[]) => {
+    const sc = scenario ? scs.find((x) => x.id === scenario) : undefined;
+    if (!sc) {
+      const local = applyRepOps(baseRep, ops, { by: 'person', at });
       setRep(local.rep);
       cur.current = { ...cur.current, rep: local.rep };
+      return local;
+    }
+    const local = applyRepOps(materialise(baseRep, sc), ops, { by: 'person', at });
+    const next = scs.map((x) => (x.id === sc.id ? { ...x, delta: deltaOf(baseRep, local.rep) } : x));
+    setScenarios(next);
+    scRef.current = next;
+    return local;
+  }, []);
+
+  const change = useCallback<RepApi['change']>(
+    (ops, summary, opts) => {
+      const at = Date.now();
+      const scenario = opts?.original ? null : activeRef.current;
+      // shown at once
+      const local = applyLocal(ops, at, scenario, cur.current.rep, scRef.current);
       mark({ added: local.changes.added, revised: local.changes.revised });
       const run = async () => {
         for (let attempt = 0; attempt < 3; attempt++) {
-          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ops, version: cur.current.version, ...(summary ? { summary } : {}) }) }).catch(() => null);
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ops, version: cur.current.version, ...(summary ? { summary } : {}), ...(scenario ? { scenario } : {}) }) }).catch(() => null);
           const j = res ? await res.json().catch(() => null) : null;
           if (res?.ok && j?.ok) {
             take(j);
@@ -109,11 +180,11 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
           if (res?.status === 409 && j?.representation) {
             // changed meanwhile: this change made again on the newer state, and sent again
             const fresher = sanitizeRepresentation(j.representation);
-            const again = applyRepOps(fresher, ops, { by: 'person', at });
-            setRep(again.rep);
+            const freshScs = sanitizeScenarios(j.scenarios);
             setVersion(j.version);
             if (Array.isArray(j.log)) setLog(j.log);
-            cur.current = { rep: again.rep, version: j.version };
+            cur.current = { rep: fresher, version: j.version };
+            applyLocal(ops, at, scenario, fresher, freshScs);
             continue;
           }
           if (j?.setup === false) setSetup(false);
@@ -128,8 +199,32 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
       queue.current = p.catch(() => undefined);
       return p;
     },
-    [url, key, take, load, mark]
+    [url, key, take, load, mark, applyLocal]
   );
+
+  /** A scenario action, or a restore: sent on the version held, taken back whole. */
+  const post = useCallback(
+    async (path: string, body: Record<string, unknown>) => {
+      await queue.current;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch(`${url}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, version: cur.current.version, ...body }) }).catch(() => null);
+        const j = res ? await res.json().catch(() => null) : null;
+        if (res?.ok && j?.ok) {
+          take(j);
+          return { ok: true, ...(typeof j.id === 'string' ? { id: j.id as string } : {}), entry: j.entry ?? null };
+        }
+        if (res?.status === 409 && j?.representation) {
+          take(j);
+          continue;
+        }
+        return { ok: false, error: typeof j?.error === 'string' ? j.error : 'That could not be done. Try again.' };
+      }
+      return { ok: false, error: 'Changed elsewhere meanwhile. Try again.' };
+    },
+    [url, key, take]
+  );
+  const scenarioAction = useCallback<RepApi['scenarioAction']>((a) => post('scenarios', a), [post]);
+  const restore = useCallback<RepApi['restore']>((entryId) => post('restore', { entry: entryId }), [post]);
 
   const undo = useCallback<RepApi['undo']>(
     async (entryId) => {
@@ -152,7 +247,7 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
     async (body, signal) => {
       try {
         if (!key.startsWith('c:')) return { ok: false, status: 400, error: 'Questions to the assistant are asked in a conversation.' };
-        const res = await fetch('/api/new-logos/represent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conversationId: key.slice(2), ...body }), signal });
+        const res = await fetch('/api/new-logos/represent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conversationId: key.slice(2), ...(activeRef.current ? { scenario: activeRef.current } : {}), ...body }), signal });
         const j = await res.json().catch(() => null);
         if (res.ok && j?.ok) {
           take(j);
@@ -172,9 +267,8 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
   const buffer = useRef<{ ops: ArtifactOp[]; done: ((e: { id: string; summary: string }) => void)[]; timer: number | null }>({ ops: [], done: [], timer: null });
   const modelEdit = useCallback<RepApi['modelEdit']>(
     (ops, onSaved) => {
-      const local = applyRepOps(cur.current.rep, [{ op: 'model', ops }], { by: 'person', at: Date.now() });
-      setRep(local.rep);
-      cur.current = { ...cur.current, rep: local.rep };
+      const scenario = activeRef.current;
+      applyLocal([{ op: 'model', ops }], Date.now(), scenario, cur.current.rep, scRef.current);
       const b = buffer.current;
       b.ops.push(...ops);
       if (onSaved) b.done.push(onSaved);
@@ -189,17 +283,13 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
         // sent as the person's change, made again on a newer state if need be (the change path does that)
         const run = async () => {
           for (let attempt = 0; attempt < 3; attempt++) {
-            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ops: [{ op: 'model', ops: batch }], version: cur.current.version, summary: 'Changed the model' }) }).catch(() => null);
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ops: [{ op: 'model', ops: batch }], version: cur.current.version, summary: 'Changed the model', ...(scenario ? { scenario } : {}) }) }).catch(() => null);
             const j = res ? await res.json().catch(() => null) : null;
             if (res?.ok && j?.ok) {
-              const fresher = sanitizeRepresentation(j.representation);
+              take(j);
               // keep edits made while this was on its way
               const pending = buffer.current.ops;
-              const shown = pending.length ? applyRepOps(fresher, [{ op: 'model', ops: pending }], { by: 'person', at: Date.now() }).rep : fresher;
-              setRep(shown);
-              setVersion(j.version);
-              if (Array.isArray(j.log)) setLog(j.log);
-              cur.current = { rep: shown, version: j.version };
+              if (pending.length) applyLocal([{ op: 'model', ops: pending }], Date.now(), scenario, cur.current.rep, scRef.current);
               if (j.entry) for (const f of done) f(j.entry);
               return;
             }
@@ -214,8 +304,8 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
         queue.current = queue.current.then(run, run);
       }, 450);
     },
-    [url, key, load]
+    [url, key, load, take, applyLocal]
   );
 
-  return { rep, version, log, setup, loaded, fresh, load, change, undo, turn, modelEdit };
+  return { rep, base, scenarios, active, setActive, scenarioAction, restore, version, log, setup, loaded, fresh, load, change, undo, turn, modelEdit };
 }

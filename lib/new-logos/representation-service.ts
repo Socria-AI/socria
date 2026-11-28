@@ -9,7 +9,10 @@
 
 import type { NlErrorCode, Result } from './ops';
 import { EMPTY_REPRESENTATION, sanitizeRepresentation, type Representation } from './representation';
-import { EMPTY_RECORD, REP_OP_LIMIT, commit, revertTo, sanitizeLog, type LogEntry, type RepApply, type RepOp, type RepRecord } from './representation-ops';
+import { EMPTY_RECORD, REP_OP_LIMIT, commit, revertTo, sanitizeLog, scenarioAct, scenarioCommit, stateAfter, type LogEntry, type RepApply, type RepOp, type RepRecord, type ScenarioAction } from './representation-ops';
+import { SCENARIO_ID_RE, restoreOps, sanitizeScenarios } from './scenarios';
+import { timelineOf, type ReplayEvent } from './replay';
+import { ACROSS_LIMITS, acrossOf, type Across } from './across';
 import { WORKSPACE_KEY_RE, type RepresentationStore } from './representation-store';
 
 export const CONVERSATION_ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
@@ -32,17 +35,20 @@ export interface LogLine {
   read?: string;
   /** an undo: the entries it reversed */
   undoes?: string[];
+  /** made in a scenario */
+  scenario?: string;
 }
 export const logLines = (log: readonly LogEntry[]): LogLine[] =>
-  log.map(({ id, at, by, turn, summary, read, undoes }) => ({ id, at, by, ...(turn ? { turn } : {}), summary, ...(read ? { read } : {}), ...(undoes?.length ? { undoes } : {}) }));
+  log.map(({ id, at, by, turn, summary, read, undoes, scenario }) => ({ id, at, by, ...(turn ? { turn } : {}), summary, ...(read ? { read } : {}), ...(undoes?.length ? { undoes } : {}), ...(scenario ? { scenario } : {}) }));
 
 /** A stored record, checked again on the way out of the database. */
 export function cleanRecord(raw: unknown): RepRecord {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return { rep: sanitizeRepresentation(o.rep), log: sanitizeLog(o.log) };
+  const scenarios = sanitizeScenarios(o.scenarios);
+  return { rep: sanitizeRepresentation(o.rep), log: sanitizeLog(o.log), ...(scenarios.length ? { scenarios } : {}) };
 }
 
-const emptyLoaded = (): Loaded => ({ record: { rep: { ...EMPTY_REPRESENTATION, items: [], relations: [], variables: [], turns: [] }, log: [] }, version: 0 });
+const emptyLoaded = (): Loaded => ({ record: { rep: { ...EMPTY_REPRESENTATION, items: [], relations: [], variables: [], turns: [] }, log: [], scenarios: [] }, version: 0 });
 
 async function read(store: RepresentationStore, userId: string, key: string): Promise<Loaded> {
   const s = await store.read(userId, key);
@@ -56,7 +62,7 @@ export async function loadRepresentation(store: RepresentationStore, userId: str
   return done(await read(store, userId, key));
 }
 
-const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view']);
+const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view', 'reviewed', 'put', 'tension', 'reject', 'link', 'unlink']);
 
 /** The person's operations, in shape: a list of known operations, within the batch limit. Their content is checked when applied. */
 export function parsePersonOps(raw: unknown): { ok: true; ops: RepOp[] } | { ok: false; error: string } {
@@ -75,14 +81,19 @@ export interface Applied {
 const notYours = (key: string) => fail<never>(key.startsWith('c:') ? 'conversation_unknown' : 'not_found', key.startsWith('c:') ? 'This conversation is not on this account.' : 'This workspace is not on this account.');
 
 /** The person's batch, made on the version they saw. A stale version is a conflict: the page reads again and resends. */
-export async function personBatch(store: RepresentationStore, userId: string, key: string, rawOps: unknown, version: unknown, now: number, summary?: string): Promise<Result<Applied>> {
+export async function personBatch(store: RepresentationStore, userId: string, key: string, rawOps: unknown, version: unknown, now: number, summary?: string, scenario?: unknown): Promise<Result<Applied>> {
   if (!WORKSPACE_KEY_RE.test(key)) return fail('invalid', 'Which workspace?');
   const parsed = parsePersonOps(rawOps);
   if (!parsed.ok) return fail('invalid', parsed.error);
   if (!(await store.owns(userId, key))) return notYours(key);
   const at = await read(store, userId, key);
   if (typeof version !== 'number' || version !== at.version) return fail('conflict', 'Changed elsewhere since this was read.');
-  const { record, result, entry } = commit(at.record, parsed.ops, { by: 'person', at: now, ...(summary ? { summary: summary.slice(0, 200) } : {}) });
+  if (scenario !== undefined && scenario !== null && (typeof scenario !== 'string' || !SCENARIO_ID_RE.test(scenario))) return fail('invalid', 'Which scenario?');
+  const ctx = { by: 'person' as const, at: now, ...(summary ? { summary: summary.slice(0, 200) } : {}) };
+  const made = typeof scenario === 'string' ? scenarioCommit(at.record, scenario, parsed.ops, ctx) : commit(at.record, parsed.ops, ctx);
+  const why = (made as { error?: string }).error;
+  if (why) return fail('not_found', why);
+  const { record, result, entry } = made;
   if (!entry) return done({ loaded: at, entry: null, result });
   const v = await store.write(userId, key, record, at.version, now);
   if (v === null) return fail('conflict', 'Changed elsewhere since this was read.');
@@ -113,14 +124,18 @@ export async function assistantTurn(
   userId: string,
   key: string,
   ops: RepOp[],
-  ctx: { at: number; turn: string; read?: string; /** earlier messages the assistant read and took in with this turn */ alsoTaken?: string[] }
+  ctx: { at: number; turn: string; read?: string; /** earlier messages the assistant read and took in with this turn */ alsoTaken?: string[]; /** made in this scenario */ scenario?: string }
 ): Promise<Result<Applied & { before: Representation }>> {
   if (!WORKSPACE_KEY_RE.test(key) || !key.startsWith('c:')) return fail('invalid', 'Which conversation?');
   if (!(await store.owns(userId, key))) return notYours(key);
   const all: RepOp[] = [...(ctx.alsoTaken ?? []).map((message): RepOp => ({ op: 'turn', message })), { op: 'turn', message: ctx.turn }, ...ops];
   for (let attempt = 0; attempt < 3; attempt++) {
     const at = await read(store, userId, key);
-    const { record, result, entry } = commit(at.record, all, { by: 'ai', at: ctx.at, turn: ctx.turn, ...(ctx.read ? { read: ctx.read } : {}) });
+    const tctx = { by: 'ai' as const, at: ctx.at, turn: ctx.turn, ...(ctx.read ? { read: ctx.read } : {}) };
+    const made = ctx.scenario ? scenarioCommit(at.record, ctx.scenario, all, tctx) : commit(at.record, all, tctx);
+    const why = (made as { error?: string }).error;
+    if (why) return fail('not_found', why);
+    const { record, result, entry } = made;
     if (!entry) return done({ loaded: at, entry: null, result, before: at.record.rep });
     const v = await store.write(userId, key, record, at.version, ctx.at);
     if (v !== null) return done({ loaded: { record, version: v }, entry, result, before: at.record.rep });
@@ -129,3 +144,77 @@ export async function assistantTurn(
 }
 
 export { EMPTY_RECORD };
+
+// ── scenarios, history, restoring ────────────────────────────────────
+
+/** The scenario actions a request may ask for, in shape (their content is checked when they run). */
+export function parseScenarioAction(raw: unknown): ScenarioAction | null {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  if (!o) return null;
+  if (o.action === 'create' && typeof o.name === 'string' && o.name.trim()) {
+    const ops = Array.isArray(o.ops) ? parsePersonOps(o.ops) : null;
+    if (ops && !ops.ok) return null;
+    return { action: 'create', name: o.name, ...(typeof o.assuming === 'string' ? { assuming: o.assuming } : {}), ...(typeof o.from === 'string' && /^[a-z0-9]{1,40}$/.test(o.from) ? { from: o.from } : {}), ...(ops?.ok ? { ops: ops.ops } : {}) };
+  }
+  if ((o.action === 'discard' || o.action === 'rename') && typeof o.id === 'string' && SCENARIO_ID_RE.test(o.id)) return o.action === 'discard' ? { action: 'discard', id: o.id } : typeof o.name === 'string' ? { action: 'rename', id: o.id, name: o.name } : null;
+  return null;
+}
+
+/** A scenario made, discarded or renamed, on the version the person saw. */
+export async function scenarioAction(store: RepresentationStore, userId: string, key: string, raw: unknown, version: unknown, now: number): Promise<Result<{ loaded: Loaded; entry: LogEntry | null; id?: string }>> {
+  if (!WORKSPACE_KEY_RE.test(key)) return fail('invalid', 'Which workspace?');
+  const a = parseScenarioAction(raw);
+  if (!a) return fail('invalid', 'That is not something a scenario can do.');
+  if (!(await store.owns(userId, key))) return notYours(key);
+  const at = await read(store, userId, key);
+  if (typeof version !== 'number' || version !== at.version) return fail('conflict', 'Changed elsewhere since this was read.');
+  const r = scenarioAct(at.record, a, { by: 'person', at: now });
+  if (r.error) return fail(a.action === 'create' && !/history/.test(r.error) ? 'limit' : 'not_found', r.error);
+  if (!r.entry) return done({ loaded: at, entry: null, ...(r.id ? { id: r.id } : {}) });
+  const v = await store.write(userId, key, r.record, at.version, now);
+  if (v === null) return fail('conflict', 'Changed elsewhere since this was read.');
+  return done({ loaded: { record: r.record, version: v }, entry: r.entry, ...(r.id ? { id: r.id } : {}) });
+}
+
+/** How the reasoning came to be as it is: the log as meaningful events; and, for one of them, the state just after it. */
+export async function historyOf(store: RepresentationStore, userId: string, key: string, entryId?: string): Promise<Result<{ events: ReplayEvent[]; state?: Representation }>> {
+  if (!WORKSPACE_KEY_RE.test(key)) return fail('invalid', 'Which workspace?');
+  if (!(await store.owns(userId, key))) return notYours(key);
+  const at = await read(store, userId, key);
+  const events = timelineOf(at.record);
+  if (!entryId) return done({ events });
+  const state = stateAfter(at.record, entryId);
+  if (!state) return fail('not_found', 'That moment is no longer in the history.');
+  return done({ events, state });
+}
+
+/**
+ * What this workspace's reasoning has to do with the person's other workspaces (lib/new-logos/across.ts): read from
+ * their own records only, the most recently changed first, the original of each (not its scenarios). `ids`: only these
+ * components here.
+ */
+export async function acrossFor(store: RepresentationStore, userId: string, key: string, ids?: readonly string[]): Promise<Result<{ found: Across[]; looked: number }>> {
+  if (!WORKSPACE_KEY_RE.test(key)) return fail('invalid', 'Which workspace?');
+  if (!(await store.owns(userId, key))) return notYours(key);
+  const at = await read(store, userId, key);
+  const rows = await store.list(userId, ACROSS_LIMITS.workspaces + 1);
+  const others = rows.filter((r) => r.key !== key).map((r) => ({ key: r.key, rep: cleanRecord(r.record).rep }));
+  return done({ found: acrossOf(at.record.rep, key, others, { ids: ids?.filter((x) => typeof x === 'string' && /^[a-z0-9_]{1,60}$/i.test(x)).slice(0, 60) }), looked: others.length });
+}
+
+/** Back to how it was just after a logged change, as a change of its own (so it can be undone in turn). */
+export async function restoreTo(store: RepresentationStore, userId: string, key: string, entryId: unknown, version: unknown, now: number): Promise<Result<Applied>> {
+  if (!WORKSPACE_KEY_RE.test(key) || typeof entryId !== 'string') return fail('invalid', 'Which moment?');
+  if (!(await store.owns(userId, key))) return notYours(key);
+  const at = await read(store, userId, key);
+  if (typeof version !== 'number' || version !== at.version) return fail('conflict', 'Changed elsewhere since this was read.');
+  const earlier = stateAfter(at.record, entryId);
+  if (!earlier) return fail('not_found', 'That moment is no longer in the history.');
+  const target = at.record.log.find((e) => e.id === entryId);
+  const ops = restoreOps(at.record.rep, earlier);
+  const { record, result, entry } = commit(at.record, ops, { by: 'person', at: now, summary: `Restored the picture to just after: ${(target?.summary ?? 'an earlier change').replace(/\.$/, '').slice(0, 140)}` });
+  if (!entry) return done({ loaded: at, entry: null, result });
+  const v = await store.write(userId, key, record, at.version, now);
+  if (v === null) return fail('conflict', 'Changed elsewhere since this was read.');
+  return done({ loaded: { record, version: v }, entry, result });
+}

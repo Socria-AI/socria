@@ -27,6 +27,8 @@ export interface CanvasObject {
   connectable?: boolean;
   className?: string;
   content: ReactNode;
+  /** how much it matters at a glance (0–3): zoomed out, the less important recede first (semantic zoom) */
+  importance?: number;
 }
 
 export interface CanvasLine {
@@ -39,6 +41,20 @@ export interface CanvasLine {
   style: 'solid' | 'dashed' | 'dotted';
   /** its words show only while one of its ends is selected (the canvas stays quiet otherwise) */
   quiet?: boolean;
+  /** between things that matter little at a glance: not drawn when zoomed out */
+  minor?: boolean;
+  className?: string;
+}
+
+/** How much a scale shows: the overview (objectives, clusters, conclusions, what is unresolved), the working scale, and
+ *  the detailed scale (evidence, reasoning, provenance). Chosen from the zoom with a margin either side, so it never
+ *  flickers at a threshold; positions never change with it. */
+export type ZoomLevel = 'overview' | 'working' | 'detailed';
+export const ZOOM_AT = { overview: 0.5, overviewOut: 0.58, detailed: 1.4, detailedOut: 1.28 } as const;
+export function zoomLevelFor(k: number, was: ZoomLevel): ZoomLevel {
+  if (was === 'overview') return k > ZOOM_AT.overviewOut ? (k >= ZOOM_AT.detailed ? 'detailed' : 'working') : 'overview';
+  if (was === 'detailed') return k < ZOOM_AT.detailedOut ? (k < ZOOM_AT.overview ? 'overview' : 'working') : 'detailed';
+  return k < ZOOM_AT.overview ? 'overview' : k >= ZOOM_AT.detailed ? 'detailed' : 'working';
 }
 
 /** An expanded group, drawn as a frame behind its members: its label is a handle to move the group whole by. */
@@ -86,10 +102,14 @@ export interface CanvasProps {
   /** a group's frame dragged by its label, by a distance */
   onFrameMove?: (id: string, dx: number, dy: number) => void;
   onFrameSelect?: (id: string) => void;
+  /** the scale changed what it shows */
+  onZoomLevel?: (level: ZoomLevel) => void;
   /** right-click, or a long press, on an object (its ref) or on the plane (null) */
   onContext?: (ref: string | null, screen: { x: number; y: number }, at: { x: number; y: number }) => void;
   /** objects shown faint and out of the way (a filter: nothing is removed) */
   dimmed?: ReadonlySet<string>;
+  /** drawn faintly, still there to touch (what a lens, a trace or an impact leaves aside) */
+  faded?: ReadonlySet<string>;
 }
 
 const clampK = (k: number) => Math.max(CANVAS_LIMITS.minZoom, Math.min(CANVAS_LIMITS.maxZoom, k));
@@ -102,6 +122,16 @@ const fitInto = (boxes: Box[], w: number, h: number): View => {
   return { ...v, y: v.y + TOP_INSET };
 };
 const INTERACTIVE = 'button, a, input, textarea, select, label, [contenteditable="true"], .nl-cv-noDrag';
+
+/** Whether a point lies inside a polygon (even-odd rule). */
+export function insidePolygon(pts: { x: number; y: number }[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y || 1e-9) + a.x) inside = !inside;
+  }
+  return inside;
+}
 
 export function Canvas(p: CanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -116,8 +146,11 @@ export function Canvas(p: CanvasProps) {
   // several moved together (a multi-selection, or a group by its frame): how far, while dragging
   const [shift, setShift] = useState<{ refs: Set<string>; dx: number; dy: number } | null>(null);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  // a lasso (alt-drag on the plane): a free shape; what lies inside it is selected
+  const [lasso, setLasso] = useState<{ x: number; y: number }[] | null>(null);
+  const [level, setLevel] = useState<ZoomLevel>('working');
   const press = useRef<number | null>(null);
-  const gesture = useRef<{ kind: 'pan' | 'drag' | 'link' | 'pinch' | 'resize' | 'many' | 'frame' | 'marquee'; [k: string]: unknown } | null>(null);
+  const gesture = useRef<{ kind: 'pan' | 'drag' | 'link' | 'pinch' | 'resize' | 'many' | 'frame' | 'marquee' | 'lasso'; [k: string]: unknown } | null>(null);
   const pointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const viewTimer = useRef<number | null>(null);
   const onViewRef = useRef(p.onView);
@@ -213,10 +246,21 @@ export function Canvas(p: CanvasProps) {
     hostRef.current?.querySelectorAll<HTMLElement>('[data-ref]').forEach((el) => observer.current?.observe(el));
     return () => observer.current?.disconnect();
   }, []);
+  // sizes are told only at the working scale: zoomed out or in, things are drawn smaller or fuller, and placing new
+  // things by those sizes would crowd them when the person comes back
   useEffect(() => {
-    p.onSizes?.(sizes);
+    if (level === 'working') p.onSizes?.(sizes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sizes]);
+  }, [sizes, level]);
+  const kNow = view?.k ?? 1;
+  useEffect(() => {
+    const next = zoomLevelFor(kNow, level);
+    if (next !== level) {
+      setLevel(next);
+      p.onZoomLevel?.(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kNow]);
   const measure = useCallback((el: HTMLDivElement | null) => {
     if (el) observer.current?.observe(el);
   }, []);
@@ -348,6 +392,15 @@ export function Canvas(p: CanvasProps) {
     }
     const v = viewRef.current;
     if (!v) return;
+    // alt-drag draws a free shape: what lies inside is selected (with shift, added to what is)
+    if (e.altKey && p.onSelectMany) {
+      const at = toPlane(e.clientX, e.clientY);
+      gesture.current = { kind: 'lasso', add: e.shiftKey };
+      setLasso([at]);
+      e.preventDefault();
+      hostRef.current?.setPointerCapture(e.pointerId);
+      return;
+    }
     // shift-drag on the empty plane draws a box: what it touches is selected
     if (e.shiftKey && p.onSelectMany) {
       const at = toPlane(e.clientX, e.clientY);
@@ -389,6 +442,15 @@ export function Canvas(p: CanvasProps) {
     if (g.kind === 'marquee') {
       const at = toPlane(e.clientX, e.clientY);
       setMarquee({ x0: g.x0 as number, y0: g.y0 as number, x1: at.x, y1: at.y });
+      return;
+    }
+    if (g.kind === 'lasso') {
+      const at = toPlane(e.clientX, e.clientY);
+      setLasso((pts) => {
+        if (!pts) return [at];
+        const last = pts[pts.length - 1];
+        return Math.hypot(at.x - last.x, at.y - last.y) * (viewRef.current?.k ?? 1) < 6 ? pts : [...pts, at].slice(-600);
+      });
       return;
     }
     if (g.kind === 'pan') {
@@ -448,6 +510,18 @@ export function Canvas(p: CanvasProps) {
       setShift(null);
       if (g.moved && d && (d.dx || d.dy)) p.onFrameMove?.(g.id as string, d.dx, d.dy);
       else if (!g.moved) p.onFrameSelect?.(g.id as string);
+      return;
+    }
+    if (g.kind === 'lasso') {
+      const pts = lasso;
+      setLasso(null);
+      if (pts && pts.length >= 3) {
+        const hit = p.objects
+          .map((o) => ({ o, b: boxOf(o.ref) }))
+          .filter(({ o, b }) => b && !p.dimmed?.has(o.ref) && insidePolygon(pts, b.x + b.w / 2, b.y + Math.min(b.h, 120) / 2))
+          .map(({ o }) => o.ref);
+        p.onSelectMany?.(hit, g.add ? 'add' : 'replace');
+      }
       return;
     }
     if (g.kind === 'marquee') {
@@ -543,7 +617,7 @@ export function Canvas(p: CanvasProps) {
   return (
     <div
       ref={hostRef}
-      className={`nl-cv${linking ? ' is-linking' : ''}${v.k < 0.55 ? ' is-far' : ''}${v.k < 0.32 ? ' is-farther' : ''}`}
+      className={`nl-cv is-z-${level}${linking ? ' is-linking' : ''}${v.k < 0.55 ? ' is-far' : ''}${v.k < 0.32 ? ' is-farther' : ''}${lasso ? ' is-lassoing' : ''}`}
       tabIndex={0}
       role="application"
       aria-label="Canvas. Drag the empty space to move around; ctrl and the wheel, or a pinch, zooms; arrow keys pan; plus and minus zoom; 0 fits everything."
@@ -592,7 +666,7 @@ export function Canvas(p: CanvasProps) {
             }
           : undefined
       }
-      style={{ backgroundPosition: `${v.x}px ${v.y}px`, backgroundSize: `${24 * v.k}px ${24 * v.k}px` }}
+      style={{ backgroundPosition: `${v.x}px ${v.y}px`, backgroundSize: `${24 * v.k}px ${24 * v.k}px`, ['--k' as string]: String(v.k) }}
     >
       <div className="nl-cv-plane" style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}>
         {(p.frames ?? []).map((f) => {
@@ -613,14 +687,15 @@ export function Canvas(p: CanvasProps) {
             </marker>
           </defs>
           {drawn.map(({ l, c }) => (
-            <line key={l.id} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} className={`nl-cv-line is-${l.style}`} markerEnd="url(#nl-cv-arrow)" />
+            <line key={l.id} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} className={`nl-cv-line is-${l.style}${l.minor ? ' is-minor' : ''}${l.className ? ` ${l.className}` : ''}`} markerEnd="url(#nl-cv-arrow)" />
           ))}
+          {lasso && lasso.length > 1 ? <polygon points={lasso.map((q) => `${q.x},${q.y}`).join(' ')} className="nl-cv-lasso" /> : null}
           {linking && linkFrom ? <line x1={linkFrom.x + linkFrom.w / 2} y1={linkFrom.y + linkFrom.h / 2} x2={linking.x} y2={linking.y} className="nl-cv-line is-linking" /> : null}
         </svg>
         {marquee ? <div className="nl-cv-marquee" style={{ left: Math.min(marquee.x0, marquee.x1), top: Math.min(marquee.y0, marquee.y1), width: Math.abs(marquee.x1 - marquee.x0), height: Math.abs(marquee.y1 - marquee.y0) }} /> : null}
         {drawn.map(({ l, c }) =>
           l.label && (!l.quiet || p.selected === l.from || p.selected === l.to) ? (
-            <span key={`label-${l.id}`} className={`nl-cv-label is-${l.style}`} style={{ left: c.mx, top: c.my }}>
+            <span key={`label-${l.id}`} className={`nl-cv-label is-${l.style}${l.minor ? ' is-minor' : ''}${l.className ? ` ${l.className}` : ''}`} style={{ left: c.mx, top: c.my }}>
               {l.label}
             </span>
           ) : null
@@ -635,9 +710,10 @@ export function Canvas(p: CanvasProps) {
               key={o.ref}
               ref={measure}
               data-ref={o.ref}
+              {...(o.importance !== undefined ? { 'data-imp': o.importance } : {})}
               role="group"
               aria-label={o.label}
-              className={`nl-cv-obj${o.className ? ` ${o.className}` : ''}${p.selected === o.ref || inSel ? ' is-selected' : ''}${inSel ? ' is-multi' : ''}${drag?.ref === o.ref || shift?.refs.has(o.ref) ? ' is-dragging' : ''}${hoverTarget === o.ref ? ' is-target' : ''}${dim ? ' is-dimmed' : ''}`}
+              className={`nl-cv-obj${o.className ? ` ${o.className}` : ''}${p.selected === o.ref || inSel ? ' is-selected' : ''}${inSel ? ' is-multi' : ''}${drag?.ref === o.ref || shift?.refs.has(o.ref) ? ' is-dragging' : ''}${hoverTarget === o.ref ? ' is-target' : ''}${dim ? ' is-dimmed' : ''}${!dim && p.faded?.has(o.ref) ? ' is-faded' : ''}`}
               {...(dim ? { 'aria-hidden': true, inert: '' as unknown as boolean } : {})}
               style={{ left: it.x, top: it.y, width: resizing?.ref === o.ref ? resizing.w : o.width, ...(o.height || resizing?.ref === o.ref ? { height: resizing?.ref === o.ref ? resizing.h : o.height } : {}) }}
               onFocus={() => p.selected !== o.ref && p.onSelect(o.ref)}

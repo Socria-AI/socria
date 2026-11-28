@@ -33,7 +33,7 @@ import { PRIMITIVE_ID_RE, PRIMITIVE_LIMITS, sanitizePrimitive, sanitizeVariable,
 
 // ── vocabulary ───────────────────────────────────────────────────────
 
-export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media'] as const;
+export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media'] as const;
 export type RepKind = (typeof REP_KINDS)[number];
 export const isRepKind = (v: unknown): v is RepKind => typeof v === 'string' && (REP_KINDS as readonly string[]).includes(v);
 
@@ -48,6 +48,12 @@ export const BASES = ['known', 'derived', 'sourced', 'interpretation'] as const;
 export type Basis = (typeof BASES)[number];
 export const STATUSES = ['open', 'stronger', 'weaker', 'ruled_out'] as const;
 export type HypothesisStatus = (typeof STATUSES)[number];
+/** an assumption: taken as given for the reasoning, and possibly wrong */
+export const ASSUMPTION_STATUSES = ['held', 'questioned', 'wrong'] as const;
+export type AssumptionStatus = (typeof ASSUMPTION_STATUSES)[number];
+/** a decision: proposed (by anyone), made or reversed (by the person only) */
+export const DECISION_STATUSES = ['proposed', 'made', 'reversed'] as const;
+export type DecisionStatus = (typeof DECISION_STATUSES)[number];
 export const FROMS = ['person', 'source', 'record'] as const;
 export type ObservedFrom = (typeof FROMS)[number];
 export const ROLES = ['answer', 'point', 'support'] as const;
@@ -72,6 +78,9 @@ export const KIND_WORD: Record<RepKind, string> = {
   entity: 'Person or thing',
   unknown: 'Open question',
   caveat: 'Caveat',
+  assumption: 'Assumption',
+  decision: 'Decision',
+  goal: 'Goal',
   metric: 'Measure',
   timeline: 'Timeline',
   sequence: 'Steps',
@@ -91,6 +100,9 @@ export const KIND_COUNT: Record<RepKind, [string, string]> = {
   entity: ['person or thing', 'people and things'],
   unknown: ['open question', 'open questions'],
   caveat: ['caveat', 'caveats'],
+  assumption: ['assumption', 'assumptions'],
+  decision: ['decision', 'decisions'],
+  goal: ['goal', 'goals'],
   metric: ['measure', 'measures'],
   timeline: ['timeline', 'timelines'],
   sequence: ['set of steps', 'sets of steps'],
@@ -103,6 +115,13 @@ export const KIND_COUNT: Record<RepKind, [string, string]> = {
   media: ['image', 'images'],
 };
 export const STATUS_WORD: Record<HypothesisStatus, string> = { open: 'Open', stronger: 'More likely', weaker: 'Less likely', ruled_out: 'Ruled out' };
+export const ASSUMPTION_WORD: Record<AssumptionStatus, string> = { held: 'Held', questioned: 'Questioned', wrong: 'Wrong' };
+export const DECISION_WORD: Record<DecisionStatus, string> = { proposed: 'Proposed', made: 'Made', reversed: 'Reversed' };
+/** The standings an item of a kind may take, when it has one. */
+export const STANDINGS: Partial<Record<RepKind, readonly string[]>> = { hypothesis: STATUSES, assumption: ASSUMPTION_STATUSES, decision: DECISION_STATUSES };
+/** Whether an item still stands: a possibility not ruled out, an assumption not known to be wrong, a decision not reversed. */
+export const stands = (it: { kind: RepKind; status?: string }) =>
+  !((it.kind === 'hypothesis' && it.status === 'ruled_out') || (it.kind === 'assumption' && it.status === 'wrong') || (it.kind === 'decision' && it.status === 'reversed'));
 export const BASIS_WORD: Record<Basis, string> = { known: 'Well established', derived: 'Worked out', sourced: 'From a source', interpretation: 'An interpretation' };
 export const FROM_WORD: Record<ObservedFrom, string> = { person: 'You said', source: 'In a source', record: 'On record' };
 export const REL_WORD: Record<RelKind, string> = {
@@ -167,6 +186,33 @@ interface ItemBase {
   /** how it is shown, when not its kind's usual way (a table as a plot, steps as a timeline): presentation only —
    *  the data is untouched, so changing it back loses nothing */
   view?: ItemView;
+  /** something it rests on changed: it is marked to be reconsidered (never rewritten), until the person says it still
+   *  holds or revises it */
+  review?: Review;
+  /** a component in another of the person's workspaces it is kept in step with (lib/new-logos/crossws.ts) */
+  linked?: Linked;
+}
+
+/** Why an item is to be reconsidered: which items changed, through what kind of dependency, and — when asked — the
+ *  assistant's assessment (a suggestion: the item itself is not changed by it). */
+export interface Review {
+  at: number;
+  /** the items whose change reached it (ids; one may be gone) */
+  from: string[];
+  flow: 'semantic' | 'evidential' | 'computational';
+  verdict?: 'holds' | 'doubtful' | 'fails';
+  note?: string;
+}
+export const REVIEW_FLOWS = ['semantic', 'evidential', 'computational'] as const;
+export const VERDICTS = ['holds', 'doubtful', 'fails'] as const;
+export const VERDICT_WORD: Record<NonNullable<Review['verdict']>, string> = { holds: 'Probably still holds', doubtful: 'May no longer hold', fails: 'Probably no longer holds' };
+
+/** A component of another workspace this one follows: where it is, and its words when they were last taken. */
+export interface Linked {
+  key: string;
+  id: string;
+  text: string;
+  at: number;
 }
 
 /** Another way of showing an item: `as`, and for a table drawn as a plot, which columns go across and up. */
@@ -203,6 +249,9 @@ export type RepItem = ItemBase &
     | { kind: 'entity'; text: string }
     | { kind: 'unknown'; text: string; answer?: string }
     | { kind: 'caveat'; text: string; weight: CaveatWeight }
+    | { kind: 'assumption'; text: string; status: AssumptionStatus; because?: string }
+    | { kind: 'decision'; text: string; status: DecisionStatus; because?: string }
+    | { kind: 'goal'; text: string }
     | { kind: 'metric'; text: string; value?: string; expr?: string; unit?: string; basis: Basis }
     | { kind: 'timeline'; text: string; events: TimelineEvent[] }
     | { kind: 'sequence'; text: string; steps: SequenceStep[] }
@@ -227,6 +276,10 @@ export interface RepRelation {
   label?: string;
   by: Origin;
   at: number;
+  /** a tension the person chose to keep open (a contradiction not to be resolved yet) */
+  kept?: boolean;
+  /** why, in a sentence: the assistant's reason for a connection it suggests (shown on inspection) */
+  why?: string;
 }
 
 export interface Representation {
@@ -238,6 +291,8 @@ export interface Representation {
   variables: Variable[];
   /** the person's messages it has taken in, oldest first */
   turns: string[];
+  /** connections the person rejected (relation ids): never suggested again */
+  rejected?: string[];
 }
 
 export const EMPTY_REPRESENTATION: Representation = { subtype: 'representation', v: 1, items: [], relations: [], variables: [], turns: [] };
@@ -260,6 +315,9 @@ export const REP_LIMITS = {
   stepDetail: 600,
   cites: 6,
   was: 4,
+  rejected: 200,
+  why: 240,
+  note: 300,
   turns: 400,
   /** the whole representation, as JSON */
   bytes: 400_000,
@@ -274,6 +332,9 @@ export const TEXT_MAX: Record<RepKind, number> = {
   entity: 80,
   unknown: 220,
   caveat: 320,
+  assumption: 240,
+  decision: 240,
+  goal: 200,
   metric: 80,
   timeline: 120,
   sequence: 120,
@@ -457,6 +518,17 @@ export function sanitizeItem(raw: unknown): RepItem | null {
   if (cites) base.cites = cites;
   const view = sanitizeView(kind, o.view);
   if (view) base.view = view;
+  const rv = obj(o.review);
+  if (rv) {
+    const from = (Array.isArray(rv.from) ? rv.from : []).filter((x): x is string => typeof x === 'string' && x.length <= 40 && /^[a-z][a-z0-9_]{1,39}$|^p_[A-Za-z0-9]{1,30}$/.test(x)).slice(0, 8);
+    if (from.length) {
+      const note = clip(rv.note, REP_LIMITS.note);
+      base.review = { at: finite(rv.at) ? Math.round(rv.at) : 0, from, flow: oneOf(REVIEW_FLOWS, rv.flow, 'semantic'), ...(VERDICTS.includes(rv.verdict as never) ? { verdict: rv.verdict as Review['verdict'] } : {}), ...(note ? { note } : {}) };
+    }
+  }
+  const lk = obj(o.linked);
+  if (lk && typeof lk.key === 'string' && /^(c|o):[A-Za-z0-9_-]{1,120}$/.test(lk.key) && typeof lk.id === 'string' && /^[a-z][a-z0-9_]{1,39}$|^p_[A-Za-z0-9]{1,30}$/.test(lk.id))
+    base.linked = { key: lk.key, id: lk.id, text: clip(lk.text, 300), at: finite(lk.at) ? Math.round(lk.at) : 0 };
   switch (kind) {
     case 'question':
     case 'entity':
@@ -477,6 +549,15 @@ export function sanitizeItem(raw: unknown): RepItem | null {
     }
     case 'caveat':
       return text ? { ...base, kind, text, weight: oneOf(WEIGHTS, o.weight, 'note') } : null;
+    case 'assumption':
+    case 'decision': {
+      if (!text) return null;
+      const because = clip(o.because, REP_LIMITS.because);
+      const status = kind === 'assumption' ? oneOf(ASSUMPTION_STATUSES, o.status, 'held') : oneOf(DECISION_STATUSES, o.status, 'proposed');
+      return { ...base, kind, text, status, ...(because ? { because } : {}) } as RepItem;
+    }
+    case 'goal':
+      return text ? { ...base, kind, text } : null;
     case 'metric': {
       const value = clip(o.value, REP_LIMITS.value);
       const expr = clip(o.expr, REP_LIMITS.expr);
@@ -518,6 +599,7 @@ export function sanitizeRelation(raw: unknown, ids: ReadonlySet<string>): RepRel
   if (!(REL_KINDS as readonly string[]).includes(o.kind as string)) return null;
   const kind = o.kind as RelKind;
   const label = clip(o.label, REP_LIMITS.label);
+  const why = clip(o.why, REP_LIMITS.why);
   return {
     id: relationId(o.from, kind, o.to),
     from: o.from,
@@ -527,6 +609,8 @@ export function sanitizeRelation(raw: unknown, ids: ReadonlySet<string>): RepRel
     ...(label ? { label } : {}),
     by: o.by === 'person' ? 'person' : 'ai',
     at: finite(o.at) ? Math.round(o.at) : 0,
+    ...(o.kept === true ? { kept: true } : {}),
+    ...(why ? { why } : {}),
   };
 }
 
@@ -559,7 +643,8 @@ export function sanitizeRepresentation(raw: unknown): Representation {
     if (x && !variables.some((y) => y.name === x.name)) variables.push(x);
   }
   const turns = (Array.isArray(o.turns) ? o.turns : []).filter((t): t is string => typeof t === 'string' && TURN_RE.test(t));
-  return { subtype: 'representation', v: 1, items, relations, variables, turns: [...new Set(turns)].slice(-REP_LIMITS.turns) };
+  const rejected = [...new Set((Array.isArray(o.rejected) ? o.rejected : []).filter((t): t is string => typeof t === 'string' && t.length <= 120 && /^[A-Za-z0-9_]+>[a-z_]+>[A-Za-z0-9_]+$/.test(t)))].slice(-REP_LIMITS.rejected);
+  return { subtype: 'representation', v: 1, items, relations, variables, turns: [...new Set(turns)].slice(-REP_LIMITS.turns), ...(rejected.length ? { rejected } : {}) };
 }
 
 export const representationBytes = (r: Representation) => JSON.stringify(r).length;
@@ -622,6 +707,12 @@ export function standingWords(it: RepItem): string {
       return BASIS_WORD[it.basis];
     case 'unknown':
       return it.answer ? 'Answered' : 'Not known yet';
+    case 'assumption':
+      return `Assumption · ${ASSUMPTION_WORD[it.status].toLowerCase()}`;
+    case 'decision':
+      return `Decision · ${DECISION_WORD[it.status].toLowerCase()}`;
+    case 'goal':
+      return 'Goal';
     default:
       return it.by === 'person' ? 'Yours' : '';
   }
@@ -646,6 +737,12 @@ export function bearingOn(rep: Representation, id: string): { supports: RepItem[
 
 const q = (s: string) => `"${s.replace(/"/g, "'")}"`;
 function itemLine(it: RepItem, rep: Representation, values?: Record<string, number>): string {
+  const line = itemLineOnly(it, rep, values);
+  const rv = it.review ? ` [RECONSIDER: ${it.review.flow} change in ${it.review.from.join(', ')}${it.review.verdict ? `; assessed: ${it.review.verdict}` : ''}]` : '';
+  const lk = it.linked ? ` [kept in step with ${it.linked.key}:${it.linked.id}]` : '';
+  return `${line}${rv}${lk}`;
+}
+function itemLineOnly(it: RepItem, rep: Representation, values?: Record<string, number>): string {
   const who = it.by === 'person' ? ' [by the person]' : '';
   const kept = it.kept ? ' [kept]' : '';
   const det = it.detail ? ` — detail: ${clip(it.detail, 160)}` : '';
@@ -664,6 +761,12 @@ function itemLine(it: RepItem, rep: Representation, values?: Record<string, numb
       return `${it.id} · open question${who} · ${q(it.text)}${it.answer ? ` — answered: ${q(clip(it.answer, 160))}` : ' — not answered'}`;
     case 'caveat':
       return `${it.id} · caveat (${it.weight})${who} · ${q(it.text)}`;
+    case 'assumption':
+      return `${it.id} · assumption (${it.status})${who}${kept} · ${q(it.text)}${it.because ? ` — because: ${clip(it.because, 120)}` : ''}${det}`;
+    case 'decision':
+      return `${it.id} · decision (${it.status})${who}${kept} · ${q(it.text)}${it.because ? ` — because: ${clip(it.because, 120)}` : ''}${det}`;
+    case 'goal':
+      return `${it.id} · goal${who} · ${q(it.text)}${det}`;
     case 'metric': {
       const v = it.expr && values ? values[`metric:${it.id}`] : undefined;
       return `${it.id} · measure (${it.basis})${who} · ${q(it.text)} = ${it.value ?? (it.expr ? `${it.expr}${v !== undefined && Number.isFinite(v) ? ` → ${v}` : ''}` : '')}${it.unit ? ` ${it.unit}` : ''}`;
@@ -707,7 +810,8 @@ function itemLine(it: RepItem, rep: Representation, values?: Record<string, numb
 export function briefOf(rep: Representation, values?: Record<string, number>, max = 12_000): string {
   if (!rep.items.length) return 'The representation is empty: this is the first turn.';
   const items = rep.items.map((it) => itemLine(it, rep, values));
-  const rels = rep.relations.map((r) => `${r.from} —${r.kind}${r.label ? ` (${r.label})` : ''}→ ${r.to} [${r.status}]${r.by === 'person' ? ' [by the person]' : ''}`);
+  const rels = rep.relations.map((r) => `${r.from} —${r.kind}${r.label ? ` (${r.label})` : ''}→ ${r.to} [${r.status}]${r.by === 'person' ? ' [by the person]' : ''}${r.kept ? ' [a tension the person keeps open]' : ''}`);
+  if (rep.rejected?.length) rels.push(`REJECTED BY THE PERSON (never suggest again): ${rep.rejected.slice(-40).join('; ')}`);
   const head = 'ITEMS (id · kind · words):';
   let keep = items;
   let text = [head, ...keep, rels.length ? 'RELATIONS:' : '', ...rels].filter(Boolean).join('\n');
@@ -754,6 +858,10 @@ export function summaryOf(before: Representation, after: Representation, c: Chan
     if (!now) continue;
     const name = `‘${clip(now.text, 48)}’`;
     if (now.kind === 'hypothesis' && was?.kind === 'hypothesis' && was.status !== now.status) out.push(`${now.status === 'ruled_out' ? 'Ruled out' : `Marked ${STATUS_WORD[now.status].toLowerCase()}`} ${name}`);
+    else if (now.kind === 'assumption' && was?.kind === 'assumption' && was.status !== now.status) out.push(`Marked the assumption ${name} ${ASSUMPTION_WORD[now.status].toLowerCase()}`);
+    else if (now.kind === 'decision' && was?.kind === 'decision' && was.status !== now.status) out.push(`${now.status === 'made' ? 'Made the decision' : now.status === 'reversed' ? 'Reversed the decision' : 'Reopened the decision'} ${name}`);
+    else if (was && now.review && !was.review && JSON.stringify({ ...now, review: undefined }) === JSON.stringify({ ...was, review: undefined })) out.push(`Marked ${name} to reconsider`);
+    else if (was && !now.review && was.review && JSON.stringify({ ...now, review: undefined }) === JSON.stringify({ ...was, review: undefined })) out.push(`${name} still holds`);
     else if (now.kind === 'unknown' && was?.kind === 'unknown' && !was.answer && now.answer) out.push(`Answered ${name}`);
     else out.push(`Revised ${name}`);
   }
@@ -802,11 +910,22 @@ export function recordOf(after: Representation, c: Changes, scopeValues?: Record
       const cols = m.prim.data.columns;
       lines.push(`**${m.text || 'Comparison'}**`, `| ${cols.map((x) => x.name).join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`, ...m.prim.data.rows.map((r) => `| ${cols.map((x) => (r.cells[x.id] ?? '').replace(/\|/g, '/')).join(' | ')} |`), '');
     }
+  const goals = of('goal');
+  if (goals.length) lines.push('**Goals**', ...goals.map((g) => bullet(g.text)), '');
+  const assumptions = of('assumption') as ItemOf<'assumption'>[];
+  if (assumptions.length) lines.push('**Assumptions**', ...assumptions.map((a) => bullet(`${a.text}${a.status !== 'held' ? ` (${ASSUMPTION_WORD[a.status].toLowerCase()})` : ''}`)), '');
+  const decisions = of('decision') as ItemOf<'decision'>[];
+  if (decisions.length) lines.push('**Decisions**', ...decisions.map((d) => bullet(`${d.text} (${DECISION_WORD[d.status].toLowerCase()})`)), '');
   const unknowns = of('unknown');
   if (unknowns.length) lines.push('**What would help**', ...unknowns.map((u) => bullet(u.text)), '');
   for (const cv of of('caveat')) lines.push(`_${cv.text}_`, '');
   const changedLines = revised
-    .map((r) => (r.kind === 'hypothesis' ? `${r.text}: now ${STATUS_WORD[r.status].toLowerCase()}${r.because ? ` (${r.because})` : ''}` : r.kind === 'unknown' && r.answer ? `${r.text} — ${r.answer}` : r.text))
+    .map((r) =>
+      r.kind === 'hypothesis' ? `${r.text}: now ${STATUS_WORD[r.status].toLowerCase()}${r.because ? ` (${r.because})` : ''}`
+      : r.kind === 'assumption' ? `${r.text}: ${ASSUMPTION_WORD[r.status].toLowerCase()}${r.because ? ` (${r.because})` : ''}`
+      : r.kind === 'decision' ? `${r.text}: ${DECISION_WORD[r.status].toLowerCase()}${r.because ? ` (${r.because})` : ''}`
+      : r.kind === 'unknown' && r.answer ? `${r.text} — ${r.answer}` : r.text
+    )
     .filter(Boolean);
   if (changedLines.length) lines.push('**Revised**', ...changedLines.map(bullet), '');
   if (c.removed.length) lines.push(`_Removed: ${c.removed.map((r) => r.text).join('; ')}_`, '');

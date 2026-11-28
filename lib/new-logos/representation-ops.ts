@@ -18,11 +18,17 @@
 // Pure: no I/O.
 
 import { applyOps, type ArtifactOp } from './artifact-ops';
+import { propagate } from './reasoning';
+import { SCENARIO_LIMITS, deltaOf, materialise, newScenarioId, sanitizeScenarios, type Scenario } from './scenarios';
 import { evalIn, evaluateScope, type Scope } from './compose';
 import { keyFrom, newPrimitive, sanitizeVariable, type Composition, type PlotSeries, type TableColumn, type TableRow, type Variable } from './primitives';
 import {
+  ASSUMPTION_WORD,
+  DECISION_WORD,
   KIND_WORD,
   NO_CHANGES,
+  STANDINGS,
+  VERDICTS,
   PRIM_TYPE,
   VIEWS,
   sanitizeView,
@@ -58,7 +64,7 @@ import {
 export type RepOp =
   | { op: 'add'; item: Record<string, unknown>; near?: string }
   | { op: 'update'; id: string; set: Record<string, unknown> }
-  | { op: 'status'; id: string; status: HypothesisStatus; because?: string }
+  | { op: 'status'; id: string; status: HypothesisStatus | 'held' | 'questioned' | 'wrong' | 'proposed' | 'made' | 'reversed'; because?: string }
   | { op: 'answer'; id: string; answer: string }
   | { op: 'remove'; id: string }
   | { op: 'merge'; ids: string[]; into: string; text?: string }
@@ -67,7 +73,20 @@ export type RepOp =
   | { op: 'model'; ops: ArtifactOp[] }
   | { op: 'keep'; id: string; node: string }
   | { op: 'view'; id: string; as: string; x?: string; y?: string }
-  | { op: 'turn'; message: string };
+  | { op: 'turn'; message: string }
+  /** the person has reconsidered it: it still holds (the reconsider mark goes) */
+  | { op: 'reviewed'; id: string }
+  /** the assistant's assessment of a marked item: a suggestion beside it, never a change to it */
+  | { op: 'assess'; id: string; verdict: 'holds' | 'doubtful' | 'fails'; note?: string }
+  /** an item as given, whole (the person's: bringing a finding back from a scenario, or restoring an earlier state) */
+  | { op: 'put'; item: Record<string, unknown> }
+  /** a tension (a "goes against" connection) kept open, or no longer */
+  | { op: 'tension'; from: string; to: string; keep: boolean }
+  /** a connection the assistant suggested, rejected: taken away and never suggested again */
+  | { op: 'reject'; from: string; to: string; kind?: RelKind }
+  /** kept in step with a component of another workspace, or no longer */
+  | { op: 'link'; id: string; to: { key: string; id: string; text: string; at: number } }
+  | { op: 'unlink'; id: string };
 
 export const REP_OP_LIMIT = 80;
 
@@ -326,6 +345,9 @@ const SETTABLE: Record<RepKind, string[]> = {
   question: ['text', 'detail'],
   statement: ['text', 'detail', 'basis', 'role', 'cites'],
   hypothesis: ['text', 'detail', 'cites'],
+  assumption: ['text', 'detail', 'cites'],
+  decision: ['text', 'detail', 'cites'],
+  goal: ['text', 'detail'],
   observation: ['text', 'detail', 'from', 'cites'],
   entity: ['text', 'detail'],
   unknown: ['text', 'detail'],
@@ -436,6 +458,8 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         }
         const fields: Record<string, unknown> = { ...raw, ...base, kind };
         if (kind === 'hypothesis' && !ai) fields.status = fields.status ?? 'open';
+        // a decision is the person's to make: the assistant can only propose one
+        if (kind === 'decision' && ai) fields.status = 'proposed';
         // what the person writes as an observation is theirs to say
         if (kind === 'observation' && !ai) fields.from = fields.from ?? 'person';
         const it = sanitizeItem(fields);
@@ -457,6 +481,8 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         // words the person rewrites are theirs: the assistant may not change them back
         let next = sanitizeItem({ ...it, ...patch, edited: ctx.at, ...(!ai && typeof patch.text === 'string' && patch.text.trim() && patch.text.trim() !== it.text ? { by: 'person' } : {}) });
         if (!next) return skip(index, 'that would leave it empty');
+        // revised by the person: it has been reconsidered
+        if (!ai && next.review && Object.keys(patch).length) delete next.review;
         if (next.text !== it.text && it.text) next = withWas(next, it.text, ctx.by, ctx.at);
         if (isModelKind(it.kind) && next.text !== it.text) {
           const res = applyOps(compositionOf(rep), [{ op: 'update', id, label: next.text }]);
@@ -475,13 +501,21 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         const id = ref(op.id);
         const k = indexOf(id);
         const it = rep.items[k];
-        if (!it || it.kind !== 'hypothesis') return skip(index, 'only a possibility has a standing to change');
-        const status = (['open', 'stronger', 'weaker', 'ruled_out'] as const).find((s) => s === op.status);
+        const allowed = it ? STANDINGS[it.kind] : undefined;
+        if (!it || !allowed || !('status' in it)) return skip(index, 'only a possibility, an assumption or a decision has a standing to change');
+        const status = allowed.find((s) => s === op.status);
         if (!status) return skip(index, 'not a standing');
+        // the person's assumptions and decisions are theirs; and only the person makes or reverses a decision
+        if (ai && it.by === 'person' && it.kind !== 'hypothesis') return skip(index, 'made by the person: the assistant does not change its standing');
+        if (ai && it.kind === 'decision' && status !== 'proposed') return skip(index, 'only the person makes or reverses a decision');
         const because = clip(op.because, REP_LIMITS.because);
-        if (status === it.status && (because || '') === (it.because || '')) return;
-        const was = `${STATUS_WORD[it.status]}${it.because ? ` — ${it.because}` : ''}`;
-        put(k, withWas({ ...it, status, ...(because ? { because } : { because: undefined }), edited: ctx.at } as RepItem, was, ctx.by, ctx.at));
+        const cur = it as RepItem & { status: string; because?: string };
+        if (status === cur.status && (because || '') === (cur.because || '')) return;
+        const word = it.kind === 'hypothesis' ? STATUS_WORD[cur.status as HypothesisStatus] : it.kind === 'assumption' ? ASSUMPTION_WORD[cur.status as keyof typeof ASSUMPTION_WORD] : DECISION_WORD[cur.status as keyof typeof DECISION_WORD];
+        const was = `${word}${cur.because ? ` — ${cur.because}` : ''}`;
+        const next = withWas({ ...it, status, ...(because ? { because } : { because: undefined }), edited: ctx.at } as RepItem, was, ctx.by, ctx.at);
+        if (!ai) delete next.review;
+        put(k, next);
         if (!because) delete (rep.items[k] as { because?: string }).because;
         return;
       }
@@ -493,7 +527,9 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         const answer = clip(op.answer, REP_LIMITS.answer, true);
         if (!answer) return skip(index, 'no answer');
         if (answer === it.answer) return;
-        put(k, { ...(it.answer ? withWas(it, `Answered: ${it.answer}`, ctx.by, ctx.at) : it), answer, edited: ctx.at } as RepItem);
+        const next = { ...(it.answer ? withWas(it, `Answered: ${it.answer}`, ctx.by, ctx.at) : it), answer, edited: ctx.at } as RepItem;
+        if (!ai) delete next.review;
+        put(k, next);
         return;
       }
       case 'remove': {
@@ -547,13 +583,14 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         const kind = (REL_KINDS as readonly string[]).includes(op.kind) ? op.kind : null;
         if (!kind) return skip(index, 'not a kind of connection');
         const ids2 = new Set(rep.items.map((i) => i.id));
-        const r = sanitizeRelation({ from, to, kind, status: op.status ?? (ai ? 'unverified' : 'established'), label: op.label, by: ctx.by, at: ctx.at }, ids2);
+        const r = sanitizeRelation({ from, to, kind, status: op.status ?? (ai ? 'unverified' : 'established'), label: op.label, why: (o as { why?: unknown }).why, by: ctx.by, at: ctx.at }, ids2);
         if (!r) return skip(index, from === to ? 'an item is not connected to itself' : 'one end is not there');
+        if (ai && (rep.rejected ?? []).includes(r.id)) return skip(index, 'the person rejected this connection');
         const at = rep.relations.findIndex((x) => x.id === r.id);
         if (at >= 0) {
           const was = rep.relations[at];
           if (ai && was.by === 'person' && (was.status !== r.status || (was.label ?? '') !== (r.label ?? ''))) return skip(index, 'made by the person: the assistant does not change it');
-          rep.relations[at] = { ...r, by: was.by, at: was.at };
+          rep.relations[at] = { ...r, by: was.by, at: was.at, ...(was.kept ? { kept: true } : {}) };
           return;
         }
         if (rep.relations.length >= REP_LIMITS.relations) return skip(index, 'too many connections');
@@ -601,10 +638,88 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         put(k, { ...rep.items[k], kept: op.node });
         return;
       }
+      case 'reviewed': {
+        if (ai) return skip(index, 'only the person says it still holds');
+        const k = indexOf(ref(op.id));
+        if (k < 0) return skip(index, 'not there');
+        if (!rep.items[k].review) return;
+        const next = { ...rep.items[k] };
+        delete next.review;
+        put(k, next);
+        return;
+      }
+      case 'assess': {
+        if (!ai) return skip(index, 'an assessment is the assistant’s suggestion');
+        const k = indexOf(ref(op.id));
+        const it = rep.items[k];
+        if (!it?.review) return skip(index, 'only something marked to reconsider is assessed');
+        const verdict = VERDICTS.find((v) => v === op.verdict);
+        if (!verdict) return skip(index, 'not an assessment');
+        const note = clip(op.note, REP_LIMITS.note);
+        put(k, { ...it, review: { ...it.review, verdict, ...(note ? { note } : {}) } });
+        return;
+      }
+      case 'put': {
+        if (ai) return skip(index, 'only the person puts an item back whole');
+        const raw = obj(op.item);
+        const it = raw ? sanitizeItem(raw) : null;
+        if (!it) return skip(index, 'not an item');
+        const k = indexOf(it.id);
+        if (k >= 0) {
+          if (rep.items[k].kind !== it.kind) return skip(index, 'a different kind of item has that id');
+          if (same(rep.items[k], it)) return;
+          put(k, it);
+        } else {
+          if (rep.items.length >= REP_LIMITS.items) return skip(index, 'the representation is full');
+          rep.items.push(it);
+        }
+        return;
+      }
+      case 'tension': {
+        if (ai) return skip(index, 'only the person keeps a tension open');
+        const from = ref(op.from), to = ref(op.to);
+        const at = rep.relations.findIndex((r) => r.kind === 'contradicts' && ((r.from === from && r.to === to) || (r.from === to && r.to === from)));
+        if (at < 0) return skip(index, 'no tension between them');
+        const r = { ...rep.relations[at] };
+        if (op.keep) r.kept = true;
+        else delete r.kept;
+        if (!same(r, rep.relations[at])) rep.relations[at] = r;
+        return;
+      }
+      case 'reject': {
+        if (ai) return skip(index, 'only the person rejects a suggestion');
+        const from = ref(op.from), to = ref(op.to);
+        const hit = rep.relations.filter((r) => ((r.from === from && r.to === to) || (r.from === to && r.to === from)) && (!op.kind || r.kind === op.kind) && r.by === 'ai');
+        if (!hit.length) return skip(index, 'no suggestion between them');
+        const gone = new Set(hit.map((r) => r.id));
+        rep.relations = rep.relations.filter((r) => !gone.has(r.id));
+        rep.rejected = [...new Set([...(rep.rejected ?? []), ...gone])].slice(-REP_LIMITS.rejected);
+        return;
+      }
+      case 'link': {
+        if (ai) return skip(index, 'only the person keeps components in step');
+        const k = indexOf(ref(op.id));
+        if (k < 0) return skip(index, 'not there');
+        const next = sanitizeItem({ ...rep.items[k], linked: op.to });
+        if (!next?.linked) return skip(index, 'not a component of another workspace');
+        put(k, next);
+        return;
+      }
+      case 'unlink': {
+        if (ai) return skip(index, 'only the person unlinks it');
+        const k = indexOf(ref(op.id));
+        if (k < 0 || !rep.items[k].linked) return;
+        const next = { ...rep.items[k] };
+        delete next.linked;
+        put(k, next);
+        return;
+      }
       default:
         skip(index, `not an operation: ${String(o.op).slice(0, 20)}`);
     }
   });
+  // what rests on what changed is marked to be reconsidered (deterministic; reversed with the batch)
+  rep = propagate(input, rep, ctx);
   if (ops.length > REP_OP_LIMIT) for (let k = REP_OP_LIMIT; k < ops.length; k++) skip(k, 'too many operations in one batch');
   // never past the whole's limit: if a batch would make it too large, nothing of it applies
   if (representationBytes(rep) > REP_LIMITS.bytes) return { rep: input, changes: NO_CHANGES, before: EMPTY_PATCH, skipped: ops.map((_, index) => ({ index, why: 'the representation would be too large' })), near: [], ids: [] };
@@ -626,14 +741,20 @@ export interface LogEntry {
   /** an undo: the entries it reversed */
   undoes?: string[];
   before: Patch;
+  /** the scenarios as they were before this change, when it changed them (a scenario made, changed or discarded) */
+  scenarios?: Scenario[];
+  /** the scenario this change was made in */
+  scenario?: string;
 }
 
 export interface RepRecord {
   rep: Representation;
   log: LogEntry[];
+  /** other versions of the reasoning (lib/new-logos/scenarios.ts): deltas over `rep` */
+  scenarios?: Scenario[];
 }
 
-export const LOG_LIMITS = { entries: 40, bytes: 900_000 } as const;
+export const LOG_LIMITS = { entries: 120, bytes: 900_000 } as const;
 export const EMPTY_RECORD: RepRecord = { rep: { subtype: 'representation', v: 1, items: [], relations: [], variables: [], turns: [] }, log: [] };
 
 const logId = (at: number, n: number) => `b${at.toString(36)}${n.toString(36)}${Math.random().toString(36).slice(2, 7).replace(/[^a-z0-9]/g, '') || '0'}`;
@@ -684,6 +805,8 @@ export function sanitizeLog(raw: unknown): LogEntry[] {
       ...(typeof o.read === 'string' ? { read: clip(o.read, 200) } : {}),
       ...(Array.isArray(o.undoes) ? { undoes: o.undoes.filter((x): x is string => typeof x === 'string' && /^[a-z0-9]{1,40}$/.test(x)).slice(0, LOG_LIMITS.entries) } : {}),
       before: { items, relations, variables, turns },
+      ...(Array.isArray(o.scenarios) ? { scenarios: sanitizeScenarios(o.scenarios) } : {}),
+      ...(typeof o.scenario === 'string' && /^sc_[a-z0-9]{4,24}$/.test(o.scenario) ? { scenario: o.scenario } : {}),
     });
   }
   return out.slice(-LOG_LIMITS.entries);
@@ -695,7 +818,7 @@ export function commit(record: RepRecord, ops: readonly RepOp[], ctx: { by: Orig
   if (patchIsEmpty(result.before)) return { record, result, entry: null };
   const summary = ctx.summary ?? summaryOf(record.rep, result.rep, result.changes, ctx.by);
   const log = appendLog(record.log, { at: ctx.at, by: ctx.by, ...(ctx.turn ? { turn: ctx.turn } : {}), summary, ...(ctx.read ? { read: ctx.read } : {}), before: result.before });
-  return { record: { rep: result.rep, log }, result, entry: log[log.length - 1] };
+  return { record: { ...record, rep: result.rep, log }, result, entry: log[log.length - 1] };
 }
 
 /** The entries some later undo reversed. */
@@ -718,17 +841,101 @@ export function revertTo(record: RepRecord, entryId: string, by: Origin, at: num
   const k = record.log.findIndex((e) => e.id === entryId);
   if (k < 0) return null;
   let rep = record.rep;
-  for (let i = record.log.length - 1; i >= k; i--) rep = revertPatch(rep, record.log[i].before);
+  let scenarios = record.scenarios ?? [];
+  let scenariosChanged = false;
+  for (let i = record.log.length - 1; i >= k; i--) {
+    rep = revertPatch(rep, record.log[i].before);
+    if (record.log[i].scenarios) {
+      scenarios = record.log[i].scenarios as Scenario[];
+      scenariosChanged = true;
+    }
+  }
+  scenariosChanged = scenariosChanged && JSON.stringify(scenarios) !== JSON.stringify(record.scenarios ?? []);
   const { patch, changes } = diff(record.rep, rep);
   const undone = undoneIn(record.log);
   const undoes = record.log.slice(k).filter((e) => !e.undoes && !undone.has(e.id)).map((e) => e.id);
-  if (patchIsEmpty(patch)) return { record, entry: null, changes };
+  if (patchIsEmpty(patch) && !scenariosChanged) return { record, entry: null, changes };
   const target = record.log[k];
   const what = target.summary.replace(/\.$/, '');
   const later = undoes.filter((id) => id !== target.id).length;
   const summary = target.undoes ? `Redid what was undone: ${what.replace(/^Undid: /, '')}.` : `Undid: ${what.charAt(0).toLowerCase()}${what.slice(1)}${later ? ` (and ${later} later change${later === 1 ? '' : 's'})` : ''}.`;
-  const log = appendLog(record.log, { at, by, summary, ...(undoes.length ? { undoes } : { undoes: [target.id] }), before: patch });
-  return { record: { rep, log }, entry: log[log.length - 1], changes };
+  const log = appendLog(record.log, { at, by, summary, ...(undoes.length ? { undoes } : { undoes: [target.id] }), before: patch, ...(scenariosChanged ? { scenarios: record.scenarios ?? [] } : {}) });
+  return { record: { rep, log, scenarios: scenariosChanged ? scenarios : record.scenarios ?? [] }, entry: log[log.length - 1], changes };
+}
+
+// ── other versions: scenarios, and earlier states ────────────────────
+
+/** The representation as it was just after a logged change (every later change reversed): for looking back. */
+export function stateAfter(record: RepRecord, entryId: string): Representation | null {
+  const k = record.log.findIndex((e) => e.id === entryId);
+  if (k < 0) return null;
+  let rep = record.rep;
+  for (let i = record.log.length - 1; i > k; i--) rep = revertPatch(rep, record.log[i].before);
+  return rep;
+}
+
+/** The representation as it was just before the oldest change still in the log. */
+export function stateAtStart(record: RepRecord): Representation {
+  let rep = record.rep;
+  for (let i = record.log.length - 1; i >= 0; i--) rep = revertPatch(rep, record.log[i].before);
+  return rep;
+}
+
+type Ctx = { by: Origin; at: number; turn?: string; read?: string; summary?: string };
+
+/** A change made inside a scenario: applied to the scenario as it stands, kept as its delta over the original. */
+export function scenarioCommit(record: RepRecord, scenarioId: string, ops: readonly RepOp[], ctx: Ctx): { record: RepRecord; result: RepApply; entry: LogEntry | null; error?: string } {
+  const scs = record.scenarios ?? [];
+  const sc = scs.find((x) => x.id === scenarioId);
+  if (!sc) return { record, result: applyRepOps(record.rep, [], ctx), entry: null, error: 'That scenario is no longer here.' };
+  // a message taken in belongs to the original (the conversation is one); everything else to the scenario
+  const turns = ops.filter((o) => o.op === 'turn');
+  const rest = ops.filter((o) => o.op !== 'turn');
+  const base = turns.length ? applyRepOps(record.rep, turns, ctx) : null;
+  const baseRep = base ? base.rep : record.rep;
+  const shown = materialise(baseRep, sc);
+  const result = applyRepOps(shown, rest, ctx);
+  const delta = deltaOf(baseRep, result.rep);
+  if (JSON.stringify(delta).length > SCENARIO_LIMITS.deltaBytes) return { record, result: { ...result, rep: shown, skipped: rest.map((_, index) => ({ index, why: 'the scenario would be too large' })) }, entry: null, error: 'That scenario would be too large.' };
+  const changedScenario = JSON.stringify(delta) !== JSON.stringify(sc.delta);
+  if (!changedScenario && !(base && !patchIsEmpty(base.before))) return { record, result, entry: null };
+  const next = scs.map((x) => (x.id === scenarioId ? { ...x, delta } : x));
+  const summary = ctx.summary ?? `In ‘${sc.name}’: ${summaryOf(shown, result.rep, result.changes, ctx.by)}`;
+  const log = appendLog(record.log, { at: ctx.at, by: ctx.by, ...(ctx.turn ? { turn: ctx.turn } : {}), ...(ctx.read ? { read: ctx.read } : {}), summary, before: base ? base.before : EMPTY_PATCH, scenarios: scs, scenario: scenarioId });
+  return { record: { rep: baseRep, log, scenarios: next }, result, entry: log[log.length - 1] };
+}
+
+export type ScenarioAction =
+  | { action: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[] }
+  | { action: 'discard'; id: string }
+  | { action: 'rename'; id: string; name: string };
+
+/** A scenario made (from now, or from an earlier state), discarded or renamed: logged, so it can be undone. */
+export function scenarioAct(record: RepRecord, a: ScenarioAction, ctx: Ctx): { record: RepRecord; entry: LogEntry | null; id?: string; error?: string } {
+  const scs = record.scenarios ?? [];
+  if (a.action === 'create') {
+    if (scs.length >= SCENARIO_LIMITS.scenarios) return { record, entry: null, error: `There are already ${SCENARIO_LIMITS.scenarios} scenarios: discard one first.` };
+    const start = a.from ? stateAfter(record, a.from) : record.rep;
+    if (!start) return { record, entry: null, error: 'That moment is no longer in the history.' };
+    let version = start;
+    if (a.ops?.length) version = applyRepOps(start, a.ops, ctx).rep;
+    const name = clip(a.name, SCENARIO_LIMITS.name) || 'Another scenario';
+    const assuming = clip(a.assuming, SCENARIO_LIMITS.assuming);
+    const sc: Scenario = { id: newScenarioId(scs), name, ...(assuming ? { assuming } : {}), at: ctx.at, by: ctx.by, ...(a.from ? { from: a.from } : {}), delta: deltaOf(record.rep, version) };
+    if (JSON.stringify(sc.delta).length > SCENARIO_LIMITS.deltaBytes) return { record, entry: null, error: 'That scenario would be too large.' };
+    const log = appendLog(record.log, { at: ctx.at, by: ctx.by, summary: a.from ? `Explored ‘${name}’, from an earlier state` : `Explored ‘${name}’`, before: EMPTY_PATCH, scenarios: scs, scenario: sc.id });
+    return { record: { ...record, log, scenarios: [...scs, sc] }, entry: log[log.length - 1], id: sc.id };
+  }
+  const sc = scs.find((x) => x.id === a.id);
+  if (!sc) return { record, entry: null, error: 'That scenario is no longer here.' };
+  if (a.action === 'discard') {
+    const log = appendLog(record.log, { at: ctx.at, by: ctx.by, summary: `Discarded the scenario ‘${sc.name}’ (the original is as it was)`, before: EMPTY_PATCH, scenarios: scs, scenario: sc.id });
+    return { record: { ...record, log, scenarios: scs.filter((x) => x.id !== a.id) }, entry: log[log.length - 1], id: a.id };
+  }
+  const name = clip(a.name, SCENARIO_LIMITS.name);
+  if (!name || name === sc.name) return { record, entry: null, id: a.id };
+  const log = appendLog(record.log, { at: ctx.at, by: ctx.by, summary: `Renamed the scenario ‘${sc.name}’ to ‘${name}’`, before: EMPTY_PATCH, scenarios: scs, scenario: sc.id });
+  return { record: { ...record, log, scenarios: scs.map((x) => (x.id === a.id ? { ...x, name } : x)) }, entry: log[log.length - 1], id: a.id };
 }
 
 // ── values the model works out ───────────────────────────────────────

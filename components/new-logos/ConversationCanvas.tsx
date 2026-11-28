@@ -40,9 +40,11 @@ import { useCanvasLayout } from './canvas/useLayout';
 import { ObjectivePicker } from './Matrix';
 import { Crumbs, InlineText, typeLabel, when } from './ui';
 import { useWorkspace } from './engine/useWorkspace';
-import { commandById } from '@/lib/new-logos/engine/commands';
+import { commandById, type AskTask } from '@/lib/new-logos/engine/commands';
 import { RepHistory } from './represent/RepChrome';
 import { mentionsOf, mergeAbout } from './sources/mentions';
+import { useStudy } from './study';
+import { studyFlags } from '@/lib/new-logos/study';
 
 const W = { exchange: 320, exchangeOpen: 480, node: 280, nodeOpen: 420, docOpen: 620 };
 
@@ -97,7 +99,7 @@ export function ConversationCanvas({ id }: { id: string }) {
 
   // ── turns: the representation intelligence, or (before its table exists) a reply as before ──
   const deps = useCallback((placed: boolean) => ({ appendTurns, placed, passages: (q: { docIds: string[]; query: string }) => passages(q) }), [appendTurns, passages]);
-  const thinkRef = useRef<(text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction') => void>(() => {});
+  const thinkRef = useRef<(text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction', task?: AskTask) => void>(() => {});
   const WS = useWorkspace({
     wsKey: `c:${convId}`,
     enabled: !isNew || created,
@@ -105,13 +107,15 @@ export function ConversationCanvas({ id }: { id: string }) {
     L,
     measured,
     exchanges: exchanges.map((e) => ({ key: e.key, text: excerpt(e.ask?.content ?? e.replies[0]?.content ?? '', 80) })),
-    think: (t, a, r, k) => thinkRef.current(t, a, r, k),
+    think: (t, a, r, k, task) => thinkRef.current(t, a, r, k, task),
     setFocus,
     openHistory: () => setHistory(true),
     busy,
     working: working ? { text: working.text, stop: () => abort.current?.abort() } : null,
   });
-  const repMode = WS.R.setup !== false;
+  // a consented study's conversation-only version answers in words, without the picture (outside the study: as usual)
+  const study = useStudy();
+  const repMode = WS.R.setup !== false && studyFlags(study.state.condition).picture;
   const taken = useMemo(() => new Set(WS.R.rep.turns), [WS.R.rep.turns]);
   /** exchanges drawn: before the representation exists, all; then only what it has not taken in (said elsewhere) */
   const shownExchanges = useMemo(() => (repMode ? exchanges.filter((e) => !(e.ask?.id && (taken.has(e.ask.id) || working?.key === e.ask.id))) : exchanges), [repMode, exchanges, taken, working]);
@@ -155,7 +159,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   const src = useCanvasSources({ layout, setItem: L.setItem, sizeOf, centre, conversationId: created ? convId : undefined, focusOn: (ref) => setFocus({ ref, nonce: Date.now() }) });
 
   /** A turn begun: the person's message saved first (never lost), then the representation (or a reply) asked for. */
-  async function turn(text: string, partAbout: About | undefined, refs: string[]) {
+  async function turn(text: string, partAbout: About | undefined, refs: string[], task?: AskTask) {
     if (busy) return;
     const srcRefs = refs.filter((r) => r.startsWith('s:'));
     const asMentions = mentionsOf(refs, sources, nodes);
@@ -193,13 +197,18 @@ export function ConversationCanvas({ id }: { id: string }) {
         if (r.ok && r.node && question) await link(r.node.id, question.id, 'investigates');
       }
     }
-    if (repMode) await represent(mine, about, srcRefs, [...messages.filter((m) => m.id !== key)], placedNow);
+    // what is selected (or named) on the canvas goes with the turn as what it is about
+    const selection = refs.filter((r) => r.startsWith('r:')).map((r) => r.slice(2));
+    const asked = Date.now();
+    study.record({ kind: 'asked' });
+    if (repMode) await represent(mine, about, srcRefs, [...messages.filter((m) => m.id !== key)], placedNow, selection, task);
     else await answer(key, [...messages.filter((m) => m.id !== key), mine], placedNow);
+    study.record({ kind: 'answered', ms: Date.now() - asked });
   }
-  thinkRef.current = (t, a, r) => void turn(t, a, r);
+  thinkRef.current = (t, a, r, _k, task) => void turn(t, a, r, task);
 
   /** The representation intelligence takes the turn in: the picture changes; its record is saved as the reply. */
-  async function represent(mine: StoredMessage, about: About | undefined, srcRefs: string[], before: StoredMessage[], placed: boolean) {
+  async function represent(mine: StoredMessage, about: About | undefined, srcRefs: string[], before: StoredMessage[], placed: boolean, selection: string[] = [], task?: AskTask) {
     const ctrl = new AbortController();
     abort.current = ctrl;
     setWorking((w) => w ?? { key: mine.id as string, text: 'Working it into the picture', first: false, at: centre() });
@@ -210,6 +219,8 @@ export function ConversationCanvas({ id }: { id: string }) {
         ...(about ? { about: { label: about.label, of: about.of, lines: about.lines } } : {}),
         sourceIds: srcRefs.map((r) => r.slice(2)),
         docIds: docIdsIn([...before, mine]),
+        ...(selection.length ? { selection } : {}),
+        ...(task ? { task } : {}),
       },
       ctrl.signal
     );
@@ -228,8 +239,8 @@ export function ConversationCanvas({ id }: { id: string }) {
       return;
     }
     if (res.setup === false) return void answer(mine.id as string, [...before, mine], placed);
-    if (res.status === 499) return WS.setNote({ summary: 'Stopped. Your words are kept.', failed: { retry: () => void represent(mine, about, srcRefs, before, placed) } });
-    WS.setNote({ summary: res.error || failureText(res.status), failed: { retry: () => void represent(mine, about, srcRefs, before, placed) } });
+    if (res.status === 499) return WS.setNote({ summary: 'Stopped. Your words are kept.', failed: { retry: () => void represent(mine, about, srcRefs, before, placed, selection, task) } });
+    WS.setNote({ summary: res.error || failureText(res.status), failed: { retry: () => void represent(mine, about, srcRefs, before, placed, selection, task) } });
   }
 
   async function answer(key: string, hist: StoredMessage[], placed: boolean) {
@@ -402,6 +413,7 @@ export function ConversationCanvas({ id }: { id: string }) {
           extra={WS.mentionables}
           slash={WS.slash}
           pointing={WS.pointing}
+          context={WS.context}
           onUnpoint={WS.unpoint}
         />
       }
@@ -443,6 +455,7 @@ export function ConversationCanvas({ id }: { id: string }) {
               log={WS.R.log}
               messages={messages}
               onClose={() => setHistory(false)}
+              onReplay={() => (setHistory(false), WS.replay())}
               onBack={(entryId) =>
                 void WS.R.undo(entryId).then((r) => {
                   WS.setNote({ summary: r.ok ? r.summary ?? 'Back to before that change.' : r.error ?? 'Not undone.', undoable: false });

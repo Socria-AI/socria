@@ -17,6 +17,9 @@ import {
   REL_STATUS_WORD,
   REL_WORD,
   STATUS_WORD,
+  ASSUMPTION_WORD,
+  DECISION_WORD,
+  VERDICT_WORD,
   bearingOn,
   isModelKind,
   itemById,
@@ -28,6 +31,8 @@ import {
   type Representation,
 } from '@/lib/new-logos/representation';
 import type { RepOp } from '@/lib/new-logos/representation-ops';
+import { FLOW_WORD, PROVENANCE_WORD, graphOf, layers, originOf, traceOf } from '@/lib/new-logos/reasoning';
+import { FOUND_WORD, tensionsFor, type Tension } from '@/lib/new-logos/tensions';
 import { SourceGlyph } from '../sources/Library';
 
 const STATUS_ORDER: HypothesisStatus[] = ['open', 'stronger', 'weaker', 'ruled_out'];
@@ -44,6 +49,10 @@ function standing(it: RepItem): string {
       return `Measure · ${BASIS_WORD[it.basis]}`;
     case 'unknown':
       return it.answer ? 'Open question · answered' : 'Open question';
+    case 'assumption':
+      return `Assumption · ${ASSUMPTION_WORD[it.status]}`;
+    case 'decision':
+      return `Decision · ${DECISION_WORD[it.status]}`;
     default:
       return KIND_WORD[it.kind];
   }
@@ -73,18 +82,21 @@ function usePlacement(anchor: HTMLElement | null, width: number) {
           const left = right ? r.right + 12 : leftSide ? r.left - width - 12 : Math.max(8, Math.min(vw - width - 8, r.left));
           // never over the omnibox and the line above it, never past the bottom of the screen
           const floor = vh - BOTTOM_BAND;
+          // never over the workspace's own tools (History) at the top right
+          const tools = document.querySelector('.nl-ws-tools')?.getBoundingClientRect();
+          const ceil = tools && tools.width && left + width > tools.left - 8 ? Math.max(64, Math.round(tools.bottom + 8)) : 64;
           let top: number;
           let maxH: number;
           if (right || leftSide) {
-            const want = Math.min(420, floor - 64);
-            top = Math.max(64, Math.min(floor - want, r.top));
+            const want = Math.min(420, floor - ceil);
+            top = Math.max(ceil, Math.min(floor - want, r.top));
             maxH = floor - top;
           } else if (floor - (r.bottom + 12) >= 240) {
             top = r.bottom + 12;
             maxH = floor - top;
           } else {
-            maxH = Math.max(160, r.top - 12 - 64);
-            top = Math.max(64, r.top - 12 - Math.min(maxH, 640));
+            maxH = Math.max(160, r.top - 12 - ceil);
+            top = Math.max(ceil, r.top - 12 - Math.min(maxH, 640));
           }
           // never over the action bar for the same selection: below it
           if (bar && bar.width && left < bar.right && left + width > bar.left && top < bar.bottom + 8 && top + maxH > bar.top) {
@@ -128,6 +140,14 @@ export function RepInspector({
   backlinks,
   openBacklinks,
   onNavigate,
+  section,
+  tensions,
+  onTrace,
+  onImpact,
+  onReviewed,
+  onAssess,
+  onTension,
+  elsewhere,
 }: {
   item: RepItem;
   rep: Representation;
@@ -147,6 +167,17 @@ export function RepInspector({
   /** opened to show where it is used (asked for in words, or from the action bar) */
   openBacklinks?: boolean;
   onNavigate?: (href: string) => void;
+  /** opened at a section (where it comes from, asked in words) */
+  section?: 'backlinks' | 'provenance';
+  /** the tensions in the picture (lib/new-logos/tensions.ts) */
+  tensions?: Tension[];
+  onTrace?: (id: string) => void;
+  onImpact?: (id: string) => void;
+  onReviewed?: (id: string) => void;
+  onAssess?: (id: string) => void;
+  onTension?: (t: Tension, action: 'keep' | 'reopen' | 'reject') => void;
+  /** what the person's other workspaces have to do with it (lib/new-logos/across.ts); null while being read */
+  elsewhere?: { why: string; where: string; href: string; weight: number; actions: { label: string; run: () => void }[] }[] | null;
 }) {
   const W = 340;
   const pos = usePlacement(anchor, W);
@@ -244,6 +275,66 @@ export function RepInspector({
           </p>
         )}
         {item.detail ? <p className="nl-ri-detail">{item.detail}</p> : null}
+
+        {item.review ? (
+          <section className="nl-ri-sec is-review">
+            <h3 className="nl-ri-h">To reconsider</h3>
+            <p className="nl-ri-why">
+              {item.review.flow === 'evidential' ? 'Its evidence changed' : item.review.flow === 'computational' ? 'The numbers it rests on changed' : 'Something it rests on changed'}:{' '}
+              {item.review.from.map((f, k) => (
+                <span key={f}>
+                  {k ? '; ' : ''}
+                  {itemById(rep, f) ? (
+                    <button type="button" className="nl-linkish" onClick={() => onSelect(f)}>
+                      {name(f)}
+                    </button>
+                  ) : (
+                    'something since removed'
+                  )}
+                </span>
+              ))}
+              . Nothing about it has been changed.
+            </p>
+            {item.review.verdict ? (
+              <p className="nl-ri-assess">
+                <span className="nl-ri-kind">The assistant’s assessment, a suggestion:</span> {VERDICT_WORD[item.review.verdict]}
+                {item.review.note ? ` — ${item.review.note}` : ''}
+              </p>
+            ) : null}
+            <div className="nl-ri-actions">
+              <button type="button" className="nl-btn is-small" onClick={() => onReviewed?.(item.id)}>
+                It still holds
+              </button>
+              <button type="button" className="nl-btn is-quiet is-small" onClick={() => setEditing(true)}>
+                Revise it
+              </button>
+              {!item.review.verdict ? (
+                <button type="button" className="nl-btn is-quiet is-small" disabled={busy} onClick={() => onAssess?.(item.id)}>
+                  Ask the assistant
+                </button>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {item.kind === 'assumption' || item.kind === 'decision' ? (
+          <Section title="How it stands">
+            <div className="nl-seg is-small" role="group" aria-label="How it stands">
+              {(item.kind === 'assumption' ? (['held', 'questioned', 'wrong'] as const) : (['proposed', 'made', 'reversed'] as const)).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  aria-pressed={item.status === st}
+                  onClick={() => item.status !== st && change([{ op: 'status', id: item.id, status: st }], `You marked ‘${item.text.slice(0, 40)}’ ${(item.kind === 'assumption' ? ASSUMPTION_WORD : DECISION_WORD)[st as never] ?? st}.`)}
+                >
+                  {item.kind === 'assumption' ? ASSUMPTION_WORD[st as 'held'] : DECISION_WORD[st as 'made']}
+                </button>
+              ))}
+            </div>
+            {item.because ? <p className="nl-hint">Because {item.because.charAt(0).toLowerCase()}{item.because.slice(1)}</p> : null}
+            <p className="nl-hint">{item.kind === 'decision' ? 'Only you make or reverse a decision; the assistant can propose one.' : 'Taken as given here. If it is wrong, what rests on it is marked to reconsider.'}</p>
+          </Section>
+        ) : null}
 
         {item.kind === 'hypothesis' ? (
           <Section title="How it stands">
@@ -345,6 +436,139 @@ export function RepInspector({
             <p className="nl-hint">Nothing refers to it, depends on it, or was made from it yet.</p>
           </Section>
         ) : null}
+        {(() => {
+          const ts = tensionsFor(tensions ?? [], item.id);
+          if (!ts.length) return null;
+          return (
+            <section className="nl-ri-sec is-tension">
+              <h3 className="nl-ri-h">In tension</h3>
+              <ul className="nl-ri-rels">
+                {ts.map((t) => {
+                  const other = t.a === item.id ? t.b : t.a;
+                  return (
+                    <li key={t.key} className="nl-ri-tension">
+                      <span className={`nl-ri-found is-${t.found}`}>{FOUND_WORD[t.found]}</span>
+                      <span>{t.words}</span>
+                      {t.why ? <span className="nl-hint">{t.why}</span> : null}
+                      <span className="nl-ri-actions">
+                        {itemById(rep, other) ? (
+                          <button type="button" className="nl-linkish" onClick={() => onSelect(other)}>
+                            Look at the other side
+                          </button>
+                        ) : null}
+                        {t.relId ? (
+                          <button type="button" className="nl-linkish" onClick={() => onTension?.(t, t.kept ? 'reopen' : 'keep')}>
+                            {t.kept ? 'No longer keep it open' : 'Keep it open'}
+                          </button>
+                        ) : null}
+                        {t.relId && t.found === 'assistant' ? (
+                          <button type="button" className="nl-linkish" onClick={() => onTension?.(t, 'reject')}>
+                            Not a contradiction
+                          </button>
+                        ) : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })()}
+
+        {(() => {
+          const t = traceOf(rep, item.id);
+          const g = graphOf(rep);
+          const ups = (g.in.get(item.id) ?? []).map((e) => ({ id: e.from, flow: e.flow })).filter((x) => itemById(rep, x.id));
+          const downs = (g.out.get(item.id) ?? []).map((e) => ({ id: e.to, flow: e.flow })).filter((x) => itemById(rep, x.id));
+          const further = t.consequences.size - downs.length;
+          const deep = layers(t.foundations).slice(1).flat();
+          return (
+            <section className={`nl-ri-sec is-provenance${section === 'provenance' ? ' is-asked' : ''}`} ref={(el) => (section === 'provenance' && el ? el.scrollIntoView({ block: 'nearest' }) : undefined)}>
+              <h3 className="nl-ri-h">Where it comes from</h3>
+              <p className="nl-ri-why">
+                <span className={`nl-r-origin is-${originOf(item)}`}>{PROVENANCE_WORD[originOf(item)]}</span>
+                {item.by === 'person' && item.was?.some((w) => w.by === 'ai') ? ' · reworded by you' : ''}
+              </p>
+              {ups.length ? (
+                <ul className="nl-ri-rels">
+                  {ups.map((u) => {
+                    const it = itemById(rep, u.id)!;
+                    return (
+                      <li key={`u-${u.id}`}>
+                        <button type="button" className="nl-linkish" onClick={() => onSelect(u.id)}>
+                          {name(u.id)}
+                        </button>
+                        <span className="nl-hint"> {FLOW_WORD[u.flow].toLowerCase()} · {PROVENANCE_WORD[originOf(it)].toLowerCase()}</span>
+                      </li>
+                    );
+                  })}
+                  {deep.length ? <li className="nl-hint">and {deep.length} further back</li> : null}
+                </ul>
+              ) : (
+                <p className="nl-hint">It rests on nothing else here.</p>
+              )}
+              {downs.length ? (
+                <>
+                  <h3 className="nl-ri-h">What depends on it</h3>
+                  <ul className="nl-ri-rels">
+                    {downs.map((d) => (
+                      <li key={`d-${d.id}`}>
+                        <button type="button" className="nl-linkish" onClick={() => onSelect(d.id)}>
+                          {name(d.id)}
+                        </button>
+                        <span className="nl-hint"> {d.flow === 'computational' ? 'recalculated from it' : d.flow === 'evidential' ? 'its evidence' : 'rests on it'}</span>
+                      </li>
+                    ))}
+                    {further > 0 ? <li className="nl-hint">and {further} further on</li> : null}
+                  </ul>
+                </>
+              ) : null}
+              <div className="nl-ri-actions">
+                {t.foundations.size || t.consequences.size ? (
+                  <button type="button" className="nl-btn is-quiet is-small" onClick={() => onTrace?.(item.id)}>
+                    Show the path
+                  </button>
+                ) : null}
+                {t.consequences.size ? (
+                  <button type="button" className="nl-btn is-quiet is-small" onClick={() => onImpact?.(item.id)}>
+                    What changing it would reach
+                  </button>
+                ) : null}
+              </div>
+            </section>
+          );
+        })()}
+
+        {elsewhere === null ? (
+          <section className="nl-ri-sec is-elsewhere">
+            <h3 className="nl-ri-h">In your other workspaces</h3>
+            <p className="nl-hint">Looking…</p>
+          </section>
+        ) : elsewhere?.length ? (
+          <section className="nl-ri-sec is-elsewhere">
+            <h3 className="nl-ri-h">In your other workspaces</h3>
+            <ul className="nl-ri-rels">
+              {elsewhere.map((e, k) => (
+                <li key={k} className={e.weight >= 3 ? 'is-bears' : ''}>
+                  <span>{e.why}</span>{' '}
+                  <button type="button" className="nl-linkish" onClick={() => onNavigate?.(e.href)}>
+                    in ‘{e.where}’
+                  </button>
+                  {e.actions.length ? (
+                    <span className="nl-ri-actions is-inline">
+                      {e.actions.map((a) => (
+                        <button key={a.label} type="button" className="nl-btn is-quiet is-small" onClick={a.run}>
+                          {a.label}
+                        </button>
+                      ))}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {item.was?.length ? (
           <Section title="Earlier">
             <ul className="nl-ri-was">

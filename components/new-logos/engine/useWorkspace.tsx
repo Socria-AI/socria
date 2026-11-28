@@ -14,11 +14,17 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SIZE, type CanvasLayout } from '@/lib/new-logos/canvas';
-import { compositionOf, itemById, KIND_COUNT, KIND_WORD, REL_WORD, standingWords, type RepItem } from '@/lib/new-logos/representation';
+import { compositionOf, itemById, KIND_COUNT, KIND_WORD, REL_WORD, sanitizeRepresentation, standingWords, type RepItem, type Representation } from '@/lib/new-logos/representation';
 import { valuesOf } from '@/lib/new-logos/representation-ops';
 import { estimateSize, isRepRef, placeRep, repRef } from '@/lib/new-logos/rep-layout';
 import { contentsInWords, frames as framesOf, groupBounds, groupsAround, hiddenBy, membersOf, movePatch, tiles } from '@/lib/new-logos/groups';
-import { COMMANDS, SLASH, commandById, interpret, planFromModel, selInfo, type Plan, type UiIntent } from '@/lib/new-logos/engine/commands';
+import { COMMANDS, SLASH, commandById, compareEmphasis, interpret, planFromModel, selInfo, type AskTask, type Emphasis, type Plan, type UiIntent } from '@/lib/new-logos/engine/commands';
+import { compareReps } from '@/lib/new-logos/scenarios';
+import { eventAt, type ReplayEvent } from '@/lib/new-logos/replay';
+import { ACROSS_WORD, type Across } from '@/lib/new-logos/across';
+import { displayTitle } from '@/lib/new-logos/convo';
+import { contextOf, importanceOf, withValues } from '@/lib/new-logos/reasoning';
+import { tensionsOf } from '@/lib/new-logos/tensions';
 import { catalogue, type WorkspaceCtx } from '@/lib/new-logos/engine/resolve';
 import { linksOf } from '@/lib/new-logos/compose';
 import type { NodeRow } from '@/lib/new-logos/model';
@@ -33,6 +39,9 @@ import { RepObject, spokenOf } from '../represent/RepObject';
 import { RepInspector } from '../represent/RepInspector';
 import { ChangeNote, RepConnectChooser, RepFocus, Working, type Note } from '../represent/RepChrome';
 import { ActionBar, ContextMenu, type Act } from './Actions';
+import { ReplayStrip, VersionChip } from '../represent/Versions';
+import { useStudy } from '../study';
+import { studyFlags } from '@/lib/new-logos/study';
 import { useEngine } from './useEngine';
 
 export interface WorkspaceOpts {
@@ -45,14 +54,21 @@ export interface WorkspaceOpts {
   measured: React.MutableRefObject<Record<string, { w: number; h: number }>>;
   /** exchanges shown on this canvas (said elsewhere, not yet represented), for references */
   exchanges?: { key: string; text: string }[];
-  /** a question, a thought, or an instruction for the intelligence layer, with what it is about */
-  think: (text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction') => void;
+  /** a question, a thought, or an instruction for the intelligence layer, with what it is about (the refs: what is
+   *  selected or named), and, for an analytical request, what kind of answer is wanted */
+  think: (text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction', task?: AskTask) => void;
   setFocus: (f: { ref: string; nonce: number; ifHidden?: boolean; refs?: string[] }) => void;
   openHistory: () => void;
   /** the page is waiting for the assistant */
   busy: boolean;
   working?: { text: string; stop?: () => void } | null;
 }
+
+const LOOKING_BACK = 'This is an earlier moment, shown as it was. Go back to now to change things, or restore this moment.';
+const READ_ONLY = 'In your version of the study, the picture is there to read: it is not changed or explored here. Ask in words instead.';
+const HISTORY_URL = '/api/new-logos/representations/history';
+const ACROSS_URL = '/api/new-logos/representations/across';
+const clockOf = (at: number) => new Date(at).toLocaleString('en-GB', new Date().toDateString() === new Date(at).toDateString() ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const words = (k: string, n: number) => {
   const c = KIND_COUNT[k as keyof typeof KIND_COUNT];
@@ -61,9 +77,18 @@ const words = (k: string, n: number) => {
 
 export function useWorkspace(o: WorkspaceOpts) {
   const router = useRouter();
-  const { nodes, relations, createNode, nodeAction, link, unlink, say } = useNL();
+  const { nodes, relations, createNode, nodeAction, link, unlink, say, conversations } = useNL();
   const { sources, openViewer, openLibrary } = useSources();
   const R = useRepresentation(o.wsKey, o.enabled);
+  // a consented study's condition (outside the study: everything, as usual)
+  const study = useStudy();
+  const flags = studyFlags(study.state.condition);
+  const flagsRef = useRef(flags);
+  flagsRef.current = flags;
+  useEffect(() => {
+    if (study.state.taking && o.enabled) study.record({ kind: 'session' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [study.state.taking, o.wsKey, o.enabled]);
   const [sel, setSel] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [filter, setFilter] = useState<{ refs: Set<string>; label: string } | null>(null);
@@ -71,7 +96,26 @@ export function useWorkspace(o: WorkspaceOpts) {
   const [menu, setMenu] = useState<{ screen: { x: number; y: number }; at: { x: number; y: number } } | null>(null);
   const [connecting, setConnecting] = useState<{ from: string; to: string; screen: { x: number; y: number } } | null>(null);
   const [focusItem, setFocusItem] = useState<string | null>(null);
-  const [inspect, setInspect] = useState<{ ref: string; section?: 'backlinks' } | null>(null);
+  const [inspect, setInspect] = useState<{ ref: string; section?: 'backlinks' | 'provenance' } | null>(null);
+  // a lens, a trace, or what a change would reach: what stands out, for now (presentation only)
+  const [emphasisSet, setEmphasis] = useState<Emphasis | null>(null);
+  // looking back at an earlier moment: the canvas shows it, read only, until "Back to now"
+  const [replay, setReplay] = useState<{ events: ReplayEvent[] | null; at: string | null; state: Representation | null; comparing: boolean; busy: boolean; error?: string | null } | null>(null);
+  /** what the canvas shows: the moment looked back at, or the version looked at (the original or a scenario) */
+  const V = replay?.state ?? R.rep;
+  const replayRef = useRef(replay);
+  replayRef.current = replay;
+  // in a scenario: what differs from the original (marked quietly on the canvas)
+  const diverged = useMemo(() => {
+    if (!R.active) return null;
+    const c = compareReps(R.base, R.rep);
+    return new Set([...c.added, ...c.changed.map((x) => x.id), ...c.numbers.map((x) => x.id)]);
+  }, [R.active, R.base, R.rep]);
+  // a moment compared with now, or whatever was asked to stand out
+  const emphasis = useMemo<Emphasis | null>(
+    () => (replay?.comparing && replay.state ? compareEmphasis(replay.state, R.base, { a: 'then', b: 'now' }, 'a') : emphasisSet),
+    [replay?.comparing, replay?.state, R.base, emphasisSet]
+  );
   const [pointing, setPointing] = useState<{ ref: string; label: string; about: About } | null>(null);
   const [, setTick] = useState(0);
   const nearRef = useRef<[string, string][]>([]);
@@ -82,7 +126,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       const m = o.measured.current[ref];
       if (m) return m;
       if (isRepRef(ref)) {
-        const it = itemById(R.rep, ref.slice(2));
+        const it = itemById(R.rep, ref.slice(2)) ?? itemById(replayRef.current?.state ?? R.rep, ref.slice(2));
         return it ? estimateSize(it) : { w: DEFAULT_SIZE.w, h: DEFAULT_SIZE.h };
       }
       return { w: DEFAULT_SIZE.w, h: DEFAULT_SIZE.h };
@@ -109,11 +153,20 @@ export function useWorkspace(o: WorkspaceOpts) {
     return () => window.clearTimeout(t);
   }, [R.fresh.at]);
 
+  // the model as drawn: with previewed values while a change is being inspected (nothing saved until it is made)
+  const shownRep = useMemo(() => (emphasis?.preview ? withValues(V, emphasis.preview) : V), [V, emphasis?.preview]);
   const model = useMemo(() => {
-    const comp = compositionOf(R.rep);
-    const { scope, values } = valuesOf(R.rep);
+    const comp = compositionOf(shownRep);
+    const { scope, values } = valuesOf(shownRep);
     return { comp, scope, values };
-  }, [R.rep]);
+  }, [shownRep]);
+  const importance = useMemo(() => importanceOf(V), [V]);
+  const tensions = useMemo(() => tensionsOf(V), [V]);
+  const inTension = useMemo(() => {
+    const m = new Map<string, boolean>();
+    for (const t of tensions) if (t.weight >= 2) for (const id of [t.a, t.b]) m.set(id, (m.get(id) ?? false) || !t.kept);
+    return m;
+  }, [tensions]);
 
   const nodeById = useCallback((id: string) => nodes.find((n) => n.id === id), [nodes]);
   const sourceName = useCallback((id: string) => sources.find((s) => s.id === id)?.name ?? null, [sources]);
@@ -123,7 +176,10 @@ export function useWorkspace(o: WorkspaceOpts) {
   const ctx: WorkspaceCtx = useMemo(
     () => ({
       key: o.wsKey,
-      rep: R.rep,
+      rep: V,
+      base: R.base,
+      scenarios: R.scenarios,
+      active: R.active,
       layout: L.layout,
       selection: sel,
       recent,
@@ -133,7 +189,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       sizeOf,
       now: Date.now(),
     }),
-    [o.wsKey, R.rep, L.layout, sel, recent, nodes, sources, o.exchanges, sizeOf]
+    [o.wsKey, V, R.base, R.scenarios, R.active, L.layout, sel, recent, nodes, sources, o.exchanges, sizeOf]
   );
 
   // the workspace as it is now (for what runs after a wait: the assistant's commands)
@@ -169,6 +225,16 @@ export function useWorkspace(o: WorkspaceOpts) {
         case 'inspect':
           setSel([u.ref]);
           return setInspect({ ref: u.ref, ...(u.section ? { section: u.section } : {}) });
+        case 'emphasis':
+          if (u.e) setFilter(null);
+          return setEmphasis(u.e);
+        case 'scenario':
+          setReplay(null);
+          return R.setActive(u.id);
+        case 'replay':
+          return void openReplayRef.current(u.when, u.restore);
+        case 'across':
+          return void showAcrossRef.current(u.refs);
         case 'history':
           return o.openHistory();
         case 'connect': {
@@ -182,20 +248,17 @@ export function useWorkspace(o: WorkspaceOpts) {
         }
       }
     },
-    [select, o, router, openLibrary, openViewer]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [select, o, router, openLibrary, openViewer, R.setActive]
   );
 
   const aboutOf = useCallback(
     (refs: string[]): About | undefined => {
       const lines: string[] = [];
+      const ids = refs.filter((r) => r.startsWith('r:')).map((r) => r.slice(2));
+      if (ids.length) lines.push(...contextOf(R.rep, ids).lines.slice(0, 24));
       for (const r of refs.slice(0, 6)) {
-        if (r.startsWith('r:')) {
-          const it = itemById(R.rep, r.slice(2));
-          if (!it) continue;
-          const st = standingWords(it);
-          lines.push(`${KIND_WORD[it.kind]} [${it.id}]${st ? ` (${st})` : ''}: ${it.text}`);
-          if (it.detail) lines.push(`  ${it.detail.slice(0, 200)}`);
-        } else if (r.startsWith('g:')) {
+        if (r.startsWith('g:')) {
           const g = L.layout.groups?.[r.slice(2)];
           const m = membersOf(L.layout, r.slice(2)).filter((x) => x.startsWith('r:'));
           lines.push(`Group “${g?.name ?? 'unnamed'}” of ${m.length}: ${m.map((x) => itemById(R.rep, x.slice(2))?.text ?? '').filter(Boolean).slice(0, 6).join('; ')}`);
@@ -203,7 +266,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       }
       if (!lines.length) return undefined;
       const label = refs.length === 1 ? (catalogue(ctx).find((t) => t.ref === refs[0])?.label ?? 'this') : `${refs.length} things`;
-      return { label: label.slice(0, 80), of: 'this workspace', lines: lines.slice(0, 12) };
+      return { label: label.slice(0, 80), of: 'this workspace', lines: lines.slice(0, 24) };
     },
     [R.rep, L.layout, ctx]
   );
@@ -233,12 +296,53 @@ export function useWorkspace(o: WorkspaceOpts) {
       titleOf: (id) => nodeById(id)?.title ?? '',
     },
     ui,
-    ask: (text, refs) => o.think(text, aboutOf(refs), refs, 'instruction'),
+    ask: (text, refs, task) => o.think(text, aboutOf(refs), refs, 'instruction', task),
   });
+
+  /** A command by id, planned against the workspace as it is, and run. */
+  const runCmd = useCallback(
+    (id: string, args: Record<string, unknown>) => {
+      const p = commandById(id)?.plan(ctx, args as never);
+      if (!p) return;
+      if ('error' in p) return setNote({ summary: p.error });
+      void runPlan(p);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ctx]
+  );
+
+  /** While a change is being inspected, moving its variable moves the preview (worked out again), not the model. */
+  const previewEdit = useCallback(
+    (ops: unknown[]) => {
+      const e = emphasis;
+      if (!e?.preview) return;
+      const set = (ops as { op?: string; name?: string; value?: unknown }[]).find((x) => x.op === 'var.set' && typeof x.name === 'string' && x.name in (e.preview ?? {}) && typeof x.value === 'number');
+      if (!set || !e.target) return;
+      const p = commandById('impact')!.plan(ctx, { refs: [e.target], target: e.target, how: 'set', amount: set.value as number });
+      if ('error' in p) return;
+      const next = p.ui?.find((u) => u.do === 'emphasis');
+      if (next && next.do === 'emphasis') setEmphasis(next.e);
+      setNote({ summary: p.label });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [emphasis, ctx]
+  );
 
   /** Run a plan, asking first when it says to; say what happened, with Undo. */
   const runPlan = useCallback(
     async (plan: Plan, by: 'person' | 'ai' = 'person', confirmed = false): Promise<boolean> => {
+      // an earlier moment is looked at, not changed: changes wait for "Back to now" (or restoring it)
+      if (replayRef.current?.state && (plan.rep?.length || plan.layout || plan.nodes?.length || plan.scenario)) {
+        if (by === 'person') setNote({ summary: LOOKING_BACK });
+        return false;
+      }
+      // the study's read-only version: the person's changes and explorations are not offered (the assistant's are)
+      if (!flagsRef.current.interactive && by === 'person' && (plan.rep?.length || plan.layout || plan.nodes?.length || plan.scenario || plan.history || plan.ui?.some((u) => (u.do === 'emphasis' && u.e) || u.do === 'scenario' || u.do === 'replay' || u.do === 'across' || u.do === 'connect' || u.do === 'transform'))) {
+        study.record({ kind: 'refused', ...(plan.command ? { command: plan.command } : {}) });
+        setNote({ summary: READ_ONLY });
+        return false;
+      }
+      if (by === 'person' && plan.command) study.record({ kind: plan.history?.undo !== undefined ? 'undo' : 'command', command: plan.command });
       const r = await engine.run(plan, { by, confirmed });
       if (r.confirm) {
         setNote({ summary: r.confirm, confirm: { yes: () => (setNote(null), void runPlan(plan, by, true)), no: () => setNote(null) } });
@@ -255,6 +359,126 @@ export function useWorkspace(o: WorkspaceOpts) {
     [engine, touch]
   );
 
+  // ── the person's other workspaces ──
+  /** A workspace the person can open now, by its key: its name and address (none: not one of theirs to show). */
+  const whereOf = useCallback(
+    (key: string): { title: string; href: string } | null => {
+      const id = key.slice(2);
+      if (key.startsWith('c:')) {
+        const c = conversations.get(id);
+        return c ? { title: displayTitle(c.title), href: `/new-logos/c/${encodeURIComponent(id)}` } : null;
+      }
+      const n = nodes.find((x) => x.id === id && x.type === 'objective' && x.archived_at === null);
+      return n ? { title: n.title, href: `/new-logos/w/${encodeURIComponent(id)}` } : null;
+    },
+    [conversations, nodes]
+  );
+  const readAcross = useCallback(
+    async (ids: string[]): Promise<{ found: (Across & { where: string; href: string })[] } | { error: string }> => {
+      const res = await fetch(`${ACROSS_URL}?key=${encodeURIComponent(o.wsKey)}${ids.length ? `&ids=${encodeURIComponent(ids.join(','))}` : ''}`, { cache: 'no-store' }).catch(() => null);
+      const j = res ? await res.json().catch(() => null) : null;
+      if (!j?.ok || !Array.isArray(j.found)) return { error: typeof j?.error === 'string' ? j.error : 'Your other workspaces could not be read.' };
+      // only workspaces the person can open now (a deleted conversation's leftovers are never shown)
+      const found = (j.found as Across[]).flatMap((a) => {
+        const w = whereOf(a.key);
+        return w ? [{ ...a, where: w.title, href: w.href }] : [];
+      });
+      return { found };
+    },
+    [o.wsKey, whereOf]
+  );
+  /** What the other workspaces have to do with these (or everything here), shown as what stands out, with words. */
+  const showAcross = useCallback(
+    async (refs: string[]) => {
+      const ids = refs.filter((r) => r.startsWith('r:')).map((r) => r.slice(2));
+      const r = await readAcross(ids);
+      if ('error' in r) return setNote({ summary: r.error });
+      if (!r.found.length) return setNote({ summary: ids.length ? 'Nothing in your other workspaces bears on this.' : 'Nothing in your other workspaces bears on this one.' });
+      const tiers: Emphasis['tiers'] = {};
+      const badges: Record<string, string> = {};
+      for (const a of r.found) {
+        const ref = repRef(a.here);
+        if (!tiers[ref] || a.weight >= 3) tiers[ref] = a.weight >= 3 ? 'strong' : 'medium';
+        badges[ref] ??= `${ACROSS_WORD[a.kind]}: ${a.where.slice(0, 28)}`;
+      }
+      const bears = r.found.filter((a) => a.weight >= 3).length;
+      setFilter(null);
+      setEmphasis({ kind: 'across', label: 'What your other workspaces have to do with this', tiers, badges, summary: '' });
+      setNote({ summary: `${r.found.length} ${r.found.length === 1 ? 'thing' : 'things'} in your other workspaces${bears ? `, ${bears} bearing on whether this holds` : ''}: ${r.found[0].why} (in ‘${r.found[0].where}’).` });
+    },
+    [readAcross]
+  );
+  const showAcrossRef = useRef(showAcross);
+  showAcrossRef.current = showAcross;
+
+  // ── looking back: how the reasoning came to be ──
+  const loadMoment = useCallback(
+    async (entry: string) => {
+      setReplay((r) => (r ? { ...r, at: entry, busy: true, error: null } : r));
+      const res = await fetch(`${HISTORY_URL}?key=${encodeURIComponent(o.wsKey)}&entry=${encodeURIComponent(entry)}`, { cache: 'no-store' }).catch(() => null);
+      const j = res ? await res.json().catch(() => null) : null;
+      if (!j?.ok || !j.state) return setReplay((r) => (r && r.at === entry ? { ...r, busy: false, error: typeof j?.error === 'string' ? j.error : 'That moment could not be read.' } : r));
+      const state = sanitizeRepresentation(j.state);
+      setReplay((r) => (r && r.at === entry ? { ...r, state, busy: false, events: Array.isArray(j.events) ? (j.events as ReplayEvent[]) : r.events } : r));
+    },
+    [o.wsKey]
+  );
+
+  /** A logged moment restored, as a change of its own (undoable like any other). */
+  const restoreMoment = useCallback(
+    async (entry: string) => {
+      const r = await R.restore(entry);
+      if (!r.ok) return setNote({ summary: r.error ?? 'Not restored.' });
+      setReplay(null);
+      if (!r.entry) return setNote({ summary: 'That is how it is already.' });
+      engine.record(r.entry.summary, r.entry.id, 'person');
+      setNote({ summary: r.entry.summary, undoable: true });
+    },
+    [R, engine]
+  );
+
+  /** A scenario that starts from an earlier moment (the original untouched). */
+  const exploreMoment = useCallback(
+    async (entry: string) => {
+      const ev = replayRef.current?.events?.find((e) => e.id === entry);
+      const name = `As it was at ${ev ? clockOf(ev.at) : 'an earlier moment'}`;
+      const r = await R.scenarioAction({ action: 'create', name, from: entry });
+      if (!r.ok) return setNote({ summary: r.error ?? 'That could not be done.' });
+      setReplay(null);
+      if (r.entry) engine.record(r.entry.summary, r.entry.id, 'person');
+      if (r.id) R.setActive(r.id);
+      setNote({ summary: `Exploring ‘${name}’: the original is untouched`, undoable: !!r.entry });
+    },
+    [R, engine]
+  );
+
+  /** Open the look back (at a moment, when one is named), or restore the version before the latest change. */
+  const openReplay = useCallback(
+    async (when?: number, restore?: boolean) => {
+      setEmphasis(null);
+      setFilter(null);
+      setInspect(null);
+      if (!restore) setReplay({ events: null, at: null, state: null, comparing: false, busy: true });
+      const res = await fetch(`${HISTORY_URL}?key=${encodeURIComponent(o.wsKey)}`, { cache: 'no-store' }).catch(() => null);
+      const j = res ? await res.json().catch(() => null) : null;
+      const events: ReplayEvent[] = Array.isArray(j?.events) ? j.events : [];
+      if (restore) {
+        // the original as it was before its latest change (what happened inside scenarios left aside)
+        const own = events.filter((e) => !e.scenario);
+        if (!j?.ok) return setNote({ summary: typeof j?.error === 'string' ? j.error : 'The history could not be read.' });
+        if (own.length < 2) return setNote({ summary: 'There is no earlier version to restore.' });
+        return void restoreMoment(own[own.length - 2].id);
+      }
+      if (!j?.ok) return setReplay((r) => (r ? { ...r, events: [], busy: false, error: typeof j?.error === 'string' ? j.error : 'The history could not be read.' } : r));
+      const first = when !== undefined ? (eventAt(events, when) ?? events[0]) : events[events.length - 1];
+      setReplay((r) => (r ? { ...r, events, at: first?.id ?? null, busy: false } : r));
+      if (first) void loadMoment(first.id);
+    },
+    [o.wsKey, loadMoment, restoreMoment]
+  );
+  const openReplayRef = useRef(openReplay);
+  openReplayRef.current = openReplay;
+
   /** What was typed in the Smart Omnibox: a command here, or something for the intelligence layer. */
   const submit = useCallback(
     (text: string, mentions: Mention[]) => {
@@ -269,6 +493,8 @@ export function useWorkspace(o: WorkspaceOpts) {
         return setNote({ summary: cands.length ? `${r.why} Which one?` : r.why, ...(cands.length ? { candidates: cands } : {}) });
       }
       const refs = [...new Set([...m.map((x) => x.ref), ...pointed.map((p) => p.ref)])];
+      // the assistant works on how things are now
+      if (replayRef.current) setReplay(null);
       o.think(text, pointing ? pointing.about : aboutOf(refs.length ? refs : sel), refs.length ? refs : sel, r.kind);
     },
     [ctx, pointing, sel, runPlan, aboutOf, o]
@@ -338,13 +564,15 @@ export function useWorkspace(o: WorkspaceOpts) {
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) return run('delete');
       if (e.key === 'Escape') {
+        if (replayRef.current) return; // the look back's own keys: Escape is "Back to now"
+        if (emphasis) return setEmphasis(null);
         if (filter) return setFilter(null);
         if (sel.length) return setSel([]);
       }
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [ctx, sel, runPlan, select, filter, L.layout.items]);
+  }, [ctx, sel, runPlan, select, filter, emphasis, L.layout.items]);
 
   // ── what to draw ──
   const hidden = useMemo(() => hiddenBy(L.layout), [L.layout]);
@@ -355,22 +583,28 @@ export function useWorkspace(o: WorkspaceOpts) {
 
   const objects: CanvasObject[] = useMemo(() => {
     const out: CanvasObject[] = [];
-    for (const it of R.rep.items) {
+    const looking = !!replay?.state;
+    for (const it of V.items) {
       const ref = repRef(it.id);
       if (hidden.has(ref)) continue;
+      const tier = emphasis?.tiers[ref];
       out.push({
         ref,
         width: estimateSize(it).w,
         label: spokenOf(it),
         connectable: true,
-        className: `is-rep is-rep-${it.kind} ${classOf(ref)}`,
+        importance: importance.get(it.id) ?? 1,
+        className: `is-rep is-rep-${it.kind} ${classOf(ref)}${tier ? ` is-em is-em-${tier}` : ''}${it.review ? ' has-review' : ''}${inTension.get(it.id) ? ' has-tension' : inTension.has(it.id) ? ' has-tension-kept' : ''}${diverged?.has(it.id) && !looking ? ' is-diverged' : ''}`,
         content: (
           <RepObject
             item={it}
             model={model}
             fresh={freshOf(it.id)}
             selected={sel.includes(ref)}
-            run={(ops) => R.modelEdit(ops, (entry) => engine.record(entry.summary, entry.id, 'person'))}
+            badge={emphasis?.badges[ref]}
+            tension={inTension.has(it.id) ? (inTension.get(it.id) ? 'open' : 'kept') : undefined}
+            fromWords={it.review ? it.review.from.map((f) => itemById(V, f)?.text).filter((x): x is string => !!x) : undefined}
+            run={(ops) => (looking ? setNote({ summary: LOOKING_BACK }) : !flags.interactive ? setNote({ summary: READ_ONLY }) : emphasis?.preview ? previewEdit(ops) : R.modelEdit(ops, (entry) => engine.record(entry.summary, entry.id, 'person')))}
             onSource={openSource}
             sourceName={sourceName}
           />
@@ -381,7 +615,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       const ref = `g:${gid}`;
       const g = L.layout.groups?.[gid];
       const members = membersOf(L.layout, gid).filter((r) => r.startsWith('r:'));
-      const kinds = members.map((r) => itemById(R.rep, r.slice(2))?.kind ?? '').filter(Boolean);
+      const kinds = members.map((r) => itemById(V, r.slice(2))?.kind ?? '').filter(Boolean);
       const what = contentsInWords(kinds, words);
       out.push({
         ref,
@@ -401,19 +635,25 @@ export function useWorkspace(o: WorkspaceOpts) {
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [R.rep, R.fresh, model, sel, hidden, tileIds, L.layout, classOf, sourceName, openSource]);
+  }, [V, replay?.state, diverged, R.fresh, model, sel, hidden, tileIds, L.layout, classOf, sourceName, openSource, emphasis, importance, inTension]);
 
   /** the layout with each collapsed group's tile where its members are */
   const shownLayout: CanvasLayout = useMemo(() => {
-    if (!tileIds.length) return L.layout;
+    // looking back: what has since gone is shown where it would have gone (for now only, nothing saved)
+    const gone = replay?.state ? replay.state.items.filter((i) => !L.layout.items[repRef(i.id)]).map((i) => i.id) : [];
+    if (!tileIds.length && !gone.length) return L.layout;
     const items = { ...L.layout.items };
+    if (gone.length) {
+      const placed = placeRep(L.layout, replay!.state!, gone, [], sizeOf, { x: 0, y: 0 });
+      for (const id of gone) if (placed.items[repRef(id)]) items[repRef(id)] = placed.items[repRef(id)];
+    }
     for (const gid of tileIds) {
       const members = membersOf(L.layout, gid);
       const xs = members.map((r) => L.layout.items[r]).filter(Boolean);
       if (xs.length) items[`g:${gid}`] = { x: Math.min(...xs.map((p) => p.x)), y: Math.min(...xs.map((p) => p.y)) };
     }
     return { ...L.layout, items };
-  }, [L.layout, tileIds]);
+  }, [L.layout, tileIds, replay?.state, sizeOf]);
   const tilePlaces = useMemo(() => Object.fromEntries(Object.entries(shownLayout.items).filter(([r]) => r.startsWith('g:'))), [shownLayout]);
 
   const frames: CanvasFrame[] = useMemo(
@@ -431,11 +671,13 @@ export function useWorkspace(o: WorkspaceOpts) {
   const lines: CanvasLine[] = useMemo(() => {
     const out: CanvasLine[] = [];
     const seen = new Set<string>();
-    for (const r of R.rep.relations) {
+    for (const r of V.relations) {
       const from = shownRef(repRef(r.from)), to = shownRef(repRef(r.to));
       if (from === to || seen.has(`${from}>${to}`)) continue;
       seen.add(`${from}>${to}`);
-      out.push({ id: `rel-${r.id}`, from, to, label: r.label || REL_WORD[r.kind], style: r.status === 'established' ? 'solid' : 'dashed', quiet: true });
+      const onPath = emphasis?.path?.includes(r.id) || (emphasis && emphasis.kind !== 'trace' && emphasis.tiers[repRef(r.from)] && emphasis.tiers[repRef(r.to)]);
+      const minor = (importance.get(r.from) ?? 1) < 2 || (importance.get(r.to) ?? 1) < 2;
+      out.push({ id: `rel-${r.id}`, from, to, label: r.label || REL_WORD[r.kind], style: r.status === 'established' ? 'solid' : 'dashed', quiet: !onPath, minor, className: `${r.kind === 'contradicts' ? (r.kept ? 'is-tension-kept' : 'is-tension') : ''}${onPath ? ' is-em-path' : ''}`.trim() || undefined });
     }
     // computational links (what a variable drives, what an equation defines), drawn only for the selection
     const selIds = new Set(sel.filter((x) => x.startsWith('r:')).map((x) => x.slice(2)));
@@ -446,8 +688,15 @@ export function useWorkspace(o: WorkspaceOpts) {
         if (from !== to) out.push({ id: `calc-${l.from}-${l.to}`, from, to, label: l.via ? `${l.via}` : 'computes', style: 'dotted', quiet: true });
       }
     return out;
-  }, [R.rep.relations, shownRef, sel, model.comp]);
+  }, [V.relations, shownRef, sel, model.comp, emphasis, importance]);
 
+  const faded = useMemo(() => {
+    if (!emphasis) return undefined;
+    const keep = new Set(Object.keys(emphasis.tiers));
+    for (const r of [...keep]) for (const g of groupsAround(L.layout, r)) keep.add(`g:${g}`);
+    const all = [...Object.keys(L.layout.items), ...tileIds.map((g) => `g:${g}`)];
+    return new Set(all.filter((r) => !keep.has(r)));
+  }, [emphasis, L.layout, tileIds]);
   const dimmed = useMemo(() => {
     if (!filter) return undefined;
     const keep = new Set(filter.refs);
@@ -461,6 +710,8 @@ export function useWorkspace(o: WorkspaceOpts) {
     selection: sel,
     onSelectMany: (refs: string[], how: 'toggle' | 'add' | 'replace') => select(refs, how),
     onMoveMany: (refs: string[], dx: number, dy: number) => {
+      if (replayRef.current?.state) return dx || dy ? setNote({ summary: LOOKING_BACK }) : undefined;
+      if (!flagsRef.current.interactive) return dx || dy ? setNote({ summary: READ_ONLY }) : undefined;
       const p = movePatch(L.current(), refs, dx, dy);
       if (p) void engine.run({ label: `Moved ${refs.length} things`, layout: p, result: refs });
     },
@@ -476,12 +727,16 @@ export function useWorkspace(o: WorkspaceOpts) {
       setMenu({ screen, at });
     },
     dimmed,
+    faded,
   };
 
   /** a single object moved by dragging: through the engine (so undo reaches it); a tile moves its whole group */
   const onMove = useCallback(
     (ref: string, x: number, y: number) => {
       const was = L.current().items[ref];
+      // an earlier moment is not moved about (a click is not a move)
+      if (replayRef.current?.state) return was && (was.x !== x || was.y !== y) ? setNote({ summary: LOOKING_BACK }) : undefined;
+      if (!flagsRef.current.interactive) return was && (was.x !== x || was.y !== y) ? setNote({ summary: READ_ONLY }) : undefined;
       if (ref.startsWith('g:')) {
         const at = shownLayout.items[ref];
         const p = at ? movePatch(L.current(), [ref], x - at.x, y - at.y) : null;
@@ -508,23 +763,58 @@ export function useWorkspace(o: WorkspaceOpts) {
 
   const primary = sel.length === 1 ? sel[0] : null;
   const inspected = inspect?.ref ?? (primary && primary.startsWith('r:') ? primary : null);
-  const selItem = inspected?.startsWith('r:') ? itemById(R.rep, inspected.slice(2)) : undefined;
+  const selItem = inspected?.startsWith('r:') ? itemById(V, inspected.slice(2)) : undefined;
   const anchor = inspected && typeof document !== 'undefined' ? document.querySelector<HTMLElement>(`[data-ref="${CSS.escape(inspected)}"]`) : null;
+
+  // what the other workspaces have to do with the component inspected (read when it is opened; null while reading)
+  const [elsewhere, setElsewhere] = useState<{ id: string; v: number; found: (Across & { where: string; href: string })[] | null } | null>(null);
+  const selId = selItem?.id ?? null;
+  useEffect(() => {
+    if (!selId || replay || !R.loaded) return;
+    let live = true;
+    setElsewhere((e) => (e && e.id === selId && e.v === R.version ? e : { id: selId, v: R.version, found: null }));
+    const t = window.setTimeout(() => {
+      void readAcross([selId]).then((r) => live && setElsewhere({ id: selId, v: R.version, found: 'error' in r ? [] : r.found }));
+    }, 250);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selId, R.version, !!replay, R.loaded]);
+  const elsewhereRows = useMemo(() => {
+    if (!selItem || !elsewhere || elsewhere.id !== selItem.id) return undefined;
+    if (!elsewhere.found) return null;
+    const it = selItem;
+    return elsewhere.found.map((a) => {
+      const actions: { label: string; run: () => void }[] = [];
+      const to = a.there ? { key: a.key, id: a.there.id, text: a.there.text, at: Date.now() } : null;
+      if (a.kind === 'same-assumption' && to) actions.push({ label: 'Keep in step', run: () => void runPlan({ label: `Kept ‘${it.text.slice(0, 40)}’ in step with ‘${a.where}’`, rep: [{ op: 'link', id: it.id, to }], result: [repRef(it.id)] }) });
+      if (a.kind === 'changed-there' && to) actions.push({ label: 'Take the change', run: () => void runPlan({ label: `Took the wording from ‘${a.where}’`, rep: [{ op: 'update', id: it.id, set: { text: to.text } }, { op: 'link', id: it.id, to }], result: [repRef(it.id)] }) });
+      if ((a.kind === 'linked' || a.kind === 'changed-there' || a.kind === 'gone-there') && it.linked) actions.push({ label: 'Stop keeping in step', run: () => void runPlan({ label: 'No longer kept in step', rep: [{ op: 'unlink', id: it.id }], result: [repRef(it.id)] }) });
+      if (a.kind === 'different-value' && typeof a.there?.value === 'number' && it.kind === 'variable') {
+        const value = a.there.value;
+        actions.push({ label: `Use ${value}`, run: () => runCmd('set', { target: repRef(it.id), value }) });
+      }
+      return { why: a.why, where: a.where, href: a.href, weight: a.weight, actions };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selItem, elsewhere]);
 
   // backlinks: everything that points at an item — connections, the model computing from it, nodes kept from it,
   // other workspaces holding it
   const backlinksOf = useCallback(
     (it: RepItem) => {
       const out: { label: string; ref?: string; href?: string }[] = [];
-      for (const r of R.rep.relations) if (r.to === it.id || r.from === it.id) {
-        const other = itemById(R.rep, r.to === it.id ? r.from : r.to);
+      for (const r of V.relations) if (r.to === it.id || r.from === it.id) {
+        const other = itemById(V, r.to === it.id ? r.from : r.to);
         if (other) out.push({ label: `${other.text || KIND_WORD[other.kind]} — ${r.to === it.id ? `${REL_WORD[r.kind]} it` : `it ${REL_WORD[r.kind]} this`}`, ref: repRef(other.id) });
       }
       for (const l of linksOf(model.comp)) if (l.from === it.id) {
-        const other = itemById(R.rep, l.to);
+        const other = itemById(V, l.to);
         if (other) out.push({ label: `${other.text || KIND_WORD[other.kind]} — computed from it${l.via ? ` (${l.via})` : ''}`, ref: repRef(other.id) });
       }
-      for (const m of R.rep.items) if (m.kind === 'metric' && m.expr && it.kind === 'variable' && it.prim.type === 'control' && new RegExp(`(^|[^A-Za-z0-9_])${it.prim.data.variable}([^A-Za-z0-9_]|$)`).test(m.expr)) out.push({ label: `${m.text} — measured from it`, ref: repRef(m.id) });
+      for (const m of V.items) if (m.kind === 'metric' && m.expr && it.kind === 'variable' && it.prim.type === 'control' && new RegExp(`(^|[^A-Za-z0-9_])${it.prim.data.variable}([^A-Za-z0-9_]|$)`).test(m.expr)) out.push({ label: `${m.text} — measured from it`, ref: repRef(m.id) });
       if (it.kept) {
         const n = nodeById(it.kept);
         if (n) {
@@ -539,12 +829,12 @@ export function useWorkspace(o: WorkspaceOpts) {
       }
       return out;
     },
-    [R.rep, model.comp, nodeById, relations]
+    [V, model.comp, nodeById, relations]
   );
 
   const overlays: ReactNode = (
     <>
-      <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem} />
+      <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem || !!replay || !flags.interactive} />
       {menu ? <ContextMenu ctx={ctx} screen={menu.screen} onAct={act} onMake={(k) => makeAt(k, menu.at)} onClose={() => setMenu(null)} /> : null}
       {connecting ? (
         <RepConnectChooser
@@ -562,11 +852,27 @@ export function useWorkspace(o: WorkspaceOpts) {
       {selItem && !focusItem && !menu ? (
         <RepInspector
           item={selItem}
-          rep={R.rep}
+          rep={V}
           anchor={anchor}
           busy={o.busy}
           backlinks={backlinksOf(selItem)}
           openBacklinks={inspect?.section === 'backlinks'}
+          section={inspect?.section}
+          tensions={tensions}
+          elsewhere={replay ? undefined : elsewhereRows}
+          onTrace={(id) => runCmd('trace', { target: repRef(id) })}
+          onImpact={(id) => runCmd('impact', { refs: [repRef(id)], target: repRef(id) })}
+          onReviewed={(id) => runCmd('reviewed', { refs: [repRef(id)] })}
+          onAssess={(id) => runCmd('assess', { refs: [repRef(id)] })}
+          onTension={(t, action) => {
+            const r = V.relations.find((x) => x.id === t.relId);
+            if (!r) return;
+            void runPlan(
+              action === 'reject'
+                ? { label: 'Rejected the suggested tension: it will not be suggested again', rep: [{ op: 'reject', from: r.from, to: r.to, kind: 'contradicts' }], result: [repRef(selItem.id)] }
+                : { label: action === 'keep' ? 'Kept the tension open' : 'No longer keeping the tension open', rep: [{ op: 'tension', from: r.from, to: r.to, keep: action === 'keep' }], result: [repRef(selItem.id)] }
+            );
+          }}
           onClose={() => (setSel([]), setInspect(null))}
           change={(ops, summary) => void runPlan({ label: summary ?? 'Changed', rep: ops, result: [repRef(selItem.id)] })}
           onSelect={(id) => (select([repRef(id)]), o.setFocus({ ref: repRef(id), nonce: Date.now(), ifHidden: true }))}
@@ -582,10 +888,10 @@ export function useWorkspace(o: WorkspaceOpts) {
           onNavigate={(href) => router.push(href)}
         />
       ) : null}
-      {focusItem && itemById(R.rep, focusItem) ? (
+      {focusItem && itemById(V, focusItem) ? (
         <RepFocus
-          it={itemById(R.rep, focusItem) as RepItem}
-          rep={R.rep}
+          it={itemById(V, focusItem) as RepItem}
+          rep={V}
           model={model}
           run={(ops) => R.modelEdit(ops, (entry) => engine.record(entry.summary, entry.id, 'person'))}
           onClose={() => setFocusItem(null)}
@@ -594,7 +900,56 @@ export function useWorkspace(o: WorkspaceOpts) {
           sourceName={sourceName}
         />
       ) : null}
-      {filter ? (
+      {replay ? (
+        <ReplayStrip
+          events={replay.events}
+          at={replay.at}
+          scenarioName={(id) => R.scenarios.find((x) => x.id === id)?.name ?? null}
+          comparing={replay.comparing}
+          busy={replay.busy}
+          error={replay.error}
+          onPick={(id) => void loadMoment(id)}
+          onNow={() => setReplay(null)}
+          onCompare={() => setReplay((r) => (r ? { ...r, comparing: !r.comparing } : r))}
+          onRestore={() => replay.at && void restoreMoment(replay.at)}
+          onExplore={() => replay.at && void exploreMoment(replay.at)}
+        />
+      ) : null}
+      <div className="nl-cv-status">
+      {!replay ? (
+        <VersionChip
+          scenarios={R.scenarios}
+          active={R.active}
+          diverged={diverged?.size ?? 0}
+          onSwitch={(id) => (setEmphasis(null), R.setActive(id))}
+          onCompare={() => runCmd('compare-scenarios', {})}
+          onBring={() => runCmd('merge-scenario', { refs: [] })}
+          onDiscard={() => runCmd('discard-scenario', {})}
+          onReplay={() => void openReplay()}
+        />
+      ) : null}
+      {emphasis ? (
+        <div className={`nl-rfilter nl-rem is-${emphasis.kind} nl-cv-ui`} role="status">
+          <span>{emphasis.label}</span>
+          {emphasis.commit ? (
+            <button
+              type="button"
+              className="nl-linkish"
+              onClick={() => {
+                const c = emphasis.commit!;
+                const p = commandById(c.command)?.plan(ctx, c.args as never);
+                if (!p || 'error' in p) return setNote({ summary: p && 'error' in p ? p.error : 'That could not be done.' });
+                void runPlan(p).then((ok) => ok && setEmphasis(null));
+              }}
+            >
+              Make this change
+            </button>
+          ) : null}
+          <button type="button" className="nl-linkish" onClick={() => (replay?.comparing ? setReplay((r) => (r ? { ...r, comparing: false } : r)) : setEmphasis(null))}>
+            {emphasis.commit ? 'Leave it as it is' : replay?.comparing ? 'Stop comparing' : 'Show everything'}
+          </button>
+        </div>
+      ) : filter ? (
         <div className="nl-rfilter nl-cv-ui" role="status">
           <span>Showing {filter.label ? `what relates to ${filter.label}` : 'a part'}</span>
           <button type="button" className="nl-linkish" onClick={() => setFilter(null)}>
@@ -602,6 +957,7 @@ export function useWorkspace(o: WorkspaceOpts) {
           </button>
         </div>
       ) : null}
+      </div>
       {o.working ? <Working text={o.working.text} onStop={o.working.stop} /> : note ? <ChangeNote note={note} onUndo={() => void engine.undo(1).then((r) => setNote({ summary: r.ok ? r.label ?? 'Undone.' : r.error ?? '' }))} onAsk={(t) => submit(t, [])} onHistory={o.openHistory} onClose={() => setNote(null)} onPick={(ref) => (select([ref]), o.setFocus({ ref, nonce: Date.now() }), setNote(null))} /> : null}
     </>
   );
@@ -650,6 +1006,18 @@ export function useWorkspace(o: WorkspaceOpts) {
     mentionables,
     slash,
     pointing: pointing ? { label: pointing.label } : null,
+    context: sel.length
+      ? {
+          count: sel.length,
+          names: sel.map((r) => catalogue(ctx).find((t) => t.ref === r)?.label ?? r).slice(0, 12),
+          label: sel.length === 1 ? (catalogue(ctx).find((t) => t.ref === sel[0])?.label ?? 'one thing').slice(0, 40) : `${sel.length} things`,
+          onClear: () => setSel([]),
+        }
+      : null,
+    emphasis,
+    /** looking back at how the reasoning came to be */
+    replay: () => void openReplay(),
+    looking: !!replay,
     unpoint: () => setPointing(null),
     overlays,
     setNote,

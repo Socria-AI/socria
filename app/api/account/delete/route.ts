@@ -101,6 +101,9 @@ const OWNED_TABLES = [
   'nl_canvases',
   // …their workspaces' components, with the logs that could reverse them
   'nl_representations',
+  // …what a study they took part in recorded (kinds of action and timings), and their consent to it
+  'nl_study_events',
+  'nl_study_participants',
   // …and their source records (the originals' bytes are removed with the account's file storage, purgeOriginals)
   'nl_sources',
 ] as const;
@@ -120,6 +123,8 @@ const LATE_TABLES = new Set<string>([
   'nl_nodes',
   'nl_canvases',
   'nl_representations',
+  'nl_study_events',
+  'nl_study_participants',
   'ux_v0_projects',
   'ux_v0_usage',
   'ux_v0_calls',

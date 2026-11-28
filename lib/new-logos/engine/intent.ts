@@ -24,6 +24,8 @@ export type Reading =
 
 const clean = (s: string) =>
   s
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
     .trim()
     .replace(/^(?:please|can you|could you|would you|kindly|ok|okay|now|then|and)\s+/i, '')
     .replace(/^(?:please|can you|could you|would you)\s+/i, '')
@@ -48,6 +50,7 @@ const KIND_OF: Record<string, string> = {
   thought: 'thought', note: 'text', text: 'text', statement: 'text', fact: 'text', point: 'text',
   question: 'question', 'open question': 'unknown', unknown: 'unknown',
   possibility: 'hypothesis', hypothesis: 'hypothesis', explanation: 'hypothesis',
+  assumption: 'assumption', premise: 'assumption', decision: 'decision', choice: 'decision', goal: 'goal', objective: 'goal', aim: 'goal',
   observation: 'observation', evidence: 'observation',
   caveat: 'caveat', warning: 'caveat', risk: 'caveat',
   table: 'table', comparison: 'table', 'comparison matrix': 'table', matrix: 'table', dataset: 'table',
@@ -65,7 +68,99 @@ const KIND_RE = Object.keys(KIND_OF)
   .join('|');
 
 type Rule = { re: RegExp; make: (m: RegExpMatchArray) => Step | Step[] | null };
+const lens = (l: string, target?: string): Step => ({ command: 'lens', args: { lens: l, ...(target ? { target } : {}) } });
+const amountOf = (n?: string) => (n === undefined ? undefined : Number(n.replace(/,/g, '')));
+/** The verbs of a change, in their forms, to their base. */
+const CHANGE_VERBS: Record<string, string> = {
+  increase: 'increase', increased: 'increase', raise: 'raise', raised: 'raise', lift: 'lift', lifted: 'lift', grow: 'grow', grew: 'grow', boost: 'boost', boosted: 'boost',
+  lower: 'lower', lowered: 'lower', reduce: 'reduce', reduced: 'reduce', decrease: 'decrease', decreased: 'decrease', cut: 'cut', drop: 'drop', dropped: 'drop', shrink: 'shrink', shrank: 'shrink',
+  double: 'double', doubled: 'double', halve: 'halve', halved: 'halve', change: 'change', changed: 'change', alter: 'alter', altered: 'alter', set: 'set', move: 'move', moved: 'move',
+  revise: 'revise', revised: 'revise', adjust: 'adjust', adjusted: 'adjust',
+};
+const VERB_RE = Object.keys(CHANGE_VERBS).sort((a, b) => b.length - a.length).join('|');
+
+const WRONG = '(?:wrong|false|mistaken|not true|untrue|incorrect|invalid|unfounded)';
+/** Other versions of the reasoning (scenarios) and how it came to be (looking back), in everyday words: never "branch". */
+const VERSION_RULES: Rule[] = [
+  // a component supposed wrong: a scenario where it is
+  { re: new RegExp(`^(?:what if|suppose|imagine|assume|say|let's say) (?:that )?(.+?) (?:is|was|were|are|turns out(?: to be)?|turned out(?: to be)?|proves?(?: to be)?) ${WRONG}$`, 'i'), make: (m) => ({ command: 'explore', args: { wrong: true, target: m[1] } }) },
+  // another scenario, in so many words
+  { re: /^(?:create|make|start|open|set up|try|explore|add)(?: another| a| a new| an| an alternative| one more| a different)? (?:scenario|alternative|what-if)(?: (?:where|in which|with|assuming|supposing|that|if|for|of))? (.+)$/i, make: (m) => ({ command: 'explore', args: { assuming: m[1] } }) },
+  { re: /^(?:explore|try) (?:what happens |what would happen )?(?:if|supposing|assuming) (.+)$/i, make: (m) => ({ command: 'explore', args: { assuming: m[1] } }) },
+  // a counterfactual choice: what if we did otherwise (a number to set stays a preview: impact, read above)
+  { re: /^(?:what if|suppose|imagine|let's say) (?:that )?((?:we|i|they|you|our|my|the team|the company) .+)$/i, make: (m) => ({ command: 'explore', args: { assuming: m[1] } }) },
+  // looking at another version
+  { re: /^(?:switch|change|go|get|return|move) (?:back )?to (?:the )?(original|main version|real plan|real one|original version|original plan)$|^(?:show|open|back to|look at) (?:me )?the original(?: version| plan)?$/i, make: () => ({ command: 'switch-scenario', args: { target: 'original' } }) },
+  { re: /^(?:switch|change|go|move|flip) (?:back )?to (?:the )?(.+?) (?:scenario|alternative)$|^(?:show|open|look at) (?:me )?(?:the )?(.+?) (?:scenario|alternative)$|^switch (?:to )?scenarios? (.+)$/i, make: (m) => ({ command: 'switch-scenario', args: { target: m[1] ?? m[2] ?? m[3] } }) },
+  // comparing versions
+  { re: /^compare (?:these|the|both|the two|my|our) (?:two )?(?:scenarios|alternatives|versions)$/i, make: () => ({ command: 'compare-scenarios', args: { two: true } }) },
+  { re: /^compare (?:this|the|that|my)? ?(?:scenario|alternative|version)? ?(?:with|to|against) (?:the )?original$|^(?:how|what) (?:does|is) (?:this|the) (?:scenario|alternative) (?:differ|different)(?: from the original)?$|^what(?:'s| is) different (?:here|in this scenario)$/i, make: () => ({ command: 'compare-scenarios', args: {} }) },
+  { re: /^compare (?:the )?(.+?) (?:scenario|alternative) (?:with|and|to|against) (?:the )?(.+?)(?: scenario| alternative)?$/i, make: (m) => ({ command: 'compare-scenarios', args: { a: m[2], b: m[1] } }) },
+  // bringing what a scenario found into the original
+  { re: /^(?:bring|merge|carry|take|apply|keep|copy|move)(?: (?:this|these|that|it|them|everything|all of it|the (?:findings?|changes?|results?|selected (?:findings?|things))|what (?:it|this|the scenario) found|this finding))? (?:back )?(?:in)?to the original$|^(?:bring|merge) (?:this|these|it|them|that|the scenario|everything)? ?back$|^make (?:this|it) the original$|^merge (?:this|these|the) (?:scenario|findings?|changes?)(?: back)?(?: in(?:to)? the original)?$/i, make: () => ({ command: 'merge-scenario', args: {} }) },
+  // discarding one
+  { re: /^(?:discard|delete|drop|abandon|throw away|remove|get rid of|close) (?:this|the|that)? ?(?:scenario|alternative|what-if)$/i, make: () => ({ command: 'discard-scenario', args: { target: 'this' } }) },
+  { re: /^(?:discard|delete|drop|abandon|throw away|remove|get rid of) (?:the )?(.+?) (?:scenario|alternative)$/i, make: (m) => ({ command: 'discard-scenario', args: { target: m[1] } }) },
+  // how it came to be
+  {
+    re: /^(?:show|tell)(?: me)? how (?:my|our|the|this)? ?(?:thinking|reasoning|understanding|picture|analysis|work|view|argument)(?: on this| here)? (?:has )?(?:changed|evolved|developed|come about|came to be|grown|shifted)(?: over time)?$|^(?:replay|play back|step through|walk me through) (?:my |our |the |this )?(?:thinking|reasoning|history|changes|evolution)$|^how did (?:i|we|this) get here$|^(?:show|take) me (?:back )?(?:through )?(?:the )?(?:timeline|evolution)(?: of (?:my|our|the) (?:thinking|reasoning))?$/i,
+    make: () => ({ command: 'replay', args: {} }),
+  },
+  { re: /^(?:show|take) me (?:back to )?(?:how|what) (?:it|this|the (?:picture|reasoning|analysis)|my thinking|things) (?:was|were|looked|looked like|stood) (this morning|yesterday|earlier(?: today)?|an hour ago|last week|at the start|at first|at the beginning)$/i, make: (m) => ({ command: 'replay', args: { when: m[1].toLowerCase() } }) },
+  // the person's other workspaces
+  {
+    re: /^(?:does|do) (this|that|it|these|those|(?:the |my |our )?.+?) (?:contradict|conflict with|clash with|disagree with) (?:anything|something|what i (?:have|said|assumed)) in (?:my|our) other (?:workspaces|conversations|projects|work)$|^(?:check|compare) (this|that|it|these|those|everything|(?:the |my |our )?.+?) (?:against|with) (?:my|our) other (?:workspaces|conversations|projects|work)$|^where else (?:do|did) (?:i|we) (?:assume|say|use|rely on|decide) (this|that|it|.+?)$|^what (?:do|does) (?:my|our) other (?:workspaces|conversations|projects) (?:say|have) (?:about|on) (this|that|it|these|.+?)$/i,
+    make: (m) => ({ command: 'across', args: { targets: m[1] ?? m[2] ?? m[3] ?? m[4] ?? '' } }),
+  },
+  // the previous version restored (a change of its own)
+  { re: /^(?:restore|bring back|go back to|revert to|return to) (?:the |its |my )?(?:previous|earlier|last|old|prior|original) (?:version|wording|state|picture|text)$/i, make: () => ({ command: 'restore-previous', args: {} }) },
+];
+
+/** Reasoning as a living system, read first: lenses, tracing, impact, selecting by structure, tensions, reconsidering. */
+const REASONING_RULES: Rule[] = [
+  // lenses: the same reasoning, seen for one question at a time
+  { re: /^(?:show|highlight|find|list|point out|bring out|what are|where are)(?: me)?(?: all)?(?: the| our| my)?(?: main| biggest| key)? (?:risks?|dangers|weak points|vulnerabilities)(?: here| in this)?$/i, make: () => lens('risk') },
+  { re: /^(?:show|highlight|find|list|mark)(?: me)?(?: everything| all| anything| what(?:ever)?)?(?: that)?(?: is| are)? (?:not|n't|isn't|isnt|aren't) (?:supported|backed|grounded)(?: up)?(?: by (?:any )?(?:evidence|sources|data))?$|^(?:what|which)(?: claims| things| parts)? (?:is not|isn't|are not|aren't) (?:supported|backed)(?: by (?:any )?evidence)?$|^(?:what|which)(?: claims| things)? (?:has|have|lacks?) no evidence$/i, make: () => lens('unsupported') },
+  { re: /^(?:show|highlight|find|list|what are|which are)(?: me)?(?: the| my| our)? (?:weakest|weak|shakiest|riskiest|least supported) assumptions?$/i, make: () => lens('weakest') },
+  {
+    re: /^(?:show|highlight|list|tell)(?: me)? what (?:still )?(?:needs|has) to be (?:resolved|decided|answered|settled)(?: still)?$|^(?:show|highlight|list)(?: me)?(?: the)?(?: most important| key| main| remaining)* (?:unresolved|open|outstanding)(?: questions| issues| items| things| points)?$|^what(?:'s| is| remains) (?:still )?(?:unresolved|open|outstanding|left to (?:decide|resolve))$/i,
+    make: () => lens('unresolved'),
+  },
+  { re: /^(?:show|highlight|list)(?: me)?(?: the| all the)? evidence(?: here| for this)?$/i, make: () => lens('evidence') },
+  { re: /^(?:show|highlight|list)(?: me)?(?: the| what is| what's| what are)? (?:uncertain(?:ty|ties)?|uncertain things|guesses)$/i, make: () => lens('uncertainty') },
+  { re: /^(?:show|highlight)(?: me)?(?: the)? (?:financial|money|monetary|cost)(?: side| implications| impact| picture| parts)?$|^(?:show|highlight)(?: me)? (?:the )?finances$/i, make: () => lens('financial') },
+  { re: /^(?:show|highlight|list)(?: me)?(?: the| all the| our| my)? decisions(?: and what they rest on)?$/i, make: () => lens('decisions') },
+  { re: /^(?:show|highlight|list)(?: me)?(?: the| any)? (?:tensions|contradictions|conflicts|inconsistencies)$/i, make: () => lens('contradictions') },
+  { re: /^(?:show|highlight)(?: me)?(?: the)? dependencies$/i, make: () => lens('dependencies') },
+  { re: /^(?:show|highlight|find)(?: me)? (?:what|everything|all that|anything)(?: that)? (?:depends|rests|relies|hangs) on (.+)$/i, make: (m) => lens('dependencies', m[1]) },
+  { re: /^(?:clear|remove|turn off|drop|hide|stop)(?: the| this)? (?:lens|highlighting|highlights|emphasis|trace|tracing)$/i, make: () => ({ command: 'lens', args: { clear: true } }) },
+  // tensions: those in the picture shown, and the intelligence layer asked for more
+  { re: /^(?:find|look for|check for|spot|identify|search for)(?: any| the)? (?:contradictions|inconsistencies|tensions|conflicts)(?: (?:between|among|in|across|within|here in) (.+))?$/i, make: (m) => ({ command: 'contradictions', args: { targets: m[1] ?? '' } }) },
+  { re: /^(?:do|does) (.+?) contradict (?:each other|one another)$/i, make: (m) => ({ command: 'contradictions', args: { targets: m[1] } }) },
+  { re: /^keep (?:this|the|that|these) (?:tensions?|contradictions?|conflicts?) (?:open|unresolved|as (?:it is|they are))$|^leave (?:this|the|that) (?:tension|contradiction) (?:open|unresolved)$/i, make: () => ({ command: 'keep-tension', args: {} }) },
+  { re: /^(?:that|this|it)(?: is|'s) not (?:a |really a )?(?:contradiction|tension|conflict)$|^reject (?:this|that|the) (?:suggestion|contradiction|tension)$/i, make: () => ({ command: 'reject-suggestion', args: {} }) },
+  // tracing: back to foundations, forward to consequences
+  { re: /^(?:trace|follow)(?: back)? (.+?)(?: back)?(?: to (?:its|the|their) (?:evidence|sources?|foundations?|origins?|basis|roots?))?$/i, make: (m) => ({ command: 'trace', args: { target: m[1] } }) },
+  { re: /^where (?:does|do|did) (.+?) come from$|^(?:show|explain)(?: me)?(?: the)? (?:reasoning|provenance|evidence|basis|foundations?) (?:behind|for|of|under) (.+)$|^what (?:is|are) (.+?) based on$/i, make: (m) => ({ command: 'trace', args: { target: m[1] ?? m[2] ?? m[3] } }) },
+  // selecting by structure
+  { re: /^select (?:everything|all|anything|what(?:ever)? is)(?: that is| that's)? (?:connected|linked|related) (?:to|with) (.+)$|^select (?:the )?(?:whole )?(?:cluster|network|web) (?:around|of) (.+)$/i, make: (m) => ({ command: 'select-connected', args: { target: m[1] ?? m[2] } }) },
+  { re: /^select (?:everything |all |what(?:ever)? )?(?:that )?(?:depends|rests|relies) on (.+)$|^select (?:everything )?(?:downstream|the consequences)(?: of (.+))?$/i, make: (m) => ({ command: 'select-downstream', args: { target: m[1] ?? m[2] ?? 'this' } }) },
+  { re: /^select (?:everything |all |what )(.+?) (?:depends|rests|relies) on$|^select (?:the )?(?:foundations|upstream|basis)(?: of (.+))?$/i, make: (m) => ({ command: 'select-upstream', args: { target: m[1] ?? m[2] ?? 'this' } }) },
+  // impact: what a change would reach, before it is made
+  {
+    re: new RegExp(`^what (?:happens|would happen|happened|changes|would change|is affected|would be affected|follows) if (?:we |i |you |they )?(${VERB_RE}) (?:the |our |my |their )?(.+?)(?: (to|by) (-?\\d[\\d,]*(?:\\.\\d+)?)\\s*(%|£|\\$|€|k|m)?)?$`, 'i'),
+    make: (m) => ({ command: 'impact', args: { target: m[2], how: CHANGE_VERBS[m[1].toLowerCase()] ?? m[1].toLowerCase(), ...(m[4] !== undefined ? { amount: amountOf(m[4]), by: m[3]?.toLowerCase() === 'by', unit: m[5] ?? '' } : {}) } }),
+  },
+  { re: /^what (?:if|happens if|would happen if) (?:the |our |my )?(.+?) (?:were|was|is|became|goes to|went to|rose to|fell to) (-?\d[\d,]*(?:\.\d+)?)\s*(%|£|\$|€|k|m)?$/i, make: (m) => ({ command: 'impact', args: { target: m[1], how: 'set', amount: amountOf(m[2]), unit: m[3] ?? '' } }) },
+  { re: /^(?:show|tell)(?: me)? what (?:would|will|might|could) change(?: if (?:i|we) (?:changed?|revised?) (.+))?$|^what (?:does|would) (?:changing |revising )?(.+?) affect$|^(?:show|what are)(?: me)?(?: the)? (?:impact|consequences|knock-on effects|effects) of (?:changing )?(.+)$/i, make: (m) => ({ command: 'impact', args: { target: m[1] ?? m[2] ?? m[3] ?? 'this' } }) },
+  // reconsidering
+  { re: /^(?:it|this|that|these|they) still holds?$|^still holds?$|^(?:mark|keep) (.+?) as (?:it is|still holding|fine)$/i, make: (m) => ({ command: 'reviewed', args: { targets: m[1] ?? '' } }) },
+  ...VERSION_RULES,
+  { re: /^(?:check|assess|evaluate|reassess)(?: whether| if)? (.+?) still holds?$|^(?:check|assess|reassess)(?: what| everything)? (?:is |was )?(?:marked|affected|flagged)(?: to reconsider)?$|^(?:check|assess|evaluate) (?:the )?(?:knock-on|downstream) (?:effects|implications)$/i, make: (m) => ({ command: 'assess', args: { targets: m[1] ?? '' } }) },
+];
+
 const RULES: Rule[] = [
+  ...REASONING_RULES,
   // history
   { re: /^undo (?:everything|all(?: of (?:that|it))?|all (?:the|my) changes|all that) (?:i|we)(?:'ve| have)? (?:just )?(?:did|done|made|changed)$/i, make: () => ({ command: 'undo', args: { burst: true } }) },
   { re: /^(?:undo|take (?:that|it) back|revert)(?: (?:that|it|this|the last (?:change|thing|step)|my last change|what i just did))?$/i, make: () => ({ command: 'undo', args: {} }) },
@@ -148,7 +243,7 @@ const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, fiv
 const wordNumber = (w: string) => NUMBERS[w.toLowerCase()] ?? Math.min(20, Math.max(1, Number(w) || 1));
 
 /** An instruction's first word: when nothing above reads it, the intelligence layer is asked to. */
-const IMPERATIVE = /^(?:group|ungroup|move|put|place|connect|link|join|hide|show|collapse|expand|turn|convert|transform|make|create|add|delete|remove|rename|organi[sz]e|arrange|tidy|find|open|go|compare|undo|redo|duplicate|copy|select|zoom|focus|filter|sort|align|merge|split|summari[sz]e|mark|set|swap|replace|attach|pin|bring|take|keep|lay|clean)\b/i;
+const IMPERATIVE = /^(?:group|ungroup|move|put|place|connect|link|join|hide|show|collapse|expand|turn|convert|transform|make|create|add|delete|remove|rename|organi[sz]e|arrange|tidy|find|open|go|compare|undo|redo|duplicate|copy|select|zoom|focus|filter|sort|align|merge|split|summari[sz]e|mark|set|swap|replace|attach|pin|bring|take|keep|lay|clean|highlight|trace|check|assess|explore|restore)\b/i;
 const QUESTION = /\?$|^(?:why|what|how|when|where|who|whom|whose|which|should|could|would|is|are|was|were|do|does|did|can|will|shall|may|might|has|have|had|am)\b/i;
 
 /** Split "group these and then collapse them" into its instructions (never "connect A and B"). */

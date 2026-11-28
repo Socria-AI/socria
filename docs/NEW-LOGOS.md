@@ -891,6 +891,139 @@ answers in JSON within a deadline.
 
 These rules are also held in code where they can be.
 
+## Spatial reasoning that does something
+
+A workspace's components are not a picture of an answer: they are a reasoning system that responds to change.
+Everything below is deterministic where it can be, uses the intelligence layer only for reasoning, never lets it
+change the person's decisions or bypass validation, and is reachable in words through the Smart Omnibox (and, where it
+makes sense, by direct manipulation) through the same operation engine.
+
+### Living reasoning (`lib/new-logos/reasoning.ts`)
+
+- **Three kinds of dependency**, read from what is already there:
+  - computational — the model's links and the measures computed from it;
+  - semantic — depends on, derives, answers, causes, leads to, part of, references;
+  - evidential — supports, contradicts, explains, about.
+- **Reconsider marks, never rewrites.** When something substantive changes (its words, its standing, its value, or
+  an evidential connection), what rests on it directly is marked to reconsider, with what changed and how. Nothing
+  else about it is changed. The person clears a mark ("It still holds") or revises the component. The assistant can
+  only *assess* a mark (doubtful, holds, unclear), never decide. Its own batches mark only what the person made.
+- **New kinds:** assumptions (held, questioned, wrong), decisions (proposed, made, reversed: the assistant can only
+  propose) and goals.
+- **Provenance:** every component says whether it is the person's, from a source, calculated, or the assistant's
+  interpretation. `trace` follows a component back to its foundations and forward to its consequences.
+
+### Impact before committing
+
+"What happens if we raise the price to 8?" previews the change without saving anything:
+- the model is recalculated exactly (36,000 → 48,000);
+- what rests on it is shown as what *may* be affected, never as certain;
+- what it does not reach recedes.
+
+"Make this change" makes it through the same command; "Leave it as it is" leaves it.
+
+### Tensions (`lib/new-logos/tensions.ts`)
+
+Contradictions found in the picture are told apart from those the assistant suggests:
+- found in the picture: evidence against what is favoured, something resting on what is wrong, two values for the same
+  quantity, a decision against a goal;
+- suggested by the assistant: shown with its reason.
+
+A tension can be kept open on purpose ("Keep open") or rejected ("Not a contradiction"). A rejected suggestion is
+remembered so it is not made again. Marks are quiet (a small mark on the card's edge), not notifications.
+
+### Lenses (`lib/new-logos/lenses.ts`)
+
+The same reasoning, seen for one question at a time: the risks, the evidence (counts for and against, never
+percentages), what is not supported, the weakest assumptions, what still needs resolving, the decisions, the tensions,
+what depends on what, what is uncertain, the financial side. A lens is presentation only: what it is about stands out,
+with words, and the rest recedes. It is asked for in words or from the canvas's menu, and is never a permanent panel.
+
+### Selection as context, and semantic zoom
+
+- **Selecting:** one object, several (shift), a rectangle, a lasso (alt-drag), a group, or by structure ("select
+  everything connected to the pricing assumption", "…that depends on this", "…this rests on").
+- **The selection becomes the request's context.** The Omnibox shows it as a removable chip. A request sends the
+  selection by id, with what those components say, their relations and evidence, and nothing else.
+- **Semantic zoom:** the same places at every scale.
+  - Overview: what the reasoning is for and where it has got to, the rest receding.
+  - Working: the components.
+  - Detailed: where each comes from and its reasoning.
+  - Deterministic rules decide what shows at each scale (`importanceOf`), and nothing moves.
+
+### Scenarios (`lib/new-logos/scenarios.ts`)
+
+"What if we target startups instead of students?" makes a scenario: another version of the reasoning.
+- **A scenario is a delta over the original** (structural sharing): what it has not changed is read from the original,
+  later changes there included.
+- **The original is never touched by working in a scenario.** The assistant's turn, asked to work out what follows,
+  goes into the scenario.
+- **What can be done with one:**
+  - compare it with the original, or with another scenario: what differs stands out, each saying how it is in the
+    other, with the numbers worked out differently;
+  - bring selected findings (or everything) into the original, as the person's own change;
+  - discard it (asked first; undoable);
+  - switch between versions from a small chip, or in words.
+- **"What if this assumption is wrong?"** makes a scenario where it is: what rests on it is marked there, worked out
+  exactly as the server will.
+- **Every scenario action is logged**, so undo reaches it. No technical words: no branches, forks or merges.
+- **Limits:** eight scenarios per workspace, each delta at most 160 KB.
+
+### Looking back (`lib/new-logos/replay.ts`)
+
+"Show how my thinking has changed" opens a thin line of moments: the log read as meaningful events (something
+observed, a possibility revised, an assumption changed, a connection established, an interpretation rejected, a
+decision, the model changed, a scenario), never a feed of messages.
+- Any moment is shown on the canvas exactly as it was, reconstructed from the log, and read only.
+- From any moment: compare with now, restore it (a change of its own, so undoable), or explore from there as a
+  scenario.
+- "Restore the previous version" restores the original as it was before its latest change.
+- Also reached from History ("Step through it on the canvas").
+
+### Across the person's workspaces (`lib/new-logos/across.ts`)
+
+"Does this contradict anything in my other workspaces?" (or the inspector's "In your other workspaces") reads only the
+person's own workspaces and reports only what is relevant:
+- the same assumption elsewhere, and whether it stands there;
+- the same quantity with a different figure;
+- a component kept in step that has changed there since, or gone;
+- components elsewhere kept in step with one here.
+
+A match needs most of the meaningful words, never one shared word; only the strongest few per workspace are said.
+Keeping in step, taking a change made elsewhere, or using another figure is the person's own operation (`link`,
+`update`, `set`); looking changes nothing. Workspaces the person can no longer open are never shown.
+
+### A consented study (`lib/new-logos/study.ts`, `study-store.ts`, `/new-logos/study`)
+
+Whether interacting with reasoning spatially helps anyone is **not established**, and nothing here claims it. The
+study exists so that it can be tested.
+- **Three conditions**, everything else the same:
+  - the conversation only;
+  - a picture of the reasoning to read but not change or explore;
+  - the full interactive workspace.
+- **Joining and leaving:**
+  - nobody is in it unless they join at `/new-logos/study`, which says what happens, what is recorded and how to
+    leave, before anyone agrees;
+  - the condition is assigned on joining (stable for the account, spread evenly across accounts);
+  - leaving deletes what was recorded and returns the person to the usual workspace.
+- **What is recorded:** kinds of action (a command by its id, a question asked, an answer's latency, a refusal, an
+  undo), when, and how long — never what anyone wrote or what a workspace holds. Every event is checked on the server
+  against a fixed list, at most 50 a request and 4,000 a day.
+- **Storage:** `nl_study_participants` and `nl_study_events` (additive, walled like every New Logos table), included
+  in account deletion and export.
+
+### Routes
+
+- `POST /api/new-logos/representations` takes `scenario` (a change made in a scenario).
+- `POST /api/new-logos/representations/scenarios` — make, discard or rename a scenario (logged).
+- `GET /api/new-logos/representations/history` — the moments; with `entry`, the state just after one.
+- `POST /api/new-logos/representations/restore` — back to a moment, as a change of its own.
+- `GET /api/new-logos/representations/across` — what the person's other workspaces have to do with this one.
+- `GET|POST /api/new-logos/study` — whether taking part; join, leave, events.
+- `POST /api/new-logos/represent` takes `selection` (ids), `task` (`assess`, `contradictions`) and `scenario`.
+
+All are signed in only and owner-scoped; a database without the table answers as before.
+
 ## Not yet built, deliberately
 
 - **Reusable environments.** A workspace's components and layout are keyed and versioned, so a saved environment
@@ -1010,6 +1143,18 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
   - what each instruction does in a workspace, and confirmation for what is destructive;
   - the same operation however it is asked for (words, a slash command, the action bar, the assistant);
   - slash commands; representations of the same information; placing what is new without moving what is placed.
+
+- `test/new-logos-reasoning.test.mjs` (68 checks): dependency graph, trace, provenance, impact with exact previews,
+  reconsider marks (and what never marks), tensions found and suggested, lenses, the new kinds.
+- `test/new-logos-spatial.test.mjs` (64 checks): the same through plain English and the engine — lenses, trace,
+  impact, selecting by structure, reconsidering, tensions kept and rejected, the assistant's limits.
+- `test/new-logos-scenarios.test.mjs` (73 checks): scenarios as deltas, changed independently, compared, brought
+  back, discarded and undone; the log as events, moments reconstructed, restored and explored; the plain-English
+  scenario and look-back commands, and that the assistant cannot make, bring back or discard versions.
+- `test/new-logos-across.test.mjs` (24 checks): the same assumption, figure or kept-in-step component elsewhere; only
+  the person's own workspaces; looking changes nothing.
+- `test/new-logos-study.test.mjs` (22 checks): conditions, stable even assignment, consent, only kinds of action kept
+  (never words), the limits, leaving deletes.
 
 ## What comes next (deliberately not built)
 

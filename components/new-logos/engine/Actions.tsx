@@ -13,10 +13,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { offered, selInfo, type CommandDef } from '@/lib/new-logos/engine/commands';
 import { viewsFor, analyticalFor, type ViewOption } from '@/lib/new-logos/engine/transforms';
 import type { WorkspaceCtx } from '@/lib/new-logos/engine/resolve';
+import { LENS_WORD, type Lens } from '@/lib/new-logos/lenses';
+
+/** Ways of looking at the whole picture, offered when nothing is selected: for now, never a panel. */
+const LOOK: Lens[] = ['risk', 'evidence', 'unsupported', 'weakest', 'unresolved', 'decisions', 'contradictions'];
 
 export type Act = { kind: 'command'; id: string; args?: Record<string, unknown> } | { kind: 'view'; view: ViewOption; ref: string } | { kind: 'ask'; text: string; refs: string[] } | { kind: 'make'; what: string };
 
-const SHORT: Record<string, string> = { group: 'Group', connect: 'Connect', compare: 'Compare', transform: 'Show as…', duplicate: 'Duplicate', delete: 'Remove', ungroup: 'Ungroup', collapse: 'Collapse', expand: 'Expand', enter: 'Enter', backlinks: 'Where used', inspect: 'Inspect', version: 'New version', disconnect: 'Disconnect' };
+const SHORT: Record<string, string> = {
+  group: 'Group', connect: 'Connect', compare: 'Compare', transform: 'Show as…', duplicate: 'Duplicate', delete: 'Remove', ungroup: 'Ungroup', collapse: 'Collapse', expand: 'Expand', enter: 'Enter', backlinks: 'Where used', inspect: 'Inspect', version: 'New version', disconnect: 'Disconnect',
+  trace: 'Trace', impact: 'What would change', reviewed: 'Still holds', assess: 'Ask if it holds', contradictions: 'Find contradictions', 'keep-tension': 'Keep open', 'reject-suggestion': 'Not a contradiction',
+  'select-connected': 'Select connected', 'select-upstream': 'Select what it rests on', 'select-downstream': 'Select what depends on it',
+  explore: 'What if it is wrong?', across: 'Elsewhere', 'merge-scenario': 'Bring into the original', 'restore-previous': 'Earlier wording',
+};
 
 /** The selection's place on screen: the box around its objects. */
 function useSelectionBox(refs: readonly string[]) {
@@ -137,6 +146,24 @@ export function ContextMenu({ ctx, screen, onAct, onMake, onClose }: { ctx: Work
               {m.what}
             </button>
           ))}
+      {!list && ctx.rep.items.length ? (
+        <>
+          <div className="nl-ctxmenu-h" role="presentation">
+            Look at
+          </div>
+          {LOOK.map((l) => (
+            <button key={l} type="button" role="menuitem" onClick={() => (onClose(), onAct({ kind: 'command', id: 'lens', args: { lens: l } }))}>
+              {LENS_WORD[l].charAt(0).toUpperCase() + LENS_WORD[l].slice(1)}
+            </button>
+          ))}
+          <button type="button" role="menuitem" onClick={() => (onClose(), onAct({ kind: 'command', id: 'across', args: { refs: [] } }))}>
+            What my other workspaces say
+          </button>
+          <button type="button" role="menuitem" onClick={() => (onClose(), onAct({ kind: 'command', id: 'replay' }))}>
+            How it came to be
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

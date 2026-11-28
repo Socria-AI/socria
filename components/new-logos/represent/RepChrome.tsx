@@ -94,7 +94,7 @@ export function Working({ text, onStop }: { text: string; onStop?: () => void })
 }
 
 /** Every change, newest first, each reversible back to before it; then the conversation's words, in order. */
-export function RepHistory({ log, messages, onBack, onClose }: { log: LogLine[]; messages: StoredMessage[]; onBack: (entryId: string) => void; onClose: () => void }) {
+export function RepHistory({ log, messages, onBack, onClose, onReplay }: { log: LogLine[]; messages: StoredMessage[]; onBack: (entryId: string) => void; onClose: () => void; onReplay?: () => void }) {
   const undone = new Set(log.flatMap((l) => l.undoes ?? []));
   return (
     <aside className="nl-ws-drawer nl-cv-ui" aria-label="History">
@@ -105,6 +105,11 @@ export function RepHistory({ log, messages, onBack, onClose }: { log: LogLine[];
         </button>
       </div>
       <div className="nl-cv-scroll nl-rhist">
+        {onReplay && log.length > 1 ? (
+          <button type="button" className="nl-btn is-quiet is-small nl-rhist-replay" onClick={onReplay}>
+            Step through it on the canvas
+          </button>
+        ) : null}
         {log.length ? (
           <ol className="nl-rhist-log">
             {[...log].reverse().map((l) => (

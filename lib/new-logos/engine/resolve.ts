@@ -10,6 +10,7 @@
 //   • "everything related to pricing": what matches, and what it is connected to.
 // What cannot be resolved reliably is said so, with the candidates, rather than guessed. Pure: no I/O.
 
+import type { Scenario } from '../scenarios';
 import { KIND_WORD, otherEnd, type RepItem, type Representation } from '../representation';
 import type { CanvasLayout } from '../canvas';
 import { hiddenBy } from '../groups';
@@ -44,6 +45,11 @@ export interface WorkspaceCtx {
   now: number;
   /** mentions chosen in the Omnibox: their words, and the ref each is */
   mentions?: { label: string; ref: string }[];
+  /** the original, when a scenario is being looked at (`rep` is then the scenario) */
+  base?: Representation;
+  /** the workspace's scenarios, and the one being looked at */
+  scenarios?: Scenario[];
+  active?: string | null;
 }
 
 const STOP = new Set(['the', 'a', 'an', 'my', 'our', 'your', 'this', 'that', 'these', 'those', 'of', 'for', 'in', 'on', 'to', 'and', 'with', 'about', 'thing', 'things', 'one', 'item', 'items', 'component', 'components', 'card', 'object']);
@@ -113,7 +119,10 @@ const KIND_WORDS: [RegExp, string[]][] = [
   [/^(?:plots?|graphs?|charts?)$/, ['plot']],
   [/^(?:tables?|comparisons?|matri(?:x|ces)|datasets?)$/, ['matrix']],
   [/^(?:equations?|formulas?|formulae)$/, ['equation']],
-  [/^(?:variables?|sliders?|inputs?|assumptions?)$/, ['variable']],
+  [/^(?:assumptions?|premises?)$/, ['assumption', 'variable']],
+  [/^(?:decisions?|choices?)$/, ['decision']],
+  [/^(?:goals?|objectives?|aims?)$/, ['goal']],
+  [/^(?:variables?|sliders?|inputs?)$/, ['variable']],
   [/^(?:models?|financial models?|revenue models?)$/, ['variable', 'equation', 'plot', 'matrix', 'metric']],
   [/^(?:diagrams?)$/, ['diagram']],
   [/^(?:documents?|sources?|files?)$/, ['document', 'source']],
@@ -177,6 +186,19 @@ export function resolve(phrase: string, ctx: WorkspaceCtx, opts: { many?: boolea
         // "the model" with several model parts: all of them, when many are welcome
         if (opts.many && k[1].length > 1) return { refs: byTime.map((t) => t.ref), how: 'kind' };
       }
+    }
+  }
+  // "<topic> <kind>": "the market assumption", "the launch decision" — the clear best of that kind about the topic
+  const topicKind = /^(.+?) (\w+)$/.exec(low);
+  if (topicKind && !/^(?:previous|last|latest|first|earlier|other|new|newest|older|second)$/.test(topicKind[1])) {
+    const k = KIND_WORDS.find(([re]) => re.test(topicKind[2]));
+    if (k) {
+      const ofKind = catalogue(ctx)
+        .filter((t) => k[1].includes(t.kind))
+        .map((t) => ({ t, s: score(topicKind[1], t) }))
+        .filter((x) => x.s >= 0.4)
+        .sort((a, b) => b.s - a.s);
+      if (ofKind.length && (ofKind.length === 1 || ofKind[0].s - ofKind[1].s >= 0.12)) return { refs: [ofKind[0].t.ref], how: 'name' };
     }
   }
   // names: only a clear best

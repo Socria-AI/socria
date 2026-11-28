@@ -274,6 +274,63 @@ console.log('\n=== answers that cannot be used ===');
   ok('a malformed turn is refused', (await turn({ conversationId: 'lg bad', message: { id: 'm_b3', content: 'x' } })).status === 400 && (await turn({ conversationId: 'lg_bad2', message: { id: '', content: 'x' } })).status === 400);
 }
 
+console.log('\n=== what is selected, contradictions, and assessing what is marked ===');
+{
+  db.reset();
+  as('una');
+  const said1 = 'Help me think through launching a study app for students.';
+  await putConv({ id: 'lg_biz', title: 'Launch', messages: [{ id: 'm_b1', at: t0, role: 'user', content: said1 }], updatedAt: t0, base: null, known: false });
+  script({
+    read: { kind: 'strategic', goal: 'launch plan' },
+    ops: [
+      { op: 'add', id: 'a_market', kind: 'premise', text: 'Our target market is university students' },
+      { op: 'add', id: 'a_price', kind: 'assumption', text: 'Students will pay £6 a month' },
+      { op: 'add', id: 'd_launch', kind: 'decision', status: 'made', text: 'Launch in September' },
+      { op: 'add', id: 'g_growth', kind: 'objective', text: 'Reach 1,000 paying customers' },
+      { op: 'relate', from: 'a_price', to: 'a_market', kind: 'depends_on' },
+      { op: 'relate', from: 'd_launch', to: 'a_price', kind: 'depends_on' },
+    ],
+  });
+  const t1 = await turn({ conversationId: 'lg_biz', message: { id: 'm_b1', content: said1 }, history: [{ id: 'm_b1', role: 'user', content: said1 }] });
+  const rep1 = t1.json.representation;
+  ok('assumptions, a goal and a decision are read from the assistant’s words (premise, objective)', X.Rep.itemById(rep1, 'a_market')?.kind === 'assumption' && X.Rep.itemById(rep1, 'g_growth')?.kind === 'goal', JSON.stringify(rep1.items.map((i) => i.kind)));
+  ok('…a decision the assistant adds is only proposed', X.Rep.itemById(rep1, 'd_launch').status === 'proposed');
+  // the person makes the decision and revises the market
+  const v = t1.json.version;
+  const mine = await ops('lg_biz', { ops: [{ op: 'status', id: 'd_launch', status: 'made' }, { op: 'update', id: 'a_market', set: { text: 'Our target market is early-stage startups' } }], version: v });
+  const rep2 = mine.json.representation;
+  ok('the person’s revision marks what rests on it to reconsider (the price assumption), saved', X.Rep.itemById(rep2, 'a_price').review?.from?.includes('a_market'));
+  // a turn about a selection, asking for contradictions
+  const said2 = 'Find contradictions between these';
+  script({
+    read: { kind: 'strategic', goal: 'contradictions' },
+    ops: [
+      { op: 'relate', from: 'a_price', to: 'a_market', kind: 'contradicts', status: 'established', why: 'Startups pay far more than students do' },
+      { op: 'status', id: 'd_launch', status: 'reversed' },
+      { op: 'assess', id: 'a_price', verdict: 'doubtful', note: 'Startups pay more than students' },
+    ],
+  });
+  const t2 = await turn({ conversationId: 'lg_biz', message: { id: 'm_b2', content: said2 }, history: [{ id: 'm_b1', role: 'user', content: said1 }, { id: 'm_b2', role: 'user', content: said2 }], selection: ['a_price', 'a_market', 'not_here'], task: 'contradictions' });
+  const u = userOf(calls()[0]);
+  ok('the assistant is told what is selected, from what is stored: kinds, standings, provenance, how they relate', /SELECTED ON THE CANVAS \(2\)/.test(u) && /a_price · assumption \(assumption · held\) · the assistant’s interpretation · Students will pay £6 a month · marked to reconsider/.test(u) && /a_price depends on a_market/.test(u), u.slice(u.indexOf('SELECTED'), u.indexOf('SELECTED') + 500));
+  ok('…and what kind of answer is wanted, without resolving anything', /TASK: suggest contradictions/.test(u) && /Do not resolve them/.test(u));
+  ok('…a component not in this representation is not invented into the context', !/not_here/.test(u.slice(u.indexOf('SELECTED'))));
+  const rep3 = t2.json.representation;
+  const c = rep3.relations.find((r) => r.kind === 'contradicts');
+  ok('a suggested contradiction is never established by the assistant’s say-so… it is kept as it said, with its reason', !!c && c.by === 'ai' && c.why === 'Startups pay far more than students do');
+  ok('the assistant cannot reverse the person’s decision', X.Rep.itemById(rep3, 'd_launch').status === 'made');
+  ok('its assessment of the marked assumption is beside it: the words unchanged, still marked', X.Rep.itemById(rep3, 'a_price').review?.verdict === 'doubtful' && X.Rep.itemById(rep3, 'a_price').text === 'Students will pay £6 a month');
+  ok('…and it is found as a tension, said to be the assistant’s', X.Tensions.tensionsOf(rep3).some((x) => x.found === 'assistant'));
+  // rejecting it: never suggested again
+  const rej = await ops('lg_biz', { ops: [{ op: 'reject', from: 'a_price', to: 'a_market', kind: 'contradicts' }], version: t2.json.version });
+  ok('the person rejects the suggestion: gone, and remembered', rej.status === 200 && !rej.json.representation.relations.some((r) => r.kind === 'contradicts') && rej.json.representation.rejected?.length === 1);
+  script({ read: { kind: 'strategic', goal: 'again' }, ops: [{ op: 'relate', from: 'a_price', to: 'a_market', kind: 'contradicts' }, { op: 'add', id: 'c_x', kind: 'caveat', text: 'Startup budgets vary widely' }] });
+  const t3 = await turn({ conversationId: 'lg_biz', message: { id: 'm_b3', content: 'Look again' }, history: [{ id: 'm_b3', role: 'user', content: 'Look again' }] });
+  ok('…the assistant is told it was rejected, and cannot suggest it again', /REJECTED BY THE PERSON/.test(userOf(calls()[0])) && !t3.json.representation.relations.some((r) => r.kind === 'contradicts'));
+  const ass = await ops('lg_biz', { ops: [{ op: 'assess', id: 'a_price', verdict: 'holds' }], version: t3.json.version });
+  ok('the person cannot write the assistant’s assessment', ass.status === 200 ? X.Rep.itemById(ass.json.representation, 'a_price').review?.verdict === 'doubtful' : ass.status === 400);
+}
+
 console.log('\n=== gated as every route that asks a model for the person ===');
 {
   const src = readFileSync(join(root, 'app/api/new-logos/represent/route.ts'), 'utf8');

@@ -19,6 +19,6 @@ export async function POST(req: NextRequest) {
     const r = await undoBatch(store, userId, key, b.entry, Date.now());
     if (!r.ok) return NextResponse.json({ ok: false, error: r.error.message, code: r.error.code }, { status: statusOf(r.error.code) });
     const { loaded, entry } = r.value;
-    return NextResponse.json({ ok: true, representation: loaded.record.rep, version: loaded.version, log: logLines(loaded.record.log), entry: entry ? { id: entry.id, summary: entry.summary } : null });
+    return NextResponse.json({ ok: true, representation: loaded.record.rep, version: loaded.version, log: logLines(loaded.record.log), scenarios: loaded.record.scenarios ?? [], entry: entry ? { id: entry.id, summary: entry.summary } : null });
   }, true);
 }

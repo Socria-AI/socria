@@ -4126,3 +4126,598 @@ a.nl-list-row:hover {
   text-decoration: line-through;
   color: var(--nl-muted);
 }
+
+/* ── reasoning as a living system ───────────────────────────────────────────────────────────────── */
+
+/* the new kinds: told apart by outline and mark, never colour alone */
+.nl-r.is-assumption {
+  border: 1px dotted var(--nl-line-strong);
+  border-left: 3px dotted var(--nl-text);
+  border-radius: 0 8px 8px 0;
+}
+.nl-r.is-assumption.is-wrong .nl-r-text {
+  text-decoration: line-through;
+  color: var(--nl-muted);
+}
+.nl-r.is-decision {
+  border: 1px solid var(--nl-line-strong);
+  border-left: 4px solid var(--nl-text);
+  border-radius: 0 8px 8px 0;
+  font-weight: 500;
+}
+.nl-r.is-decision.is-proposed {
+  border-left-style: dashed;
+  font-weight: 400;
+}
+.nl-r.is-decision.is-reversed .nl-r-text {
+  text-decoration: line-through;
+  color: var(--nl-muted);
+}
+.nl-r.is-goal {
+  border: 3px double var(--nl-text);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.nl-r-mark.is-assume,
+.nl-r-mark.is-goal {
+  font-style: normal;
+}
+
+/* marks on a component: to reconsider, in tension, and a lens's words */
+/* on the card's top edge, so a mark never makes a card taller (nothing near it moves or is covered) */
+.nl-r-marks {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 3;
+}
+.nl-r-review,
+.nl-r-tension,
+.nl-r-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nl-r-review {
+  border: 1px dashed var(--nl-text);
+  background: var(--nl-surface);
+}
+.nl-r-review::before {
+  content: '↻';
+  font-weight: 600;
+}
+.nl-r-tension {
+  border: 1px solid var(--nl-text);
+  background: var(--nl-surface);
+}
+.nl-r-tension::before {
+  content: '≠';
+  font-weight: 600;
+}
+.nl-r-tension.is-kept {
+  border-style: dotted;
+  color: var(--nl-muted);
+}
+.nl-r-badge {
+  background: var(--nl-invert-bg);
+  color: var(--nl-invert-text);
+}
+.nl-cv-obj.has-review > .nl-r {
+  box-shadow: 0 0 0 1px var(--nl-surface), 0 0 0 2px var(--nl-line-strong);
+}
+
+/* emphasis: a lens, a trace, what a change would reach. Tiers by outline weight and pattern; words on each */
+.nl-cv-obj.is-faded {
+  opacity: 0.2;
+  transition: opacity 0.18s;
+}
+.nl-cv-obj.is-faded:hover {
+  opacity: 0.55;
+}
+.nl-cv-obj.is-em > .nl-r {
+  outline-offset: 3px;
+}
+.nl-cv-obj.is-em-target > .nl-r {
+  outline: 3px solid var(--nl-text);
+}
+.nl-cv-obj.is-em-strong > .nl-r {
+  outline: 2px solid var(--nl-text);
+}
+.nl-cv-obj.is-em-medium > .nl-r {
+  outline: 1.5px dashed var(--nl-text);
+}
+.nl-cv-obj.is-em-up > .nl-r {
+  outline: 2px solid var(--nl-muted);
+}
+.nl-cv-obj.is-em-down > .nl-r {
+  outline: 1.5px dashed var(--nl-muted);
+}
+.nl-cv-obj.is-em-question > .nl-r {
+  outline: 1.5px dotted var(--nl-text);
+}
+.nl-cv-line.is-em-path {
+  stroke: var(--nl-text);
+  stroke-width: 2.4;
+}
+.nl-cv-line.is-tension {
+  stroke: var(--nl-text);
+  stroke-width: 1.8;
+  stroke-dasharray: 7 3 1.5 3;
+}
+.nl-cv-line.is-tension-kept {
+  stroke-dasharray: 2 4;
+}
+.nl-rem {
+  gap: 10px;
+}
+.nl-rem.is-impact span:first-child::before {
+  content: 'Preview · ';
+  color: var(--nl-muted);
+}
+
+/* the selection as what a request is about */
+.nl-omni-chip.is-context {
+  border-style: dashed;
+}
+
+/* the lasso */
+.nl-cv-lasso {
+  fill: rgba(22, 22, 22, 0.05);
+  stroke: var(--nl-text);
+  stroke-width: calc(1.2px / var(--k, 1));
+  stroke-dasharray: calc(5px / var(--k, 1)) calc(4px / var(--k, 1));
+}
+.nl-cv.is-lassoing {
+  cursor: crosshair;
+}
+
+/* ── semantic zoom: the same places, showing more or less ── */
+.nl-r-ov,
+.nl-r-more {
+  display: none;
+}
+/* the overview: what the reasoning is for and where it has got to; the rest recedes to small marks */
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='0'],
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='1'] {
+  opacity: 0.45;
+}
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='0'] > .nl-r > *:not(.nl-r-marks),
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='1'] > .nl-r > *:not(.nl-r-marks) {
+  visibility: hidden;
+}
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='0'] > .nl-r,
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='1'] > .nl-r {
+  background: var(--nl-sunk);
+}
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='2'] .nl-r-ov,
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='3'] .nl-r-ov {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform: scale(calc(1 / var(--k, 1)));
+  max-width: calc(100% * var(--k, 1));
+  padding: 2px 6px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-line-strong);
+  border-radius: 4px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--nl-text);
+  white-space: normal;
+  z-index: 2;
+}
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='3'] .nl-r-ov {
+  font-size: 14px;
+  font-weight: 600;
+  border-color: var(--nl-text);
+}
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='2'] > .nl-r > *:not(.nl-r-ov):not(.nl-r-marks),
+.nl-cv.is-z-overview .nl-cv-obj[data-imp='3'] > .nl-r > *:not(.nl-r-ov):not(.nl-r-marks) {
+  visibility: hidden;
+}
+.nl-cv.is-z-overview .nl-cv-line.is-minor,
+.nl-cv.is-z-overview .nl-cv-label {
+  display: none;
+}
+.nl-cv.is-z-overview .nl-cv-frame-label {
+  transform-origin: 0 100%;
+  transform: scale(calc(1 / var(--k, 1)));
+  font-size: 13px;
+  font-weight: 600;
+}
+.nl-cv.is-z-overview .nl-r-marks {
+  transform-origin: 100% 100%;
+  transform: scale(calc(0.8 / var(--k, 1)));
+}
+/* the detailed scale: where it comes from, its reasoning, its evidence */
+.nl-cv.is-z-detailed .nl-r-more {
+  display: block;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--nl-line);
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+.nl-r-origin {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--nl-muted);
+}
+.nl-r-origin.is-person::before {
+  content: '● ';
+}
+.nl-r-origin.is-source::before {
+  content: '▤ ';
+}
+.nl-r-origin.is-calculated::before {
+  content: '= ';
+}
+.nl-r-origin.is-assistant::before {
+  content: '◌ ';
+}
+.nl-r-detail {
+  margin: 4px 0 0;
+  line-height: 1.45;
+  color: var(--nl-text);
+}
+.nl-r-detail.is-note {
+  font-style: italic;
+}
+.nl-r-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+
+/* inspection: to reconsider, in tension, where it comes from */
+.nl-ri-sec.is-review {
+  border: 1px dashed var(--nl-text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+.nl-ri-why {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.nl-ri-assess {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-style: italic;
+}
+.nl-ri-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 4px;
+}
+.nl-ri-tension {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--nl-line);
+}
+.nl-ri-found {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nl-muted);
+}
+.nl-ri-found.is-assistant::before {
+  content: '◌ ';
+}
+.nl-ri-found.is-rule::before {
+  content: '= ';
+}
+.nl-ri-found.is-person::before {
+  content: '● ';
+}
+.nl-ri-sec.is-provenance.is-asked,
+.nl-ri-sec.is-asked {
+  background: var(--nl-sunk);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nl-cv-lasso {
+    fill: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* ── other versions of the reasoning (scenarios), and looking back ── */
+.nl-cv-status {
+  position: fixed;
+  left: 50%;
+  top: 64px;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+.nl-cv-status > * {
+  pointer-events: auto;
+}
+.nl-cv-status .nl-rfilter {
+  position: static;
+  transform: none;
+  max-width: 100%;
+}
+.nl-cv-status:empty {
+  display: none;
+}
+.nl-versions {
+  position: relative;
+}
+.nl-versions-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 4px 12px;
+  border: 1px solid var(--nl-line-strong);
+  border-radius: 999px;
+  background: var(--nl-surface);
+  color: var(--nl-text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.nl-versions.is-scenario .nl-versions-btn {
+  border: 1.5px dashed var(--nl-text);
+}
+.nl-versions-k {
+  color: var(--nl-muted);
+}
+.nl-versions-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.nl-versions-n {
+  color: var(--nl-muted);
+  white-space: nowrap;
+}
+.nl-versions-caret {
+  color: var(--nl-muted);
+  font-size: 10px;
+}
+.nl-versions-menu {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--nl-line-strong);
+  border-radius: 6px;
+  background: var(--nl-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  animation: nl-rise 0.12s ease-out;
+}
+.nl-versions-menu button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nl-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.nl-versions-menu button:hover,
+.nl-versions-menu button:focus-visible {
+  background: var(--nl-sunk);
+}
+.nl-versions-menu button:disabled {
+  color: var(--nl-faint);
+  cursor: default;
+}
+.nl-versions-menu button[aria-checked='true'] {
+  font-weight: 600;
+}
+.nl-versions-menu button[aria-checked='true'] {
+  box-shadow: inset 2px 0 0 var(--nl-text);
+}
+.nl-versions-menu .nl-hint {
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.nl-versions-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--nl-line);
+}
+/* in a scenario, what differs from the original carries a quiet mark at its edge */
+.nl-cv-obj.is-diverged::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--nl-text);
+}
+.nl-rem.is-compare span:first-child::before {
+  content: 'Comparing · ';
+  color: var(--nl-muted);
+}
+
+/* looking back: a thin line of moments, the canvas showing the one chosen */
+.nl-replay {
+  position: fixed;
+  left: 50%;
+  top: 112px;
+  z-index: 62;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 32px));
+  padding: 8px 12px 10px;
+  border: 1.5px solid var(--nl-text);
+  border-radius: 8px;
+  background: var(--nl-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  font-size: 13px;
+  animation: nl-rise 0.12s ease-out;
+}
+.nl-replay-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.nl-replay-now {
+  margin-left: auto;
+}
+.nl-replay-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 8px 0 6px;
+  padding: 6px 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: linear-gradient(var(--nl-line), var(--nl-line)) center / 100% 1px no-repeat;
+}
+.nl-replay-dot {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 1.5px solid var(--nl-text);
+  border-radius: 50%;
+  background: var(--nl-surface);
+  cursor: pointer;
+}
+.nl-replay-dot.is-ai {
+  border-style: dotted;
+}
+.nl-replay-dot.is-relation,
+.nl-replay-dot.is-decision {
+  border-radius: 2px;
+}
+.nl-replay-dot.is-rejected,
+.nl-replay-dot.is-undo {
+  background: var(--nl-sunk);
+}
+.nl-replay-dot.is-scenario {
+  border-style: dashed;
+}
+.nl-replay-dot.is-on {
+  width: 15px;
+  height: 15px;
+  background: var(--nl-text);
+}
+.nl-replay-dot:focus-visible {
+  outline: 2px solid var(--nl-focus);
+  outline-offset: 2px;
+}
+.nl-replay-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.nl-replay-kind {
+  font-weight: 600;
+}
+.nl-replay-err {
+  margin-top: 4px;
+  color: var(--nl-danger);
+}
+.nl-replay-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.nl-replay-gap {
+  flex: 1;
+}
+@media (max-width: 720px) {
+  .nl-replay {
+    top: 148px;
+  }
+  .nl-replay-gap {
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+
+/* the person's other workspaces */
+.nl-rem.is-across span:first-child::before {
+  content: 'Elsewhere · ';
+  color: var(--nl-muted);
+}
+.nl-ri-sec.is-elsewhere li.is-bears > span:first-child {
+  font-weight: 600;
+}
+.nl-ri-actions.is-inline {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* the study page */
+.nl-study {
+  max-width: 640px;
+  line-height: 1.55;
+}
+.nl-study-h {
+  margin: 20px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nl-study-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.nl-ctxmenu-h {
+  margin: 6px 10px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--nl-line);
+  color: var(--nl-muted);
+  font-size: 11.5px;
+}
+.nl-ctxmenu {
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+}

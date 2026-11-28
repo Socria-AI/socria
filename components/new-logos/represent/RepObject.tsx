@@ -17,7 +17,8 @@ import type { ArtifactOp } from '@/lib/new-logos/artifact-ops';
 import type { Composition } from '@/lib/new-logos/primitives';
 import type { Scope } from '@/lib/new-logos/compose';
 import { formatNumber } from '@/lib/new-logos/expr';
-import { KIND_WORD, STATUS_WORD, standingWords, whenKey, type ItemOf, type RepItem } from '@/lib/new-logos/representation';
+import { ASSUMPTION_WORD, BASIS_WORD, DECISION_WORD, KIND_WORD, STATUS_WORD, VERDICT_WORD, clip, standingWords, whenKey, type ItemOf, type RepItem } from '@/lib/new-logos/representation';
+import { PROVENANCE_WORD, originOf } from '@/lib/new-logos/reasoning';
 import { PrimitiveBody } from '../primitives/Primitive';
 import { SourceGlyph } from '../sources/Library';
 import { EquationAsPlot, PlotAsTable, TableAsBars, TableAsMetrics, TableAsPlot } from './Views';
@@ -57,6 +58,9 @@ export function RepObject({
   run,
   onSource,
   sourceName,
+  badge,
+  tension,
+  fromWords,
 }: {
   item: RepItem;
   model: RepModel;
@@ -67,6 +71,12 @@ export function RepObject({
   run: (ops: ArtifactOp[]) => void;
   onSource: (sourceId: string, passage?: string) => void;
   sourceName: (id: string) => string | null;
+  /** a word or two from a lens, a trace or an impact ("No evidence", "36,000 → 48,000") */
+  badge?: string;
+  /** in tension with something: open, or kept open by the person */
+  tension?: 'open' | 'kept';
+  /** when marked to reconsider: what changed, in words */
+  fromWords?: string[];
 }) {
   const it = item;
   const cls = [
@@ -76,6 +86,7 @@ export function RepObject({
     it.kind === 'statement' ? `is-basis-${it.basis} is-role-${it.role}` : '',
     it.kind === 'caveat' ? `is-${it.weight}` : '',
     it.kind === 'unknown' && it.answer ? 'is-answered' : '',
+    it.kind === 'assumption' || it.kind === 'decision' ? `is-${it.status}` : '',
     it.by === 'person' ? 'is-mine' : '',
     fresh ? `is-fresh is-${fresh}` : '',
     selected ? 'is-on' : '',
@@ -117,6 +128,38 @@ export function RepObject({
       break;
     case 'entity':
       body = <span className="nl-r-text">{it.text}</span>;
+      break;
+    case 'assumption':
+      body = (
+        <>
+          <p className="nl-r-text">
+            <span className="nl-r-mark is-assume" aria-hidden="true">
+              A
+            </span>
+            {it.text}
+            {cites}
+          </p>
+          {it.status !== 'held' ? <span className="nl-r-standing">{ASSUMPTION_WORD[it.status]}</span> : null}
+        </>
+      );
+      break;
+    case 'decision':
+      body = (
+        <>
+          <p className="nl-r-text">{it.text}</p>
+          <span className={`nl-r-standing is-decision-${it.status}`}>{DECISION_WORD[it.status]}</span>
+        </>
+      );
+      break;
+    case 'goal':
+      body = (
+        <p className="nl-r-text">
+          <span className="nl-r-mark is-goal" aria-hidden="true">
+            ◎
+          </span>
+          {it.text}
+        </p>
+      );
       break;
     case 'unknown':
       body = (
@@ -262,9 +305,50 @@ export function RepObject({
       break;
     }
   }
+  const origin = originOf(it);
+  const review = it.review;
   return (
-    <div className={cls} data-drag title={selected ? undefined : 'Select to inspect; drag to move'} aria-label={spokenOf(it)}>
+    <div className={cls} data-drag title={selected ? undefined : 'Select to inspect; drag to move'} aria-label={`${spokenOf(it)}${review ? '. Marked to reconsider' : ''}${tension === 'open' ? '. In tension with something' : ''}`}>
+      {/* the overview: a few words, the same size on screen whatever the zoom (what matters at a glance) */}
+      <span className="nl-r-ov" aria-hidden="true">
+        {clip(it.text || KIND_WORD[it.kind], 64)}
+      </span>
       {body}
+      {review || tension || badge ? (
+        <div className="nl-r-marks">
+          {review ? (
+            <span className={`nl-r-review is-${review.flow}`} title={fromWords?.length ? `${review.flow === 'evidential' ? 'Its evidence changed' : review.flow === 'computational' ? 'The numbers it rests on changed' : 'Something it rests on changed'}: ${fromWords.join('; ')}` : 'Something it rests on changed'}>
+              Reconsider{review.verdict ? ` · ${VERDICT_WORD[review.verdict].toLowerCase()}` : ''}
+            </span>
+          ) : null}
+          {tension ? (
+            <span className={`nl-r-tension is-${tension}`} title={tension === 'kept' ? 'A tension you keep open' : 'In tension with something here'}>
+              {tension === 'kept' ? 'Tension kept open' : 'In tension'}
+            </span>
+          ) : null}
+          {badge ? <span className="nl-r-badge">{badge}</span> : null}
+        </div>
+      ) : null}
+      {/* the detailed scale: where it comes from, its reasoning, its evidence */}
+      <div className="nl-r-more">
+        <span className={`nl-r-origin is-${origin}`}>
+          {PROVENANCE_WORD[origin]}
+          {it.kind === 'statement' ? ` · ${BASIS_WORD[it.basis].toLowerCase()}` : ''}
+          {it.edited && it.by === 'person' && it.was?.length ? ' · revised by you' : ''}
+        </span>
+        {it.detail ? <p className="nl-r-detail">{clip(it.detail, 280, true)}</p> : null}
+        {it.cites?.length ? (
+          <div className="nl-r-evidence">
+            {it.cites.slice(0, 3).map((c, k) => (
+              <button key={k} type="button" className="nl-linkish" onClick={() => onSource(c.sourceId, c.passage)}>
+                {sourceName(c.sourceId) ?? 'A source'}
+                {pageOf(c.passage) ? `, p. ${pageOf(c.passage)}` : ''}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {review?.note ? <p className="nl-r-detail is-note">The assistant: {clip(review.note, 200)}</p> : null}
+      </div>
       {it.kept ? <span className="nl-r-kept" title="Kept in the workspace" aria-label="Kept in the workspace" /> : null}
     </div>
   );

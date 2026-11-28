@@ -18,9 +18,14 @@
 
 import { GAP, placeNear } from '../canvas';
 import { renameIn } from '../expr';
-import { KIND_WORD, REL_KINDS, REL_WORD, clip, freshId, isModelKind, itemById, relationId, type RelKind, type RepItem, type Representation } from '../representation';
+import { ASSUMPTION_WORD, DECISION_WORD, KIND_WORD, REL_KINDS, REL_WORD, STATUS_WORD, clip, freshId, isModelKind, itemById, relationId, type RelKind, type RepItem, type Representation } from '../representation';
 import { applyRepOps, type RepOp } from '../representation-ops';
-import { estimateSize } from '../rep-layout';
+import { estimateSize, repRef } from '../rep-layout';
+import { CERTAINTY_WORD, PROVENANCE_WORD, connected, downstream, impactOf, originOf, traceOf, upstream } from '../reasoning';
+import { tensionsOf } from '../tensions';
+import { LENSES, lensOf, type Lens } from '../lenses';
+import { bringOps, compareReps, comparisonWords, materialise, scenarioName, type Scenario } from '../scenarios';
+import { formatNumber } from '../expr';
 import {
   applyPatch,
   arrangePatch,
@@ -49,7 +54,16 @@ export type UiIntent =
   | { do: 'navigate'; href: string }
   | { do: 'library'; query?: string; since?: number }
   | { do: 'viewer'; sourceId: string; passage?: string }
-  | { do: 'inspect'; ref: string; section?: 'backlinks' }
+  | { do: 'inspect'; ref: string; section?: 'backlinks' | 'provenance' }
+  /** bring some components forward and let the rest recede (a lens, a trace, what a change would reach): presentation
+   *  only — taken away, everything is as it was */
+  | { do: 'emphasis'; e: Emphasis | null }
+  /** look at a scenario (its id; '__made' for the one this change makes), or at the original (null) */
+  | { do: 'scenario'; id: string | null }
+  /** look back at how the reasoning was (at a moment, when one is named); `restore` to offer restoring it */
+  | { do: 'replay'; when?: number; restore?: boolean }
+  /** what the person's other workspaces have to do with these (or with everything here) */
+  | { do: 'across'; refs: string[] }
   | { do: 'history' }
   | { do: 'connect'; from: string; to: string }
   | { do: 'transform'; ref: string };
@@ -66,18 +80,50 @@ export type NodeIntent =
 export interface Plan {
   /** the change in words, for the note and the history */
   label: string;
+  /** the command that made it (a fixed vocabulary; what a consented study records, never the words) */
+  command?: string;
   rep?: RepOp[];
   layout?: LayoutPatch;
   nodes?: NodeIntent[];
   ui?: UiIntent[];
-  /** for the intelligence layer: what to think about, and the objects it is about (an analytical transformation) */
-  ask?: { text: string; refs: string[] };
+  /** for the intelligence layer: what to think about, and the objects it is about (an analytical transformation);
+   *  `task` says what kind of answer is wanted (an assessment of what is marked, or contradictions to suggest) */
+  ask?: { text: string; refs: string[]; task?: AskTask };
   /** say this and wait for yes: it removes several things, or things outside this workspace's components */
   confirm?: string;
   /** the engine's own history */
   history?: { undo?: number | 'burst'; redo?: boolean };
   /** refs the plan made or acted on: what "them" means to the next step */
   result?: string[];
+  /** a scenario made, discarded or renamed (logged, so undone like any change) */
+  scenario?: ScenarioIntent;
+  /** the components' operations go to the original, even while a scenario is looked at (bringing findings back) */
+  original?: boolean;
+}
+
+export type ScenarioIntent =
+  | { do: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[] }
+  | { do: 'discard'; id: string }
+  | { do: 'rename'; id: string; name: string };
+
+export type AskTask = 'assess' | 'contradictions';
+
+/** What stands out, and why: a lens, a trace, or what a change would reach. Keyed by ref (r:<id>). */
+export interface Emphasis {
+  kind: 'lens' | 'trace' | 'impact' | 'compare' | 'across';
+  /** "Showing the risks", "Where ‘Price’ comes from", "If the price were £8" */
+  label: string;
+  target?: string;
+  tiers: Record<string, 'target' | 'strong' | 'medium' | 'up' | 'down' | 'question'>;
+  badges: Record<string, string>;
+  /** the relations on a traced path (relation ids) */
+  path?: string[];
+  /** variables shown at other values (nothing saved) */
+  preview?: Record<string, number>;
+  /** making the previewed change for real */
+  commit?: { command: string; args: Record<string, unknown> };
+  /** what it found, in a sentence */
+  summary?: string;
 }
 
 export type Args = Record<string, unknown> & {
@@ -158,9 +204,12 @@ export function itemsFor(kind: string, text: string, taken: Set<string>, variabl
     case 'unknown':
     case 'hypothesis':
     case 'observation':
-    case 'caveat': {
+    case 'caveat':
+    case 'assumption':
+    case 'decision':
+    case 'goal': {
       if (!t) return err(`What is the ${KIND_WORD[kind as 'question'].toLowerCase()}?`);
-      const prefix = { question: 'q', unknown: 'u', hypothesis: 'h', observation: 'o', caveat: 'c' }[kind];
+      const prefix = { question: 'q', unknown: 'u', hypothesis: 'h', observation: 'o', caveat: 'c', assumption: 'a', decision: 'd', goal: 'g' }[kind];
       const i = id(kind as 'question', `${prefix}_${words(t)}`);
       return { ops: [add({ id: i, kind, text: t, ...(kind === 'observation' ? { from: 'person' } : {}), ...(kind === 'caveat' ? { weight: 'note' } : {}) })], first: i };
     }
@@ -660,7 +709,7 @@ export const COMMANDS: CommandDef[] = [
     needs: 'none',
     available: always,
     plan(ctx) {
-      const order = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'metric', 'variable', 'equation', 'plot', 'matrix', 'timeline', 'sequence', 'diagram', 'document', 'media'];
+      const order = ['goal', 'question', 'decision', 'statement', 'assumption', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'metric', 'variable', 'equation', 'plot', 'matrix', 'timeline', 'sequence', 'diagram', 'document', 'media'];
       const loose = visibleRefs(ctx).filter((r) => r.startsWith('r:') && !ctx.layout.items[r]?.group);
       const rank = (r: string) => order.indexOf(itemById(ctx.rep, r.slice(2))?.kind ?? 'statement');
       const sorted = [...loose].sort((x, y) => rank(x) - rank(y) || (itemById(ctx.rep, x.slice(2))?.at ?? 0) - (itemById(ctx.rep, y.slice(2))?.at ?? 0));
@@ -712,9 +761,18 @@ export const COMMANDS: CommandDef[] = [
   { id: 'history', title: 'History', hint: 'Every change, each reversible', needs: 'none', available: always, plan: () => ({ label: 'History', ui: [{ do: 'history' }] }) },
   { id: 'undo', title: 'Undo', slash: 'undo', hint: 'Undo the last change', needs: 'none', available: always, plan: (_, a) => ({ label: 'Undo', history: { undo: a.burst ? 'burst' : Number(a.steps) || 1 } }) },
   { id: 'redo', title: 'Redo', hint: 'Redo what was undone', needs: 'none', available: always, plan: () => ({ label: 'Redo', history: { redo: true } }) },
+  ...REASONING_COMMANDS(),
 ];
 
 export const commandById = (id: string) => COMMANDS.find((c) => c.id === id);
+// every plan says which command made it
+for (const c of COMMANDS) {
+  const made = c.plan;
+  c.plan = (ctx, a) => {
+    const p = made(ctx, a);
+    return 'error' in p || p.command ? p : { ...p, command: c.id };
+  };
+}
 
 // ── slash commands: accelerators for the same commands ───────────────
 
@@ -844,6 +902,84 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
       }
       return { args: a };
     }
+    case 'lens': {
+      if (s.clear) return { args: { clear: true } };
+      if (s.target) {
+        const t = many(s.target);
+        if (!Array.isArray(t)) return t;
+        a.refs = t;
+      }
+      return { args: a };
+    }
+    case 'impact': {
+      const t = many(s.target ?? 'this');
+      if (!Array.isArray(t)) return t;
+      a.refs = t;
+      a.target = t[0];
+      return { args: a };
+    }
+    case 'select-connected':
+    case 'select-upstream':
+    case 'select-downstream': {
+      const t = one(s.target ?? 'this');
+      if (typeof t !== 'string') return t;
+      a.refs = [t];
+      a.target = t;
+      return { args: a };
+    }
+    case 'contradictions':
+    case 'reviewed':
+    case 'assess':
+    case 'keep-tension':
+    case 'reject-suggestion': {
+      const w = String(s.targets ?? '').trim();
+      // "here", "this area", "these": what is selected (or, with nothing selected, what is in view)
+      if (!w || /^(?:this area|this part|this region|here|in here|this|that|it|these|those|them|they|the selection|what i(?:'ve| have)? selected|everything|this workspace|the workspace)$/i.test(w)) return { args: a };
+      const t = many(w);
+      if (!Array.isArray(t)) return t;
+      a.refs = t;
+      return { args: a };
+    }
+    case 'explore': {
+      const own = ctx.selection.filter((r) => r.startsWith('r:'));
+      if (s.wrong) {
+        const r = resolve(String(s.target ?? 'this'), ctx);
+        if (r.how !== 'none') {
+          a.refs = [r.refs[0]];
+          a.target = r.refs[0];
+          return { args: a };
+        }
+        if (r.candidates?.length) return { error: r.why, candidates: r.candidates.map((c) => c.ref) };
+        // naming nothing here: a scenario in words, worked out by the assistant
+        delete a.wrong;
+        a.assuming = `${String(s.target)} is wrong`;
+      }
+      if (own.length) a.refs = own;
+      return { args: a };
+    }
+    case 'switch-scenario':
+    case 'discard-scenario':
+      a.target = String(s.target ?? 'this');
+      return { args: a };
+    case 'compare-scenarios':
+      if (s.a) a.a = String(s.a);
+      if (s.b) a.b = String(s.b);
+      return { args: a };
+    case 'replay': {
+      const w = String(s.when ?? '');
+      if (w) a.when = momentOf(w, ctx.now);
+      return { args: a };
+    }
+    case 'across': {
+      const w = String(s.targets ?? '').trim();
+      if (!w || /^(?:this|that|it|these|those|them|here|everything|this workspace|the workspace|anything here)$/i.test(w)) return { args: a };
+      const t = many(w);
+      if (!Array.isArray(t)) return t;
+      a.refs = t;
+      return { args: a };
+    }
+    case 'merge-scenario':
+    case 'restore-previous':
     case 'create':
     case 'undo':
     case 'redo':
@@ -889,13 +1025,16 @@ export function joinPlans(plans: Plan[]): Plan {
   const layout = joinPatches(...plans.map((p) => p.layout));
   return {
     label: plans.map((p) => p.label).join('; '),
+    ...(plans[0].command ? { command: plans[0].command } : {}),
     ...(rep.length ? { rep } : {}),
     ...(nodes.length ? { nodes } : {}),
     ...(ui.length ? { ui } : {}),
     ...(layout.items || layout.groups ? { layout } : {}),
-    ...(asks.length ? { ask: { text: asks.map((x) => x.ask!.text).join(' '), refs: [...new Set(asks.flatMap((x) => x.ask!.refs))] } } : {}),
+    ...(asks.length ? { ask: { text: asks.map((x) => x.ask!.text).join(' '), refs: [...new Set(asks.flatMap((x) => x.ask!.refs))], ...(asks.find((x) => x.ask!.task) ? { task: asks.find((x) => x.ask!.task)!.ask!.task } : {}) } } : {}),
     ...(confirm.length ? { confirm: confirm.join(' ') } : {}),
     ...(plans.some((p) => p.history) ? { history: plans.find((p) => p.history)!.history } : {}),
+    ...(plans.some((p) => p.scenario) ? { scenario: plans.find((p) => p.scenario)!.scenario } : {}),
+    ...(plans.every((p) => !p.rep?.length || p.original) && plans.some((p) => p.original) ? { original: true } : {}),
     result: plans[plans.length - 1].result,
   };
 }
@@ -939,14 +1078,22 @@ export function interpret(text: string, ctx: WorkspaceCtx): Interpretation {
   const s = readSlash(text);
   if (s) return planSteps([s.slash.to(s.rest, ctx)], ctx);
   const r = readIntent(text);
-  if (r.kind === 'steps') return planSteps(r.steps, ctx);
+  if (r.kind === 'steps') {
+    const planned = planSteps(r.steps, ctx);
+    // a question about consequences or foundations naming nothing here ("what happens if we change our strategy?",
+    // "where does inflation come from?") is a question for the intelligence layer, not a command that failed
+    if (planned.kind === 'unclear' && !planned.candidates?.length && r.steps.length === 1 && ASKABLE.has(r.steps[0].command)) return { kind: 'question' };
+    return planned;
+  }
   return r;
 }
+/** Commands whose words, naming nothing here, are a question instead. */
+const ASKABLE = new Set(['impact', 'trace', 'lens', 'contradictions', 'assess']);
 
 /** The commands offered for the current selection, most relevant first (the toolbar shows the first few). */
 export function offered(ctx: WorkspaceCtx): CommandDef[] {
   const sel = selInfo(ctx);
-  const hidden = new Set(['select', 'focus', 'filter', 'create', 'library', 'history', 'undo', 'redo', 'find-source', 'new-workspace', 'organise', 'set', 'rename', 'move', 'open']);
+  const hidden = new Set(['select', 'focus', 'filter', 'create', 'library', 'history', 'undo', 'redo', 'find-source', 'new-workspace', 'organise', 'set', 'rename', 'move', 'open', 'restore-previous', 'compare-scenarios', 'discard-scenario', 'across']);
   const list = COMMANDS.filter((c) => !hidden.has(c.id) && c.available(ctx, sel));
   return [...list.filter((c) => c.primary?.(sel)), ...list.filter((c) => !c.primary?.(sel))];
 }
@@ -956,19 +1103,21 @@ export const COMMANDS_FOR_MODEL = `WORKSPACE COMMANDS (for instructions about th
 { "command": "group", "refs": ["r:…", …], "name": "…" } · { "command": "ungroup", "target": "g:…" } · { "command": "collapse" | "expand", "target": "g:…" }
 { "command": "move", "refs": ["r:…"], "beside": "r:…" } · { "command": "connect", "from": "r:…", "to": "r:…", "kind": "supports|contradicts|…" } · { "command": "disconnect", "from": "r:…", "to": "r:…" }
 { "command": "transform", "target": "r:…", "as": "plot|table|bars|metrics|timeline|steps" } · { "command": "filter", "refs": ["r:…"] } · { "command": "focus", "target": "r:…" }
-{ "command": "delete", "refs": ["r:…"] } · { "command": "duplicate", "refs": ["r:…"] } · { "command": "rename", "target": "r:…|g:…", "name": "…" } · { "command": "set", "target": "r:<variable>", "value": 30 }`;
+{ "command": "delete", "refs": ["r:…"] } · { "command": "duplicate", "refs": ["r:…"] } · { "command": "rename", "target": "r:…|g:…", "name": "…" } · { "command": "set", "target": "r:<variable>", "value": 30 }
+{ "command": "lens", "lens": "risk|evidence|unsupported|uncertainty|financial|unresolved|decisions|weakest|contradictions|dependencies" } (what to bring forward) · { "command": "trace", "target": "r:…" } (where it comes from) · { "command": "impact", "target": "r:…" } (what changing it would reach)`;
 
 /** A command the assistant asked for, planned by the same rules as the person's (its refs must be here). */
 export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: string } {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const cmd = commandById(String(o.command ?? ''));
-  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  // other versions and the history are the person's to make, bring back, discard or restore
+  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across'].includes(cmd.id)) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);
   const ok = (r: unknown): r is string => typeof r === 'string' && here.has(r);
   const args: Args = {};
   if (Array.isArray(o.refs)) args.refs = o.refs.filter(ok).slice(0, 60);
   for (const k of ['target', 'from', 'to', 'beside', 'below'] as const) if (ok(o[k])) args[k] = o[k] as string;
-  for (const k of ['name', 'kind', 'as'] as const) if (typeof o[k] === 'string') args[k] = clip(o[k], 120);
+  for (const k of ['name', 'kind', 'as', 'lens'] as const) if (typeof o[k] === 'string') args[k] = clip(o[k], 120);
   if (typeof o.value === 'number') args.value = o.value;
   if (cmd.id === 'connect') args.direct = true;
   if ((cmd.needs === 'some' && !args.refs?.length && !args.target) || (cmd.needs === 'one' && !args.target) || (cmd.needs === 'two' && !(args.from && args.to) && (args.refs?.length ?? 0) < 2)) return err('The assistant named something that is not here.');
@@ -976,3 +1125,464 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
 }
 
 export { relationId };
+
+
+// ── reasoning as a living system: lenses, tracing, impact, selecting by structure, tensions, reconsidering ──
+
+const fmt = (n: number) => (Math.abs(n) >= 1000 ? Math.round(n).toLocaleString('en-GB') : formatNumber(n, 4));
+const nameOfItem = (ctx: WorkspaceCtx, id: string) => {
+  const it = itemById(ctx.rep, id);
+  return it ? `‘${clip(it.text || KIND_WORD[it.kind], 48)}’` : 'it';
+};
+const repIds = (refs: readonly string[] | undefined) => (refs ?? []).filter((r) => r.startsWith('r:')).map((r) => r.slice(2));
+const oneItem = (s: SelInfo) => s.items.length === 1 && s.refs.length === 1;
+
+/** The value a variable would take: "to 8", "by 10%", "by 2", "double", "halve"; with no amount, 10% either way (an example). */
+export function nextValue(cur: number, a: Args): { value: number; example: boolean } | null {
+  const how = String(a.how ?? 'set').toLowerCase();
+  const unit = String(a.unit ?? '').toLowerCase();
+  const raw = typeof a.amount === 'number' ? a.amount : typeof a.value === 'number' ? a.value : null;
+  const amount = raw === null ? null : raw * (unit === 'k' ? 1e3 : unit === 'm' ? 1e6 : 1);
+  const up = /^(increase|raise|lift|grow|boost)$/.test(how);
+  const down = /^(lower|reduce|decrease|cut|drop|shrink)$/.test(how);
+  if (how === 'double') return { value: cur * 2, example: false };
+  if (how === 'halve') return { value: cur / 2, example: false };
+  if (amount === null) return up ? { value: cur * 1.1, example: true } : down ? { value: cur * 0.9, example: true } : null;
+  if (a.by && (up || down)) {
+    const delta = unit === '%' ? (cur * amount) / 100 : amount;
+    return { value: up ? cur + delta : cur - delta, example: false };
+  }
+  return { value: amount, example: false };
+}
+
+function REASONING_COMMANDS(): CommandDef[] {
+  return [
+    {
+      id: 'reviewed',
+      title: 'Still holds',
+      hint: 'Reconsidered: it still holds',
+      needs: 'some',
+      available: (_, s) => s.items.some((i) => !!i.review),
+      primary: (s) => s.items.some((i) => !!i.review),
+      plan(ctx, a) {
+        const ids = repIds(a.refs?.length ? a.refs : a.target ? [a.target] : ctx.selection).filter((id) => itemById(ctx.rep, id)?.review);
+        if (!ids.length) return err('Nothing there is marked to reconsider.');
+        return { label: ids.length === 1 ? `${nameOfItem(ctx, ids[0])} still holds` : `${ids.length} things still hold`, rep: ids.map((id) => ({ op: 'reviewed', id })), result: ids.map(repRef) };
+      },
+    },
+    {
+      id: 'trace',
+      title: 'Trace',
+      hint: 'Where it comes from, and what follows from it',
+      needs: 'one',
+      available: (_, s) => oneItem(s),
+      primary: (s) => oneItem(s) && !isModelKind(s.items[0].kind),
+      plan(ctx, a) {
+        const ref = a.target ?? ctx.selection[0];
+        if (!ref?.startsWith('r:')) return err('Trace what?');
+        const id = ref.slice(2);
+        if (!itemById(ctx.rep, id)) return err('That is no longer here.');
+        const t = traceOf(ctx.rep, id);
+        const tiers: Emphasis['tiers'] = { [ref]: 'target' };
+        const badges: Record<string, string> = {};
+        for (const [u, r] of t.foundations) {
+          tiers[repRef(u)] = 'up';
+          const it = itemById(ctx.rep, u);
+          badges[repRef(u)] = `${r.depth === 1 ? 'It rests on this' : 'Further back'}${it ? ` · ${PROVENANCE_WORD[originOf(it)]}` : ''}`;
+        }
+        for (const [d, r] of t.consequences) {
+          tiers[repRef(d)] ??= 'down';
+          badges[repRef(d)] ??= r.depth === 1 ? 'Follows from it' : 'Further on';
+        }
+        const nf = t.foundations.size, nc = t.consequences.size;
+        const summary = nf || nc ? `${nf ? `${plural(nf, 'one thing', 'things')} under it` : 'nothing under it'}, ${nc ? `${plural(nc, 'one thing', 'things')} resting on it` : 'nothing resting on it'}` : 'It rests on nothing here, and nothing rests on it.';
+        return {
+          label: `Where ${nameOfItem(ctx, id)} comes from: ${summary}`,
+          ui: [{ do: 'emphasis', e: { kind: 'trace', label: `Where ${nameOfItem(ctx, id)} comes from, and what follows`, target: ref, tiers, badges, path: [...t.edges], summary } }, { do: 'inspect', ref, section: 'provenance' }],
+          result: [ref],
+        };
+      },
+    },
+    {
+      id: 'impact',
+      title: 'What would change',
+      hint: 'What changing it would reach, before anything changes',
+      needs: 'some',
+      available: (_, s) => s.items.length > 0 && s.items.length === s.refs.length,
+      primary: (s) => oneItem(s),
+      plan(ctx, a) {
+        const refs = a.refs?.length ? a.refs : a.target ? [a.target] : ctx.selection;
+        const ids = repIds(refs);
+        if (!ids.length) return err('What would change?');
+        let values: Record<string, number> | undefined;
+        let commit: Emphasis['commit'];
+        let lead = `Changing ${ids.length === 1 ? nameOfItem(ctx, ids[0]) : `${ids.length} things`}`;
+        const it = ids.length === 1 ? itemById(ctx.rep, ids[0]) : undefined;
+        if (it && it.kind === 'variable' && it.prim.type === 'control') {
+          const name = it.prim.data.variable;
+          const v = ctx.rep.variables.find((x) => x.name === name);
+          const nv = v ? nextValue(v.value, a) : null;
+          if (v && nv && Number.isFinite(nv.value) && nv.value !== v.value) {
+            const value = Math.round(nv.value * 1e6) / 1e6;
+            values = { [name]: value };
+            commit = { command: 'set', args: { target: repRef(it.id), value } };
+            lead = `If ${clip(it.text || v.label || name, 40).toLowerCase()} were ${fmt(value)} instead of ${fmt(v.value)}${nv.example ? ' (for example)' : ''}`;
+          }
+        }
+        const im = impactOf(ctx.rep, ids, values ? { values } : {});
+        const tiers: Emphasis['tiers'] = {};
+        const badges: Record<string, string> = {};
+        for (const id of im.changed) tiers[repRef(id)] = 'target';
+        for (const id of im.direct) (tiers[repRef(id)] = 'strong'), (badges[repRef(id)] = CERTAINTY_WORD[im.certainty[id]]);
+        for (const id of im.indirect) (tiers[repRef(id)] = 'medium'), (badges[repRef(id)] = `Further on · ${CERTAINTY_WORD[im.certainty[id]].toLowerCase()}`);
+        for (const id of im.questions) if (!tiers[repRef(id)]) (tiers[repRef(id)] = 'question'), (badges[repRef(id)] = 'Bears on it again');
+        for (const n of im.numbers) if (tiers[repRef(n.id)] !== 'target') badges[repRef(n.id)] = `${fmt(n.before)} → ${fmt(n.after)}`;
+        const parts: string[] = [];
+        if (im.direct.length || im.indirect.length) parts.push(`${im.direct.length} directly, ${im.indirect.length} further on`);
+        const kinds = [im.assumptions.length ? plural(im.assumptions.length, 'an assumption', 'assumptions') : '', im.decisions.length ? plural(im.decisions.length, 'a decision', 'decisions') : '', im.conclusions.length ? plural(im.conclusions.length, 'a conclusion', 'conclusions') : ''].filter(Boolean);
+        if (kinds.length) parts.push(`${kinds.join(', ')} may be affected`);
+        const nums = im.numbers.filter((n) => !im.changed.includes(n.id)).slice(0, 2).map((n) => `${clip(itemById(ctx.rep, n.id)?.text || n.id, 30)} ${fmt(n.before)} → ${fmt(n.after)}`);
+        if (nums.length) parts.push(nums.join('; '));
+        if (im.questions.length) parts.push(`${plural(im.questions.length, 'an open question bears', 'open questions bear')} on it`);
+        const summary = parts.length ? parts.join('. ') : 'Nothing else here rests on it.';
+        return {
+          label: `${lead}: ${summary}`,
+          ui: [{ do: 'emphasis', e: { kind: 'impact', label: lead, target: repRef(ids[0]), tiers, badges, ...(values ? { preview: values } : {}), ...(commit ? { commit } : {}), summary } }],
+          result: refs,
+        };
+      },
+    },
+    ...(['connected', 'upstream', 'downstream'] as const).map(
+      (which): CommandDef => ({
+        id: `select-${which}`,
+        title: which === 'connected' ? 'Select connected' : which === 'upstream' ? 'Select what it rests on' : 'Select what depends on it',
+        hint: which === 'connected' ? 'Everything joined to it' : which === 'upstream' ? 'Its foundations' : 'Its consequences',
+        needs: 'one',
+        available: (_, s) => s.items.length >= 1,
+        plan(ctx, a) {
+          const ids = repIds(a.refs?.length ? a.refs : a.target ? [a.target] : ctx.selection);
+          if (!ids.length) return err('Select around what?');
+          const found = which === 'connected' ? [...connected(ctx.rep, ids)] : [...(which === 'upstream' ? upstream(ctx.rep, ids) : downstream(ctx.rep, ids)).keys()];
+          const refs = found.map(repRef);
+          if (!refs.length) return err(which === 'upstream' ? 'It rests on nothing here.' : which === 'downstream' ? 'Nothing here depends on it.' : 'Nothing is connected to it.');
+          return { label: `Selected ${plural(refs.length, 'one thing', 'things')} ${which === 'connected' ? 'connected to it' : which === 'upstream' ? 'it rests on' : 'that depend on it'}`, ui: [{ do: 'select', refs }], result: refs };
+        },
+      })
+    ),
+    {
+      id: 'lens',
+      title: 'Look at',
+      hint: 'The risks, the evidence, what is unresolved, the weakest assumptions…',
+      needs: 'none',
+      available: () => false,
+      plan(ctx, a) {
+        if (a.clear) return { label: 'Showing everything', ui: [{ do: 'emphasis', e: null }, { do: 'filter', refs: null }] };
+        const lens = LENSES.find((l) => l === a.lens) as Lens | undefined;
+        if (!lens) return err('Look at what?');
+        const target = repIds(a.refs?.length ? a.refs : a.target ? [a.target] : lens === 'dependencies' ? ctx.selection : []);
+        const v = lensOf(ctx.rep, lens, { target });
+        if (!v.focus.length) return { label: v.empty, ui: [{ do: 'emphasis', e: null }] };
+        const tiers: Emphasis['tiers'] = {};
+        const ranked = lens === 'weakest' || lens === 'unresolved';
+        v.focus.forEach((id, k) => (tiers[repRef(id)] = target.includes(id) ? 'target' : ranked && k < 3 ? 'strong' : 'medium'));
+        const badges = Object.fromEntries(Object.entries(v.badges).map(([id, b]) => [repRef(id), b]));
+        return { label: `${v.label}: ${plural(v.focus.length, 'one thing', 'things')}`, ui: [{ do: 'emphasis', e: { kind: 'lens', label: v.label, tiers, badges, ...(target[0] ? { target: repRef(target[0]) } : {}) } }], result: v.focus.map(repRef) };
+      },
+    },
+    {
+      id: 'contradictions',
+      title: 'Find contradictions',
+      hint: 'What cannot all hold at once',
+      needs: 'none',
+      available: (_, s) => s.items.length >= 2,
+      plan(ctx, a) {
+        const scope = repIds(a.refs?.length ? a.refs : ctx.selection.length ? ctx.selection : visibleRefs(ctx));
+        const inScope = new Set(scope);
+        const found = tensionsOf(ctx.rep).filter((t) => !scope.length || inScope.has(t.a) || inScope.has(t.b));
+        const tiers: Emphasis['tiers'] = {};
+        const badges: Record<string, string> = {};
+        for (const t of found) for (const id of [t.a, t.b]) (tiers[repRef(id)] = 'strong'), (badges[repRef(id)] ??= t.kept ? 'Kept open' : t.found === 'assistant' ? 'Suggested tension' : 'In tension');
+        const refs = scope.map(repRef);
+        const already = found.slice(0, 6).map((t) => t.words).join('; ');
+        return {
+          label: found.length ? `${plural(found.length, 'one tension', 'tensions')} in the picture; asking the assistant for any more` : 'Asking the assistant to look for contradictions',
+          ui: found.length ? [{ do: 'emphasis', e: { kind: 'lens', label: 'Showing the tensions', tiers, badges } }] : [],
+          ask: {
+            text: `Look for contradictions and inconsistencies among the selected components: claims or assumptions that cannot both hold, decisions that go against a goal, conclusions the evidence goes against, figures that disagree. Suggest each one as a "contradicts" connection (not established) with "why" in a sentence. Do not resolve them, do not change or remove anything, and do not repeat what is already found${already ? ` (${already})` : ''}. If there are none, change nothing.`,
+            refs,
+            task: 'contradictions',
+          },
+        };
+      },
+    },
+    {
+      id: 'assess',
+      title: 'Ask whether it still holds',
+      hint: 'The assistant assesses what is marked to reconsider',
+      needs: 'none',
+      available: (_, s) => s.items.some((i) => !!i.review),
+      plan(ctx, a) {
+        const chosen = repIds(a.refs?.length ? a.refs : a.target ? [a.target] : ctx.selection).filter((id) => itemById(ctx.rep, id)?.review);
+        const ids = chosen.length ? chosen : ctx.rep.items.filter((i) => i.review).map((i) => i.id);
+        if (!ids.length) return err('Nothing is marked to reconsider.');
+        const refs = [...new Set([...ids, ...ids.flatMap((id) => itemById(ctx.rep, id)?.review?.from ?? [])])].filter((id) => itemById(ctx.rep, id)).map(repRef);
+        return {
+          label: `Asking the assistant whether ${ids.length === 1 ? nameOfItem(ctx, ids[0]) : `${ids.length} things`} still hold${ids.length === 1 ? 's' : ''}`,
+          ask: { text: `Each of ${ids.join(', ')} is marked to reconsider because something it rests on changed. For each, use "assess" with a verdict (holds, doubtful or fails) and a one-sentence note saying why. Do not reword, re-weigh or remove them: the person decides.`, refs, task: 'assess' },
+        };
+      },
+    },
+    ...SCENARIO_COMMANDS(),
+    {
+      id: 'keep-tension',
+      title: 'Keep the tension open',
+      hint: 'Leave it unresolved, visibly',
+      needs: 'some',
+      available: (ctx, s) => s.items.some((i) => ctx.rep.relations.some((r) => r.kind === 'contradicts' && !r.kept && (r.from === i.id || r.to === i.id))),
+      plan(ctx, a) {
+        const ids = new Set(repIds(a.refs?.length ? a.refs : ctx.selection));
+        const rels = ctx.rep.relations.filter((r) => r.kind === 'contradicts' && !r.kept && (ids.has(r.from) || ids.has(r.to)));
+        if (!rels.length) return err('There is no tension there to keep open.');
+        return { label: `Kept ${plural(rels.length, 'a tension', 'tensions')} open`, rep: rels.map((r) => ({ op: 'tension', from: r.from, to: r.to, keep: true })), result: [...ids].map(repRef) };
+      },
+    },
+    {
+      id: 'reject-suggestion',
+      title: 'Not a contradiction',
+      hint: 'Reject the assistant’s suggested tension',
+      needs: 'some',
+      available: (ctx, s) => s.items.some((i) => ctx.rep.relations.some((r) => r.kind === 'contradicts' && r.by === 'ai' && (r.from === i.id || r.to === i.id))),
+      plan(ctx, a) {
+        const ids = new Set(repIds(a.refs?.length ? a.refs : ctx.selection));
+        const rels = ctx.rep.relations.filter((r) => r.kind === 'contradicts' && r.by === 'ai' && (ids.has(r.from) || ids.has(r.to)));
+        if (!rels.length) return err('There is no suggested tension there.');
+        return { label: `Rejected ${plural(rels.length, 'a suggested tension', 'suggested tensions')}: it will not be suggested again`, rep: rels.map((r) => ({ op: 'reject', from: r.from, to: r.to, kind: 'contradicts' as const })), result: [...ids].map(repRef) };
+      },
+    },
+  ];
+}
+
+
+// ── other versions: scenarios, comparing, bringing back, looking back ──
+
+const scenarioOf = (ctx: WorkspaceCtx, id: string | null | undefined): Scenario | undefined => (id ? (ctx.scenarios ?? []).find((x) => x.id === id) : undefined);
+const baseOf = (ctx: WorkspaceCtx) => ctx.base ?? ctx.rep;
+/** A scenario named in words: by its name's words, the best match. */
+export function scenarioNamed(ctx: WorkspaceCtx, words: string): Scenario | 'original' | null {
+  const w = words.toLowerCase().replace(/^(?:the|my|our)\s+/, '').replace(/\s+(?:scenario|version|one|alternative)$/, '').trim();
+  if (!w || /^(?:original|main|real|current|first)(?: one| version| plan| picture| reasoning)?$/.test(w)) return 'original';
+  const ws = w.split(/\s+/).filter((x) => x.length > 2);
+  let best: Scenario | null = null;
+  let score = 0;
+  for (const sc of ctx.scenarios ?? []) {
+    const n = sc.name.toLowerCase();
+    const sScore = n === w ? 100 : ws.filter((x) => n.includes(x)).length;
+    if (sScore > score) (best = sc), (score = sScore);
+  }
+  return score ? best : null;
+}
+
+/** What makes "this is wrong" true in a scenario, for a component with a standing: none for the rest. */
+function wrongOps(it: RepItem | undefined): RepOp[] | null {
+  if (!it) return null;
+  if (it.kind === 'assumption') return [{ op: 'status', id: it.id, status: 'wrong', because: 'Explored as if wrong' }];
+  if (it.kind === 'hypothesis') return [{ op: 'status', id: it.id, status: 'ruled_out', because: 'Explored as if ruled out' }];
+  if (it.kind === 'decision') return [{ op: 'status', id: it.id, status: 'reversed', because: 'Explored as if reversed' }];
+  return null;
+}
+
+function SCENARIO_COMMANDS(): CommandDef[] {
+  return [
+    {
+      id: 'explore',
+      title: 'Explore an alternative',
+      hint: 'Another version, the original untouched',
+      needs: 'none',
+      available: (_, s) => s.items.length === 1 && !!wrongOps(s.items[0]),
+      plan(ctx, a) {
+        const words = String(a.assuming ?? '').trim();
+        const target = repIds(a.refs?.length ? a.refs : a.target ? [a.target] : a.wrong ? ctx.selection : []);
+        const it = target.length === 1 ? itemById(baseOf(ctx), target[0]) : undefined;
+        if (a.wrong || (!words && it && wrongOps(it))) {
+          if (!it) return err('Explore which, as wrong? Select it first.');
+          const seed = wrongOps(it);
+          const name = `If ‘${clip(it.text, 40)}’ is wrong`;
+          // what that would mark to reconsider, worked out here the same way the server will
+          const marked = seed ? applyRepOps(baseOf(ctx), seed, { by: 'person', at: ctx.now }).rep.items.filter((x) => x.review && !itemById(baseOf(ctx), x.id)?.review).length : 0;
+          return {
+            label: `Exploring ${name.charAt(0).toLowerCase()}${name.slice(1)}${marked ? `: ${plural(marked, 'one thing that rests on it is', 'things that rest on it are')} marked to reconsider` : ''}. The original is untouched`,
+            scenario: { do: 'create', name, assuming: `${it.text} is wrong`, ...(seed ? { ops: seed } : {}) },
+            ui: [{ do: 'scenario', id: '__made' }],
+            result: [repRef(it.id)],
+            // a standing that can be set says itself what follows (reconsider marks); words need the assistant
+            ...(seed || !ctx.key.startsWith('c:') ? {} : { ask: { text: `In this scenario, suppose that “${it.text}” is not true. Work out what follows from that here; keep the original's reasoning otherwise and mark what is uncertain.`, refs: [repRef(it.id)] } }),
+          };
+        }
+        if (!words) return err('Explore what? Say what to suppose.');
+        const name = scenarioName(words);
+        return {
+          label: `Exploring ‘${name}’: the original is untouched`,
+          scenario: { do: 'create', name, assuming: words },
+          ui: [{ do: 'scenario', id: '__made' }],
+          ...(ctx.key.startsWith('c:') ? {} : { label: `Exploring ‘${name}’: the original is untouched. Change what the supposition changes; the assistant works it out in a conversation` }),
+          ...(ctx.key.startsWith('c:') ? { ask: { text: `In this scenario, suppose ${words.replace(/^(?:that )/i, '')}. Work out what follows: revise the assumptions, consequences and numbers it changes (set variables where they change), mark what is uncertain, and leave the rest as it is.`, refs: target.map(repRef) } } : {}),
+        };
+      },
+    },
+    {
+      id: 'switch-scenario',
+      title: 'Switch version',
+      hint: 'Look at a scenario, or the original',
+      needs: 'none',
+      available: () => false,
+      plan(ctx, a) {
+        const words = String(a.target ?? a.name ?? '').trim();
+        const sc = scenarioNamed(ctx, words);
+        if (sc === 'original') return { label: 'Looking at the original', ui: [{ do: 'scenario', id: null }, { do: 'emphasis', e: null }] };
+        if (!sc) return err(ctx.scenarios?.length ? `There is no scenario called “${words}”.` : 'There are no scenarios here yet.');
+        return { label: `Looking at ‘${sc.name}’`, ui: [{ do: 'scenario', id: sc.id }, { do: 'emphasis', e: null }] };
+      },
+    },
+    {
+      id: 'compare-scenarios',
+      title: 'Compare with the original',
+      hint: 'What differs, and what follows differently',
+      needs: 'none',
+      available: (ctx) => !!ctx.active,
+      plan(ctx, a) {
+        const scs = ctx.scenarios ?? [];
+        let left: { name: string; rep: Representation } = { name: 'the original', rep: baseOf(ctx) };
+        let right: { name: string; rep: Representation; sc?: Scenario } | null = null;
+        const named = [a.a, a.b].map((x) => (typeof x === 'string' && x.trim() ? scenarioNamed(ctx, x) : undefined));
+        if (named[0] && named[0] !== 'original' && named[1] && named[1] !== 'original') {
+          left = { name: `‘${named[0].name}’`, rep: materialise(baseOf(ctx), named[0]) };
+          right = { name: `‘${named[1].name}’`, rep: materialise(baseOf(ctx), named[1]), sc: named[1] };
+        } else if (a.two && scs.length >= 2) {
+          // the scenario looked at (or the latest), against the latest other one
+          const r = scenarioOf(ctx, ctx.active) ?? scs[scs.length - 1];
+          const l = [...scs].reverse().find((x) => x.id !== r.id) as Scenario;
+          left = { name: `‘${l.name}’`, rep: materialise(baseOf(ctx), l) };
+          right = { name: `‘${r.name}’`, rep: materialise(baseOf(ctx), r), sc: r };
+        } else {
+          const sc = (named[0] && named[0] !== 'original' ? named[0] : undefined) ?? scenarioOf(ctx, ctx.active) ?? (scs.length === 1 ? scs[0] : undefined);
+          if (!sc) return err(scs.length ? 'Compare which scenario? Look at one first, or name it.' : 'There are no scenarios to compare yet.');
+          right = { name: `‘${sc.name}’`, rep: materialise(baseOf(ctx), sc), sc };
+        }
+        const e = compareEmphasis(left.rep, right.rep, { a: left.name, b: right.name }, 'b');
+        return {
+          label: `${cap(right.name)} against ${left.name}: ${e.summary}`,
+          ui: [...(right.sc && right.sc.id !== ctx.active ? [{ do: 'scenario' as const, id: right.sc.id }] : []), { do: 'emphasis', e }],
+        };
+      },
+    },
+    {
+      id: 'merge-scenario',
+      title: 'Bring into the original',
+      hint: 'Keep this finding in the original',
+      needs: 'none',
+      available: (ctx, s) => !!ctx.active && s.items.length > 0,
+      plan(ctx, a) {
+        const sc = scenarioOf(ctx, ctx.active);
+        if (!sc) return err('Look at a scenario first: this brings what it found into the original.');
+        const ids = repIds(a.refs?.length ? a.refs : ctx.selection);
+        const ops = bringOps(baseOf(ctx), materialise(baseOf(ctx), sc), ids.length ? ids : undefined);
+        if (!ops.length) return err(ids.length ? 'That is the same in the original already.' : 'Nothing in this scenario differs from the original.');
+        const n = ids.length || new Set(ops.map((o) => ('id' in o ? (o as { id: string }).id : 'item' in o ? String((o as { item: { id?: string } }).item.id) : ''))).size;
+        return { label: `Brought ${plural(n, 'one thing', 'things')} from ‘${sc.name}’ into the original`, rep: ops, original: true, result: ids.map(repRef) };
+      },
+    },
+    {
+      id: 'discard-scenario',
+      title: 'Discard this scenario',
+      hint: 'The original is untouched',
+      needs: 'none',
+      available: (ctx) => !!ctx.active,
+      plan(ctx, a) {
+        const words = String(a.target ?? '').trim();
+        const named = words && !/^(?:this|it|that|the)(?: scenario| one| version)?$/i.test(words) ? scenarioNamed(ctx, words) : null;
+        const sc = named && named !== 'original' ? named : scenarioOf(ctx, ctx.active);
+        if (!sc) return err('Discard which scenario?');
+        return { label: `Discarded ‘${sc.name}’: the original is as it was`, scenario: { do: 'discard', id: sc.id }, ui: [{ do: 'scenario', id: null }, { do: 'emphasis', e: null }], confirm: `Discard the scenario ‘${sc.name}’? The original is not touched, and you can undo this.` };
+      },
+    },
+    {
+      id: 'across',
+      title: 'Check against my other workspaces',
+      hint: 'The same assumptions, figures and links elsewhere',
+      needs: 'none',
+      available: (_, s) => s.items.length > 0,
+      plan: (ctx, a) => {
+        const refs = (a.refs?.length ? a.refs : ctx.selection).filter((r) => r.startsWith('r:'));
+        return { label: refs.length ? `Looking across your other workspaces for ${refs.length === 1 ? nameOfItem(ctx, refs[0].slice(2)) : `these ${refs.length}`}` : 'Looking across your other workspaces', ui: [{ do: 'across', refs }] };
+      },
+    },
+    {
+      id: 'replay',
+      title: 'How it came to be',
+      hint: 'Look back over how the reasoning changed',
+      needs: 'none',
+      available: () => false,
+      plan: (_, a) => ({ label: 'Looking back over how it changed', ui: [{ do: 'replay', ...(typeof a.when === 'number' ? { when: a.when } : {}), ...(a.restore ? { restore: true } : {}) }] }),
+    },
+    {
+      id: 'restore-previous',
+      title: 'Restore the previous version',
+      hint: 'Its earlier wording, or the picture before the last change',
+      needs: 'none',
+      available: (_, s) => s.items.length === 1 && !!s.items[0].was?.length,
+      plan(ctx, a) {
+        const ids = repIds(a.refs?.length ? a.refs : ctx.selection);
+        const it = ids.length === 1 ? itemById(ctx.rep, ids[0]) : undefined;
+        const prev = it?.was?.length ? it.was[it.was.length - 1] : undefined;
+        if (it && prev && !('status' in it && /^(Open|More likely|Less likely|Ruled out|Held|Questioned|Wrong|Proposed|Made|Reversed)\b/.test(prev.text))) {
+          return { label: `Restored the earlier wording of ${nameOfItem(ctx, it.id)}`, rep: [{ op: 'update', id: it.id, set: { text: prev.text } }], result: [repRef(it.id)] };
+        }
+        // the whole picture as it was before its latest change: a restore of its own (undoable), read from the history
+        return { label: 'Restoring the previous version', ui: [{ do: 'replay', restore: true }] };
+      },
+    },
+  ];
+}
+
+
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const standingOf = (it: RepItem): string | null =>
+  it.kind === 'hypothesis' ? STATUS_WORD[it.status] : it.kind === 'assumption' ? ASSUMPTION_WORD[it.status] : it.kind === 'decision' ? DECISION_WORD[it.status] : null;
+
+/**
+ * Two versions of the reasoning side by side, as what stands out on the one shown: what differs (and how it is in the
+ * other), what is only in the one shown, numbers worked out differently, what is marked to reconsider in only one.
+ * Presentation only. `names` are how each is spoken of ("the original", "this scenario"; "then", "now").
+ */
+export function compareEmphasis(a: Representation, b: Representation, names: { a: string; b: string }, shown: 'a' | 'b'): Emphasis {
+  const c = compareReps(a, b);
+  const other = shown === 'b' ? names.a : names.b;
+  const tiers: Emphasis['tiers'] = {};
+  const badges: Record<string, string> = {};
+  for (const x of c.changed) {
+    const o = shown === 'b' ? x.before : x.after;
+    const r = repRef(x.id);
+    tiers[r] = 'strong';
+    const st = x.how.includes('standing') ? standingOf(o) : null;
+    badges[r] = st ? `${cap(other)}: ${st.toLowerCase()}` : x.how.includes('words') ? `${cap(other)}: ${clip(o.text, 36)}` : `Different in ${other}`;
+  }
+  for (const id of shown === 'b' ? c.added : c.removed) (tiers[repRef(id)] = 'strong'), (badges[repRef(id)] = `Not in ${other}`);
+  for (const n of c.numbers) (tiers[repRef(n.id)] ??= 'medium'), (badges[repRef(n.id)] ??= `${fmt(shown === 'b' ? n.a : n.b)} in ${other}`);
+  for (const m of c.marked) (tiers[repRef(m.id)] ??= 'question'), (badges[repRef(m.id)] ??= m.in === shown ? 'To reconsider here only' : `To reconsider in ${other}`);
+  const first = shown === 'b' ? names.b : names.a;
+  return { kind: 'compare', label: `${cap(first)} against ${other}`, tiers, badges, summary: comparisonWords(c, b, { a: cap(names.a), b: names.b }) };
+}
+
+
+/** A moment named in words ("this morning", "yesterday"), as a time to look back to. */
+export function momentOf(words: string, now: number): number {
+  const d = new Date(now);
+  const startOfToday = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const w = words.toLowerCase();
+  if (/^(?:at the start|at first|at the beginning)$/.test(w)) return 0;
+  if (w === 'yesterday') return startOfToday - 1;
+  if (w === 'this morning') return Math.min(now, startOfToday + 12 * 3600_000);
+  if (w === 'an hour ago') return now - 3600_000;
+  if (w === 'last week') return now - 7 * 86400_000;
+  return now - 2 * 3600_000; // earlier, earlier today
+}

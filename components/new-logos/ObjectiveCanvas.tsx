@@ -293,6 +293,7 @@ export function ObjectiveCanvas({ id }: { id: string }) {
           extra={WS.mentionables}
           slash={WS.slash}
           pointing={WS.pointing}
+          context={WS.context}
           onUnpoint={WS.unpoint}
         />
       }

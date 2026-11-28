@@ -44,6 +44,13 @@ export function supabaseRepresentationStore(): RepresentationStore {
       check(error, 'nl_representations insert');
       return 1;
     },
+    async list(userId, limit) {
+      const { data, error } = await db().from('nl_representations').select('key, body, updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(Math.max(1, Math.min(limit, 100)));
+      check(error, 'nl_representations list');
+      return ((data ?? []) as { key?: unknown; body?: unknown; updated_at?: unknown }[])
+        .filter((r) => typeof r.key === 'string' && WORKSPACE_KEY_RE.test(r.key))
+        .map((r) => ({ key: r.key as string, record: (r.body ?? {}) as RepRecord, updated: Number(r.updated_at) || 0 }));
+    },
     async owns(userId, key) {
       if (!WORKSPACE_KEY_RE.test(key)) return false;
       const id = key.slice(2);

@@ -36,6 +36,7 @@ export function Omnibox({
   onUnpoint,
   extra,
   slash,
+  context,
 }: {
   placeholder: string;
   busy?: boolean;
@@ -51,6 +52,8 @@ export function Omnibox({
   extra?: Mention[];
   /** the / commands offered here; `now`: run as soon as chosen (they need no words) */
   slash?: { name: string; hint: string; now?: boolean }[];
+  /** what is selected on the canvas: what the next request is about, without saying so (removable) */
+  context?: { label: string; count: number; names: string[]; onClear: () => void } | null;
 }) {
   const { nodes, conversations } = useNL();
   const { sources, upload } = useSources();
@@ -167,8 +170,17 @@ export function Omnibox({
           ))}
         </ul>
       ) : null}
-      {mentions.length || pointing ? (
+      {mentions.length || pointing || context ? (
         <div className="nl-omni-chips" aria-label="Attached">
+          {context && !pointing ? (
+            <span className="nl-omni-chip is-context" title={context.names.join(' · ')}>
+              <span className="nl-omni-kind">Selected</span>
+              {context.label}
+              <button type="button" aria-label="Not about what is selected" onClick={context.onClear}>
+                ×
+              </button>
+            </span>
+          ) : null}
           {pointing ? (
             <span className="nl-omni-chip is-about">
               <span className="nl-omni-kind">About</span>

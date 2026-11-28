@@ -299,6 +299,15 @@ export async function GET(req: NextRequest) {
     .from('nl_representations').select('key, body, version, updated_at').eq('user_id', userId);
   const nlRepsErr = missingTable(nlRepsRaw) ? null : nlRepsRaw;
   out.workspaceRepresentations = nlReps ?? [];
+  // a study they took part in: their consent and condition, and the kinds of action recorded (never content)
+  const { data: nlStudy, error: nlStudyRaw } = await db
+    .from('nl_study_participants').select('study, condition, consent_version, consented_at, withdrawn_at').eq('user_id', userId);
+  const nlStudyErr = missingTable(nlStudyRaw) ? null : nlStudyRaw;
+  out.studyParticipation = nlStudy ?? [];
+  const { data: nlStudyEvents, error: nlStudyEventsRaw } = await db
+    .from('nl_study_events').select('study, condition, kind, at, data').eq('user_id', userId).order('at', { ascending: true });
+  const nlStudyEventsErr = missingTable(nlStudyEventsRaw) ? null : nlStudyEventsRaw;
+  out.studyEvents = nlStudyEvents ?? [];
 
   // Metacognitive Regulation's intervention ledger: which condition each turn
   // ran under, what MR decided, how it went and what its integrity checks
@@ -428,6 +437,8 @@ export async function GET(req: NextRequest) {
     ['workspaceSources', nlSourcesErr],
     ['workspaceSourceReferences', nlSourceRefsErr],
     ['workspaceRepresentations', nlRepsErr],
+    ['studyParticipation', nlStudyErr],
+    ['studyEvents', nlStudyEventsErr],
     ['mrLedger', mrLedgerErr],
     ['roomSeats', roomSeatsErr],
     ['rooms', roomsErr],

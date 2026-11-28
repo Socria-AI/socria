@@ -1421,3 +1421,28 @@ create table if not exists nl_representations (
   updated_at bigint not null,
   primary key (user_id, key)
 );
+
+-- New Logos: a consented study of interface conditions (lib/new-logos/study.ts). Nobody is in it unless they chose to
+-- join; a participant row records consent (its version), the assigned condition and when they left; events record
+-- what kind of action was taken, when and how long it took — never what anyone wrote or what a workspace holds.
+-- Leaving deletes the person's events. Server only (service role), every query scoped to the person. Additive; safe
+-- to re-run.
+create table if not exists nl_study_participants (
+  user_id text not null,
+  study text not null,
+  condition text not null check (condition in ('conversation', 'static', 'interactive')),
+  consent_version integer not null,
+  consented_at bigint not null,
+  withdrawn_at bigint,
+  primary key (user_id, study)
+);
+create table if not exists nl_study_events (
+  id bigserial primary key,
+  user_id text not null,
+  study text not null,
+  condition text not null,
+  kind text not null,
+  at bigint not null,
+  data jsonb not null default '{}'::jsonb
+);
+create index if not exists nl_study_events_user on nl_study_events (user_id, study, at);
