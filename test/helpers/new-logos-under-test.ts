@@ -39,6 +39,12 @@ export * as Replay from '../../lib/new-logos/replay';
 export * as Across from '../../lib/new-logos/across';
 export * as Study from '../../lib/new-logos/study';
 export * as StudyStore from '../../lib/new-logos/study-store';
+export * as Sym from '../../lib/new-logos/math/symbolic';
+export * as Calc from '../../lib/new-logos/math/calculus';
+export * as Units from '../../lib/new-logos/math/units';
+export * as Linalg from '../../lib/new-logos/math/linalg';
+export * as Stats from '../../lib/new-logos/math/stats';
+export * as Verify from '../../lib/new-logos/math/verify';
 // the unified operation engine: spatial groups, placement, commands, intent, references, transformations
 export * as Groups from '../../lib/new-logos/groups';
 export * as RepLayout from '../../lib/new-logos/rep-layout';
