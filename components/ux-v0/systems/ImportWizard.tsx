@@ -28,6 +28,7 @@ import { normalizeContent, uid, type BrandAsset, type SourceKind, type SystemCon
 import { resolveToken } from '@/lib/ux-v0/dsi/tokens';
 import { contentId } from '@/lib/ux-v0/dsi/sync';
 import { getProject, putArtifact } from '@/lib/ux-v0/store';
+import { getCompany } from '@/lib/ux-v0/company/store';
 import type { ProjectSummary } from '@/lib/ux-v0/types';
 
 type Kind = 'json' | 'css' | 'pdf' | 'website' | 'figma' | 'assets' | 'github' | 'project';
@@ -266,7 +267,10 @@ export function ImportWizard(p: { signedIn: boolean; records: readonly SystemRec
         const s = stage('Reading the project');
         const proj = await getProject(projectId);
         if (!proj) throw new Error('That project is not in this browser.');
-        const r = await extractFromProject(proj, { now });
+        // (the project's company, where it has one: an approved logo of its library that the approved work places
+        // is carried into the system as it is)
+        const co = proj.companyId ? await getCompany(proj.companyId).catch(() => null) : null;
+        const r = await extractFromProject(proj, { now, library: co ? co.library.filter((i) => !i.retired).map((i) => i.asset) : [] });
         contents.push(r.content);
         allIssues.push(...r.issues);
         allNotes.push(...r.notes);

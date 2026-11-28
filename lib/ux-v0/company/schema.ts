@@ -207,13 +207,42 @@ export const removeProduct = (c: Company, id: string, now = Date.now()): Company
 export function addItem(c: Company, asset: BrandAsset, meta: Partial<Omit<LibraryItem, 'asset'>> = {}, now = Date.now()): { company: Company; added: boolean; item: LibraryItem } {
   const had = c.library.find((i) => i.asset.hash === asset.hash);
   if (had) return { company: c, added: false, item: had };
-  const item = normalizeItem({ asset, what: meta.what ?? whatOf(asset), description: meta.description ?? '', tags: meta.tags ?? [], product: meta.product ?? null, rights: meta.rights ?? '', people: meta.people ?? false, retired: false })!;
+  const item = normalizeItem({ asset: meta.what ? assetAs(asset, meta.what) : asset, what: meta.what ?? whatOf(asset), description: meta.description ?? '', tags: meta.tags ?? [], product: meta.product ?? null, rights: meta.rights ?? '', people: meta.people ?? false, retired: false })!;
   if (c.library.length >= MAX_LIBRARY) return { company: c, added: false, item };
   return { company: touch({ ...c, library: [...c.library, item] }, now), added: true, item };
 }
 
+/**
+ * What a file is follows what the person says it is: called a logo or a mark, it is one (and protected once
+ * approved); called anything else, it is not a logo any more — a screenshot is never held as the company's logo
+ * because of its file name.
+ */
+export function assetAs(a: BrandAsset, what: ItemWhat): BrandAsset {
+  if (a.kind === 'font') return a;
+  if (what === 'logo' || what === 'mark') {
+    const role = what === 'mark' ? 'mark' : a.role && a.role !== 'mark' ? a.role : 'primary';
+    return { ...a, kind: 'logo', role, protected: a.approved && !a.lowRes };
+  }
+  if (a.kind !== 'logo') return a;
+  const { role: _role, ...rest } = a;
+  void _role;
+  return { ...rest, kind: what === 'icon' ? 'icon' : what === 'pattern' ? 'pattern' : 'image', protected: false };
+}
+
 export function setItem(c: Company, assetId: string, patch: Partial<Omit<LibraryItem, 'asset'>> & { asset?: BrandAsset }, now = Date.now()): Company {
-  return touch({ ...c, library: c.library.map((i) => (i.asset.id === assetId ? normalizeItem({ ...i, ...patch }) ?? i : i)) }, now);
+  return touch(
+    {
+      ...c,
+      library: c.library.map((i) => {
+        if (i.asset.id !== assetId) return i;
+        const next = { ...i, ...patch };
+        // (said to be something else: the file is held as that)
+        if (patch.what && !patch.asset) next.asset = assetAs(i.asset, patch.what);
+        return normalizeItem(next) ?? i;
+      }),
+    },
+    now
+  );
 }
 
 export const removeItem = (c: Company, assetId: string, now = Date.now()): Company => touch({ ...c, library: c.library.filter((i) => i.asset.id !== assetId) }, now);

@@ -48,3 +48,4 @@ export { applySync, syncDiff } from '@/lib/ux-v0/dsi/sync';
 export { brandBasis } from '@/lib/ux-v0/design/brandcheck';
 export { brandForDesign } from '@/lib/ux-v0/design/brand';
 export { guidelinesDoc, refreshGuidelines } from '@/lib/ux-v0/design/guidelines';
+export { auditSystem, auditSaid } from '@/lib/ux-v0/dsi/audit';

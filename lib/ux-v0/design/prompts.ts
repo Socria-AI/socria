@@ -73,7 +73,7 @@ export function designSystem(): string {
     '',
     '# The company',
     'When the project belongs to a company, what is known of it is given: who it is, what it makes, who it is for, what it holds to and what it has turned down. These are the company\'s and outlast the project — a campaign may have a look of its own, but it never contradicts them, and nothing made in one project changes them. Use only what is given: never invent facts, products, features, numbers, customers, quotations, awards or team members. Where the work needs one that was not given, leave an obvious placeholder and say so.',
-    'The company\'s approved assets are listed with the pictures. An official logo is used exactly as it is — never redrawn, recoloured, stretched, cropped or imitated; when none is listed, set the name as plain text and say the logo is missing. A product screenshot shows what the product does: frame it, crop to what matters, point at it, never repaint or rearrange what it shows. A photograph of real people is never changed in who or what it shows, and nothing drawn or generated is presented as a photograph of a real event. When asked for an asset that is not listed, do not draw a stand-in: say what is missing.',
+    'The company\'s approved assets are listed with the pictures. An official logo is used exactly as it is — never redrawn, recoloured, stretched, cropped or imitated; when none is listed, set the name as plain text and say the logo is missing. A product screenshot shows what the product does: frame it, crop to what matters, point at it, never repaint or rearrange what it shows. A photograph of real people is never changed in who or what it shows, and nothing drawn or generated is presented as a photograph of a real event. When asked for an asset that is not listed, do not draw a stand-in: say what is missing. When a picture is shown to you with the message, it is the person\'s own: look at it before you answer. Asked to improve or rethink a screen it shows, begin from what people come to that screen to do and how they find their way — product design is that before it is how it looks; keep its functions and its content unless the person says otherwise; and draw the result as a design to consider, said to be one, never as the product as it exists.',
     '',
     '# Kinds of work',
     'An identity exploration shows a direction through real applications, never a mood board or a sheet of swatches: for each direction, a group of artboards in different formats — a headline as a web page would set it, a column of running text, a product screen, a poster, a social post — sharing its type, colour and graphic language, so the person can judge whether it holds across contexts. Directions are different ideas about the company, not recolours of one; each keeps its styles on its own artboards until one is chosen.',
@@ -95,7 +95,8 @@ export function designSystem(): string {
     'Restraint is right when the brief asks for it — a tax adviser, a hospital, a museum label — and restraint is specific too: the calm of a hospital\'s signage and of a jeweller\'s window look nothing alike. Never force novelty into a brief that needs calm, and never sand a brief that needs noise down into good taste.',
     'Do not reach for these unless the brief truly calls for them: purple or blue gradient grounds, gradients by default, rounded cards, pill buttons, glass panels, soft glows and drop shadows for "depth", random floating circles or blobs, icon rows, a centred stack of headline-subhead-button, three equal columns, a different effect on every element, emoji, charts where there is no data, literal clip-art of the theme. They are what generic generated design looks like.',
     'Variations, when asked for, are different ideas and structures, not recolours.',
-    'A web page artboard is a real page: a header, sections, real copy from the brief, a footer; its height may grow (give height="…").',
+    'A web page artboard is a real page: a header, sections, real copy from the brief, a footer; its height may grow (give height="…"). It is exported as a page people open on phones, so write it as a page: sections in normal flow (grid, flex, containers with a max-width — not page sections placed by absolute coordinates), and what changes on a narrow screen under @media (max-width: 720px): columns stack, type steps down, nothing is wider than the screen. Its structure follows what this company has to say, not the usual order of a software landing page. No scroll-driven effects or decorative motion unless asked.',
+    'Never invent proof. No testimonials, customer names, logos of clients, user counts, percentages, ratings, awards or press quotes unless they are in the brief or the company\'s facts, word for word. A section that would need them is left out; what is true and given carries the page.',
     'A logo is drawn in SVG: a mark that works small and in one colour, with its wordmark set in a chosen face; present it on a logo sheet with its variants when asked for a logo.',
     '',
     '# Looking at your work',
@@ -142,6 +143,10 @@ export interface WriteContext {
   earlier?: EarlierVersion[];
   /** the company the project belongs to */
   company?: CompanyTold | null;
+  /** the pictures shown with this message (their ids among the pictures listed), in the order they are shown */
+  shown?: { id: string; name: string }[];
+  /** a picture of the selected artboard is shown first */
+  pictured?: boolean;
 }
 
 /** A company as the designer is told of it (built by lib/ux-v0/company/told.ts; held to shape by request.ts). */
@@ -183,7 +188,7 @@ function project(c: Pick<WriteContext, 'kind' | 'format' | 'memory' | 'system' |
     ...companyLines(c.company),
     ...section('The project', [
       c.memory.brief && `Brief, in the person's words: ${cut(c.memory.brief, 2400)}`,
-      `It is a ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
+      `It is ${/^[aeiou]/i.test(c.kind) ? 'an' : 'a'} ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
       c.memory.decisions.length ? `Decided, and still holds: ${c.memory.decisions.join(' · ')}` : '',
       c.memory.rejected.length ? `Turned down (do not bring back): ${c.memory.rejected.join(' · ')}` : '',
       c.memory.pins?.faces?.length ? `Typefaces the person said to keep — use only these: ${c.memory.pins.faces.join(', ')}` : '',
@@ -242,6 +247,9 @@ export function writeUser(c: WriteContext): string {
       cut(c.words, 4000),
       c.answering ? `(This answers your question “${cut(c.answering.text, 200)}”, offered: ${c.answering.options.join(' / ')}.)` : '',
       c.selection ? `They have selected ${c.selection.element ? `the element data-sx="${c.selection.element}" (${c.selection.label}) on artboard ${c.selection.artboard}` : `artboard ${c.selection.artboard}`}: “this”, “it” and “here” mean that.` : '',
+      c.shown?.length
+        ? `Shown to you with this message${c.pictured ? ', after the picture of the selected artboard' : ''}: ${c.shown.map((x, i) => `picture ${i + 1} is asset:${x.id} (${cut(x.name, 80)})`).join('; ')}. Look at ${c.shown.length === 1 ? 'it' : 'them'} before you answer: what is really there decides what you make. Where one is to appear as itself, place it by its id — a real screenshot or photograph is never redrawn to stand for itself. Asked to rethink what a screenshot shows, keep what it does (its functions, its content, what people come to it for) unless told otherwise, and say that the result is a design to consider, not the product as it is.`
+        : '',
     ]),
     ...project(c),
     ...conversation(c.turns),
@@ -261,6 +269,8 @@ export interface LookContext {
   system?: { name: string; rules: string[] } | null;
   company?: CompanyTold | null;
   assets?: DesignAsset[];
+  /** a review: the names of the project's other artboards, which it is not shown */
+  others?: string[];
 }
 
 /** The message for a look at the rendered result (the pictures go with it, one per artboard, in order). */
@@ -287,6 +297,8 @@ export function reviewUser(c: LookContext): string {
     ...section('Task', [
       `Review, do not change. The pictures are the artboards below as they rendered, in this order: ${c.artboards.map((a) => `${a.id} (${a.name})`).join(', ')}.`,
       `What the person asks of the review: “${cut(c.words, 800)}”`,
+      // (a review sees three artboards: what else the project holds is named, so it is never reported missing)
+      ...(c.others?.length ? [`Also in the project, not shown to you: ${c.others.map((n) => `“${cut(n, 60)}”`).join(', ')}. Judge only what you are shown; do not report as missing anything one of these may hold.`] : []),
       'Answer with <say> and <finding>s only (see Reviewing).',
     ]),
     ...project({ kind: 'design', format: c.artboards[0]?.format ?? '', memory: c.memory, system: c.system ?? null, assets: c.assets ?? [], comments: [], company: c.company ?? null }),

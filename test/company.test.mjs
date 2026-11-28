@@ -150,5 +150,28 @@ sec('what reaches the designer: the company apart from the project, and its pict
   ok('a request carries the project’s pictures and the library’s, each once, with their notes', seen.assets.length === 2 && seen.assets[0].note === 'my own' && seen.assets[1].id === 'lib-abc' && seen.assets[1].note === 'protected', seen.assets);
 }
 
+// ── what a file is: its name read with care, and what the person says it is ──
+{
+  sec('a file is what the person says it is');
+  ok('a name is a logo when it says so as a word', AS.kindFromName('socria-logo.png', 'png') === 'logo' && AS.kindFromName('Acme_Logo_white.svg', 'svg') === 'logo' && AS.kindFromName('wordmark.svg', 'svg') === 'logo');
+  ok('…a screen of a product called Logos is not a logo, nor is a screenshot of one', AS.kindFromName('logos-found.png', 'png') === 'image' && AS.kindFromName('logos-map-only.png', 'png') === 'image' && AS.kindFromName('logo-screenshot.png', 'png') === 'image', [AS.kindFromName('logos-found.png', 'png'), AS.kindFromName('logo-screenshot.png', 'png')]);
+  ok('…a file called a mark or a seal is a mark; a photograph called mark-something is a photograph', AS.kindFromName('logos-mark.png', 'png') === 'logo' && AS.logoRoleFromName('logos-mark.png') === 'mark' && AS.kindFromName('socria-one-seal.svg', 'svg') === 'logo' && AS.kindFromName('mark-at-the-offsite.jpg', 'jpeg') === 'image' && AS.kindFromName('benchmark.png', 'png') === 'image', [AS.kindFromName('logos-mark.png', 'png'), AS.kindFromName('mark-at-the-offsite.jpg', 'jpeg'), AS.kindFromName('benchmark.png', 'png')]);
+  const shot = await imp('homepage-logo-area.png', png(1200, 800), { approved: true });
+  ok('(a picture named for the logo is read as one, and approved it is protected)', shot.kind === 'logo' && shot.protected === true);
+  let co = C.emptyCompany('Northlight', NOW);
+  co = C.addItem(co, shot, {}, NOW).company;
+  co = C.setItem(co, shot.id, { what: 'screenshot' }, NOW + 1);
+  const it = co.library[0];
+  ok('said to be a screenshot, it is no longer held as the company’s logo: not a logo, not protected, still approved', it.what === 'screenshot' && it.asset.kind === 'image' && it.asset.protected === false && it.asset.approved === true && it.asset.role === undefined, it.asset);
+  ok('…so it is not given to a designer as the logo', CT.approvedLogos(co).length === 0 && !/APPROVED AND PROTECTED/.test(CT.itemNote(co, it)), CT.itemNote(co, it));
+  co = C.setItem(co, shot.id, { what: 'mark' }, NOW + 2);
+  ok('said to be a mark, it is one, and protected because it is approved', co.library[0].asset.kind === 'logo' && co.library[0].asset.role === 'mark' && co.library[0].asset.protected === true);
+  const pic = await imp('team.png', png(900, 600));
+  const added = C.addItem(C.emptyCompany('X', NOW), pic, { what: 'logo' }, NOW).item;
+  ok('a file added as a logo is a logo; unapproved, it is not yet protected', added.asset.kind === 'logo' && added.asset.role === 'primary' && added.asset.protected === false, added.asset);
+  const font = { ...pic, kind: 'font' };
+  ok('a font stays a font whatever it is called', C.assetAs(font, 'logo').kind === 'font');
+}
+
 console.log(`\ncompany: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

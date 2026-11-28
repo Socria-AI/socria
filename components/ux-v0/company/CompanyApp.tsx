@@ -72,6 +72,10 @@ export function CompanyApp({ signedIn, initialId, onExit, onOpenProject, onOpenS
   const [current, setCurrent] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const [account, setAccount] = useState('');
+  // asked in place, never in a browser box: a new company's name, removing a file, deleting the company
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -196,16 +200,31 @@ export function CompanyApp({ signedIn, initialId, onExit, onOpenProject, onOpenS
           <span className="gx-free" title="Nothing on this page asks a model for anything.">
             No model calls · $0
           </span>
-          <button
-            type="button"
-            className="sb-btn is-sm"
-            onClick={() => {
-              const name = window.prompt('The company’s name');
-              if (name?.trim()) void create(name);
-            }}
-          >
-            Add a company
-          </button>
+          {adding ? (
+            <form
+              className="co-row co-ask"
+              aria-label="Add a company"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
+                if (!name) return;
+                setAdding(false);
+                void create(name);
+              }}
+            >
+              <input className="co-in" name="name" placeholder="The company’s name" aria-label="The company’s name" autoFocus maxLength={80} required />
+              <button type="submit" className="sb-btn is-sm is-primary">
+                Add
+              </button>
+              <button type="button" className="sb-btn is-sm" onClick={() => setAdding(false)}>
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button type="button" className="sb-btn is-sm" onClick={() => setAdding(true)}>
+              Add a company
+            </button>
+          )}
         </div>
       </header>
 
@@ -404,10 +423,28 @@ export function CompanyApp({ signedIn, initialId, onExit, onOpenProject, onOpenS
                       <button type="button" className="sb-link is-meta" onClick={() => change((x) => setItem(x, i.asset.id, { retired: !i.retired }))}>
                         {i.retired ? 'Bring back' : 'Retire'}
                       </button>
-                      <button type="button" className="sb-link is-meta" onClick={() => window.confirm(`Remove ${i.asset.name} from the library? Designs that use it will show nothing in its place.`) && change((x) => removeItem(x, i.asset.id))}>
+                      <button type="button" className="sb-link is-meta" aria-expanded={removing === i.asset.id} onClick={() => setRemoving(removing === i.asset.id ? null : i.asset.id)}>
                         Remove
                       </button>
                     </div>
+                    {removing === i.asset.id && (
+                      <div className="co-confirm" role="group" aria-label={`Remove ${i.asset.name}?`}>
+                        <p>Remove {i.asset.name} from the library? Designs that use it will show nothing in its place.</p>
+                        <button
+                          type="button"
+                          className="sb-btn is-sm is-danger"
+                          onClick={() => {
+                            setRemoving(null);
+                            change((x) => removeItem(x, i.asset.id));
+                          }}
+                        >
+                          Remove it
+                        </button>
+                        <button type="button" className="sb-btn is-sm" autoFocus onClick={() => setRemoving(null)}>
+                          Keep it
+                        </button>
+                      </div>
+                    )}
                     {i.asset.notes.length ? <span className="co-meta">{i.asset.notes.join(' · ')}</span> : null}
                   </div>
                 </li>
@@ -506,20 +543,32 @@ export function CompanyApp({ signedIn, initialId, onExit, onOpenProject, onOpenS
                 {!told.missing.length ? <dd>Nothing is recorded as missing.</dd> : null}
               </dl>
             )}
-            <button
-              type="button"
-              className="sb-link is-meta co-danger"
-              onClick={async () => {
-                if (!window.confirm(`Delete ${c.name} from this browser? Its projects stay; they will no longer be made for a company.`)) return;
-                await deleteCompany(c.id);
-                if (signedIn) await fetch(`/api/ux-v0/systems?id=${encodeURIComponent(c.id)}`, { method: 'DELETE' }).catch(() => undefined);
-                const list = await listCompanies();
-                setAll(list);
-                setC(list[0] ?? null);
-              }}
-            >
-              Delete this company
-            </button>
+            {deleting ? (
+              <div className="co-confirm" role="group" aria-label={`Delete ${c.name}?`}>
+                <p>Delete {c.name} from this browser? Its projects stay; they will no longer be made for a company.</p>
+                <button
+                  type="button"
+                  className="sb-btn is-sm is-danger"
+                  onClick={async () => {
+                    setDeleting(false);
+                    await deleteCompany(c.id);
+                    if (signedIn) await fetch(`/api/ux-v0/systems?id=${encodeURIComponent(c.id)}`, { method: 'DELETE' }).catch(() => undefined);
+                    const list = await listCompanies();
+                    setAll(list);
+                    setC(list[0] ?? null);
+                  }}
+                >
+                  Delete it
+                </button>
+                <button type="button" className="sb-btn is-sm" autoFocus onClick={() => setDeleting(false)}>
+                  Keep it
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="sb-link is-meta co-danger" onClick={() => setDeleting(true)}>
+                Delete this company
+              </button>
+            )}
           </section>
         </main>
       )}

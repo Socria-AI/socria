@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contrastRatio } from '@/lib/ux/audit';
 import { approveAsset, importAsset } from '@/lib/ux-v0/dsi/assets';
+import { auditOrdered, auditSystem } from '@/lib/ux-v0/dsi/audit';
 import { productPalette } from '@/lib/ux-v0/dsi/adapters';
 import { census, colourCategory, topCategory, refreshRoles, TOP_CATEGORIES, type TopCategory } from '@/lib/ux-v0/dsi/classify';
 import { hexOf } from '@/lib/ux-v0/dsi/colour';
@@ -261,11 +262,16 @@ type Save = (rec: SystemRecord, say?: string) => Promise<void>;
 function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted }: { rec: SystemRecord; save: Save; records: SystemRecord[]; onSelect: (id: string) => void; onAll: (rs: SystemRecord[]) => Promise<unknown>; onImportInto: () => void; onDeleted: () => void }) {
   const c = rec.draft;
   const issues = useMemo(() => validate(c), [c]);
+  // what its own values show, measured: read, never judged (lib/ux-v0/dsi/audit.ts)
+  const shows = useMemo(() => auditOrdered(auditSystem(c)), [c]);
   const changes = useMemo(() => draftChanges(rec), [rec]);
   const pal = productPalette(c);
   const cen = census(c);
   const [review, setReview] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // asked in place, never in a browser box: bringing an experiment back, and naming a system made within this one
+  const [bringing, setBringing] = useState(false);
+  const [naming, setNaming] = useState<Relation | null>(null);
   const [msg, setMsg] = useState('');
   const edit = (next: SystemContent, say: string) => save(updateDraft(rec, next, say));
   const bind = (role: ProductRole, path: string) => {
@@ -323,18 +329,34 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
                     type="button"
                     className="sb-btn is-primary"
                     disabled={!experimentAgainst(rec, parent).length}
+                    onClick={() => setBringing(true)}
+                  >
+                    Bring it into {parent.name}’s draft
+                  </button>
+                  <span className="ds-note">{experimentAgainst(rec, parent).length} difference{experimentAgainst(rec, parent).length === 1 ? '' : 's'} from {parent.name} as it is now.</span>
+                </div>
+              )}
+              {parentage.relation === 'experiment' && parent && bringing && (
+                <div className="ds-confirm" role="group" aria-label={`Bring it into ${parent.name}’s draft?`}>
+                  <p>
+                    Bring {experimentAgainst(rec, parent).length} change{experimentAgainst(rec, parent).length === 1 ? '' : 's'} from “{rec.name}” into the draft of {parent.name}? Nothing is published: {parent.name} v{parent.published || 0} stays as it is until you publish its draft.
+                  </p>
+                  <button
+                    type="button"
+                    className="sb-btn is-sm is-primary"
                     onClick={async () => {
-                      const n = experimentAgainst(rec, parent).length;
-                      if (!window.confirm(`Bring ${n} change${n === 1 ? '' : 's'} from “${rec.name}” into the draft of ${parent.name}? Nothing is published: ${parent.name} v${parent.published || 0} stays as it is until you publish its draft.`)) return;
+                      setBringing(false);
                       const r = promote(rec, parent);
                       if ('error' in r) return setMsg(r.error);
                       await save(r.record, `Brought into the draft of ${parent.name}. Review and publish it there.`);
                       onSelect(parent.id);
                     }}
                   >
-                    Bring it into {parent.name}’s draft
+                    Bring it in
                   </button>
-                  <span className="ds-note">{experimentAgainst(rec, parent).length} difference{experimentAgainst(rec, parent).length === 1 ? '' : 's'} from {parent.name} as it is now.</span>
+                  <button type="button" className="sb-btn is-sm" autoFocus onClick={() => setBringing(false)}>
+                    Not now
+                  </button>
                 </div>
               )}
             </>
@@ -371,6 +393,20 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
           {cen.total} tokens · {cen.aliases} references · modes {c.modes.join(', ')} · {cen.components} components · {cen.assets} assets ({cen.logos} logos) · {c.intelligence.length} statements
         </p>
       </section>
+      {shows.length > 0 && (
+        <section className="ds-card" aria-label="What its own values show">
+          <h2 className="sb-label">What its own values show</h2>
+          <p className="ds-note">Read from the tokens as they are, not a judgement of the identity. Nothing is changed.</p>
+          <ul className="ds-shows">
+            {shows.slice(0, 12).map((f, i) => (
+              <li key={i} data-kind={f.kind}>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+          {shows.length > 12 ? <p className="ds-note">and {shows.length - 12} more of the same kinds.</p> : null}
+        </section>
+      )}
       <section className="ds-card">
         <h2 className="sb-label">Roles the products read</h2>
         <table className="ds-table">
@@ -445,14 +481,8 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
               type="button"
               className="sb-btn"
               title={relation === 'experiment' ? 'A copy to rethink freely. It reaches this system only if you bring it back, and then only as a draft.' : `A system of its own within ${rec.name}: what it does not change stays ${rec.name}’s, and a new version of ${rec.name} waits to be brought in.`}
-              onClick={async () => {
-                const name = window.prompt(relation === 'experiment' ? `Name the experiment (a copy of ${rec.name} to rethink)` : `Name the ${relation}’s system (made within ${rec.name})`);
-                if (!name?.trim()) return;
-                const d = deriveSystem(rec, { name, relation });
-                if ('error' in d) return void save(rec, d.error);
-                await save(d.record, `${RELATION_LABEL[relation]} “${d.record.name}” made from ${rec.name}.`);
-                onSelect(d.record.id);
-              }}
+              aria-expanded={naming === relation}
+              onClick={() => setNaming(naming === relation ? null : relation)}
             >
               {relation === 'experiment' ? 'Branch an experiment' : `Make a ${relation} system`}
             </button>
@@ -469,6 +499,34 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
             </button>
           )}
         </div>
+        {naming && (
+          <form
+            className="ds-confirm"
+            aria-label={naming === 'experiment' ? 'Name the experiment' : `Name the ${naming}’s system`}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
+              if (!name) return;
+              const relation = naming;
+              setNaming(null);
+              const d = deriveSystem(rec, { name, relation });
+              if ('error' in d) return void save(rec, d.error);
+              await save(d.record, `${RELATION_LABEL[relation]} “${d.record.name}” made from ${rec.name}.`);
+              onSelect(d.record.id);
+            }}
+          >
+            <label className="ds-name">
+              <span>{naming === 'experiment' ? `Name the experiment (a copy of ${rec.name} to rethink)` : `Name the ${naming}’s system (made within ${rec.name})`}</span>
+              <input name="name" className="v0-field" autoFocus maxLength={80} required />
+            </label>
+            <button type="submit" className="sb-btn is-sm is-primary">
+              {naming === 'experiment' ? 'Branch it' : 'Make it'}
+            </button>
+            <button type="button" className="sb-btn is-sm" onClick={() => setNaming(null)}>
+              Cancel
+            </button>
+          </form>
+        )}
         {deleting && (
           <div className="ds-confirm" role="group" aria-label={`Delete ${rec.name}?`}>
             <p>Delete {rec.name} for good? Its versions and history go with it; projects keep what they already have.</p>

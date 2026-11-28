@@ -29,7 +29,12 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
 page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text()) && errors.push(`console: ${m.text().slice(0, 200)}`));
-page.on('dialog', (d) => d.accept());
+// the app asks in place, never in a browser box: any box that opens is a fault (dismissed, and counted)
+const boxes = [];
+page.on('dialog', async (d) => {
+  boxes.push(`${d.type()}: ${d.message().slice(0, 120)}`);
+  await d.dismiss();
+});
 const ORIGIN = 'http://localhost:4999';
 let cfg = { page: 'company' };
 let answer = () => '<say>Noted.</say><ok/>';
@@ -139,6 +144,22 @@ await card('Not available').locator('.co-add button').click();
 await settle();
 co = await companyOf();
 ok('what is known to be missing is written down', co.missing[0] === 'Photographs of the team, events or campus');
+{
+  // removing a file is asked in place: what happens to designs that use it, and "Keep it" focused
+  const before = (await companyOf()).library.length;
+  const first = page.locator('.co-library li').first();
+  await first.locator('button:text-is("Remove")').click();
+  const ask = first.locator('.co-confirm[role="group"]');
+  ok('removing a file from the library is asked in place, saying what happens to designs that use it, with "Keep it" focused', (await ask.count()) === 1 && /Designs that use it will show nothing in its place\./.test((await ask.textContent()) ?? '') && (await page.evaluate(() => document.activeElement?.textContent)) === 'Keep it', await ask.textContent().catch(() => ''));
+  await ask.locator('button:text-is("Keep it")').click();
+  await settle();
+  ok('…and "Keep it" keeps it', (await companyOf()).library.length === before && (await first.locator('.co-confirm').count()) === 0);
+  // another company is named in place too
+  await page.locator('.v0-head-r button:text-is("Add a company")').click();
+  ok('a new company is named in the page, the field ready to type in', (await page.locator('form.co-ask input[name="name"]').count()) === 1 && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) === 'name');
+  await page.locator('form.co-ask button:text-is("Cancel")').click();
+  ok('the company page never opened a browser box (confirm, alert or prompt)', boxes.length === 0, boxes.join(' | '));
+}
 ok('no errors on the company page', errors.length === 0, errors);
 
 console.log('\n=== a project made for the company ===');

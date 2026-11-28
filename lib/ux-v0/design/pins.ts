@@ -11,31 +11,11 @@
 
 import { parseColour } from '../dsi/colour';
 import type { DesignArtboard, DesignPins } from './doc';
-import { faceHeads } from './frame';
+import { faceHeads, effectiveCss } from './frame';
 
 const hex2 = (n: number) => Math.max(0, Math.min(255, Math.round(n * 255))).toString(16).padStart(2, '0');
 
-/**
- * What an artboard is really made of: its own HTML, and the shared custom properties it uses (directly, or through
- * another property's value) written out — so a face or a colour that reaches it through var() is read too, and one
- * the shared styles hold but this artboard never uses is not.
- */
-export function effectiveCss(a: Pick<DesignArtboard, 'html'>, tokens: string): string {
-  const html = a.html.replace(/data:[a-z/+.-]+;base64,[A-Za-z0-9+/=]+/gi, '');
-  const defs = new Map<string, string>();
-  for (const m of tokens.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) defs.set(m[1], m[2].trim());
-  const used = new Set<string>();
-  const want = (text: string) => {
-    for (const m of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      if (used.has(m[1])) continue;
-      used.add(m[1]);
-      want(defs.get(m[1]) ?? '');
-    }
-  };
-  want(html);
-  const shared = [...used].filter((k) => defs.has(k)).map((k) => `${k}:${defs.get(k)}`);
-  return shared.length ? `${html}\n:root{${shared.join(';')}}` : html;
-}
+export { effectiveCss };
 
 /** The colours an artboard uses: written in its styles, inline styles and SVG attributes, or reaching it by var(). */
 export function coloursUsed(a: Pick<DesignArtboard, 'html'>, tokens: string): string[] {

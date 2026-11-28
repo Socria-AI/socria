@@ -21,6 +21,7 @@ import type { Parse } from './elements';
 import { parseAnswer, type Answer } from './protocol';
 import { requestTier } from './request';
 import { unservedFaces } from './frame';
+import { unsupportedClaims } from './production';
 
 export interface WriteBody {
   mode: 'write' | 'look' | 'review';
@@ -43,6 +44,8 @@ export interface WriteBody {
   picture?: string | null;
   /** the earlier versions the words point at, with the artboards in question as they were */
   earlier?: EarlierVersion[];
+  /** the pictures the request is about, shown to the designer (two at most: just attached, or pointed at in words) */
+  shown?: { id: string; name: string; src: string }[];
   /** the company the project belongs to, as the designer is told of it (lib/ux-v0/company) */
   company?: unknown;
 }
@@ -73,6 +76,11 @@ export interface Request {
   company?: unknown;
   /** pictures the project may use beyond its own (the company's library), told to the designer with how each may be used */
   library?: { id: string; name: string; width: number; height: number; note?: string }[];
+  /**
+   * The pictures this request is about, for the designer to look at (a screenshot to rethink, a photograph to build
+   * around): each a picture the project or the library holds, as a data address, two at most.
+   */
+  shown?: { id: string; name: string; src: string }[];
 }
 
 export type Outcome =
@@ -123,6 +131,23 @@ function pinFacts(doc: DesignDoc, ids: readonly string[], pins: DesignState['mem
   return out;
 }
 
+/** Everything the person has given: the brief, what they said, what was decided, the company's facts. */
+const givenOf = (s: DesignState, words: string, company: unknown): string =>
+  [s.memory.brief, words, ...s.memory.decisions, ...s.turns.filter((t) => t.role === 'person').map((t) => t.text), company ? JSON.stringify(company) : ''].join(' \n ');
+
+/** Figures and attributed quotations on these artboards that nobody gave (production.ts), by artboard. */
+function claimFacts(doc: DesignDoc, ids: readonly string[], given: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const id of ids) {
+    const a = doc.artboards.find((x) => x.id === id);
+    if (!a || a.locked) continue;
+    const text = a.html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+    const found = unsupportedClaims(text, given);
+    if (found.length) out[id] = found;
+  }
+  return out;
+}
+
 const mergeFacts = (...all: Record<string, string[]>[]): Record<string, string[]> => {
   const out: Record<string, string[]> = {};
   for (const m of all) for (const [k, v] of Object.entries(m)) out[k] = [...(out[k] ?? []), ...v];
@@ -156,7 +181,7 @@ export async function runRequest(
   };
   o.onPhase?.('writing');
   const sent = await t.send(
-    bodyOf(s0, r, { measured, ...(picture ? { picture } : {}), ...(earlier.length ? { earlier } : {}) }),
+    bodyOf(s0, r, { measured, ...(picture ? { picture } : {}), ...(earlier.length ? { earlier } : {}), ...(r.shown?.length ? { shown: r.shown.slice(0, 2) } : {}) }),
     (d, reset) => {
       raw = reset ? '' : raw + d;
       if (Date.now() - lastDraw > 350) {
@@ -196,21 +221,43 @@ export async function runRequest(
   const rewritten = answer.blocks.filter((x) => x.kind === 'artboard').map((x) => applied.ids[(x as { id: string }).id] ?? (x as { id: string }).id);
   const broad = requestTier(r.words, s0.doc.artboards.length > 0).tier === 'premium';
   const edited = broad ? applied.touched.filter((id) => s0.doc.artboards.some((a) => a.id === id)) : [];
-  const lookAt = [...new Set([...rewritten, ...edited])].filter((id) => doc.artboards.some((a) => a.id === id)).slice(0, 3);
-  if (lookAt.length && !r.noLook && !o.signal?.aborted) {
+  const candidates = [...new Set([...rewritten, ...edited])].filter((id) => doc.artboards.some((a) => a.id === id));
+  // (three artboards to a look. When more were made, the ones with something measured wrong on them are looked at
+  // first; a second look is taken only where a measured fault would otherwise go unseen; what is still unseen and
+  // not clean is said to the person — never passed off as checked)
+  const unseen: string[] = [];
+  if (candidates.length && !r.noLook && !o.signal?.aborted) {
     o.onPhase?.('looking');
-    const l = await lookOnce(doc, lookAt, r.words, changedSentence(applied, doc), { ...s0, memory }, t, b, { ...o, system: r.system, company: r.company, library: r.library });
-    if (l) {
-      looked = l.looked;
+    const facts = candidates.length > 3 ? withFaces(await b.measure(doc, candidates).catch(() => ({})), doc, candidates) : null;
+    const troubled = (id: string) => (facts?.[id]?.length ?? 0) > 0;
+    // (of those with nothing measured wrong, one of each kind before a second of any: a slide of a carousel and the
+    // story beside it tell a look more than three slides of the carousel)
+    const kindOf = (id: string) => {
+      const a = artboardOf(doc, id);
+      return a ? `${a.format}${a.seconds ? ' moving' : ''}` : '';
+    };
+    const clean = candidates.filter((id) => !troubled(id));
+    const kinds = new Set(candidates.filter(troubled).map(kindOf));
+    const fresh = clean.filter((id) => !kinds.has(kindOf(id)) && !!kinds.add(kindOf(id)));
+    const ranked = facts ? [...candidates.filter(troubled), ...fresh, ...clean.filter((id) => !fresh.includes(id))] : candidates;
+    const rounds = [ranked.slice(0, 3), ranked.slice(3).filter(troubled).slice(0, 3)].filter((ids) => ids.length);
+    const made = changedSentence(applied, doc);
+    for (const ids of rounds) {
+      if (o.signal?.aborted) break;
+      const l = await lookOnce(doc, ids, r.words, made, { ...s0, memory }, t, b, { ...o, system: r.system, company: r.company, library: r.library });
+      if (!l) break;
+      looked = looked ? { ok: looked.ok && l.looked.ok, said: [looked.said, l.looked.said].filter(Boolean).join(' '), fixed: looked.fixed + l.looked.fixed, held: looked.held + l.looked.held, failed: [...looked.failed, ...l.looked.failed] } : l.looked;
       doc = l.doc;
       if (l.usage) usage.push(l.usage);
     }
+    const seen = new Set(rounds.flat());
+    for (const id of ranked) if (!seen.has(id) && troubled(id)) unseen.push(`“${artboardOf(doc, id)?.name ?? 'An artboard'}” was not looked at as drawn (a look takes three artboards at a time, twice at most). Measured on it: ${facts![id].slice(0, 2).join('; ')}.`);
   }
 
   const changed = changedSentence(applied, doc);
   // what was made against what the person said to keep, as it stands after the look: said, never hidden
   const offPins = Object.entries(pinFacts(doc, [...new Set([...applied.touched, ...applied.made])], memory.pins)).map(([id, notes]) => `“${artboardOf(doc, id)?.name ?? 'An artboard'}” is ${notes.join('; and ')}.`);
-  const failed = [...applied.failed, ...(looked?.failed ?? []), ...offPins];
+  const failed = [...applied.failed, ...(looked?.failed ?? []), ...offPins, ...unseen.slice(0, 4)];
   const designChanged = applied.touched.length > 0 || applied.removed.length > 0 || applied.tokensChanged;
   const noted = applied.locked.length > 0 || applied.keep.length > 0 || applied.allow.length > 0;
   const said = designChanged || noted ? answer.say || changed : `${answer.say ? `${answer.say}\n\n` : ''}Nothing on the design changed.`;
@@ -256,7 +303,7 @@ async function lookOnce(
     if (!p) return null;
     pictures.push(p);
   }
-  const measured = mergeFacts(withFaces(await b.measure(doc, ids).catch(() => ({})), doc, ids), pinFacts(doc, ids, s.memory.pins));
+  const measured = mergeFacts(withFaces(await b.measure(doc, ids).catch(() => ({})), doc, ids), pinFacts(doc, ids, s.memory.pins), claimFacts(doc, ids, givenOf(s, words, o.company)));
   const sent = await t.send(bodyOf({ ...s, doc }, { words, system: o.system ?? null, company: o.company, library: o.library }, { mode: 'look', artboards: ids, pictures, made, measured }), () => {}, o.signal);
   if (!sent.ok) return null;
   const ans = parseAnswer(sent.text);
@@ -296,7 +343,7 @@ export async function runReview(
     pictures.push(p);
   }
   o.onPhase?.('looking');
-  const measured = mergeFacts(withFaces(await b.measure(s0.doc, ids).catch(() => ({})), s0.doc, ids), pinFacts(s0.doc, ids, s0.memory.pins), r.facts ?? {});
+  const measured = mergeFacts(withFaces(await b.measure(s0.doc, ids).catch(() => ({})), s0.doc, ids), pinFacts(s0.doc, ids, s0.memory.pins), claimFacts(s0.doc, ids, givenOf(s0, words, r.company)), r.facts ?? {});
   const sent = await t.send(bodyOf(s0, { words, system: r.system ?? null, company: r.company, library: r.library }, { mode: 'review', artboards: ids, pictures, measured }), () => {}, o.signal);
   if (!sent.ok) return { kind: 'failed', error: sent.error, cancelled: sent.cancelled, signIn: sent.signIn, limit: sent.limit };
   const answer = parseAnswer(sent.text);

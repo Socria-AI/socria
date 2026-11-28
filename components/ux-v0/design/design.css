@@ -681,8 +681,39 @@
 }
 .dx-board.is-sel .dx-label {
   background: var(--dx-canvas);
-  padding-right: 10px;
   border-radius: 6px 6px 0 0;
+  z-index: 3;
+}
+/* every label keeps to its artboard's width on screen: its parts give way (the name last) rather than lie over the
+   next artboard's label */
+.dx-label {
+  flex-wrap: nowrap;
+}
+.dx-label > * {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dx-label > .dx-label-name,
+.dx-label > .dx-rename {
+  flex: 0 1 auto;
+  min-width: 18px;
+}
+.dx-label > .dx-state {
+  flex: 0 20 auto;
+}
+/* the selected artboard's actions: a row of their own above its name, never widening it */
+.dx-label > .dx-label-acts {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  overflow: visible;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  background: var(--dx-canvas);
+  padding: 2px 6px 3px 0;
+  border-radius: 6px;
 }
 .dx-board.is-approved {
   box-shadow: 0 0 0 2px var(--dx-moss), 0 8px 30px rgba(0, 0, 0, 0.06);

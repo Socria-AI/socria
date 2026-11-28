@@ -542,6 +542,17 @@ sec('an identity explored as real work becomes a draft only from what was approv
   ok('it is a draft to review and publish, never published by being drawn out', D.newRecord(got.content, { now: 602 }).published === 0);
   const chosen = await D.extractFromProject(mk([logoBoard, rejected]), { now: 603, artboards: ['a2'] });
   ok('artboards chosen by hand are drawn from as they are — and nothing is carried as approved', chosen.content.tokens['font.family.display']?.value === 'Anton' && chosen.content.tokens['font.family.display'].provenance.status === 'imported' && [...chosen.notes].some((n) => /not approved: nothing is carried as approved/.test(n)), [...chosen.notes]);
+  // a company's own logo file, placed on the approved work from its library: carried as itself
+  const lib = { id: 'as_lib1', name: 'northlight-logo', kind: 'logo', format: 'png', mime: 'image/png', version: 1, approved: true, protected: true, role: 'primary', vector: false, width: 1080, height: 1080, bytes: 100, hash: 'ab12cd34ef56' + '0'.repeat(52), src: 'data:image/png;base64,AAAA', notes: [], provenance: { source: { kind: 'asset', ref: 'northlight-logo.png' }, importedAt: 1, status: 'imported', confidence: 1 } };
+  const other = { ...lib, id: 'as_lib2', name: 'old-logo', hash: 'ffffffffffff' + '1'.repeat(52) };
+  const draft = { ...lib, id: 'as_lib3', name: 'unapproved-logo', hash: '111111111111' + '2'.repeat(52), approved: false, protected: false };
+  const shot = { ...lib, id: 'as_lib4', name: 'screen', kind: 'image', hash: '222222222222' + '3'.repeat(52), protected: false };
+  const page = { id: 'a3', name: 'Landing', format: 'desktop-screen', width: 1440, height: 900, medium: 'web', x: 0, y: 0, state: 'approved', locked: true, html: `<style>.sx-root{background:#efe9dc;color:#1c1a17;font-family:'Inter',sans-serif}h1{font:600 120px/1 'Fraunces',serif}</style><img data-sx="e1" src="asset:lib-ab12cd34ef56" alt="Northlight logo"><img data-sx="e2" src="asset:lib-111111111111" alt=""><img data-sx="e3" src="asset:lib-222222222222" alt=""><h1 data-sx="e4">Read the building.</h1>` };
+  const withLib = await D.extractFromProject(mk([page, rejected]), { now: 604, library: [lib, other, draft, shot] });
+  ok('the company’s approved logo that the approved work places is carried from its library: the same file, approved and protected', withLib.content.assets.length === 1 && withLib.content.assets[0].hash === lib.hash && withLib.content.assets[0].protected === true && withLib.content.assets[0].src === lib.src && [...withLib.notes].some((n) => /The approved logo the approved work places is carried from the company's library, unchanged and protected/.test(n)), [withLib.content.assets.map((a) => a.name), [...withLib.notes]]);
+  ok('…a logo the approved work does not place, one not approved, and a picture that is not a logo are not', !withLib.content.assets.some((a) => ['old-logo', 'unapproved-logo', 'screen'].includes(a.name)));
+  const noLib = await D.extractFromProject(mk([page, rejected]), { now: 605 });
+  ok('…and with no library given, nothing is assumed', noLib.content.assets.length === 0);
 }
 
 sec('a family of systems: a product within the brand, an experiment beside it — nothing moves on its own');
@@ -636,6 +647,43 @@ sec('brand guidelines: written from a published version, stating only what it ho
   ok('…a page the person added is not touched', r.doc.artboards.find((a) => a.id === 'mine').html === '<p data-sx="e1">mine</p>');
   const free = D.refreshGuidelines({ doc: g.doc, assets: g.assets }, fresh);
   ok('with nothing approved, the shared styles move to the new version too', !free.tokensHeld && free.doc.tokens === fresh.doc.tokens && free.kept.length === 0);
+}
+
+// ── what a system shows about itself, measured (lib/ux-v0/dsi/audit.ts) ──
+{
+  console.log('\n=== a system audited from its own values ===');
+  const css = `:root{--paper:#F5F3EB;--ink:#1F1F1F;--moss:#354620;--moss-50:#f4f6ee;--moss-100:#e4eada;--moss-600:#354620;--moss-700:#354620;--moss-800:#2b3a1a;--accent:#354620;--link:var(--moss);--ink-12:rgba(31,31,31,.12);--ink-16:rgba(31,31,31,.16);--ink-25:rgba(31,31,31,.25);--ink-40:rgba(31,31,31,.4);--ink-45:rgba(31,31,31,.45);--serif:Georgia, serif, "Instrument Serif";--sand:#f4f4ec;--pale:#d9d9d9;}`;
+  const c = D.analyzeBrand(D.importCss([{ name: 'a.css', text: css }], { ref: 'a.css', now: 1 }).content);
+  const f = D.auditSystem(c);
+  const of = (k) => f.filter((x) => x.kind === k);
+  ok('two steps of a scale that hold one value are found, by name', of('flat-scale').length === 1 && /moss\.600 and moss\.700 are the same colour \(#354620\)/.test(of('flat-scale')[0].text), of('flat-scale'));
+  const many = of('one-colour-many-names').find((x) => x.paths.includes('moss'));
+  ok('one colour written out under several names is found — a reference to it is not counted as another copy', !!many && many.paths.sort().join() === 'accent,moss,moss.600,moss.700' && /four names/.test(many.text) && !many.paths.includes('link'), many);
+  ok('colours that are nearly, but not, one colour are found with how near (no channel more than 4 in 255)', of('near-colours').some((x) => x.paths.includes('paper') && x.paths.includes('sand')) && of('near-colours').every((x) => /no channel differs by more than [1-4] in 255/.test(x.text)), of('near-colours'));
+  ok('…and colours that are simply different are not', !of('near-colours').some((x) => x.paths.includes('ink') || x.paths.includes('pale')));
+  const strengths = of('many-strengths')[0];
+  ok('one colour kept at many strengths is counted, with the ones that are close together', !!strengths && /ink is kept at five strengths \(12, 16, 25, 40, 45%\); 12 and 16, 40 and 45 are within five points/.test(strengths.text), strengths);
+  ok('a face named after the generic family that hides it is found', of('face-unreached').length === 1 && /“serif” \(a generic family\) comes before Instrument Serif/.test(of('face-unreached')[0].text), of('face-unreached'));
+  ok('a role the import could not settle, or did not find, is said', f.some((x) => x.kind === 'role-unsure' || x.kind === 'role-missing'), f.filter((x) => /role/.test(x.kind)));
+  // values that lean on variables set somewhere the import did not see
+  const lean = D.analyzeBrand(D.importCss([{ name: 'd.css', text: ':root{--serif: var(--font-serif, Georgia, serif), "Instrument Serif", Georgia, serif; --ink-60: rgba(var(--ink-rgb, 31, 31, 31), .6); --paper:#f5f3eb;}' }], { ref: 'd.css', now: 1 }).content);
+  const lz = D.auditSystem(lean);
+  const el = lz.find((x) => x.kind === 'set-elsewhere');
+  ok('values that lean on variables the import never saw set are said as that, with the variables named', !!el && el.paths.sort().join() === 'ink.60,serif' && /--font-serif|--ink-rgb/.test(el.text) && /read with their fallbacks, so the live values may differ/.test(el.text), lz);
+  ok('…and nothing more is claimed about such a value: its face is not called unreachable when the stack is not all there is to go on', !lz.some((x) => x.kind === 'face-unreached'), lz.filter((x) => x.kind === 'face-unreached'));
+  ok('…the token keeps what the stylesheet really said, and which variables were absent', /var\(--font-serif, Georgia, serif\)/.test(lean.tokens.serif.provenance.original) && lean.tokens.serif.extensions['org.socriaux.css'].absent.join() === '--font-serif', lean.tokens.serif);
+  // readable or not
+  const low = D.analyzeBrand(D.importCss([{ name: 'b.css', text: ':root{--background:#ffffff;--text:#9a9a9a;--accent:#f2e85a;--font-display:"Fraunces";--font-body:"Inter";}' }], { ref: 'b.css', now: 1 }).content);
+  for (const [role, path] of [['background', 'background'], ['text', 'text'], ['accent', 'accent']]) low.roles[role] = { path, status: 'confirmed', confidence: 1, why: 'test' };
+  const lf = D.auditSystem(low);
+  ok('text too faint for the ground, and an accent that cannot carry words, are measured', lf.filter((x) => x.kind === 'contrast').length === 2 && /2\.8 to 1: ordinary text needs 4\.5/.test(lf.find((x) => x.kind === 'contrast').text), lf.filter((x) => x.kind === 'contrast'));
+  const clean = D.analyzeBrand(D.importCss([{ name: 'c.css', text: ':root{--background:#ffffff;--text:#111111;--accent:#0a5cff;--font-display:"Fraunces", serif;--font-body:"Inter", sans-serif;}' }], { ref: 'c.css', now: 1 }).content);
+  for (const [role, path] of [['background', 'background'], ['text', 'text'], ['accent', 'accent'], ['display', 'font.display'], ['body', 'font.body']]) if (clean.tokens[path]) clean.roles[role] = { path, status: 'confirmed', confidence: 1, why: 'test' };
+  ok('a tidy system has nothing said about it: the audit does not look for trouble', D.auditSystem(clean).length === 0, D.auditSystem(clean));
+  ok('each line told to a review fits what a review is told (200 characters), and nothing is changed', D.auditSaid(f).every((l) => l.length <= 200 && /^In the system itself: /.test(l)) && JSON.stringify(c) === JSON.stringify(D.analyzeBrand(D.importCss([{ name: 'a.css', text: css }], { ref: 'a.css', now: 1 }).content)), D.auditSaid(f).map((l) => l.length));
+  // Socria's own stylesheet, as it stands
+  const real = D.auditSystem(D.analyzeBrand(D.importCss([{ name: 'globals.css', text: readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8') }], { ref: 'app/globals.css', now: 1 }).content));
+  ok('Socria’s own stylesheet: its moss is found written out under several names, and two steps of its scale holding one value', real.some((x) => x.kind === 'one-colour-many-names' && x.paths.includes('moss')) && real.some((x) => x.kind === 'flat-scale' && x.paths.join() === 'moss.600,moss.700'), real.map((x) => x.text));
 }
 
 console.log(`\ndesign-system-intelligence: ${pass} passed, ${fail} failed`);

@@ -19,6 +19,8 @@ export interface ElementPick {
   tag: string;
   text: string;
   textual: boolean;
+  /** what a picture is said to show (its alt text), when it says */
+  alt?: string;
   classes: string;
   inline: string;
   parent: string | null;
@@ -54,7 +56,7 @@ function readMessage(artboard: string, m: any): FrameEvent | null {
     return {
       type: 'select',
       artboard,
-      pick: { artboard, id: String(m.id), tag: str(m.tag, 20), text: str(m.text, 200), textual: m.textual === true, classes: str(m.classes, 120), inline: str(m.inline, 600), parent: typeof m.parent === 'string' && ID.test(m.parent) ? m.parent : null, box: { x: Number(box.x) || 0, y: Number(box.y) || 0, w: Number(box.w) || 0, h: Number(box.h) || 0 }, style },
+      pick: { artboard, id: String(m.id), tag: str(m.tag, 20), text: str(m.text, 200), textual: m.textual === true, ...(str(m.alt, 80) ? { alt: str(m.alt, 80) } : {}), classes: str(m.classes, 120), inline: str(m.inline, 600), parent: typeof m.parent === 'string' && ID.test(m.parent) ? m.parent : null, box: { x: Number(box.x) || 0, y: Number(box.y) || 0, w: Number(box.w) || 0, h: Number(box.h) || 0 }, style },
     };
   }
   if (m.sx === 'move' && ID.test(String(m.id)) && Number.isFinite(m.dx) && Number.isFinite(m.dy)) return { type: 'move', artboard, id: String(m.id), dx: Math.max(-20000, Math.min(20000, m.dx)), dy: Math.max(-20000, Math.min(20000, m.dy)) };
@@ -220,8 +222,10 @@ export function Canvas(p: CanvasProps) {
           const dim = !!p.focus && !p.focus.has(a.id);
           return (
             <div key={a.id} className={`dx-board${isSel ? ' is-sel' : ''}${p.writing.has(a.id) ? ' is-writing' : ''}${a.state ? ` is-${a.state}` : ''}${a.locked ? ' is-locked' : ''}${dim ? ' is-dim' : ''}`} data-artboard={a.id} style={{ left: a.x, top: a.y, width: a.width, height: a.height }}>
-              {/* (held to the artboard's own width on screen, so it never lies over its neighbour's) */}
-              <div className="dx-label" style={{ transform: `scale(${1 / p.view.k})`, transformOrigin: 'left bottom', maxWidth: Math.max(150, Math.round(a.width * p.view.k)) }}>
+              {/* (held to the artboard's own width on screen, so it never lies over its neighbour's: with many
+                  artboards shown small, a name is cut short — its whole name is in its title — rather than laid
+                  across the next one. The selected artboard's actions sit on a row of their own above its name) */}
+              <div className="dx-label" style={{ transform: `scale(${1 / p.view.k})`, transformOrigin: 'left bottom', maxWidth: Math.max(22, Math.round((a.width + 60) * p.view.k)) }}>
                 {renaming === a.id ? (
                   <input
                     autoFocus
@@ -237,7 +241,7 @@ export function Canvas(p: CanvasProps) {
                     }}
                   />
                 ) : (
-                  <button type="button" className="dx-label-name" onClick={() => p.onSelectArtboard(a.id)} onDoubleClick={() => setRenaming(a.id)} title="Select; double-click to rename">
+                  <button type="button" className="dx-label-name" onClick={() => p.onSelectArtboard(a.id)} onDoubleClick={() => setRenaming(a.id)} title={`${a.name} — select; double-click to rename`}>
                     {a.name}
                   </button>
                 )}

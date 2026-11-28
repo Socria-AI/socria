@@ -80,7 +80,18 @@ export interface InspectorProps {
   busy?: boolean;
 }
 
-const labelFor = (pick: ElementPick) => (pick.text ? `“${pick.text.slice(0, 40)}${pick.text.length > 40 ? '…' : ''}”` : pick.classes ? `the ${pick.tag} “${pick.classes.split(' ')[0]}”` : `the ${pick.tag}`);
+/** What a protected element is called, to the person and to the designer: its words, or what it is. */
+const THING: Record<string, string> = { img: 'picture', svg: 'drawing', path: 'line', video: 'video', button: 'button', a: 'link' };
+const labelFor = (pick: ElementPick) =>
+  pick.text
+    ? `“${pick.text.slice(0, 40)}${pick.text.length > 40 ? '…' : ''}”`
+    : pick.alt
+      ? `the ${THING[pick.tag] ?? pick.tag} “${pick.alt.slice(0, 40)}”`
+      : THING[pick.tag]
+        ? `the ${THING[pick.tag]}`
+        : pick.classes && pick.classes.split(' ')[0].length > 2
+          ? `the ${pick.tag} “${pick.classes.split(' ')[0]}”`
+          : `the ${pick.tag}`;
 
 export function Inspector({ pick, artboard, onEdit, onParent, onAsk, onFormat, onExport, onComment, pins, onState, onApprove, onReopen, onLockArtboard, onLockElement, onKeep, onRelease, onShow, onReview, extra, busy, brand, faces, onCompareType }: InspectorProps) {
   const [text, setText] = useState(pick?.text ?? '');
@@ -193,8 +204,9 @@ export function Inspector({ pick, artboard, onEdit, onParent, onAsk, onFormat, o
                   <p>
                     <strong>{f.name}</strong>. {f.note}
                   </p>
-                  {onCompareType && !artboard.locked ? (
-                    <button type="button" className="dx-btn dx-ghost dx-small" onClick={() => onCompareType(f.name)}>
+                  {/* (copies are made beside the artboard, as drafts: an approved or locked one is not changed by looking) */}
+                  {onCompareType ? (
+                    <button type="button" className="dx-btn dx-ghost dx-small" title="Copies are made beside it, as drafts. This artboard is not changed." onClick={() => onCompareType(f.name)}>
                       See it in other typefaces
                     </button>
                   ) : null}

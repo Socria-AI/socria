@@ -52,7 +52,17 @@ export interface PdfPage {
 }
 
 const enc = new TextEncoder();
-const pdfStr = (s: string) => `(${s.replace(/[\\()]/g, (c) => `\\${c}`).replace(/[^\x20-\x7e]/g, '?')})`;
+/**
+ * A PDF text string. Plain ASCII is written as it is; anything else (a dash, curly quotes, an accent, another
+ * script) as UTF-16 with its byte-order mark in hex, which every reader shows as written — never as "?".
+ */
+const pdfStr = (s: string) => {
+  const t = s.replace(/[\u0000-\u001f\u007f]/g, ' ');
+  if (/^[\x20-\x7e]*$/.test(t)) return `(${t.replace(/[\\()]/g, (c) => `\\${c}`)})`;
+  let hex = 'FEFF';
+  for (let i = 0; i < t.length; i++) hex += t.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
+  return `<${hex}>`;
+};
 const f2 = (v: number) => (Math.round(v * 100) / 100).toString();
 
 /** A PDF whose pages are the given pictures, each at its exact size (see the head of this file). */

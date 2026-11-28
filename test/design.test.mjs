@@ -108,7 +108,8 @@ sec('by hand');
   const many = 'p{font-family:' + Array.from({ length: 14 }, (_, i) => `"Fallback ${i}"`).join(',') + ',serif} h1{font-family:"Bodoni Moda",serif}';
   const fr = FR.facesFor({ html: `<style>${many}</style>` }, '');
   ok('a long fallback list never crowds a library face out of what is loaded', fr.faces.join() === 'Bodoni Moda' && /Bodoni/.test(fr.href ?? ''), fr);
-  ok('a face the library cannot serve is found (it would be drawn in a fallback); a library face and its fallbacks are not', FR.unservedFaces({ html: '<style>h1{font-family:"Helvetica Neue",Arial,sans-serif} p{font-family:"Inter",Arial,sans-serif}</style>' }, ':root{--font-display:"Canela", serif}').join() === 'Helvetica Neue,Canela');
+  ok('a face the library cannot serve is found (it would be drawn in a fallback); a library face and its fallbacks are not', FR.unservedFaces({ html: '<style>h1{font-family:"Helvetica Neue",Arial,sans-serif} p{font-family:"Inter",Arial,sans-serif} h2{font-family:var(--font-display)}</style>' }, ':root{--font-display:"Canela", serif;--font-unused:"Tiempos", serif}').join() === 'Helvetica Neue,Canela');
+  ok('…a face the shared styles hold that this artboard never uses is not said of it', FR.unservedFaces({ html: '<style>p{font-family:"Inter",sans-serif}</style><p>x</p>' }, ':root{--serif: Georgia, serif;--font-unused:"Tiempos", serif}').length === 0, FR.unservedFaces({ html: '<style>p{font-family:"Inter",sans-serif}</style><p>x</p>' }, ':root{--serif: Georgia, serif;--font-unused:"Tiempos", serif}'));
   const whole = E.prepareFragment('<!doctype html><html><head><style>h1{color:blue}</style><script>x()</script></head><body><h1>Hi</h1></body></html>', parse);
   ok('a whole page written by mistake is reduced to its styles and its body', /h1\{color:blue\}/.test(whole) && /<h1 data-sx/.test(whole) && !/<html|<body|<script/.test(whole));
 }
@@ -270,6 +271,40 @@ sec('a graphic or a board from the earlier editor, carried over');
   ok('an old graphic with no document opens empty, ready for a first request', empty.artboards === 0 && empty.project.design.versions.length === 0 && /no artboards yet/.test(empty.project.design.turns[0].text));
   ok('a website is not touched', L.designFromLegacy({ ...T.makeProject('create', 'Site', NOW) }, { now: NOW }) === null);
   ok('the faces to load before measuring are those it is set in', L.legacyFaces(old).includes('Instrument Serif') && L.legacyFaces(old).includes('DM Mono'));
+}
+
+sec('when more is made than one look can take, what is measured wrong is looked at first');
+{
+  const s0 = D.emptyState('campaign', 'a3', 'Six pieces');
+  const six = Array.from({ length: 6 }, (_, i) => `<artboard id="new-${i + 1}" name="Piece ${i + 1}" format="instagram-square">${POSTER}</artboard>`).join('');
+  const looks = [];
+  // the fifth and sixth pieces have something measured wrong; the others are clean
+  const benchFor = (bad) => ({ picture: async () => 'data:image/jpeg;base64,AAAA', measure: async (doc, ids) => Object.fromEntries(ids.filter((id) => bad(doc.artboards.findIndex((a) => a.id === id))).map((id) => [id, ['words outside the artboard in data-sx="e2" (“Poster”)']])) });
+  const t = { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.map((id) => b.doc.artboards.findIndex((a) => a.id === id) + 1)); return { ok: true, text: b.mode === 'look' ? '<say>Fine.</say><ok/>' : `<say>Six.</say>${six}`, usage: null }; } };
+  let r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor((i) => i === 4 || i === 5), { parse, now: NOW });
+  ok('the first look is at the pieces with something measured wrong, then the first of the rest', looks.length === 1 && looks[0].join() === '5,6,1', looks);
+  ok('…with nothing left unseen that was measured wrong, there is no second look and nothing is said', !(r.turn.failed ?? []).some((x) => /not looked at/.test(x)), r.turn.failed);
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor((i) => i >= 1), { parse, now: NOW });
+  ok('five pieces measured wrong: two looks, three and then two — every one of them seen', looks.length === 2 && looks[0].join() === '2,3,4' && looks[1].join() === '5,6', looks);
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, t, benchFor(() => false), { parse, now: NOW });
+  ok('nothing measured wrong: one look at the first three, as before', looks.length === 1 && looks[0].join() === '1,2,3', looks);
+  // four pieces of two kinds: three slides of a carousel and a story that moves; only the first slide is measured wrong
+  const mixed = [1, 2, 3].map((i) => `<artboard id="new-${i}" name="Slide ${i}" format="instagram-square">${POSTER}</artboard>`).join('') + `<artboard id="new-4" name="Story" format="story" seconds="5">${POSTER}</artboard>`;
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'A carousel and a story' }, { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.map((id) => b.doc.artboards.find((a) => a.id === id).name)); return { ok: true, text: b.mode === 'look' ? '<ok/>' : mixed, usage: null }; } }, benchFor((i) => i === 0), { parse, now: NOW });
+  ok('of the pieces with nothing measured wrong, one of each kind is looked at before a second of any: the story is seen, not a third slide', looks.length === 1 && looks[0].join() === 'Slide 1,Story,Slide 2', looks);
+  // eight pieces, all measured wrong: two looks is the most; the rest is said, never passed off as checked
+  const eight = Array.from({ length: 8 }, (_, i) => `<artboard id="new-${i + 1}" name="Slide ${i + 1}" format="instagram-square">${POSTER}</artboard>`).join('');
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make eight slides' }, { send: async (b) => { if (b.mode === 'look') looks.push(b.artboards.length); return { ok: true, text: b.mode === 'look' ? '<ok/>' : eight, usage: null }; } }, benchFor(() => true), { parse, now: NOW });
+  const said = (r.turn.failed ?? []).filter((x) => /was not looked at as drawn/.test(x));
+  ok('eight pieces measured wrong: two looks of three, and the two unseen are named to the person with what was measured', looks.join() === '3,3' && said.length === 2 && /“Slide 7” was not looked at as drawn[^]*Measured on it: words outside the artboard/.test(said[0]), [looks, r.turn.failed]);
+  // a look's corrections across two looks are all carried out, in one version
+  looks.length = 0;
+  r = await FL.runRequest(s0, { words: 'Make six pieces' }, { send: async (b) => ({ ok: true, text: b.mode === 'look' ? b.artboards.map((id) => `<edit artboard="${id}"><find>font-size:160px</find><replace>font-size:120px</replace></edit>`).join('') : six, usage: null }) }, benchFor((i) => i >= 1), { parse, now: NOW });
+  ok('what two looks correct is carried out on every artboard they saw, in the one version', r.looked.fixed === 5 && r.state.versions.length === 1 && r.state.doc.artboards.filter((a) => a.html.includes('font-size:120px')).length === 5, [r.looked, r.state.versions.length]);
 }
 
 sec('a broad change made by edits is looked at; an exact one is not');
@@ -578,6 +613,17 @@ sec('a design that moves, held at a moment');
   ok('an artboard’s own styles and its inline styles are both held', /\.a\{animation:slide 2s linear;animation-delay:-1\.5s !important/.test(fz) && /style="animation: spin 4s linear 1s infinite;animation-delay:-0\.5s !important;animation-play-state:paused !important"/.test(fz), fz);
   const plan = MO.framePlan(6);
   ok('a length is cut into frames that end on the design at rest', plan.fps === 24 && plan.count === 144 && plan.times[0] === 0 && plan.times.at(-1) === 6 && MO.framePlan(20).fps === 12 && MO.framePlan(60).count <= 360);
+  {
+    // a story is recorded at the size the platform shows it, not shrunk to fit a smaller box
+    const EXm = T.exporting;
+    const story = EXm.motionSize(1080, 1920);
+    const sq = EXm.motionSize(1080, 1080);
+    const huge = EXm.motionSize(3840, 2160);
+    const odd = EXm.motionSize(1081, 1351);
+    ok('a moving artboard is recorded at its own size (a story at 1080 × 1920); only past 1920 px is it scaled, keeping its shape', story.w === 1080 && story.h === 1920 && sq.w === 1080 && sq.h === 1080 && huge.w === 1920 && huge.h === 1080, [story, sq, huge]);
+    ok('…in even numbers, as video encoders ask', odd.w % 2 === 0 && odd.h % 2 === 0 && Math.abs(odd.w - 1081) <= 1 && Math.abs(odd.h - 1351) <= 1, odd);
+    ok('frames are held as pixels while the set is small, and compressed past it (PNG for a frame sequence, JPEG for a video)', EXm.framesHeldAs(608, 1080, 120) === 'pixels' && EXm.framesHeldAs(1080, 1920, 120) === 'jpeg' && EXm.framesHeldAs(1080, 1920, 120, true) === 'png', [EXm.framesHeldAs(608, 1080, 120), EXm.framesHeldAs(1080, 1920, 120)]);
+  }
   ok('a design that moves without a still alternative is found; with one, not', PD.motionFacts({ html: '<style>@keyframes a{to{opacity:1}}.x{animation:a 1s}</style>', seconds: 4 }).some((x) => /prefers-reduced-motion/.test(x)) && PD.motionFacts({ html: '<style>@keyframes a{to{opacity:1}}.x{animation:a 1s}@media (prefers-reduced-motion: reduce){.x{animation:none}}</style>', seconds: 4 }).length === 0 && PD.motionFacts({ html: '<p>still</p>' }).length === 0);
   ok('the frame can be asked for a moment, or to play again', /m\.sx==='time'&&typeof m\.t==='number'/.test(FR.INTERACT_SOURCE) && /m\.sx==='play'/.test(FR.INTERACT_SOURCE));
 }
@@ -595,6 +641,19 @@ sec('a print sheet with bleed and crop marks; many artboards as one file');
   ok('the PDF says where the sheet is trimmed and how far it bleeds, and draws the marks', /\/TrimBox \[[\d. ]+\]/.test(pdf) && /\/BleedBox \[[\d. ]+\]/.test(pdf) && /0\.25 w 0 0 0 RG/.test(pdf) && /\/DeviceRGB/.test(pdf) && pdf.startsWith('%PDF-1.4') && pdf.trimEnd().endsWith('%%EOF'));
   ok('…and never calls itself CMYK or a print standard', !/DeviceCMYK|PDF\/X|OutputIntent/.test(pdf));
   ok('a plain PDF page still fills its page', /q 100 0 0 50 0 0 cm \/Im0 Do Q/.test(new TextDecoder('latin1').decode(EX.pdfFromPages([{ jpeg: new Uint8Array([1]), px: 10, py: 5, w: 100, h: 50 }], 't'))));
+  // a title is shown by every reader in its window: a dash and curly quotes must arrive as written, never as "?"
+  {
+    const named = 'Socria — “Think for yourself.” campaign';
+    const back = (hex) => { let t = ''; for (let i = 4; i < hex.length; i += 4) t += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16)); return t; };
+    const str = EX.pdfStr(named);
+    ok('a PDF title with a dash and curly quotes is written as UTF-16 with its mark, and reads back as it was written', /^<FEFF[0-9A-F]+>$/.test(str) && back(str.slice(1, -1)) === named && !str.includes('?'), str);
+    ok('a plain title stays a plain string, with brackets and backslashes escaped', EX.pdfStr('Sheet') === '(Sheet)' && EX.pdfStr('a (b) \\ c') === '(a \\(b\\) \\\\ c)', EX.pdfStr('a (b) \\ c'));
+    ok('a line break in a title becomes a space, not a broken string', EX.pdfStr('one\ntwo') === '(one two)');
+    const jpeg1 = Uint8Array.from(Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64'));
+    const { getDocumentProxy } = await import('unpdf');
+    const read = await (await getDocumentProxy(EX.pdfFromPages([{ jpeg: jpeg1, px: 1, py: 1, w: 100, h: 50 }], named))).getMetadata();
+    ok('a PDF reader shows that title exactly', read.info.Title === named, read.info.Title);
+  }
   const boards = [
     { id: 'ab1', name: 'Home', format: 'mobile-screen', width: 390, height: 844, medium: 'web', x: 0, y: 0, html: '<style>.b{color:red}</style><button class="b" data-sx="e1" data-go="ab2">Open</button>' },
     { id: 'ab2', name: 'Detail', format: 'mobile-screen', width: 390, height: 844, medium: 'web', x: 0, y: 0, html: '<p data-sx="e1">Detail & more</p><a data-sx="e2" data-go="ab1">Back</a>' },
@@ -643,6 +702,48 @@ sec('what is real stays real: screenshots and photographs of people');
   const p = BC.integrityFacts([box({ id: 'e2', w: 900, h: 400 }), box({ id: 'e2', tilt: true })], html, real);
   ok('people in a photograph are not reshaped: stretched or skewed is found', p.length === 2 && /the photograph of real people[^\n]*people are not reshaped/.test(p[0].text) && /skewed or tilted/.test(p[1].text));
   ok('a picture that is neither is the designer’s to treat', BC.integrityFacts([box({ id: 'e3', w: 900, h: 400, filter: 'blur(4px)' })], html, real).length === 0);
+}
+
+sec('proof that nobody gave; a page that is a page');
+{
+  const given = 'A landing page for Socria. Socria One is $15 a month. Free: 20,000 tokens a day. “The thinking stays yours.”';
+  ok('what was given is not questioned: its price, its numbers in other words, its own line', PD.unsupportedClaims('Socria One — $15 a month. 20,000+ tokens every day. The thinking stays yours.', given).length === 0, PD.unsupportedClaims('Socria One — $15 a month. 20,000+ tokens every day. The thinking stays yours.', given));
+  const found = PD.unsupportedClaims('Trusted by 12,000+ students. 94% think more clearly. Rated 4.9/5. “Socria changed how I study.” — Maya Chen, Stanford', given);
+  ok('figures nobody gave are found', found.some((x) => /a figure nobody gave, found: [^\n]*12,000\+/.test(x)) && found.some((x) => /94%/.test(x)), found);
+  ok('a quotation attributed to a person nobody gave is found', found.some((x) => /a quotation nobody gave, found: “Socria changed how I study[^\n]*Maya Chen/.test(x)), found);
+  ok('plain copy raises nothing', PD.unsupportedClaims('Think for yourself. An AI that asks before it answers. Open on 3 May at 18:00.', given).length === 0);
+  ok('a percentage that specifies the design is not a claim: a colour at a strength, a tint, a line height', PD.unsupportedClaims('ink.60 #1F1F1F at 60% ink.40 #1F1F1F at 40%. Tint 12%. Line height 140%. Opacity 45%.', given).length === 0, PD.unsupportedClaims('ink.60 #1F1F1F at 60% ink.40 #1F1F1F at 40%. Tint 12%. Line height 140%. Opacity 45%.', given));
+  ok('…and a percentage about the world still is, whatever stands near it', PD.unsupportedClaims('Our users grow at 40% a year. #1 in its class: 94% think more clearly.', given).length === 2, PD.unsupportedClaims('Our users grow at 40% a year. #1 in its class: 94% think more clearly.', given));
+  const s0 = D.commit(D.emptyState('website', 'web-page', given), { artboards: [{ id: 'ab1', name: 'Home', format: 'web-page', width: 1440, height: 3200, medium: 'web', html: '<h1 data-sx="e1">Think for yourself.</h1><p data-sx="e2">Trusted by 12,000+ students.</p>', x: 0, y: 0 }], tokens: '' }, 'first', 'model', NOW);
+  let seen = null;
+  await FL.runReview(s0, { words: 'Review this', artboards: ['ab1'] }, { send: async (b) => ((seen = b), { ok: true, text: '<say>ok</say>', model: null, usage: null }) }, { picture: async () => 'data:image/jpeg;base64,AA', measure: async () => ({}) }, { now: NOW + 1 });
+  // the pictures a request is about are shown to the designer: two at most, each one the project holds
+  {
+    const img = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+    const pic = (v) => (typeof v === 'string' && /^data:image\//.test(v) ? v : null);
+    const body = { mode: 'write', words: 'Rethink this screen: keep what it does, make it less cluttered.', doc: { artboards: [], tokens: '' }, memory: { brief: '', decisions: [], rejected: [] }, assets: [{ id: 'img1', name: 'workspace.png', width: 1360, height: 860 }, { id: 'img2', name: 'map.png', width: 1360, height: 860 }, { id: 'img3', name: 'third.png', width: 10, height: 10 }], shown: [{ id: 'img1', name: 'workspace.png', src: img }, { id: 'img2', name: 'map.png', src: img }, { id: 'img3', name: 'third.png', src: img }] };
+    const rq = RQ.readDesignRequest(body, pic);
+    ok('pictures shown with a request reach the designer as pictures: two at most, in order', rq.ok && rq.images.length === 2 && rq.images.every((u) => u === img), rq.ok ? rq.images.length : rq.error);
+    ok('…and it is told which they are, to look at them, and that a real screenshot is never redrawn to stand for itself', rq.ok && /Shown to you with this message: picture 1 is asset:img1 \(workspace\.png\); picture 2 is asset:img2 \(map\.png\)\. Look at them before you answer/.test(rq.user) && /never redrawn to stand for itself/.test(rq.user) && /a design to consider, not the product as it is/.test(rq.user), rq.ok ? rq.user.slice(0, 700) : '');
+    ok('…a design from a picture shown is premium work, whatever the words', rq.ok && rq.tier === 'premium' && /picture shown/.test(rq.why));
+    const stray = RQ.readDesignRequest({ ...body, shown: [{ id: 'nope', name: 'x', src: img }, { id: 'img1', name: 'workspace.png', src: 'https://example.com/a.png' }] }, pic);
+    ok('a picture the project does not hold, or one that is not picture data, is not shown', stray.ok && stray.images.length === 0 && !/Shown to you/.test(stray.user));
+    const sel = RQ.readDesignRequest({ ...body, doc: { artboards: [{ id: 'ab1', name: 'Screen', format: 'desktop-screen', width: 1440, height: 900, medium: 'web', html: '<p data-sx="e1">x</p>', x: 0, y: 0 }], tokens: '' }, selection: { artboard: 'ab1', element: null, label: 'artboard “Screen”' }, picture: img, shown: [body.shown[0]] }, pic);
+    ok('with a picture of the selected artboard, that comes first and the designer is told so', sel.ok && sel.images.length === 2 && /Shown to you with this message, after the picture of the selected artboard: picture 1 is asset:img1/.test(sel.user), sel.ok ? sel.user.slice(0, 500) : '');
+    ok('the words that ask to work from a picture are told from those that only place one', RQ.wantsSeen('Rethink this screen: keep what it does.') && RQ.wantsSeen('Redesign the screenshot of the Logic Map so it is less cluttered') && RQ.wantsSeen('Build the post around the photograph of the workshop') && !RQ.wantsSeen('Put the logo top left') && !RQ.wantsSeen('Make the headline bigger'), [RQ.wantsSeen('Rethink this screen: keep what it does.'), RQ.wantsSeen('Put the logo top left')]);
+    ok('the standing instructions say what a shown picture is for', /When a picture is shown to you with the message, it is the person's own: look at it before you answer/.test(PR.designSystem()) && /never as the product as it exists/.test(PR.designSystem()));
+  }
+  // a review sees three artboards at most: what else the project holds is named, never reported missing
+  {
+    const two = { artboards: [{ id: 'ab1', name: 'Colour', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Colour</p>', x: 0, y: 0 }, { id: 'ab2', name: 'Logo', format: 'presentation', width: 1920, height: 1080, medium: 'web', html: '<p data-sx="e1">Logo</p>', x: 2000, y: 0 }], tokens: '' };
+    const rq = RQ.readDesignRequest({ mode: 'review', words: 'Audit this identity', doc: two, artboards: ['ab1'], pictures: ['data:image/jpeg;base64,AAAA'], memory: { brief: '', decisions: [], rejected: [] } }, (v) => (typeof v === 'string' ? v : null));
+    ok('a review is told what else the project holds, so a page it was not shown is never called missing', rq.ok && /Also in the project, not shown to you: “Logo”\. Judge only what you are shown; do not report as missing/.test(rq.user) && !/<artboard id="ab2">/.test(rq.user), rq.ok ? rq.user.slice(0, 500) : rq.error);
+    const one = RQ.readDesignRequest({ mode: 'review', words: 'Audit this identity', doc: { ...two, artboards: [two.artboards[0]] }, artboards: ['ab1'], pictures: ['data:image/jpeg;base64,AAAA'], memory: { brief: '', decisions: [], rejected: [] } }, (v) => (typeof v === 'string' ? v : null));
+    ok('…and when the review is shown everything, nothing is said of others', one.ok && !/not shown to you/.test(one.user));
+  }
+  ok('a review is told of it, as found', seen.measured.ab1?.some((x) => /a figure nobody gave, found: [^\n]*12,000\+ students/.test(x)), seen.measured);
+  const sys = PR.designSystem();
+  ok('the instructions: a web page is written as a page, with what changes on a phone; proof is never invented', /sections in normal flow/.test(sys) && /@media \(max-width: 720px\)/.test(sys) && /Never invent proof\. No testimonials, customer names/.test(sys) && /not the usual order of a software landing page/.test(sys));
 }
 
 sec('screens that lead to one another');

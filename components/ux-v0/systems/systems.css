@@ -269,6 +269,16 @@
   margin: 0;
   font-size: 13px;
 }
+.ds .ds-name {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.ds .ds-name input {
+  max-width: 420px;
+}
 /* a value edited in its own row: a token's new name, a statement reworded */
 .ds .ds-inline {
   display: inline-flex;
@@ -806,3 +816,8 @@
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* what a system's own values show (lib/ux-v0/dsi/audit.ts) */
+.ds-shows { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ds-shows li { font-size: 13px; line-height: 1.45; padding-left: 14px; position: relative; }
+.ds-shows li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: currentColor; opacity: 0.5; }
