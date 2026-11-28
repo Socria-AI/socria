@@ -283,6 +283,26 @@
 .co-danger {
   color: #a3341f;
 }
+/* asked in place (never a browser box): the question, the action, and "Keep it" focused */
+.co-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--sb-rule-2, rgba(28, 27, 24, 0.2));
+  border-radius: var(--sb-r-card, 10px);
+  background: #fff;
+}
+.co-confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.co-ask .co-in {
+  width: 220px;
+}
 @media (max-width: 760px) {
   .co-products li {
     grid-template-columns: 1fr;

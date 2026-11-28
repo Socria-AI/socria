@@ -269,6 +269,16 @@
   margin: 0;
   font-size: 13px;
 }
+.ds .ds-name {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.ds .ds-name input {
+  max-width: 420px;
+}
 /* a value edited in its own row: a token's new name, a statement reworded */
 .ds .ds-inline {
   display: inline-flex;

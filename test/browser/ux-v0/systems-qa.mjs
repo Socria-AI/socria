@@ -51,11 +51,11 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
 page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text()) && errors.push(`console: ${m.text().slice(0, 200)}`));
-const answers = [];
+// the app asks in place, never in a browser box: any box that opens is a fault (dismissed, and counted)
+const boxes = [];
 page.on('dialog', async (d) => {
-  const next = answers.shift();
-  if (d.type() === 'prompt') await d.accept(next ?? '');
-  else await d.accept();
+  boxes.push(`${d.type()}: ${d.message().slice(0, 120)}`);
+  await d.dismiss();
 });
 await page.goto(`${ORIGIN}/blank`);
 await page.evaluate((value) => new Promise((res, rej) => { const q = indexedDB.open('socria-ux-v0-systems', 1); q.onupgradeneeded = () => q.result.createObjectStore('systems', { keyPath: 'id' }); q.onsuccess = () => { const t = q.result.transaction('systems', 'readwrite'); t.objectStore('systems').put(value); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }; q.onerror = () => rej(q.error); }), JSON.parse(JSON.stringify(rec)));
@@ -73,8 +73,10 @@ ok('where it came from is on the page', /from css/.test((await page.locator('.ds
 await page.screenshot({ path: `${OUT}1-overview.png`, fullPage: true });
 
 console.log('\n=== a product’s system within it ===');
-answers.push('Logos');
 await page.locator('.ds-actions button:text-is("Make a product system")').click();
+ok('naming it is asked in place, in the page, with the field ready to type in', (await page.locator('form.ds-confirm input[name="name"]').count()) === 1 && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) === 'name');
+await page.locator('form.ds-confirm input[name="name"]').fill('Logos');
+await page.locator('form.ds-confirm button[type="submit"]').click();
 await page.waitForSelector('section[aria-label="Family"]', { timeout: 15000 });
 const fam = (await page.locator('section[aria-label="Family"]').textContent()) ?? '';
 ok('a product’s system is made within Socria, and says whose the rest is', /Product system made from\s*Socria v1\. Nothing is changed yet: it is Socria as it was\./.test(fam.replace(/\s+/g, ' ')), fam);
@@ -109,8 +111,9 @@ await page.waitForTimeout(500);
 ok('at Socria, what was made from it is listed', /Made from Socria:\s*Logos\s*— product system, on v1/.test(((await page.locator('section[aria-label="Family"]').textContent()) ?? '').replace(/\s+/g, ' ')), await page.locator('section[aria-label="Family"]').textContent());
 
 console.log('\n=== an experiment, which comes back only as a draft ===');
-answers.push('Warmer paper');
 await page.locator('.ds-actions button:text-is("Branch an experiment")').click();
+await page.locator('form.ds-confirm input[name="name"]').fill('Warmer paper');
+await page.locator('form.ds-confirm button[type="submit"]').click();
 await page.waitForFunction(() => document.querySelector('.ds-sys-name')?.value === 'Warmer paper', null, { timeout: 15000 });
 await page.locator('.ds-tabs button:text-is("Tokens")').click();
 await page.waitForTimeout(400);
@@ -120,6 +123,9 @@ await page.waitForTimeout(400);
 const bring = page.locator('section[aria-label="Family"] button:has-text("Bring it into Socria’s draft")');
 ok('the experiment says how it differs from Socria now, and offers to bring that into Socria’s draft', (await bring.count()) === 1 && (await bring.isEnabled()) && /1 difference from Socria as it is now\./.test(((await page.locator('section[aria-label="Family"]').textContent()) ?? '').replace(/\s+/g, ' ')), await page.locator('section[aria-label="Family"]').textContent());
 await bring.click();
+const bringAsk = page.locator('.ds-confirm[role="group"]');
+ok('bringing it back is asked in place: what it brings, that nothing is published, and "Not now" focused', (await bringAsk.count()) === 1 && /Bring 1 change from “Warmer paper” into the draft of Socria\? Nothing is published: Socria v1 stays as it is until you publish its draft\./.test((await bringAsk.textContent()) ?? '') && (await page.evaluate(() => document.activeElement?.textContent)) === 'Not now', await bringAsk.textContent());
+await bringAsk.locator('button:text-is("Bring it in")').click();
 await page.waitForFunction(() => document.querySelector('.ds-sys-name')?.value === 'Socria', null, { timeout: 15000 });
 await page.waitForTimeout(500);
 all = await stored();
@@ -137,6 +143,7 @@ ok('guidelines are asked for from the published version of this system', asked?.
 await page.locator('button:text-is("Preview guidelines from the draft")').click();
 await page.waitForTimeout(300);
 ok('a preview from the draft is a different thing, and asked for as that', (await page.evaluate(() => window.__NEW__))?.kind === 'guidelines-draft');
+ok('no browser box (confirm, alert or prompt) was ever opened', boxes.length === 0, boxes.join(' | '));
 ok('no errors on the page', errors.length === 0, errors);
 await b.close();
 console.log(`\nsystems-qa: ${pass} passed, ${fail} failed · screenshots in ${OUT}`);
