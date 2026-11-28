@@ -123,3 +123,42 @@ export function repeatedLayout(signatures: Readonly<Record<string, readonly stri
 }
 
 export const repetitionSaid = (r: { ids: string[]; of: number }) => `one arrangement repeated, measured: ${r.ids.length} of these ${r.of} slides set their words in the same places at the same sizes; a deck argues better when a slide's layout follows what it has to say`;
+
+// ── proof that was never given ──
+
+const FIGURE = /(?:\b\d[\d,.]*\s?(?:%|percent\b|\+|x\b|k\b|m\b|million\b|billion\b|thousand\b)|\b\d[\d,.]*\s+(?:users|customers|teams|companies|students|downloads|countries|reviews|stars)\b|[★⭐]{2,}|\b\d(?:\.\d)?\s?\/\s?5\b)/gi;
+const QUOTED = /[“"]([^”"]{24,240})[”"]\s*(?:<[^>]+>\s*)*[—–-]\s*([A-Z][\w.'’-]+(?:\s+[A-Z][\w.'’-]+){0,3})/g;
+const flat = (s: string) => s.toLowerCase().replace(/[\s,]+/g, ' ').trim();
+/** What comes just before a percentage that is a specification of the design, not a statement about the world. */
+const SPEC = /(?:#[0-9a-f]{3,8}\b|\brgba?\([^)]*\)|\b(?:opacity|alpha|tint|shade|line[- ]?height|leading|tracking|letter[- ]?spacing)\b)[^.!?%]{0,20}$/i;
+
+/**
+ * Figures and attributed quotations on a design that are nowhere in what the person gave (the brief, what they said,
+ * the company's facts): proof that was never given. Found, said, and left for the person — a figure may be true and
+ * simply not yet told to SocriaUX. `words` is the design's text; `known` everything given.
+ */
+export function unsupportedClaims(words: string, known: string): string[] {
+  const have = flat(known);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const m of words.matchAll(FIGURE)) {
+    const claim = m[0].trim();
+    const key = flat(claim);
+    if (seen.has(key) || have.includes(key)) continue;
+    // (a percentage that specifies the design itself — a colour at 60%, a tint, a line height — claims nothing)
+    if (/%$/.test(claim) && SPEC.test(words.slice(Math.max(0, (m.index ?? 0) - 28), m.index ?? 0))) continue;
+    // (the number itself, given in other words — "20,000 tokens" for "20,000+" — is not invented)
+    const digits = claim.replace(/[^\d.]/g, '');
+    if (digits.length >= 2 && have.replace(/[ ,]/g, '').includes(digits)) continue;
+    seen.add(key);
+    const at = Math.max(0, (m.index ?? 0) - 24);
+    out.push(`a figure nobody gave, found: “${words.slice(at, (m.index ?? 0) + claim.length + 18).replace(/\s+/g, ' ').trim()}” — it is not in the brief or the company's facts; take it out unless the person gives it`);
+    if (out.length >= 3) break;
+  }
+  for (const m of words.matchAll(QUOTED)) {
+    if (have.includes(flat(m[1]).slice(0, 40))) continue;
+    out.push(`a quotation nobody gave, found: “${m[1].slice(0, 60)}…” — ${m[2]}: it is attributed to a person and is not in the brief or the company's facts; take it out unless the person gives it`);
+    break;
+  }
+  return out.slice(0, 4);
+}

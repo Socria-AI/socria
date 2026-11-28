@@ -361,7 +361,8 @@ const MIME: Record<AssetFormat, string> = { svg: 'image/svg+xml', png: 'image/pn
 export function kindFromName(name: string, format: AssetFormat): AssetKind {
   if (['ttf', 'otf', 'woff', 'woff2'].includes(format)) return 'font';
   const n = name.toLowerCase();
-  if (/logo|wordmark|logotype|brandmark|lockup|emblem|monogram/.test(n)) return 'logo';
+  // (the word itself: "logos-found.png" — a screen of a product called Logos — is not a logo, nor is a screenshot of one)
+  if (/(?:^|[^a-z])(?:logo|wordmark|logotype|brandmark|lockup|emblem|monogram)(?![a-z])/.test(n) && !/screens?hot|screen[-_ ]?(?:grab|cap)|capture/.test(n)) return 'logo';
   if (/icon|glyph|pictogram/.test(n)) return 'icon';
   if (/pattern|texture|motif/.test(n)) return 'pattern';
   return 'image';

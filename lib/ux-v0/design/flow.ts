@@ -21,6 +21,7 @@ import type { Parse } from './elements';
 import { parseAnswer, type Answer } from './protocol';
 import { requestTier } from './request';
 import { unservedFaces } from './frame';
+import { unsupportedClaims } from './production';
 
 export interface WriteBody {
   mode: 'write' | 'look' | 'review';
@@ -119,6 +120,23 @@ function pinFacts(doc: DesignDoc, ids: readonly string[], pins: DesignState['mem
     const a = doc.artboards.find((x) => x.id === id);
     const notes = a && !a.locked ? pinNotes(a, doc.tokens, pins) : [];
     if (notes.length) out[id] = notes;
+  }
+  return out;
+}
+
+/** Everything the person has given: the brief, what they said, what was decided, the company's facts. */
+const givenOf = (s: DesignState, words: string, company: unknown): string =>
+  [s.memory.brief, words, ...s.memory.decisions, ...s.turns.filter((t) => t.role === 'person').map((t) => t.text), company ? JSON.stringify(company) : ''].join(' \n ');
+
+/** Figures and attributed quotations on these artboards that nobody gave (production.ts), by artboard. */
+function claimFacts(doc: DesignDoc, ids: readonly string[], given: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const id of ids) {
+    const a = doc.artboards.find((x) => x.id === id);
+    if (!a || a.locked) continue;
+    const text = a.html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+    const found = unsupportedClaims(text, given);
+    if (found.length) out[id] = found;
   }
   return out;
 }
@@ -256,7 +274,7 @@ async function lookOnce(
     if (!p) return null;
     pictures.push(p);
   }
-  const measured = mergeFacts(withFaces(await b.measure(doc, ids).catch(() => ({})), doc, ids), pinFacts(doc, ids, s.memory.pins));
+  const measured = mergeFacts(withFaces(await b.measure(doc, ids).catch(() => ({})), doc, ids), pinFacts(doc, ids, s.memory.pins), claimFacts(doc, ids, givenOf(s, words, o.company)));
   const sent = await t.send(bodyOf({ ...s, doc }, { words, system: o.system ?? null, company: o.company, library: o.library }, { mode: 'look', artboards: ids, pictures, made, measured }), () => {}, o.signal);
   if (!sent.ok) return null;
   const ans = parseAnswer(sent.text);
@@ -296,7 +314,7 @@ export async function runReview(
     pictures.push(p);
   }
   o.onPhase?.('looking');
-  const measured = mergeFacts(withFaces(await b.measure(s0.doc, ids).catch(() => ({})), s0.doc, ids), pinFacts(s0.doc, ids, s0.memory.pins), r.facts ?? {});
+  const measured = mergeFacts(withFaces(await b.measure(s0.doc, ids).catch(() => ({})), s0.doc, ids), pinFacts(s0.doc, ids, s0.memory.pins), claimFacts(s0.doc, ids, givenOf(s0, words, r.company)), r.facts ?? {});
   const sent = await t.send(bodyOf(s0, { words, system: r.system ?? null, company: r.company, library: r.library }, { mode: 'review', artboards: ids, pictures, measured }), () => {}, o.signal);
   if (!sent.ok) return { kind: 'failed', error: sent.error, cancelled: sent.cancelled, signIn: sent.signIn, limit: sent.limit };
   const answer = parseAnswer(sent.text);

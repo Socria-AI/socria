@@ -67,7 +67,16 @@ export function guidelinesDoc(rec: SystemRecord, o: { version?: number | 'latest
     const first = (Array.isArray(v) ? String(v[0] ?? '') : String(v ?? '')).split(',')[0].trim().replace(/^['"]|['"]$/g, '');
     return first && !/^(serif|sans-serif|monospace|system-ui|inherit|undefined|null)$/i.test(first) ? first : null;
   };
-  const faces = [...new Set([faceOf(c.roles.display?.path), faceOf(c.roles.body?.path), ...[...resolved.values()].filter((r) => r.ok && r.type === 'fontFamily').map((r) => faceOf(r.path))].filter((x): x is string => !!x))].slice(0, 4);
+  // (a face read through the fallback of a variable set outside what was imported is not known to be the brand's:
+  // it is not shown as one — lib/ux-v0/dsi/import-css.ts keeps which values were read that way)
+  const leaning = (path: string) => {
+    const e = c.tokens[path]?.extensions?.['org.socriaux.css'];
+    return !!e && typeof e === 'object' && Array.isArray((e as Record<string, unknown>).absent) && ((e as Record<string, unknown>).absent as unknown[]).length > 0;
+  };
+  const named = [c.roles.display?.path, c.roles.body?.path];
+  const fontTokens = [...resolved.values()].filter((r) => r.ok && r.type === 'fontFamily');
+  const unseen = fontTokens.filter((r) => leaning(r.chain?.[r.chain.length - 1] ?? r.path) || leaning(r.path)).filter((r) => !named.includes(r.path)).length;
+  const faces = [...new Set([faceOf(c.roles.display?.path), faceOf(c.roles.body?.path), ...fontTokens.filter((r) => !leaning(r.chain?.[r.chain.length - 1] ?? r.path) && !leaning(r.path)).map((r) => faceOf(r.path))].filter((x): x is string => !!x))].slice(0, 4);
   const display = faces[0] ?? null;
   const body = faceOf(c.roles.body?.path) ?? faces[1] ?? display;
   const stack = (f: string | null, fallback: string) => (f ? `'${f.replace(/'/g, '')}', ${graphicFont(f)?.kind === 'serif' ? 'serif' : graphicFont(f)?.kind === 'mono' ? 'monospace' : fallback}` : fallback);
@@ -150,21 +159,29 @@ export function guidelinesDoc(rec: SystemRecord, o: { version?: number | 'latest
   // ── typography ──
   if (faces.length) {
     const weights = [...resolved.values()].filter((r) => r.ok && r.type === 'fontWeight').map((r) => String(r.value)).slice(0, 6);
+    // the specimen word: the brand's name where it is short enough to be set large, else its first word
+    const whole = (c.identity.name || rec.name).trim();
+    const word = whole.length <= 14 ? whole : (whole.split(/[\s—–:|·,-]+/).find((w) => w.length >= 2 && w.length <= 14) ?? 'Aa');
+    const cols = Math.min(2, faces.length);
+    // (sized so the word fits its column whatever the face: about 0.62 of the size for each character at the widest)
+    const colW = (1920 - 240 - (cols - 1) * 72) / cols;
+    const aa = Math.max(48, Math.min(faces.length > 2 ? 92 : 132, Math.floor(colW / (Math.max(2, word.length) * 0.62))));
     const spec = faces
       .map((f, i) => {
         const served = graphicFont(f);
         const what = i === 0 && f === display ? 'Display' : f === body ? 'Text' : 'Also';
-        return `<div class="gl-face"><p class="gl-kicker">${what} · ${esc(f)}</p><div class="gl-aa" style="font-family:${stack(f, 'sans-serif')}">${esc(c.identity.name || rec.name)}</div><div class="gl-abc" style="font-family:${stack(f, 'sans-serif')}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div><p class="gl-small">${served ? `Drawn here in ${esc(served.name)} itself.` : `${esc(f)} is not a face SocriaUX can draw: unless this computer has it, what you see here is a fallback, not ${esc(f)}. Add its font file to the company’s library to see it everywhere.`}</p></div>`;
+        return `<div class="gl-face"><p class="gl-kicker">${what} · ${esc(f)}</p><div class="gl-aa" style="font-family:${stack(f, 'sans-serif')}">${esc(word)}</div><div class="gl-abc" style="font-family:${stack(f, 'sans-serif')}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div><p class="gl-small">${served ? `Drawn here in ${esc(served.name)} itself.` : `${esc(f)} is not a face SocriaUX can draw: unless this computer has it, what you see here is a fallback, not ${esc(f)}. Add its font file to the company’s library to see it everywhere.`}</p></div>`;
       })
       .join('');
     pages.push(
       page(
         'type',
         'Typography',
-        `.gl-faces{display:grid;grid-template-columns:repeat(${Math.min(2, faces.length)},1fr);gap:56px 72px}
-.gl-aa{font-size:${faces.length > 2 ? 92 : 132}px;line-height:1;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        `.gl-faces{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:56px 72px}
+.gl-face{min-width:0}
+.gl-aa{font-size:${aa}px;line-height:1.18;margin-bottom:12px;white-space:nowrap}
 .gl-abc{font-size:${faces.length > 2 ? 24 : 30}px;line-height:1.4;margin-bottom:14px;overflow-wrap:anywhere}`,
-        `<p class="gl-kicker">Typography</p><div class="gl-faces">${spec}</div>${weights.length ? `<p class="gl-small">Weights the system names: ${esc([...new Set(weights)].join(', '))}.</p>` : ''}`
+        `<p class="gl-kicker">Typography</p><div class="gl-faces">${spec}</div>${weights.length ? `<p class="gl-small">Weights the system names: ${esc([...new Set(weights)].join(', '))}.</p>` : ''}${unseen ? `<p class="gl-small">${unseen === 1 ? 'One more face is' : `${unseen} more faces are`} named in the system through variables set outside what was imported: which face that is cannot be read from here, so ${unseen === 1 ? 'it is' : 'they are'} not shown.</p>` : ''}`
       )
     );
   }

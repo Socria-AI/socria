@@ -638,5 +638,42 @@ sec('brand guidelines: written from a published version, stating only what it ho
   ok('with nothing approved, the shared styles move to the new version too', !free.tokensHeld && free.doc.tokens === fresh.doc.tokens && free.kept.length === 0);
 }
 
+// ── what a system shows about itself, measured (lib/ux-v0/dsi/audit.ts) ──
+{
+  console.log('\n=== a system audited from its own values ===');
+  const css = `:root{--paper:#F5F3EB;--ink:#1F1F1F;--moss:#354620;--moss-50:#f4f6ee;--moss-100:#e4eada;--moss-600:#354620;--moss-700:#354620;--moss-800:#2b3a1a;--accent:#354620;--link:var(--moss);--ink-12:rgba(31,31,31,.12);--ink-16:rgba(31,31,31,.16);--ink-25:rgba(31,31,31,.25);--ink-40:rgba(31,31,31,.4);--ink-45:rgba(31,31,31,.45);--serif:Georgia, serif, "Instrument Serif";--sand:#f4f4ec;--pale:#d9d9d9;}`;
+  const c = D.analyzeBrand(D.importCss([{ name: 'a.css', text: css }], { ref: 'a.css', now: 1 }).content);
+  const f = D.auditSystem(c);
+  const of = (k) => f.filter((x) => x.kind === k);
+  ok('two steps of a scale that hold one value are found, by name', of('flat-scale').length === 1 && /moss\.600 and moss\.700 are the same colour \(#354620\)/.test(of('flat-scale')[0].text), of('flat-scale'));
+  const many = of('one-colour-many-names').find((x) => x.paths.includes('moss'));
+  ok('one colour written out under several names is found — a reference to it is not counted as another copy', !!many && many.paths.sort().join() === 'accent,moss,moss.600,moss.700' && /four names/.test(many.text) && !many.paths.includes('link'), many);
+  ok('colours that are nearly, but not, one colour are found with how near (no channel more than 4 in 255)', of('near-colours').some((x) => x.paths.includes('paper') && x.paths.includes('sand')) && of('near-colours').every((x) => /no channel differs by more than [1-4] in 255/.test(x.text)), of('near-colours'));
+  ok('…and colours that are simply different are not', !of('near-colours').some((x) => x.paths.includes('ink') || x.paths.includes('pale')));
+  const strengths = of('many-strengths')[0];
+  ok('one colour kept at many strengths is counted, with the ones that are close together', !!strengths && /ink is kept at five strengths \(12, 16, 25, 40, 45%\); 12 and 16, 40 and 45 are within five points/.test(strengths.text), strengths);
+  ok('a face named after the generic family that hides it is found', of('face-unreached').length === 1 && /“serif” \(a generic family\) comes before Instrument Serif/.test(of('face-unreached')[0].text), of('face-unreached'));
+  ok('a role the import could not settle, or did not find, is said', f.some((x) => x.kind === 'role-unsure' || x.kind === 'role-missing'), f.filter((x) => /role/.test(x.kind)));
+  // values that lean on variables set somewhere the import did not see
+  const lean = D.analyzeBrand(D.importCss([{ name: 'd.css', text: ':root{--serif: var(--font-serif, Georgia, serif), "Instrument Serif", Georgia, serif; --ink-60: rgba(var(--ink-rgb, 31, 31, 31), .6); --paper:#f5f3eb;}' }], { ref: 'd.css', now: 1 }).content);
+  const lz = D.auditSystem(lean);
+  const el = lz.find((x) => x.kind === 'set-elsewhere');
+  ok('values that lean on variables the import never saw set are said as that, with the variables named', !!el && el.paths.sort().join() === 'ink.60,serif' && /--font-serif|--ink-rgb/.test(el.text) && /read with their fallbacks, so the live values may differ/.test(el.text), lz);
+  ok('…and nothing more is claimed about such a value: its face is not called unreachable when the stack is not all there is to go on', !lz.some((x) => x.kind === 'face-unreached'), lz.filter((x) => x.kind === 'face-unreached'));
+  ok('…the token keeps what the stylesheet really said, and which variables were absent', /var\(--font-serif, Georgia, serif\)/.test(lean.tokens.serif.provenance.original) && lean.tokens.serif.extensions['org.socriaux.css'].absent.join() === '--font-serif', lean.tokens.serif);
+  // readable or not
+  const low = D.analyzeBrand(D.importCss([{ name: 'b.css', text: ':root{--background:#ffffff;--text:#9a9a9a;--accent:#f2e85a;--font-display:"Fraunces";--font-body:"Inter";}' }], { ref: 'b.css', now: 1 }).content);
+  for (const [role, path] of [['background', 'background'], ['text', 'text'], ['accent', 'accent']]) low.roles[role] = { path, status: 'confirmed', confidence: 1, why: 'test' };
+  const lf = D.auditSystem(low);
+  ok('text too faint for the ground, and an accent that cannot carry words, are measured', lf.filter((x) => x.kind === 'contrast').length === 2 && /2\.8 to 1: ordinary text needs 4\.5/.test(lf.find((x) => x.kind === 'contrast').text), lf.filter((x) => x.kind === 'contrast'));
+  const clean = D.analyzeBrand(D.importCss([{ name: 'c.css', text: ':root{--background:#ffffff;--text:#111111;--accent:#0a5cff;--font-display:"Fraunces", serif;--font-body:"Inter", sans-serif;}' }], { ref: 'c.css', now: 1 }).content);
+  for (const [role, path] of [['background', 'background'], ['text', 'text'], ['accent', 'accent'], ['display', 'font.display'], ['body', 'font.body']]) if (clean.tokens[path]) clean.roles[role] = { path, status: 'confirmed', confidence: 1, why: 'test' };
+  ok('a tidy system has nothing said about it: the audit does not look for trouble', D.auditSystem(clean).length === 0, D.auditSystem(clean));
+  ok('each line told to a review fits what a review is told (200 characters), and nothing is changed', D.auditSaid(f).every((l) => l.length <= 200 && /^In the system itself: /.test(l)) && JSON.stringify(c) === JSON.stringify(D.analyzeBrand(D.importCss([{ name: 'a.css', text: css }], { ref: 'a.css', now: 1 }).content)), D.auditSaid(f).map((l) => l.length));
+  // Socria's own stylesheet, as it stands
+  const real = D.auditSystem(D.analyzeBrand(D.importCss([{ name: 'globals.css', text: readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8') }], { ref: 'app/globals.css', now: 1 }).content));
+  ok('Socria’s own stylesheet: its moss is found written out under several names, and two steps of its scale holding one value', real.some((x) => x.kind === 'one-colour-many-names' && x.paths.includes('moss')) && real.some((x) => x.kind === 'flat-scale' && x.paths.join() === 'moss.600,moss.700'), real.map((x) => x.text));
+}
+
 console.log(`\ndesign-system-intelligence: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

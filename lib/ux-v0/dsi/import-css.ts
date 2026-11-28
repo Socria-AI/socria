@@ -139,17 +139,23 @@ export function importCss(files: readonly ImportFile[], opts: { now?: number; re
   // a reference to a variable that is set nowhere in what was imported, with a fallback: read as a browser would
   // read it here, with the fallback (var(--ink-rgb, 31, 31, 31) where --ink-rgb only exists in another theme's file)
   const absent = new Set<string>();
-  for (const e of vars.values()) {
+  // (which values were read that way is kept with them: what is drawn where the variable is set may differ)
+  const elsewhere = new Map<string, { names: string[]; original: string }>();
+  for (const [name, e] of vars) {
     for (const d of [e.base, ...e.modes.values()]) {
       if (!d || !d.decl.value.includes('var(')) continue;
+      const before = d.decl.value;
+      const names: string[] = [];
       d.decl = {
         ...d.decl,
-        value: d.decl.value.replace(/var\(\s*(--[\w-]+)\s*,\s*([^()]*)\)/g, (m, n: string, fb: string) => {
+        value: before.replace(/var\(\s*(--[\w-]+)\s*,\s*([^()]*)\)/g, (m, n: string, fb: string) => {
           if (vars.has(n) || typed.has(n)) return m;
           absent.add(n);
+          names.push(n);
           return fb.trim();
         }),
       };
+      if (names.length && !elsewhere.has(name)) elsewhere.set(name, { names: [...new Set(names)], original: before });
     }
   }
   if (absent.size) notes.add(`${absent.size} variable${absent.size === 1 ? ' is' : 's are'} referred to but set nowhere in what was imported (${[...absent].slice(0, 4).join(', ')}${absent.size > 4 ? '…' : ''}): read with ${absent.size === 1 ? 'its fallback' : 'their fallbacks'}, as a browser would.`);
@@ -196,12 +202,12 @@ export function importCss(files: readonly ImportFile[], opts: { now?: number; re
       provenance: {
         source: { kind: 'css', ref: opts.ref ?? def.file, file: def.file, property: name, selector: def.selector, ...(def.decl.line ? { line: def.decl.line } : {}) },
         importedAt: now,
-        original: def.decl.value,
+        original: elsewhere.get(name)?.original ?? def.decl.value,
         status: declared ? 'imported' : 'inferred',
         confidence: declared ? 1 : type === 'color' || type === 'dimension' ? 0.85 : 0.6,
         ...(declared ? {} : { note: `the value is the stylesheet’s; its type (${type}) is inferred — CSS variables carry no type` }),
       },
-      ...(conv.fallback ? { extensions: { 'org.socriaux.css': { fallback: conv.fallback } } } : {}),
+      ...(conv.fallback || elsewhere.has(name) ? { extensions: { 'org.socriaux.css': { ...(conv.fallback ? { fallback: conv.fallback } : {}), ...(elsewhere.has(name) ? { absent: elsewhere.get(name)!.names } : {}) } } } : {}),
     };
     content.tokens[path] = token;
   }

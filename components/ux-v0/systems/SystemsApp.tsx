@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contrastRatio } from '@/lib/ux/audit';
 import { approveAsset, importAsset } from '@/lib/ux-v0/dsi/assets';
+import { auditSystem } from '@/lib/ux-v0/dsi/audit';
 import { productPalette } from '@/lib/ux-v0/dsi/adapters';
 import { census, colourCategory, topCategory, refreshRoles, TOP_CATEGORIES, type TopCategory } from '@/lib/ux-v0/dsi/classify';
 import { hexOf } from '@/lib/ux-v0/dsi/colour';
@@ -261,6 +262,8 @@ type Save = (rec: SystemRecord, say?: string) => Promise<void>;
 function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted }: { rec: SystemRecord; save: Save; records: SystemRecord[]; onSelect: (id: string) => void; onAll: (rs: SystemRecord[]) => Promise<unknown>; onImportInto: () => void; onDeleted: () => void }) {
   const c = rec.draft;
   const issues = useMemo(() => validate(c), [c]);
+  // what its own values show, measured: read, never judged (lib/ux-v0/dsi/audit.ts)
+  const shows = useMemo(() => auditSystem(c), [c]);
   const changes = useMemo(() => draftChanges(rec), [rec]);
   const pal = productPalette(c);
   const cen = census(c);
@@ -371,6 +374,20 @@ function Overview({ rec, save, records, onSelect, onAll, onImportInto, onDeleted
           {cen.total} tokens · {cen.aliases} references · modes {c.modes.join(', ')} · {cen.components} components · {cen.assets} assets ({cen.logos} logos) · {c.intelligence.length} statements
         </p>
       </section>
+      {shows.length > 0 && (
+        <section className="ds-card" aria-label="What its own values show">
+          <h2 className="sb-label">What its own values show</h2>
+          <p className="ds-note">Read from the tokens as they are, not a judgement of the identity. Nothing is changed.</p>
+          <ul className="ds-shows">
+            {shows.slice(0, 12).map((f, i) => (
+              <li key={i} data-kind={f.kind}>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+          {shows.length > 12 ? <p className="ds-note">and {shows.length - 12} more of the same kinds.</p> : null}
+        </section>
+      )}
       <section className="ds-card">
         <h2 className="sb-label">Roles the products read</h2>
         <table className="ds-table">

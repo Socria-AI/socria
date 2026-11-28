@@ -108,7 +108,8 @@ sec('by hand');
   const many = 'p{font-family:' + Array.from({ length: 14 }, (_, i) => `"Fallback ${i}"`).join(',') + ',serif} h1{font-family:"Bodoni Moda",serif}';
   const fr = FR.facesFor({ html: `<style>${many}</style>` }, '');
   ok('a long fallback list never crowds a library face out of what is loaded', fr.faces.join() === 'Bodoni Moda' && /Bodoni/.test(fr.href ?? ''), fr);
-  ok('a face the library cannot serve is found (it would be drawn in a fallback); a library face and its fallbacks are not', FR.unservedFaces({ html: '<style>h1{font-family:"Helvetica Neue",Arial,sans-serif} p{font-family:"Inter",Arial,sans-serif}</style>' }, ':root{--font-display:"Canela", serif}').join() === 'Helvetica Neue,Canela');
+  ok('a face the library cannot serve is found (it would be drawn in a fallback); a library face and its fallbacks are not', FR.unservedFaces({ html: '<style>h1{font-family:"Helvetica Neue",Arial,sans-serif} p{font-family:"Inter",Arial,sans-serif} h2{font-family:var(--font-display)}</style>' }, ':root{--font-display:"Canela", serif;--font-unused:"Tiempos", serif}').join() === 'Helvetica Neue,Canela');
+  ok('…a face the shared styles hold that this artboard never uses is not said of it', FR.unservedFaces({ html: '<style>p{font-family:"Inter",sans-serif}</style><p>x</p>' }, ':root{--serif: Georgia, serif;--font-unused:"Tiempos", serif}').length === 0, FR.unservedFaces({ html: '<style>p{font-family:"Inter",sans-serif}</style><p>x</p>' }, ':root{--serif: Georgia, serif;--font-unused:"Tiempos", serif}'));
   const whole = E.prepareFragment('<!doctype html><html><head><style>h1{color:blue}</style><script>x()</script></head><body><h1>Hi</h1></body></html>', parse);
   ok('a whole page written by mistake is reduced to its styles and its body', /h1\{color:blue\}/.test(whole) && /<h1 data-sx/.test(whole) && !/<html|<body|<script/.test(whole));
 }
@@ -643,6 +644,24 @@ sec('what is real stays real: screenshots and photographs of people');
   const p = BC.integrityFacts([box({ id: 'e2', w: 900, h: 400 }), box({ id: 'e2', tilt: true })], html, real);
   ok('people in a photograph are not reshaped: stretched or skewed is found', p.length === 2 && /the photograph of real people[^\n]*people are not reshaped/.test(p[0].text) && /skewed or tilted/.test(p[1].text));
   ok('a picture that is neither is the designer’s to treat', BC.integrityFacts([box({ id: 'e3', w: 900, h: 400, filter: 'blur(4px)' })], html, real).length === 0);
+}
+
+sec('proof that nobody gave; a page that is a page');
+{
+  const given = 'A landing page for Socria. Socria One is $15 a month. Free: 20,000 tokens a day. “The thinking stays yours.”';
+  ok('what was given is not questioned: its price, its numbers in other words, its own line', PD.unsupportedClaims('Socria One — $15 a month. 20,000+ tokens every day. The thinking stays yours.', given).length === 0, PD.unsupportedClaims('Socria One — $15 a month. 20,000+ tokens every day. The thinking stays yours.', given));
+  const found = PD.unsupportedClaims('Trusted by 12,000+ students. 94% think more clearly. Rated 4.9/5. “Socria changed how I study.” — Maya Chen, Stanford', given);
+  ok('figures nobody gave are found', found.some((x) => /a figure nobody gave, found: [^\n]*12,000\+/.test(x)) && found.some((x) => /94%/.test(x)), found);
+  ok('a quotation attributed to a person nobody gave is found', found.some((x) => /a quotation nobody gave, found: “Socria changed how I study[^\n]*Maya Chen/.test(x)), found);
+  ok('plain copy raises nothing', PD.unsupportedClaims('Think for yourself. An AI that asks before it answers. Open on 3 May at 18:00.', given).length === 0);
+  ok('a percentage that specifies the design is not a claim: a colour at a strength, a tint, a line height', PD.unsupportedClaims('ink.60 #1F1F1F at 60% ink.40 #1F1F1F at 40%. Tint 12%. Line height 140%. Opacity 45%.', given).length === 0, PD.unsupportedClaims('ink.60 #1F1F1F at 60% ink.40 #1F1F1F at 40%. Tint 12%. Line height 140%. Opacity 45%.', given));
+  ok('…and a percentage about the world still is, whatever stands near it', PD.unsupportedClaims('Our users grow at 40% a year. #1 in its class: 94% think more clearly.', given).length === 2, PD.unsupportedClaims('Our users grow at 40% a year. #1 in its class: 94% think more clearly.', given));
+  const s0 = D.commit(D.emptyState('website', 'web-page', given), { artboards: [{ id: 'ab1', name: 'Home', format: 'web-page', width: 1440, height: 3200, medium: 'web', html: '<h1 data-sx="e1">Think for yourself.</h1><p data-sx="e2">Trusted by 12,000+ students.</p>', x: 0, y: 0 }], tokens: '' }, 'first', 'model', NOW);
+  let seen = null;
+  await FL.runReview(s0, { words: 'Review this', artboards: ['ab1'] }, { send: async (b) => ((seen = b), { ok: true, text: '<say>ok</say>', model: null, usage: null }) }, { picture: async () => 'data:image/jpeg;base64,AA', measure: async () => ({}) }, { now: NOW + 1 });
+  ok('a review is told of it, as found', seen.measured.ab1?.some((x) => /a figure nobody gave, found: [^\n]*12,000\+ students/.test(x)), seen.measured);
+  const sys = PR.designSystem();
+  ok('the instructions: a web page is written as a page, with what changes on a phone; proof is never invented', /sections in normal flow/.test(sys) && /@media \(max-width: 720px\)/.test(sys) && /Never invent proof\. No testimonials, customer names/.test(sys) && /not the usual order of a software landing page/.test(sys));
 }
 
 sec('screens that lead to one another');

@@ -274,7 +274,10 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       // a deck is also looked at as a whole: whether most of its slides arrange their words the same way (measured)
       const first = artboardOf(st.doc, ids[0])!;
       const deck = await deckFact(st.doc, first, await assetsNow()).catch(() => null);
-      const out = await runReview(st, { words, artboards: ids, system: brand ? { name: brand.name, rules: brand.rules } : null, company: more.company, library: more.library, ...(deck ? { facts: { [first.id]: [deck] } } : {}) }, transport, bench, { signal: ctl.signal });
+      // a review of the identity itself is also told what the system's own values show (measured: lib/ux-v0/dsi/audit.ts)
+      const ofSystem = brand?.audit.length && (cur.current.guidelinesOf || /\b(identity|brand|system|palette|tokens?|inconsisten\w*|consisten\w*|audit)\b/i.test(words)) ? brand.audit.slice(0, 6) : [];
+      const told = [...(deck ? [deck] : []), ...ofSystem];
+      const out = await runReview(st, { words, artboards: ids, system: brand ? { name: brand.name, rules: brand.rules } : null, company: more.company, library: more.library, ...(told.length ? { facts: { [first.id]: told } } : {}) }, transport, bench, { signal: ctl.signal });
       abort.current = null;
       setBusy(null);
       if (out.kind === 'failed') {

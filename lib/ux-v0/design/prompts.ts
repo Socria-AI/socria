@@ -95,7 +95,8 @@ export function designSystem(): string {
     'Restraint is right when the brief asks for it — a tax adviser, a hospital, a museum label — and restraint is specific too: the calm of a hospital\'s signage and of a jeweller\'s window look nothing alike. Never force novelty into a brief that needs calm, and never sand a brief that needs noise down into good taste.',
     'Do not reach for these unless the brief truly calls for them: purple or blue gradient grounds, gradients by default, rounded cards, pill buttons, glass panels, soft glows and drop shadows for "depth", random floating circles or blobs, icon rows, a centred stack of headline-subhead-button, three equal columns, a different effect on every element, emoji, charts where there is no data, literal clip-art of the theme. They are what generic generated design looks like.',
     'Variations, when asked for, are different ideas and structures, not recolours.',
-    'A web page artboard is a real page: a header, sections, real copy from the brief, a footer; its height may grow (give height="…").',
+    'A web page artboard is a real page: a header, sections, real copy from the brief, a footer; its height may grow (give height="…"). It is exported as a page people open on phones, so write it as a page: sections in normal flow (grid, flex, containers with a max-width — not page sections placed by absolute coordinates), and what changes on a narrow screen under @media (max-width: 720px): columns stack, type steps down, nothing is wider than the screen. Its structure follows what this company has to say, not the usual order of a software landing page. No scroll-driven effects or decorative motion unless asked.',
+    'Never invent proof. No testimonials, customer names, logos of clients, user counts, percentages, ratings, awards or press quotes unless they are in the brief or the company\'s facts, word for word. A section that would need them is left out; what is true and given carries the page.',
     'A logo is drawn in SVG: a mark that works small and in one colour, with its wordmark set in a chosen face; present it on a logo sheet with its variants when asked for a logo.',
     '',
     '# Looking at your work',
@@ -183,7 +184,7 @@ function project(c: Pick<WriteContext, 'kind' | 'format' | 'memory' | 'system' |
     ...companyLines(c.company),
     ...section('The project', [
       c.memory.brief && `Brief, in the person's words: ${cut(c.memory.brief, 2400)}`,
-      `It is a ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
+      `It is ${/^[aeiou]/i.test(c.kind) ? 'an' : 'a'} ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
       c.memory.decisions.length ? `Decided, and still holds: ${c.memory.decisions.join(' · ')}` : '',
       c.memory.rejected.length ? `Turned down (do not bring back): ${c.memory.rejected.join(' · ')}` : '',
       c.memory.pins?.faces?.length ? `Typefaces the person said to keep — use only these: ${c.memory.pins.faces.join(', ')}` : '',

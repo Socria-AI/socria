@@ -10,7 +10,7 @@ import { getArtifact } from '@/lib/ux-v0/store';
 import { makeNonce } from '@/lib/ux-v0/sandbox';
 import type { DesignArtboard, DesignAsset, DesignDoc } from '@/lib/ux-v0/design/doc';
 import { frameDoc } from '@/lib/ux-v0/design/frame';
-import { artboardPixels, lookPicture, toDataUrl } from '@/lib/ux-v0/design/export';
+import { artboardHtml, artboardPixels, lookPicture, toDataUrl } from '@/lib/ux-v0/design/export';
 import { contrastFacts, contrastSaid, type TextBox } from '@/lib/ux-v0/design/contrast';
 import { brandFacts, brandSaid, integrityFacts, logoFacts, type Allowed, type BrandBasis, type ImageBox } from '@/lib/ux-v0/design/brandcheck';
 import { layoutSignature, motionFacts, placementFacts, repeatedLayout, repetitionSaid, resolutionFacts } from '@/lib/ux-v0/design/production';
@@ -107,6 +107,40 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
   });
 }
 
+/**
+ * A web page opened as it is exported, at a phone's width, and measured there by a script of ours in its frame: how
+ * wide the page really is, and what runs past the screen. Null when it does not answer.
+ */
+export function measureNarrow(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, width = 390, timeoutMs = 4000): Promise<{ width: number; over: string[] } | null> {
+  return new Promise((resolve) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.setAttribute('aria-hidden', 'true');
+    f.tabIndex = -1;
+    f.style.cssText = `position:fixed;left:-${width + 100}px;top:0;width:${width}px;height:800px;border:0;visibility:hidden;pointer-events:none`;
+    let done = false;
+    const finish = (v: { width: number; over: string[] } | null) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('message', on);
+      clearTimeout(timer);
+      f.remove();
+      resolve(v);
+    };
+    const on = (e: MessageEvent) => {
+      if (e.source !== f.contentWindow) return;
+      const m = e.data;
+      if (!m || typeof m !== 'object' || m.sx !== 'narrow') return;
+      finish({ width: Number(m.width) || width, over: Array.isArray(m.over) ? m.over.slice(0, 3).map((x: unknown) => String(x).slice(0, 60)) : [] });
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    window.addEventListener('message', on);
+    const probe = `<script>(function(){var go=function(){setTimeout(function(){var w=window.innerWidth,over=[],els=document.querySelectorAll('.sx-root *');for(var i=0;i<els.length&&over.length<3;i++){var r=els[i].getBoundingClientRect();if(r.width>0&&r.right>w+2&&!els[i].children.length){over.push((els[i].textContent||els[i].tagName).replace(/\\s+/g,' ').trim().slice(0,50))}}parent.postMessage({sx:'narrow',width:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),over:over},'*')},60)};if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go)}else{go()}})();<\/script>`;
+    f.srcdoc = artboardHtml(a, tokens, assets).replace('</body>', `${probe}</body>`);
+    document.body.appendChild(f);
+  });
+}
+
 /** Issues said in words, for the designer. */
 export function issuesSaid(issues: { id: string; kind: string; text: string }[]): string[] {
   return issues.slice(0, 10).map((i) => (i.kind === 'cut' ? `words cut off in data-sx="${i.id}" (“${i.text}”)` : `words outside the artboard in data-sx="${i.id}" (“${i.text}”)`));
@@ -148,6 +182,11 @@ export function browserBench(assets: () => Promise<Map<string, string>>, brand?:
           const px = await artboardPixels(a, doc.tokens, map);
           const low = px ? contrastFacts(m.texts, px) : [];
           if (low.length) out[id] = [...(out[id] ?? []), ...low.map(contrastSaid)];
+        }
+        // a web page is opened as it will be on a phone, and what does not fit there is said
+        if (a.medium === 'web' && a.width > 700 && !a.locked) {
+          const narrow = await measureNarrow(a, doc.tokens, map);
+          if (narrow && narrow.width > 390 + 4) out[id] = [...(out[id] ?? []), `on a phone, measured: opened 390 px wide, the page is ${narrow.width} px wide, so it scrolls sideways${narrow.over.length ? ` (what runs past the screen begins with “${narrow.over[0]}”)` : ''}; under @media (max-width: 720px) stack its columns and step its type down until nothing is wider than the screen`];
         }
         // against the place it is made for: a platform's interface, a sheet's trim, a picture's pixels, motion
         if (m && !a.locked) {
