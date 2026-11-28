@@ -587,7 +587,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       } else if (kind === 'video' || kind === 'frames') {
         const a = boards[0];
         const ctl = new AbortController();
-        const m = await motionFrames(a, st.doc.tokens, map, { signal: ctl.signal, onProgress: (d, of) => setExporting(`Drawing frame ${d} of ${of}…`) });
+        const m = await motionFrames(a, st.doc.tokens, map, { signal: ctl.signal, lossless: kind === 'frames', onProgress: (d, of) => setExporting(`Drawing frame ${d} of ${of}…`) });
         if (kind === 'frames') {
           download(await motionZip(m, a.name), `${fileName(a.name)}-frames.zip`);
           tell(`${m.frames.length} PNG frames at ${m.fps} a second (${m.seconds} s), ${m.w} × ${m.h} px, in one ZIP.`);

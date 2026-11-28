@@ -170,7 +170,17 @@ export async function lookPicture(a: DesignArtboard, tokens: string, assets: Rea
 // ── PDF ──
 
 const enc = new TextEncoder();
-const pdfStr = (s: string) => `(${s.replace(/[\\()]/g, (c) => `\\${c}`).replace(/[^\x20-\x7e]/g, '?')})`;
+/**
+ * A PDF text string. Plain ASCII is written as it is; anything else (a dash, curly quotes, an accent, another
+ * script) as UTF-16 with its byte-order mark in hex, which every reader shows as written — never as "?".
+ */
+export const pdfStr = (s: string) => {
+  const t = s.replace(/[\u0000-\u001f\u007f]/g, ' ');
+  if (/^[\x20-\x7e]*$/.test(t)) return `(${t.replace(/[\\()]/g, (c) => `\\${c}`)})`;
+  let hex = 'FEFF';
+  for (let i = 0; i < t.length; i++) hex += t.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
+  return `<${hex}>`;
+};
 const f2 = (v: number) => (Math.round(v * 100) / 100).toString();
 
 export interface PdfPage {
@@ -427,30 +437,50 @@ export async function artboardsPrintPdf(boards: readonly DesignArtboard[], token
 
 // ── motion: frames, a video, a sequence ──
 
+/** One frame: its pixels when the whole set is small enough to hold drawn, otherwise the frame compressed. */
+export type MotionFrame = ImageBitmap | Blob;
+
 export interface MotionFrames {
-  frames: ImageBitmap[];
+  frames: MotionFrame[];
   fps: number;
   w: number;
   h: number;
   seconds: number;
 }
 
-/** An artboard that moves, drawn moment by moment over its length (lib/ux-v0/design/motion.ts): the frames of an export. */
-export async function motionFrames(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, o: { maxSide?: number; onProgress?: (done: number, of: number) => void; signal?: AbortSignal } = {}): Promise<MotionFrames> {
+/** Frames held as drawn pixels may take this much memory in all; past it each frame is held compressed. */
+const HELD_BYTES = 320_000_000;
+
+/** How frames are held, by what they would weigh as pixels (four bytes a pixel, every frame). */
+export const framesHeldAs = (w: number, h: number, count: number, lossless = false): 'pixels' | 'png' | 'jpeg' => (w * h * 4 * count <= HELD_BYTES ? 'pixels' : lossless ? 'png' : 'jpeg');
+
+/** The size a moving artboard is recorded at: its own, unless its longer side passes `maxSide`; even numbers (encoders ask for them). */
+export function motionSize(width: number, height: number, maxSide = 1920): { w: number; h: number } {
+  const k = Math.min(1, maxSide / Math.max(width, height));
+  return { w: Math.max(2, Math.round((width * k) / 2) * 2), h: Math.max(2, Math.round((height * k) / 2) * 2) };
+}
+
+const frameBitmap = (f: MotionFrame): Promise<ImageBitmap> => (f instanceof Blob ? createImageBitmap(f) : Promise.resolve(f));
+
+/**
+ * An artboard that moves, drawn moment by moment over its length (lib/ux-v0/design/motion.ts): the frames of an
+ * export, at the artboard's own size (a story is 1080 × 1920, as the platform shows it). `lossless` keeps frames
+ * that must be held compressed as PNG (a frame sequence); otherwise as high-quality JPEG (a video is compressed anyway).
+ */
+export async function motionFrames(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, o: { maxSide?: number; lossless?: boolean; onProgress?: (done: number, of: number) => void; signal?: AbortSignal } = {}): Promise<MotionFrames> {
   const seconds = a.seconds ?? 4;
   const plan = framePlan(seconds);
   const fonts = await embeddedFonts(facesFor(a, tokens).faces);
-  const k = Math.min(1, (o.maxSide ?? 1080) / Math.max(a.width, a.height));
-  // (even sizes: video encoders ask for them)
-  const w = Math.max(2, Math.round((a.width * k) / 2) * 2);
-  const h = Math.max(2, Math.round((a.height * k) / 2) * 2);
-  const frames: ImageBitmap[] = [];
+  const { w, h } = motionSize(a.width, a.height, o.maxSide);
+  const held = framesHeldAs(w, h, plan.times.length, o.lossless);
+  const frames: MotionFrame[] = [];
   for (let i = 0; i < plan.times.length; i++) {
     if (o.signal?.aborted) throw new Error('Stopped.');
     const t = plan.times[i];
     const svg = artboardSvg(a, tokens, { fontCss: fonts.css, assets, background: '#ffffff', at: t });
     const { canvas } = await drawn(svg, w, h, '#ffffff');
-    frames.push(await createImageBitmap(canvas));
+    if (held === 'pixels') frames.push(await createImageBitmap(canvas));
+    else frames.push(await new Promise<Blob>((res, rej) => canvas.toBlob((x) => (x ? res(x) : rej(new Error('A frame could not be kept.'))), held === 'png' ? 'image/png' : 'image/jpeg', 0.95)));
     o.onProgress?.(i + 1, plan.times.length);
   }
   return { frames, fps: plan.fps, w, h, seconds };
@@ -477,7 +507,22 @@ export async function motionVideo(m: MotionFrames, o: { signal?: AbortSignal } =
   canvas.height = m.h;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('This browser cannot draw the frames.');
-  ctx.drawImage(m.frames[0], 0, 0);
+  // frames held compressed are decoded a few ahead of the moment they are shown, and let go once drawn
+  const AHEAD = 6;
+  const ready = new Map<number, Promise<ImageBitmap>>();
+  const want = (i: number) => {
+    if (i < m.frames.length && !ready.has(i)) ready.set(i, frameBitmap(m.frames[i]));
+  };
+  for (let i = 0; i < AHEAD; i++) want(i);
+  const shown = async (i: number) => {
+    want(i);
+    const bmp = await ready.get(i)!;
+    ctx.drawImage(bmp, 0, 0);
+    if (m.frames[i] instanceof Blob) bmp.close();
+  };
+  await shown(0);
+  ready.delete(0);
+  await Promise.all([...ready.values()]);
   const stream = canvas.captureStream(0);
   const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.min(16_000_000, Math.max(2_500_000, m.w * m.h * 6)) });
@@ -492,7 +537,11 @@ export async function motionVideo(m: MotionFrames, o: { signal?: AbortSignal } =
   const t0 = performance.now();
   for (let i = 0; i < m.frames.length; i++) {
     if (o.signal?.aborted) break;
-    ctx.drawImage(m.frames[i], 0, 0);
+    want(i + AHEAD);
+    if (i > 0) {
+      await shown(i);
+      ready.delete(i);
+    }
     track.requestFrame?.();
     const wait = t0 + (i + 1) * step - performance.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -516,8 +565,16 @@ export async function motionZip(m: MotionFrames, name: string): Promise<Blob> {
   const ctx = canvas.getContext('2d')!;
   const pad = String(m.frames.length).length;
   for (let i = 0; i < m.frames.length; i++) {
-    ctx.drawImage(m.frames[i], 0, 0);
-    const png = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('A frame could not be written.'))), 'image/png'));
+    const f = m.frames[i];
+    let png: Blob;
+    // a frame already kept as a PNG goes in as it is
+    if (f instanceof Blob && f.type === 'image/png') png = f;
+    else {
+      const bmp = await frameBitmap(f);
+      ctx.drawImage(bmp, 0, 0);
+      if (f instanceof Blob) bmp.close();
+      png = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('A frame could not be written.'))), 'image/png'));
+    }
     zip.file(`${fileName(name)}-${String(i + 1).padStart(pad, '0')}.png`, await png.arrayBuffer());
   }
   zip.file('README.txt', `${name}\n${m.frames.length} frames at ${m.fps} frames a second (${m.seconds} s), ${m.w} × ${m.h} px.\n`);

@@ -613,6 +613,17 @@ sec('a design that moves, held at a moment');
   ok('an artboard’s own styles and its inline styles are both held', /\.a\{animation:slide 2s linear;animation-delay:-1\.5s !important/.test(fz) && /style="animation: spin 4s linear 1s infinite;animation-delay:-0\.5s !important;animation-play-state:paused !important"/.test(fz), fz);
   const plan = MO.framePlan(6);
   ok('a length is cut into frames that end on the design at rest', plan.fps === 24 && plan.count === 144 && plan.times[0] === 0 && plan.times.at(-1) === 6 && MO.framePlan(20).fps === 12 && MO.framePlan(60).count <= 360);
+  {
+    // a story is recorded at the size the platform shows it, not shrunk to fit a smaller box
+    const EXm = T.exporting;
+    const story = EXm.motionSize(1080, 1920);
+    const sq = EXm.motionSize(1080, 1080);
+    const huge = EXm.motionSize(3840, 2160);
+    const odd = EXm.motionSize(1081, 1351);
+    ok('a moving artboard is recorded at its own size (a story at 1080 × 1920); only past 1920 px is it scaled, keeping its shape', story.w === 1080 && story.h === 1920 && sq.w === 1080 && sq.h === 1080 && huge.w === 1920 && huge.h === 1080, [story, sq, huge]);
+    ok('…in even numbers, as video encoders ask', odd.w % 2 === 0 && odd.h % 2 === 0 && Math.abs(odd.w - 1081) <= 1 && Math.abs(odd.h - 1351) <= 1, odd);
+    ok('frames are held as pixels while the set is small, and compressed past it (PNG for a frame sequence, JPEG for a video)', EXm.framesHeldAs(608, 1080, 120) === 'pixels' && EXm.framesHeldAs(1080, 1920, 120) === 'jpeg' && EXm.framesHeldAs(1080, 1920, 120, true) === 'png', [EXm.framesHeldAs(608, 1080, 120), EXm.framesHeldAs(1080, 1920, 120)]);
+  }
   ok('a design that moves without a still alternative is found; with one, not', PD.motionFacts({ html: '<style>@keyframes a{to{opacity:1}}.x{animation:a 1s}</style>', seconds: 4 }).some((x) => /prefers-reduced-motion/.test(x)) && PD.motionFacts({ html: '<style>@keyframes a{to{opacity:1}}.x{animation:a 1s}@media (prefers-reduced-motion: reduce){.x{animation:none}}</style>', seconds: 4 }).length === 0 && PD.motionFacts({ html: '<p>still</p>' }).length === 0);
   ok('the frame can be asked for a moment, or to play again', /m\.sx==='time'&&typeof m\.t==='number'/.test(FR.INTERACT_SOURCE) && /m\.sx==='play'/.test(FR.INTERACT_SOURCE));
 }
@@ -630,6 +641,19 @@ sec('a print sheet with bleed and crop marks; many artboards as one file');
   ok('the PDF says where the sheet is trimmed and how far it bleeds, and draws the marks', /\/TrimBox \[[\d. ]+\]/.test(pdf) && /\/BleedBox \[[\d. ]+\]/.test(pdf) && /0\.25 w 0 0 0 RG/.test(pdf) && /\/DeviceRGB/.test(pdf) && pdf.startsWith('%PDF-1.4') && pdf.trimEnd().endsWith('%%EOF'));
   ok('…and never calls itself CMYK or a print standard', !/DeviceCMYK|PDF\/X|OutputIntent/.test(pdf));
   ok('a plain PDF page still fills its page', /q 100 0 0 50 0 0 cm \/Im0 Do Q/.test(new TextDecoder('latin1').decode(EX.pdfFromPages([{ jpeg: new Uint8Array([1]), px: 10, py: 5, w: 100, h: 50 }], 't'))));
+  // a title is shown by every reader in its window: a dash and curly quotes must arrive as written, never as "?"
+  {
+    const named = 'Socria — “Think for yourself.” campaign';
+    const back = (hex) => { let t = ''; for (let i = 4; i < hex.length; i += 4) t += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16)); return t; };
+    const str = EX.pdfStr(named);
+    ok('a PDF title with a dash and curly quotes is written as UTF-16 with its mark, and reads back as it was written', /^<FEFF[0-9A-F]+>$/.test(str) && back(str.slice(1, -1)) === named && !str.includes('?'), str);
+    ok('a plain title stays a plain string, with brackets and backslashes escaped', EX.pdfStr('Sheet') === '(Sheet)' && EX.pdfStr('a (b) \\ c') === '(a \\(b\\) \\\\ c)', EX.pdfStr('a (b) \\ c'));
+    ok('a line break in a title becomes a space, not a broken string', EX.pdfStr('one\ntwo') === '(one two)');
+    const jpeg1 = Uint8Array.from(Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64'));
+    const { getDocumentProxy } = await import('unpdf');
+    const read = await (await getDocumentProxy(EX.pdfFromPages([{ jpeg: jpeg1, px: 1, py: 1, w: 100, h: 50 }], named))).getMetadata();
+    ok('a PDF reader shows that title exactly', read.info.Title === named, read.info.Title);
+  }
   const boards = [
     { id: 'ab1', name: 'Home', format: 'mobile-screen', width: 390, height: 844, medium: 'web', x: 0, y: 0, html: '<style>.b{color:red}</style><button class="b" data-sx="e1" data-go="ab2">Open</button>' },
     { id: 'ab2', name: 'Detail', format: 'mobile-screen', width: 390, height: 844, medium: 'web', x: 0, y: 0, html: '<p data-sx="e1">Detail & more</p><a data-sx="e2" data-go="ab1">Back</a>' },

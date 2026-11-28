@@ -904,8 +904,8 @@ print(json.dumps({'size': [w, h], 'bleed_px': b, 'ppi': round(w / ((297 + 6) / 2
     const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,width,height,nb_read_frames', '-of', 'json', v.path], { encoding: 'utf8' }));
     const vs = probe.streams?.[0] ?? {};
     const said = await w.toast();
-    ok('J', 'the story exports as a real video: a video stream at its shape, holding five seconds of frames', /^(vp8|vp9|h264)$/.test(vs.codec_name) && vs.width === 608 && vs.height === 1080 && Math.abs(Number(vs.nb_read_frames) - 120) <= 10, vs);
-    ok('J', 'and the person is told what kind of file it is, and that it has no sound', /(WebM|MP4 \(H\.264\)) video: 5 s at 24 frames a second, 608 × 1080 px, no sound/.test(said), said);
+    ok('J', 'the story exports as a real video at the platform’s own size, 1080 × 1920, holding five seconds of frames', /^(vp8|vp9|h264)$/.test(vs.codec_name) && vs.width === 1080 && vs.height === 1920 && Math.abs(Number(vs.nb_read_frames) - 120) <= 10, vs);
+    ok('J', 'and the person is told what kind of file it is, and that it has no sound', /(WebM|MP4 \(H\.264\)) video: 5 s at 24 frames a second, 1080 × 1920 px, no sound/.test(said), said);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', v.path, '-vf', 'select=eq(n\\,8)+eq(n\\,60)+eq(n\\,115),tile=3x1', '-vframes', '1', `${RENDERS}J-story-video-frames.png`]);
     out.video = { path: v.path, suggested: v.suggested, ...vs };
   }

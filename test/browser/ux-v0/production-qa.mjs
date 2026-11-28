@@ -193,8 +193,13 @@ console.log('\n=== the story as a video and as frames ===');
   const fz = await save(() => page.locator('.dx-inspect button:text-is("Frames (ZIP)")').click(), 'story-frames.zip', 240000);
   const zip = await JSZip.loadAsync(fz.bytes);
   const pngs = Object.keys(zip.files).filter((n) => n.endsWith('.png')).sort();
-  ok('the frames are 48 numbered PNGs (2 s at 24 a second), with a note of what they are', pngs.length === 48 && /48 frames at 24 frames a second \(2 s\), 608 × 1080 px/.test(await zip.files['README.txt'].async('string')), [pngs.length, await zip.files['README.txt'].async('string')]);
+  ok('the frames are 48 numbered PNGs (2 s at 24 a second) at the story’s own size, with a note of what they are', pngs.length === 48 && /48 frames at 24 frames a second \(2 s\), 1080 × 1920 px/.test(await zip.files['README.txt'].async('string')), [pngs.length, await zip.files['README.txt'].async('string')]);
   for (const [i, n] of [[0, 'first'], [24, 'mid'], [47, 'last']]) writeFileSync(`${OUT}frame-${n}.png`, await zip.files[pngs[i]].async('nodebuffer'));
+  const fsize = JSON.parse(py(`
+import sys, json
+from PIL import Image
+print(json.dumps(list(Image.open(sys.argv[1] + 'frame-first.png').size)))`, OUT));
+  ok('each frame is a 1080 × 1920 picture', fsize[0] === 1080 && fsize[1] === 1920, fsize);
   // where the green block is in each frame, and whether the second line has arrived
   const at = JSON.parse(py(`
 import sys, json
@@ -215,10 +220,10 @@ print(json.dumps(out))`, OUT));
   const v = await save(() => page.locator('.dx-inspect button:has-text("Video (")').click(), 'story.video', 240000);
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,width,height,nb_read_frames,r_frame_rate:format=format_name', '-of', 'json', v.path], { encoding: 'utf8' }));
   const vs = probe.streams?.[0] ?? {};
-  ok('the video is a real video file: a video stream at the story’s shape', /^(vp8|vp9|h264)$/.test(vs.codec_name) && vs.width === 608 && vs.height === 1080 && /webm|matroska|mp4/.test(probe.format?.format_name ?? ''), probe);
+  ok('the video is a real video file: a video stream at the story’s own size, 1080 × 1920', /^(vp8|vp9|h264)$/.test(vs.codec_name) && vs.width === 1080 && vs.height === 1920 && /webm|matroska|mp4/.test(probe.format?.format_name ?? ''), probe);
   ok('…holding the frames that were drawn (48, give or take the recorder’s first and last)', Math.abs(Number(vs.nb_read_frames) - 48) <= 6, vs.nb_read_frames);
   const said = (await page.locator('.dx-toast').textContent().catch(() => '')) ?? '';
-  ok('…and the person is told what it is: its kind, length, rate, size, and that it has no sound', /(WebM|MP4 \(H\.264\)) video: 2 s at 24 frames a second, 608 × 1080 px, no sound/.test(said) && v.suggested.endsWith(vs.codec_name === 'h264' ? '.mp4' : '.webm'), [said, v.suggested]);
+  ok('…and the person is told what it is: its kind, length, rate, size, and that it has no sound', /(WebM|MP4 \(H\.264\)) video: 2 s at 24 frames a second, 1080 × 1920 px, no sound/.test(said) && v.suggested.endsWith(vs.codec_name === 'h264' ? '.mp4' : '.webm'), [said, v.suggested]);
   // one decoded frame of the video is the design
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', v.path, '-vf', 'select=eq(n\\,40)', '-vframes', '1', `${OUT}video-frame.png`]);
   const vf = JSON.parse(py(`
