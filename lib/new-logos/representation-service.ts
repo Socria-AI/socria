@@ -159,7 +159,7 @@ export function parseScenarioAction(raw: unknown): ScenarioAction | null {
   if (o.action === 'create' && typeof o.name === 'string' && o.name.trim()) {
     const ops = Array.isArray(o.ops) ? parsePersonOps(o.ops) : null;
     if (ops && !ops.ok) return null;
-    return { action: 'create', name: o.name, ...(typeof o.assuming === 'string' ? { assuming: o.assuming } : {}), ...(typeof o.from === 'string' && /^[a-z0-9]{1,40}$/.test(o.from) ? { from: o.from } : {}), ...(ops?.ok ? { ops: ops.ops } : {}) };
+    return { action: 'create', name: o.name, ...(typeof o.assuming === 'string' ? { assuming: o.assuming } : {}), ...(typeof o.from === 'string' && /^[a-z0-9]{1,40}$/.test(o.from) ? { from: o.from } : {}), ...(ops?.ok ? { ops: ops.ops } : {}), ...(o.pin === true ? { pin: true } : {}) };
   }
   if ((o.action === 'discard' || o.action === 'rename') && typeof o.id === 'string' && SCENARIO_ID_RE.test(o.id)) return o.action === 'discard' ? { action: 'discard', id: o.id } : typeof o.name === 'string' ? { action: 'rename', id: o.id, name: o.name } : null;
   return null;

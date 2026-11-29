@@ -45,7 +45,12 @@ export const FUNCTIONS: Record<string, [number, number]> = table({
   // counting and the common distributions, worked out exactly as their definitions say
   choose: [2, 2], fact: [1, 1],
   binompdf: [3, 3], binomcdf: [3, 3], poispdf: [2, 2], poiscdf: [2, 2], normpdf: [1, 3], normcdf: [1, 3],
+  // integral(body, t, a, b): the definite integral of body over t from a to b, worked out numerically (composite
+  // Simpson's rule) each time the values change — t is bound inside it, not a variable of the model
+  integral: [4, 4],
 });
+/** Panels of Simpson's rule for integral(…): smooth integrands are right to many places, and the work stays bounded. */
+export const INTEGRAL_PANELS = 240;
 export const CONSTANTS: Record<string, number> = table({ pi: Math.PI, e: Math.E, tau: Math.PI * 2 });
 /** Names a person cannot give a variable, equation or column: they already mean something (here, or to JavaScript
  *  objects, which a name must never reach). */
@@ -283,6 +288,16 @@ export function referencesOf(ast: Ast): { names: Set<string>; calls: Set<string>
         break;
       case 'call':
         if (!(n.f.toLowerCase() in FUNCTIONS)) calls.add(n.f);
+        if (n.f.toLowerCase() === 'integral' && n.args.length === 4 && n.args[1].t === 'id') {
+          // integral(body, t, a, b): t is bound in the body; the bounds are read as they are
+          const bound = n.args[1].n;
+          const inner = referencesOf(n.args[0]);
+          inner.names.forEach((x) => x !== bound && names.add(x));
+          inner.calls.forEach((x) => calls.add(x));
+          walk(n.args[2]);
+          walk(n.args[3]);
+          break;
+        }
         n.args.forEach(walk);
         break;
     }
@@ -446,6 +461,20 @@ export function evaluate(ast: Ast, env: Env, depth = 0): number {
         if (n.args.length < arity[0] || n.args.length > arity[1])
           throw new ExprError(arity[0] === arity[1] ? `${lower} takes ${arity[0]} value${arity[0] === 1 ? '' : 's'}.` : `${lower} takes ${arity[0]} to ${arity[1]} values.`);
         if (lower === 'if') return truth(ev(n.args[0])) ? ev(n.args[1]) : ev(n.args[2]);
+        if (lower === 'integral') {
+          const v = n.args[1];
+          if (v.t !== 'id') throw new ExprError('integral(body, t, a, b): t is the name to integrate over.');
+          const a = ev(n.args[2]);
+          const b = ev(n.args[3]);
+          if (!Number.isFinite(a) || !Number.isFinite(b)) throw new ExprError('integral: the bounds must be numbers.');
+          if (a === b) return 0;
+          const at = (t: number) => evaluate(n.args[0], { values: env.values, fns: env.fns, locals: { ...(env.locals ?? {}), [v.n]: t }, budget }, depth + 1);
+          const m = INTEGRAL_PANELS;
+          const h = (b - a) / m;
+          let sum = at(a) + at(b);
+          for (let k = 1; k < m; k++) sum += (k % 2 ? 4 : 2) * at(a + k * h);
+          return (sum * h) / 3;
+        }
         return builtin(lower, n.args.map(ev));
       }
     }
@@ -480,7 +509,12 @@ const FN_TEX: Record<string, string> = table({ sin: '\\sin', cos: '\\cos', tan: 
 const TEX_PREC: Record<string, number> = table({ '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6, '^': 8 });
 
 /** The tree as LaTeX, for display only (KaTeX renders it with trust off). */
-export function toTex(ast: Ast): string {
+/**
+ * LaTeX for a tree. With `mark`, each name it says yes to is wrapped so the drawn symbol carries the name
+ * (\htmlData{nlvar=…}): a living equation's symbols can then be pointed at and dragged. Only names pass through
+ * (identifiers are letters, digits and underscores), never anything a person typed as markup.
+ */
+export function toTex(ast: Ast, opts: { mark?: (name: string) => boolean } = {}): string {
   const prec = (n: Ast) => (n.t === 'bin' ? TEX_PREC[n.op] : n.t === 'un' ? 7 : 10);
   const wrap = (n: Ast, min: number) => (prec(n) < min ? `\\left(${tex(n)}\\right)` : tex(n));
   function tex(n: Ast): string {
@@ -491,7 +525,7 @@ export function toTex(ast: Ast): string {
         return m ? `${m[1]}\\times 10^{${Number(m[2])}}` : s;
       }
       case 'id':
-        return nameTex(n.n);
+        return opts.mark && /^[A-Za-z_]\w*$/.test(n.n) && opts.mark(n.n) ? `\\htmlData{nlvar=${n.n}}{${nameTex(n.n)}}` : nameTex(n.n);
       case 'un':
         return n.op === '!' ? `\\lnot ${wrap(n.a, 7)}` : `${n.op === '-' ? '-' : '+'}${wrap(n.a, 6)}`;
       case 'bin': {
@@ -527,6 +561,7 @@ export function toTex(ast: Ast): string {
         if (f === 'log10' && n.args.length === 1) return `\\log_{10}\\left(${tex(n.args[0])}\\right)`;
         if (f === 'log2' && n.args.length === 1) return `\\log_{2}\\left(${tex(n.args[0])}\\right)`;
         if (f === 'log' && n.args.length === 2) return `\\log_{${tex(n.args[1])}}\\left(${tex(n.args[0])}\\right)`;
+        if (f === 'integral' && n.args.length === 4) return `\\int_{${tex(n.args[2])}}^{${tex(n.args[3])}} ${tex(n.args[0])} \\, \\mathrm{d}${tex(n.args[1])}`;
         if (f === 'if' && n.args.length === 3) return `\\begin{cases} ${tex(n.args[1])} & \\text{if } ${tex(n.args[0])} \\\\ ${tex(n.args[2])} & \\text{otherwise} \\end{cases}`;
         const head = FN_TEX[f] ?? (f in FUNCTIONS ? `\\operatorname{${f}}` : nameTex(n.f));
         return `${head}\\left(${n.args.map(tex).join(', ')}\\right)`;

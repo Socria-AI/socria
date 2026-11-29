@@ -13,7 +13,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_SIZE, type CanvasLayout } from '@/lib/new-logos/canvas';
+import { DEFAULT_SIZE, type CanvasLayout, type Stroke } from '@/lib/new-logos/canvas';
+import { materialise } from '@/lib/new-logos/scenarios';
+import { dropFor } from '@/lib/new-logos/capabilities';
 import { compositionOf, itemById, KIND_COUNT, KIND_WORD, REL_WORD, sanitizeRepresentation, standingWords, type RepItem, type Representation } from '@/lib/new-logos/representation';
 import { valuesOf } from '@/lib/new-logos/representation-ops';
 import { estimateSize, isRepRef, placeRep, repRef } from '@/lib/new-logos/rep-layout';
@@ -27,6 +29,10 @@ import { contextOf, importanceOf, withValues } from '@/lib/new-logos/reasoning';
 import { tensionsOf } from '@/lib/new-logos/tensions';
 import { catalogue, type WorkspaceCtx } from '@/lib/new-logos/engine/resolve';
 import { linksOf } from '@/lib/new-logos/compose';
+import { rippleEdges, rippleOrder } from '@/lib/new-logos/living';
+import { referencesOf, tryParse } from '@/lib/new-logos/expr';
+import { motionMs, setCanvasPrefs } from '../living/prefs';
+import { control, hasPlayer } from '../living/playback';
 import type { NodeRow } from '@/lib/new-logos/model';
 import type { CanvasFrame, CanvasLine, CanvasObject } from '../canvas/Canvas';
 import type { LayoutApi } from '../canvas/useLayout';
@@ -164,6 +170,62 @@ export function useWorkspace(o: WorkspaceOpts) {
     const { scope, values } = valuesOf(shownRep);
     return { comp, scope, values };
   }, [shownRep]);
+  // ── a change spreading: what a moved variable reaches lights up in order of distance, then the canvas is quiet ──
+  // (deterministic computation only: a qualitative reconsideration is marked separately, never rippled as a consequence)
+  const prevVars = useRef<Map<string, number> | null>(null);
+  /** the values before the latest burst of changes (for "show the previous one", drawn as a ghost) */
+  const beforeChange = useRef<Record<string, number> | null>(null);
+  // another state, drawn faintly over this one: a scenario (a frozen version), or the values before the last change.
+  // Presentation only: a ghost is never an input to anything.
+  const [ghost, setGhost] = useState<string | 'previous' | null>(null);
+  // freehand ink: the pointer draws, or rubs out, until the person stops
+  const [inkMode, setInkMode] = useState<'off' | 'pen' | 'erase'>('off');
+  const inkModeRef = useRef(inkMode);
+  inkModeRef.current = inkMode;
+  const [ripple, setRipple] = useState<{ order: Map<string, number>; edges: { from: string; to: string; at: number }[]; at: number } | null>(null);
+  const rippleTimer = useRef<number | null>(null);
+  useEffect(() => {
+    const now = new Map(model.comp.variables.map((v) => [v.name, v.value] as const));
+    const was = prevVars.current;
+    prevVars.current = now;
+    if (!was) return;
+    const changed = new Set([...now].filter(([n, v]) => was.has(n) && was.get(n) !== v).map(([n]) => n));
+    if (!changed.size) return;
+    // what computes from what: the model's own links, and the measures that read a name
+    const links: { from: string; to: string }[] = [...linksOf(model.comp)];
+    const providers = (name: string) => [
+      ...model.comp.primitives.filter((p) => p.type === 'control' && p.data.variable === name).map((p) => p.id),
+      ...model.comp.primitives.filter((p) => p.type === 'equation' && p.data.name === name).map((p) => p.id),
+    ];
+    for (const it of shownRep.items)
+      if (it.kind === 'metric' && it.expr) {
+        const r = tryParse(it.expr);
+        if (r.ast) for (const n of referencesOf(r.ast).names) for (const from of providers(n)) links.push({ from, to: it.id });
+      }
+    const starts = model.comp.primitives.filter((p) => p.type === 'control' && changed.has(p.data.variable)).map((p) => p.id);
+    if (!starts.length) return;
+    const order = rippleOrder(links, starts);
+    const depth = Math.max(0, ...order.values());
+    // what it was before this burst (a drag is one change): what "the previous one" means
+    if (!ripple || Date.now() - ripple.at >= 400) beforeChange.current = Object.fromEntries(was);
+    // a burst of changes (a drag) ripples once, at its start; the marks stay while it goes on, then go
+    setRipple((r) => (r && Date.now() - r.at < 400 ? { ...r, at: Date.now() } : { order, edges: rippleEdges(links, order), at: Date.now() }));
+    if (rippleTimer.current) window.clearTimeout(rippleTimer.current);
+    rippleTimer.current = window.setTimeout(() => setRipple(null), Math.max(700, depth * motionMs('ripple') + motionMs('slow') + 400));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model]);
+  useEffect(() => () => void (rippleTimer.current && window.clearTimeout(rippleTimer.current)), []);
+  const ghostModel = useMemo(() => {
+    if (!ghost) return null;
+    const rep = ghost === 'previous' ? (beforeChange.current ? withValues(V, beforeChange.current) : null) : (() => {
+      const sc = R.scenarios.find((x) => x.id === ghost);
+      return sc ? materialise(R.base, sc) : null;
+    })();
+    if (!rep) return null;
+    const { scope, values } = valuesOf(rep);
+    return { comp: compositionOf(rep), scope, values, label: ghost === 'previous' ? 'Before the last change' : R.scenarios.find((x) => x.id === ghost)?.name ?? 'Another version' };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ghost, V, R.base, R.scenarios]);
   const importance = useMemo(() => importanceOf(V), [V]);
   const tensions = useMemo(() => tensionsOf(V), [V]);
   const inTension = useMemo(() => {
@@ -241,6 +303,22 @@ export function useWorkspace(o: WorkspaceOpts) {
           return void showAcrossRef.current(u.refs);
         case 'history':
           return o.openHistory();
+        case 'playback': {
+          // the instrument may have just become a time scrubber: give it a moment to be drawn, then play it
+          let tries = 0;
+          const go = () => {
+            if (u.name && !hasPlayer(u.name) && tries++ < 15) return void window.setTimeout(go, 80);
+            setNote({ summary: control(u.action, u.name, u.speed) });
+          };
+          return go();
+        }
+        case 'prefs':
+          return setCanvasPrefs(u.patch as never);
+        case 'ghost':
+          return setGhost(u.of);
+        case 'ink':
+          setSel([]);
+          return setInkMode(u.mode);
         case 'connect': {
           const el = document.querySelector(`[data-ref="${CSS.escape(u.to)}"]`)?.getBoundingClientRect();
           return setConnecting({ from: u.from, to: u.to, screen: { x: el ? el.left : window.innerWidth / 2, y: el ? el.top : window.innerHeight / 2 } });
@@ -580,6 +658,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) return run('delete');
       if (e.key === 'Escape') {
+        if (inkModeRef.current !== 'off') return setInkMode('off');
         if (replayRef.current) return; // the look back's own keys: Escape is "Back to now"
         if (emphasis) return setEmphasis(null);
         if (filter) return setFilter(null);
@@ -610,11 +689,12 @@ export function useWorkspace(o: WorkspaceOpts) {
         label: spokenOf(it),
         connectable: true,
         importance: importance.get(it.id) ?? 1,
-        className: `is-rep is-rep-${it.kind} ${classOf(ref)}${tier ? ` is-em is-em-${tier}` : ''}${it.review ? ' has-review' : ''}${inTension.get(it.id) ? ' has-tension' : inTension.has(it.id) ? ' has-tension-kept' : ''}${diverged?.has(it.id) && !looking ? ' is-diverged' : ''}`,
+        className: `is-rep is-rep-${it.kind} ${classOf(ref)}${ripple?.order.has(it.id) ? ` is-ripple is-rd-${Math.min(8, ripple.order.get(it.id) ?? 0)}` : ''}${'prim' in it && model.scope.errors[it.prim.id] ? ' is-invalid' : ''}${tier ? ` is-em is-em-${tier}` : ''}${it.review ? ' has-review' : ''}${inTension.get(it.id) ? ' has-tension' : inTension.has(it.id) ? ' has-tension-kept' : ''}${diverged?.has(it.id) && !looking ? ' is-diverged' : ''}`,
         content: (
           <RepObject
             item={it}
             model={model}
+            ghost={ghostModel}
             fresh={freshOf(it.id)}
             selected={sel.includes(ref)}
             badge={emphasis?.badges[ref]}
@@ -651,7 +731,7 @@ export function useWorkspace(o: WorkspaceOpts) {
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [V, replay?.state, diverged, R.fresh, model, sel, hidden, tileIds, L.layout, classOf, sourceName, openSource, emphasis, importance, inTension]);
+  }, [V, replay?.state, diverged, R.fresh, model, sel, hidden, tileIds, L.layout, classOf, sourceName, openSource, emphasis, importance, inTension, ripple, ghostModel]);
 
   /** the layout with each collapsed group's tile where its members are */
   const shownLayout: CanvasLayout = useMemo(() => {
@@ -703,8 +783,13 @@ export function useWorkspace(o: WorkspaceOpts) {
         const from = shownRef(repRef(l.from)), to = shownRef(repRef(l.to));
         if (from !== to) out.push({ id: `calc-${l.from}-${l.to}`, from, to, label: l.via ? `${l.via}` : 'computes', style: 'dotted', quiet: true });
       }
+    // the path a change just took, traced briefly
+    if (ripple) for (const e of ripple.edges) {
+      const from = shownRef(repRef(e.from)), to = shownRef(repRef(e.to));
+      if (from !== to) out.push({ id: `flow-${e.from}-${e.to}`, from, to, label: '', style: 'dotted', quiet: true, className: `is-flow is-rd-${Math.min(8, e.at)}` });
+    }
     return out;
-  }, [V.relations, shownRef, sel, model.comp, emphasis, importance]);
+  }, [V.relations, shownRef, sel, model.comp, emphasis, importance, ripple]);
 
   const faded = useMemo(() => {
     if (!emphasis) return undefined;
@@ -737,6 +822,28 @@ export function useWorkspace(o: WorkspaceOpts) {
       if (p) void engine.run({ label: 'Moved the group', layout: p, result: [`g:${gid}`] });
     },
     onFrameSelect: (gid: string) => select([`g:${gid}`]),
+    // dropping one thing on another: the operation that joins them, if any (the registry says which), previewed
+    dropFor: (ref: string, target: string) => {
+      if (!ref.startsWith('r:') || !target.startsWith('r:') || !flagsRef.current.interactive || replayRef.current?.state) return null;
+      const a = itemById(V, ref.slice(2)), b = itemById(V, target.slice(2));
+      return a && b ? dropFor(a, b)?.label ?? null : null;
+    },
+    onDropOn: (ref: string, target: string) => {
+      const a = itemById(V, ref.slice(2)), b = itemById(V, target.slice(2));
+      const d = a && b ? dropFor(a, b) : null;
+      if (!d) return;
+      const args: Record<string, unknown> = d.op === 'overlay' ? { refs: [target, ref], into: target } : d.op === 'connect' ? { from: ref, to: target, kind: 'supports', direct: true } : d.op === 'link' ? { refs: [target, ref] } : { refs: [ref, target] };
+      const p = commandById(d.op)?.plan({ ...ctx, selection: [target, ref] }, args as never);
+      if (!p) return;
+      if ('error' in p) return setNote({ summary: p.error });
+      void runPlan(p as Plan);
+    },
+    // a double-click: the expanded state (what it is, where it is used, what it rests on, what can be done)
+    onExpand: (ref: string) => {
+      if (!ref.startsWith('r:')) return;
+      setSel([ref]);
+      setInspect({ ref });
+    },
     onContext: (ref: string | null, screen: { x: number; y: number }, at: { x: number; y: number }) => {
       if (ref && !sel.includes(ref)) setSel([ref]);
       if (!ref) setSel([]);
@@ -744,6 +851,13 @@ export function useWorkspace(o: WorkspaceOpts) {
     },
     dimmed,
     faded,
+    ink: L.layout.ink,
+    inkMode,
+    onInkMode: setInkMode,
+    onInk: (patch: { add?: Stroke[]; remove?: string[] }) => {
+      if (replayRef.current?.state) return setNote({ summary: LOOKING_BACK });
+      void runPlan({ label: patch.add ? 'Drew on the canvas' : `Rubbed out ${patch.remove?.length === 1 ? 'a mark' : `${patch.remove?.length} marks`}`, layout: { ink: patch } } as Plan);
+    },
   };
 
   /** a single object moved by dragging: through the engine (so undo reaches it); a tile moves its whole group */
@@ -778,7 +892,8 @@ export function useWorkspace(o: WorkspaceOpts) {
   }, [ctx]);
 
   const primary = sel.length === 1 ? sel[0] : null;
-  const inspected = inspect?.ref ?? (primary && primary.startsWith('r:') ? primary : null);
+  // the expanded state is asked for (a double-click, "inspect", "expand this"); a selection alone stays light
+  const inspected = inspect?.ref ?? null;
   const selItem = inspected?.startsWith('r:') ? itemById(V, inspected.slice(2)) : undefined;
   const anchor = inspected && typeof document !== 'undefined' ? document.querySelector<HTMLElement>(`[data-ref="${CSS.escape(inspected)}"]`) : null;
 
@@ -851,6 +966,33 @@ export function useWorkspace(o: WorkspaceOpts) {
   const overlays: ReactNode = (
     <>
       <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem || !!replay || !flags.interactive} />
+      {inkMode !== 'off' ? (
+        <div className="nl-ink-chip nl-cv-ui" role="toolbar" aria-label="Drawing on the canvas">
+          <button type="button" className={`nl-linkish${inkMode === 'pen' ? ' is-on' : ''}`} aria-pressed={inkMode === 'pen'} onClick={() => setInkMode('pen')}>
+            Pen
+          </button>
+          <button type="button" className={`nl-linkish${inkMode === 'erase' ? ' is-on' : ''}`} aria-pressed={inkMode === 'erase'} onClick={() => setInkMode('erase')}>
+            Eraser
+          </button>
+          {L.layout.ink?.length ? (
+            <button type="button" className="nl-linkish" onClick={() => void runPlan({ label: 'Cleared the ink', layout: { ink: { remove: (L.layout.ink ?? []).map((s) => s.id) } } } as Plan)}>
+              Clear ink
+            </button>
+          ) : null}
+          <button type="button" className="nl-btn is-small" onClick={() => setInkMode('off')}>
+            Done
+          </button>
+        </div>
+      ) : null}
+      {ghostModel ? (
+        <div className="nl-ghost-chip nl-cv-ui" role="status">
+          <span className="nl-ghost-swatch" aria-hidden="true" />
+          Drawn faintly: {ghostModel.label}
+          <button type="button" className="nl-linkish" onClick={() => setGhost(null)}>
+            Hide
+          </button>
+        </div>
+      ) : null}
       {menu ? <ContextMenu ctx={ctx} screen={menu.screen} onAct={act} onMake={(k) => makeAt(k, menu.at)} onClose={() => setMenu(null)} /> : null}
       {connecting ? (
         <RepConnectChooser

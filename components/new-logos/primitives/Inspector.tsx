@@ -154,12 +154,30 @@ function ControlProps({ p, comp, run, upd }: { p: PrimitiveOf<'control'>; comp: 
           if (v && (kind === 'toggle') !== (v.kind === 'boolean')) ops.push({ op: 'var.update', name: v.name, patch: kind === 'toggle' ? { kind: 'boolean' } : { kind: 'number', min: 0, max: 10, step: 0.1 } });
           run(ops);
         }}>
+          <option value="auto">Suited to it (chosen for you)</option>
+          <option value="scrub">A number to drag</option>
+          <option value="dial">A dial</option>
           <option value="slider">Slider</option>
+          <option value="time">A time scrubber (plays)</option>
           <option value="number">Number field</option>
-          <option value="toggle">Toggle</option>
+          <option value="toggle">Switch</option>
           <option value="choice">Choice</option>
+          <option value="pad">A coordinate pad (two variables)</option>
+          <option value="vector">A vector (two variables)</option>
         </select>
       </Row>
+      {p.data.kind === 'pad' || p.data.kind === 'vector' ? (
+        <Row label={p.data.kind === 'pad' ? 'With' : 'Direction or y'}>
+          <select className="nl-select" value={p.data.variable2 ?? ''} onChange={(e) => run([{ op: 'update', id: p.id, data: { variable2: e.target.value } }])}>
+            <option value="">Choose…</option>
+            {comp.variables.filter((x) => x.name !== p.data.variable).map((x) => (
+              <option key={x.name} value={x.name}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </Row>
+      ) : null}
       {v && v.kind === 'number' ? (
         <>
           <div className="nl-insp-grid">

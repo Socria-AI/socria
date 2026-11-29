@@ -22,6 +22,7 @@ import * as ST from '../math/stats';
 import { checkSteps } from '../math/verify';
 import * as M from '../models/templates';
 import { valuesIn } from '../models/algorithms';
+import { formulaFor } from '../models/formulas';
 import type { WorkspaceCtx } from './resolve';
 
 type Args = Record<string, unknown> & { refs?: string[] };
@@ -235,6 +236,12 @@ export function MATH_COMMANDS(): Def[] {
           : which === 'rc' ? M.rcModel({}, mctx)
           : which === 'depreciation' ? M.depreciationModel({}, mctx)
           : which === 'accounting' ? M.accountingModel({}, mctx)
+          : which === 'circle' ? M.circleModel({ ...(a.r !== undefined ? { r: num(a.r, 2) } : {}) }, mctx)
+          : which === 'solid' ? solidFrom(a, ctx, mctx)
+          : which === 'formula' ? (() => {
+              const f = formulaFor(String(a.expr ?? a.f ?? ''));
+              return f ? M.formulaModel({ formula: f, ...(typeof a.var === 'string' ? { against: a.var } : {}) }, mctx) : err('There is no formula of that here yet.');
+            })()
           : err('There is no model of that here yet.');
         if ('error' in built) return built;
         // the template's ids, made unique here so the plan knows what it made
@@ -733,6 +740,36 @@ function planFrom(ctx: WorkspaceCtx, built: M.BuiltModel): Plan {
 function placed(ctx: WorkspaceCtx, label: string, ops: RepOp[], focus: string): Plan {
   const refs = ops.filter((o) => o.op === 'add').map((o) => repRef(String((o as { item: Record<string, unknown> }).item.id)));
   return { label, rep: ops, layout: arrange(ctx, ops), result: [repRef(focus)], ui: [{ do: 'focus', ref: repRef(focus), refs, top: true }] };
+}
+
+/** A solid from the words: its kind, the dimensions given, and — for "the same radius" — the variable already here. */
+function solidFrom(a: Args, ctx: WorkspaceCtx, mctx: { taken: Set<string> }): M.BuiltModel | { error: string } {
+  const kind = (['sphere', 'cube', 'box', 'cylinder', 'cone', 'prism', 'vector', 'surface'] as const).find((k) => k === a.solid);
+  if (!kind) return err('Which solid? A sphere, cube, box, cylinder, cone, prism, a vector or a surface.');
+  const dims: Partial<Record<'r' | 'h' | 'a' | 'w' | 'd' | 'n', number>> = {};
+  for (const k of ['r', 'h', 'a', 'w', 'd', 'n'] as const) if (a[k] !== undefined && Number.isFinite(Number(a[k]))) dims[k] = Number(a[k]);
+  // "the same radius": the variable that is the radius here already (named r, or labelled a radius)
+  const reuse: string[] = [];
+  if (a.same === true) {
+    const radius = ctx.rep.variables.find((v) => v.name === 'r') ?? ctx.rep.variables.find((v) => /radius/i.test(v.label ?? ''));
+    const side = ctx.rep.variables.find((v) => v.name === 'a' && /side/i.test(v.label ?? ''));
+    if (radius && kind !== 'cube' && kind !== 'box') reuse.push(radius.name);
+    else if (side && kind === 'cube') reuse.push(side.name);
+    else return err('The same as what? There is no radius here yet to share — make a circle first, or give the size.');
+    if (reuse[0] !== 'r' && reuse[0] !== 'a') return err(`The radius here is called ${reuse[0]}; a solid made from it would need r. Rename it to r first.`);
+  }
+  if (kind === 'surface') {
+    const expr = String(a.expr ?? '').replace(/^\s*z\s*=\s*/i, '').trim() || 'sin(x) * cos(y)';
+    const r = tryParse(expr);
+    if (!r.ast) return err(`That surface cannot be read: ${r.error}`);
+    const reads = [...referencesOf(r.ast).names].filter((n) => n !== 'x' && n !== 'y' && !mctx.taken.has(n));
+    return M.solidModel({ kind, expr, reads }, mctx);
+  }
+  if (kind === 'vector') {
+    const t = [a.tx, a.ty, a.tz].map((v) => Number(v));
+    return M.solidModel({ kind, ...(t.every(Number.isFinite) ? { tip: t as [number, number, number] } : {}) }, mctx);
+  }
+  return M.solidModel({ kind, dims, reuse }, mctx);
 }
 
 /** A polynomial factored over the rationals, from its rational roots: x² − 5x + 6 → (x − 2)(x − 3). */

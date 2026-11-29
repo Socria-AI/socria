@@ -12,6 +12,7 @@ import { ControlPrim } from './Control';
 import { EquationPrim } from './Equation';
 import { MediaPrim } from './Media';
 import { PlotPrim } from './Plot';
+import { SpacePrim } from './Space';
 import { TablePrim } from './Table';
 import { TextPrim } from './Text';
 import { PrimGlyph } from './common';
@@ -23,6 +24,8 @@ export interface BodyProps {
   editable: boolean;
   selected: boolean;
   run: (ops: ArtifactOp[]) => void;
+  /** another state drawn faintly over this one (a frozen version, the values before a change): never an input */
+  ghost?: { comp: Composition; scope: Scope; label: string } | null;
 }
 
 export function PrimitiveBody(props: BodyProps) {
@@ -44,6 +47,8 @@ export function PrimitiveBody(props: BodyProps) {
       return <BoardPrim {...props} p={p} />;
     case 'media':
       return <MediaPrim {...props} p={p} />;
+    case 'space':
+      return <SpacePrim {...props} p={p} />;
   }
 }
 

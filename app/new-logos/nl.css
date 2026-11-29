@@ -4798,3 +4798,993 @@ a.nl-list-row:hover {
 .nl-plot-line.is-solution {
   stroke-width: 2.25;
 }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   THE LIVING CANVAS — motion, backgrounds, borderless materials, instruments.
+   Components are objects on the plane, not cards: their words, numbers, curves
+   and instruments sit on it directly; outlines, handles and connection points
+   appear only when pointed at, focused or selected.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --nl-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --nl-m-fast: 120ms;
+  --nl-m-med: 220ms;
+  --nl-m-slow: 420ms;
+  --nl-m-ripple: 70ms;
+  --nl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nl-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --nl-input: #1f5fbf;
+  --nl-input-soft: rgba(31, 95, 191, 0.1);
+  --nl-ok: #1d7a46;
+  --nl-warn: #a8571a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nl-input: #8fb6f2;
+    --nl-input-soft: rgba(143, 182, 242, 0.14);
+    --nl-ok: #7fcf9f;
+    --nl-warn: #e7a46b;
+  }
+}
+:root[data-nl-motion='subtle'] {
+  --nl-m-fast: 90ms;
+  --nl-m-med: 150ms;
+  --nl-m-slow: 240ms;
+  --nl-m-ripple: 40ms;
+  --nl-ease-spring: var(--nl-ease);
+}
+:root[data-nl-motion='reduced'] {
+  --nl-m-fast: 0ms;
+  --nl-m-med: 0ms;
+  --nl-m-slow: 0ms;
+  --nl-m-ripple: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-nl-motion]) {
+    --nl-m-fast: 0ms;
+    --nl-m-med: 0ms;
+    --nl-m-slow: 0ms;
+    --nl-m-ripple: 0ms;
+  }
+}
+/* reduced: nothing moves for its own sake, and nothing waits on movement */
+:root[data-nl-motion='reduced'] .nl-cv *,
+:root[data-nl-motion='reduced'] .nl-cv *::before,
+:root[data-nl-motion='reduced'] .nl-cv *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* ── backgrounds (the person's own choice, on this device) ── */
+.nl-cv {
+  background-position: var(--cv-x, 0) var(--cv-y, 0);
+  background-size: var(--cv-s, 24px) var(--cv-s, 24px);
+}
+:root[data-nl-bg='blank'] .nl-cv {
+  background-image: none;
+}
+:root[data-nl-bg='grid'] .nl-cv {
+  background-image: linear-gradient(to right, var(--nl-line) 1px, transparent 1px), linear-gradient(to bottom, var(--nl-line) 1px, transparent 1px);
+}
+:root[data-nl-bg='graph'] .nl-cv {
+  background-image: linear-gradient(to right, var(--nl-line-strong) 1px, transparent 1px), linear-gradient(to bottom, var(--nl-line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--nl-line) 1px, transparent 1px), linear-gradient(to bottom, var(--nl-line) 1px, transparent 1px);
+  background-size: calc(var(--cv-s, 24px) * 5) calc(var(--cv-s, 24px) * 5), calc(var(--cv-s, 24px) * 5) calc(var(--cv-s, 24px) * 5), calc(var(--cv-s, 24px) / 2) calc(var(--cv-s, 24px) / 2),
+    calc(var(--cv-s, 24px) / 2) calc(var(--cv-s, 24px) / 2);
+}
+:root[data-nl-bg='iso'] .nl-cv {
+  background-image: repeating-linear-gradient(30deg, var(--nl-line) 0 1px, transparent 1px var(--cv-s, 24px)), repeating-linear-gradient(150deg, var(--nl-line) 0 1px, transparent 1px var(--cv-s, 24px)),
+    repeating-linear-gradient(90deg, var(--nl-line) 0 1px, transparent 1px calc(var(--cv-s, 24px) * 1.1547));
+  background-size: auto;
+}
+:root[data-nl-bg='paper'] .nl-cv {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.06 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+
+/* ── the view menu ── */
+.nl-viewset {
+  position: relative;
+}
+.nl-viewset-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 80;
+  width: 300px;
+  padding: 12px 14px;
+  border: 1px solid var(--nl-line);
+  border-radius: 12px;
+  background: var(--nl-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  font-size: 13px;
+  animation: nl-bloom var(--nl-m-med) var(--nl-ease) both;
+}
+.nl-viewset-panel fieldset {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 5px;
+}
+.nl-viewset-panel legend {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nl-muted);
+}
+.nl-viewset-bgs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.nl-viewset-bg {
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--nl-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nl-text);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.nl-viewset-bg[aria-pressed='true'] {
+  border-color: var(--nl-text);
+}
+.nl-viewset-swatch {
+  height: 26px;
+  border-radius: 5px;
+  background-color: var(--nl-bg);
+  background-size: 8px 8px;
+}
+.nl-viewset-bg.is-dots .nl-viewset-swatch {
+  background-image: radial-gradient(circle, var(--nl-line-strong) 1px, transparent 1.2px);
+}
+.nl-viewset-bg.is-grid .nl-viewset-swatch,
+.nl-viewset-bg.is-graph .nl-viewset-swatch {
+  background-image: linear-gradient(to right, var(--nl-line-strong) 1px, transparent 1px), linear-gradient(to bottom, var(--nl-line-strong) 1px, transparent 1px);
+}
+.nl-viewset-bg.is-graph .nl-viewset-swatch {
+  background-size: 4px 4px;
+}
+.nl-viewset-bg.is-iso .nl-viewset-swatch {
+  background-image: repeating-linear-gradient(30deg, var(--nl-line-strong) 0 1px, transparent 1px 7px), repeating-linear-gradient(150deg, var(--nl-line-strong) 0 1px, transparent 1px 7px);
+  background-size: auto;
+}
+.nl-viewset-bg.is-paper .nl-viewset-swatch {
+  background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.03), transparent 60%);
+}
+
+/* ── components without containers ── */
+.nl-r,
+.nl-r.is-equation,
+.nl-r.is-variable,
+.nl-r.is-plot,
+.nl-r.is-matrix,
+.nl-r.is-diagram,
+.nl-r.is-media,
+.nl-r.is-metric,
+.nl-r.is-observation,
+.nl-r.is-unknown,
+.nl-r.is-statement,
+.nl-r.is-caveat.is-important {
+  border: 0;
+  border-radius: 10px;
+  /* a soft clearing in the plane's own colour: connections pass beneath the words, and nothing is boxed */
+  background: color-mix(in srgb, var(--nl-bg) 86%, transparent);
+  box-shadow: none;
+  transition: outline-color var(--nl-m-fast) var(--nl-ease), background var(--nl-m-fast) var(--nl-ease), opacity var(--nl-m-med) var(--nl-ease);
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+/* an affordance that says "this can be taken hold of", only when pointed at */
+.nl-cv-obj.is-rep:hover > .nl-r {
+  outline-color: var(--nl-line-strong);
+}
+.nl-cv-obj.is-rep.is-selected > .nl-r {
+  outline: 1.5px solid var(--nl-focus);
+  outline-offset: 4px;
+  box-shadow: none;
+}
+.nl-cv-obj.is-multi > .nl-r {
+  outline: 1.5px solid var(--nl-focus);
+  box-shadow: 0 0 0 7px var(--nl-sunk);
+}
+.nl-r-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--nl-faint);
+}
+/* a question: the problem itself, in expressive italic serif */
+.nl-r.is-question,
+.nl-r.is-question.is-pending {
+  background: color-mix(in srgb, var(--nl-bg) 86%, transparent);
+}
+.nl-r.is-question .nl-r-text {
+  font-family: var(--nl-serif);
+  font-style: italic;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+/* a thought or a finding: light, free-standing text; a finding a touch weightier, its provenance small beneath */
+.nl-r.is-statement {
+  border-left: 0;
+  border-radius: 10px;
+}
+.nl-r.is-statement .nl-r-text {
+  font-size: 14.5px;
+}
+.nl-r.is-statement.is-role-answer .nl-r-text {
+  font-size: 16.5px;
+  font-weight: 500;
+}
+.nl-r.is-statement.is-basis-interpretation .nl-r-text {
+  text-decoration: underline dotted var(--nl-line-strong);
+  text-underline-offset: 4px;
+}
+/* a possibility: a light dashed boundary says it is not settled */
+.nl-r.is-hypothesis {
+  border: 1.25px dashed var(--nl-line-strong);
+  border-radius: 18px;
+  background: transparent;
+}
+.nl-r.is-observation {
+  padding-left: 22px;
+}
+.nl-r.is-entity {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--nl-bg) 86%, transparent);
+}
+.nl-r.is-entity .nl-r-text::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--nl-text);
+  vertical-align: 1px;
+}
+.nl-r.is-unknown .nl-r-text {
+  font-family: var(--nl-serif);
+  font-style: italic;
+  font-size: 16px;
+}
+.nl-r.is-unknown .nl-r-mark {
+  font-family: inherit;
+  font-style: normal;
+}
+/* a measure: an editorial numeral, its name small beneath */
+.nl-r.is-metric {
+  padding: 4px 8px;
+}
+.nl-r.is-metric .nl-r-value {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.nl-r.is-metric .nl-r-unit {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.nl-r.is-metric .nl-r-label {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nl-faint);
+}
+/* mathematics, plots, tables and diagrams sit on the plane itself */
+.nl-r.is-equation,
+.nl-r.is-plot,
+.nl-r.is-matrix,
+.nl-r.is-diagram,
+.nl-r.is-media,
+.nl-r.is-variable {
+  padding: 6px 8px;
+}
+.nl-r.is-plot .nl-plot-frame {
+  stroke: var(--nl-line);
+}
+/* a handle to move an object whose body is itself something to touch (a plot, an instrument, a 3D view) */
+.nl-r-grip {
+  position: absolute;
+  left: -14px;
+  top: 6px;
+  width: 10px;
+  height: 18px;
+  border-radius: 3px;
+  background: radial-gradient(circle, var(--nl-faint) 1.1px, transparent 1.3px) 0 0 / 5px 6px;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity var(--nl-m-fast) var(--nl-ease);
+}
+.nl-cv-obj:hover .nl-r-grip,
+.nl-cv-obj.is-selected .nl-r-grip,
+.nl-cv-obj:focus-within .nl-r-grip {
+  opacity: 1;
+}
+@media (hover: none) {
+  .nl-r-grip {
+    opacity: 0.7;
+  }
+}
+
+/* ── motion: a new component settles; what a change reached ripples; then quiet ── */
+@keyframes nl-settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nl-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nl-r.is-fresh {
+  animation: nl-settle var(--nl-m-slow) var(--nl-ease-spring) both;
+}
+.nl-r.is-fresh.is-revised {
+  animation: nl-ripple var(--nl-m-slow) var(--nl-ease) both;
+}
+@keyframes nl-ripple {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--nl-input) 38%, transparent);
+    background: color-mix(in srgb, var(--nl-input) 8%, var(--nl-bg));
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+    background: color-mix(in srgb, var(--nl-bg) 86%, transparent);
+  }
+}
+.nl-cv-obj.is-ripple > .nl-r {
+  animation: nl-ripple var(--nl-m-slow) var(--nl-ease) both;
+  animation-delay: calc(var(--rd, 0) * var(--nl-m-ripple));
+}
+/* without motion the change is still said: a plain mark for as long as it lasts */
+:root[data-nl-motion='reduced'] .nl-cv-obj.is-ripple > .nl-r {
+  outline: 1.5px solid var(--nl-input);
+}
+/* a computation that cannot be done stays marked, quietly, until it can */
+.nl-cv-obj.is-invalid > .nl-r {
+  outline: 1px dashed var(--nl-warn);
+}
+/* the path a change took, traced briefly along the connections it travelled */
+.nl-cv-line.is-flow {
+  stroke: var(--nl-input);
+  stroke-dasharray: 5 7;
+  opacity: 1;
+  animation: nl-flow var(--nl-m-slow) linear both;
+  animation-delay: calc(var(--rd, 0) * var(--nl-m-ripple));
+}
+@keyframes nl-flow {
+  from {
+    stroke-dashoffset: 24;
+    opacity: 0.9;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+:root[data-nl-motion='reduced'] .nl-cv-line.is-flow {
+  animation: none;
+  opacity: 0.8;
+}
+
+/* ── connections: present, but quiet until they matter ── */
+path.nl-cv-line {
+  fill: none;
+  transition: opacity var(--nl-m-fast) var(--nl-ease), stroke-width var(--nl-m-fast) var(--nl-ease);
+}
+:root:not([data-nl-relations='all']) .nl-cv-line:not(.is-hot):not(.is-em-path):not(.is-tension):not(.is-flow) {
+  opacity: 0.32;
+}
+.nl-cv-line.is-hot {
+  opacity: 1;
+  stroke-width: 1.6;
+}
+
+/* ── snapping guides and drop targets ── */
+.nl-cv-guide {
+  stroke: var(--nl-input);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.nl-cv-obj.is-drop > .nl-r,
+.nl-cv-obj.is-drop > .nl-card {
+  outline: 2px solid var(--nl-input);
+  outline-offset: 6px;
+  background: color-mix(in srgb, var(--nl-input) 6%, var(--nl-bg));
+  transition: outline-offset var(--nl-m-fast) var(--nl-ease-spring);
+}
+.nl-cv-drop-hint {
+  position: absolute;
+  z-index: 40;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--nl-input);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: nl-bloom var(--nl-m-fast) var(--nl-ease) both;
+}
+
+/* ── instruments: a variable, made something to take hold of ── */
+.nl-prim-ctl.is-scrub,
+.nl-prim-ctl.is-dial,
+.nl-prim-ctl.is-lever,
+.nl-prim-ctl.is-switch,
+.nl-prim-ctl.is-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.nl-prim-ctl .nl-ctl-name {
+  font-size: 12.5px;
+  color: var(--nl-muted);
+}
+/* an input says it can be moved: its own colour, a dotted underline, a sideways cursor */
+.nl-scrub {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 4px;
+  color: var(--nl-input);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 4px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  transition: background var(--nl-m-fast) var(--nl-ease);
+}
+.nl-scrub:hover,
+.nl-scrub:focus-visible,
+.nl-scrub.is-scrubbing {
+  background: var(--nl-input-soft);
+  outline: none;
+}
+.nl-scrub.is-scrubbing {
+  text-decoration-style: solid;
+}
+.nl-scrub.is-big {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nl-scrub.is-disabled {
+  color: var(--nl-text);
+  text-decoration: none;
+  cursor: default;
+}
+.nl-scrub-unit {
+  font-size: 0.72em;
+  color: var(--nl-muted);
+}
+.nl-scrub-in {
+  width: 7em;
+  padding: 1px 4px;
+  border: 1px solid var(--nl-input);
+  border-radius: 4px;
+  background: var(--nl-surface);
+  color: var(--nl-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.nl-scrub-in.is-big {
+  font-size: 20px;
+}
+/* a dial */
+.nl-dial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nl-dial svg {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  border-radius: 50%;
+}
+.nl-dial svg:focus-visible {
+  box-shadow: 0 0 0 2px var(--nl-input);
+}
+.nl-dial-track {
+  fill: none;
+  stroke: var(--nl-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.nl-dial-fill {
+  fill: none;
+  stroke: var(--nl-input);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.nl-dial-tick {
+  stroke: var(--nl-line-strong);
+  stroke-width: 1;
+}
+.nl-dial-knob {
+  fill: var(--nl-surface);
+  stroke: var(--nl-line-strong);
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12));
+}
+.nl-dial-mark {
+  stroke: var(--nl-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nl-dial-dot {
+  fill: var(--nl-input);
+}
+/* a switch: a small physical rocker */
+.nl-rocker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nl-text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.nl-rocker-body {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--nl-sunk);
+  box-shadow: inset 0 0 0 1px var(--nl-line-strong);
+  transition: background var(--nl-m-fast) var(--nl-ease);
+}
+.nl-rocker-cap {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--nl-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--nl-m-med) var(--nl-ease-spring);
+}
+.nl-rocker.is-on .nl-rocker-body {
+  background: var(--nl-input);
+  box-shadow: none;
+}
+.nl-rocker.is-on .nl-rocker-cap {
+  transform: translateX(16px);
+}
+.nl-rocker:focus-visible .nl-rocker-body {
+  outline: 2px solid var(--nl-input);
+  outline-offset: 2px;
+}
+.nl-rocker-state {
+  min-width: 2em;
+  color: var(--nl-muted);
+}
+.nl-lever {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.nl-lever .nl-range {
+  width: 150px;
+}
+/* a time scrubber */
+.nl-time {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nl-time-keys {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--nl-sunk);
+}
+.nl-time-key {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nl-text);
+  cursor: pointer;
+}
+.nl-time-key svg path {
+  fill: currentColor;
+}
+.nl-time-key:hover,
+.nl-time-key:focus-visible {
+  background: var(--nl-surface);
+  outline: none;
+}
+.nl-time-key.is-main {
+  width: 32px;
+  background: var(--nl-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.nl-time.is-playing .nl-time-key.is-main {
+  color: var(--nl-input);
+}
+.nl-time-track {
+  width: 140px;
+}
+.nl-time-speed {
+  padding: 2px 4px;
+  border: 1px solid var(--nl-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nl-muted);
+  font: inherit;
+  font-size: 12px;
+}
+/* a coordinate pad, a vector */
+.nl-pad {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.nl-pad svg {
+  touch-action: none;
+  cursor: crosshair;
+  outline: none;
+}
+.nl-pad svg:focus-visible .nl-pad-bed {
+  stroke: var(--nl-input);
+}
+.nl-pad-bed {
+  fill: var(--nl-sunk);
+  stroke: var(--nl-line);
+}
+.nl-pad-cross {
+  stroke: var(--nl-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.nl-pad-puck,
+.nl-pad-tip {
+  fill: var(--nl-input);
+  stroke: var(--nl-surface);
+  stroke-width: 2;
+  cursor: grab;
+}
+.nl-pad-arrow {
+  stroke: var(--nl-input);
+  stroke-width: 2.5;
+}
+.nl-pad-head {
+  fill: var(--nl-input);
+}
+.nl-pad-read {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--nl-muted);
+}
+
+/* ── living equations: an input's symbol is something to take hold of ── */
+.nl-eq-show.is-living [data-nlvar] {
+  color: var(--nl-input);
+  cursor: ew-resize;
+  border-radius: 3px;
+  transition: background var(--nl-m-fast) var(--nl-ease);
+  touch-action: none;
+}
+.nl-eq-show.is-living [data-nlvar]:hover {
+  background: var(--nl-input-soft);
+}
+.nl-eq-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 13px;
+  animation: nl-bloom var(--nl-m-fast) var(--nl-ease) both;
+}
+.nl-eq-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 4px;
+  border-radius: 5px;
+}
+.nl-eq-val.is-picked {
+  background: var(--nl-input-soft);
+}
+.nl-eq-eq {
+  color: var(--nl-faint);
+}
+.nl-eq-out {
+  font-variant-numeric: tabular-nums;
+  color: var(--nl-text);
+}
+.nl-eq-value {
+  font-variant-numeric: tabular-nums;
+}
+.is-rd-1 {
+  --rd: 1;
+}
+.is-rd-2 {
+  --rd: 2;
+}
+.is-rd-3 {
+  --rd: 3;
+}
+.is-rd-4 {
+  --rd: 4;
+}
+.is-rd-5 {
+  --rd: 5;
+}
+.is-rd-6 {
+  --rd: 6;
+}
+.is-rd-7 {
+  --rd: 7;
+}
+.is-rd-8 {
+  --rd: 8;
+}
+
+/* ── ghosts: another state drawn faintly for comparison, never an input ── */
+.nl-plot-ghost {
+  opacity: 0.38;
+  pointer-events: none;
+}
+.nl-plot-ghost .nl-plot-line {
+  stroke-dasharray: 4 4;
+}
+.nl-r-ghost {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--nl-faint);
+  font-variant-numeric: tabular-nums;
+}
+.nl-ghost-chip {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--nl-surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  font-size: 12.5px;
+  animation: nl-bloom var(--nl-m-med) var(--nl-ease) both;
+}
+.nl-ghost-swatch {
+  width: 18px;
+  border-top: 2px dashed var(--nl-muted);
+  opacity: 0.6;
+}
+
+/* a representation changing (a table becoming a graph): the same object, settling into its new form */
+@keyframes nl-morph {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.97);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.nl-r.is-fresh.is-revised .nl-r-prim,
+.nl-r.is-fresh.is-revised .nl-r-table,
+.nl-r.is-fresh.is-revised .nl-r-bars {
+  animation: nl-morph var(--nl-m-slow) var(--nl-ease) both;
+}
+.nl-cv-obj.is-locked > .nl-r::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--nl-faint);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity var(--nl-m-fast) var(--nl-ease);
+}
+.nl-cv-obj.is-locked:hover > .nl-r::after,
+.nl-cv-obj.is-locked.is-selected > .nl-r::after {
+  opacity: 1;
+}
+
+/* ── a 3D space: solids sized by the model's variables, what they measure beneath ── */
+:root {
+  --nl-solid: #a9bddc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --nl-solid: #5d7397;
+  }
+}
+:root[data-theme='dark'] {
+  --nl-solid: #5d7397;
+}
+.nl-space {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nl-space-view {
+  position: relative;
+  height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--nl-sunk) 55%, transparent);
+}
+.nl-space.is-live .nl-space-view {
+  cursor: grab;
+}
+.nl-space.is-live .nl-space-view:active {
+  cursor: grabbing;
+}
+.nl-space-gl,
+.nl-space-gl > div {
+  width: 100%;
+  height: 100%;
+}
+.nl-space-wait,
+.nl-space-none {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--nl-faint);
+}
+.nl-space-axis {
+  font: italic 12px var(--nl-serif);
+  color: var(--nl-faint);
+  user-select: none;
+}
+.nl-space-views {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+}
+.nl-space-views .is-on {
+  color: var(--nl-text);
+  font-weight: 600;
+}
+.nl-space-ghostnote {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: 11.5px;
+  color: var(--nl-focus);
+}
+.nl-space-read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+.nl-space-m {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.nl-space-m dt {
+  color: var(--nl-muted);
+}
+.nl-space-m dd {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nl-space-m b {
+  font-weight: 600;
+}
+.nl-space-m.is-slice dd {
+  flex-wrap: wrap;
+}
+.nl-space-m.is-problem dd {
+  color: var(--nl-warn, #b4532a);
+}
+
+/* ── freehand ink: the person's own marks, over everything on the plane ── */
+.nl-cv-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 40;
+}
+.nl-cv-ink path {
+  fill: none;
+  stroke: var(--nl-text);
+  stroke-width: 2.25px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.88;
+}
+.nl-cv-ink path.is-drawing {
+  opacity: 1;
+}
+.nl-cv-ink path.is-rubbed {
+  opacity: 0.18;
+  stroke-dasharray: 3 4;
+}
+.nl-cv.is-inking {
+  cursor: crosshair;
+}
+/* while drawing, what is on the plane does not take the pointer: the pen (or the eraser) does */
+.nl-cv.is-inking .nl-cv-obj,
+.nl-cv.is-inking .nl-cv-frame,
+.nl-cv.is-inking .nl-cv-label {
+  pointer-events: none;
+}
+.nl-ink-chip {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 8px 6px 16px;
+  border-radius: 999px;
+  background: var(--nl-bg);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  z-index: 60;
+}
+.nl-ink-chip .is-on {
+  color: var(--nl-text);
+  font-weight: 600;
+}

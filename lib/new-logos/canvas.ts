@@ -21,6 +21,8 @@ export interface ItemLayout {
   open?: boolean;
   from?: string;
   group?: string;
+  /** pinned where the person put it: not dragged by accident, never moved by tidying */
+  locked?: boolean;
 }
 
 /** A spatial group: objects kept together (moved together, collapsed together) — presentation, never a semantic
@@ -43,6 +45,42 @@ export interface CanvasLayout {
   items: Record<string, ItemLayout>;
   view?: View;
   groups?: Record<string, Group>;
+  /** freehand ink: the person's own marks on the plane (annotations, sketches), drawn over everything else */
+  ink?: Stroke[];
+}
+
+/** One freehand mark: points on the plane, flattened (x0, y0, x1, y1, …), rounded to whole units. */
+export interface Stroke {
+  id: string;
+  pts: number[];
+}
+/** strokes; points in one; numbers in all (so a layout with ink stays well inside what a save accepts) */
+export const INK_LIMITS = { strokes: 300, points: 400, total: 24_000 } as const;
+
+/** Ink within its budget: the newest strokes kept. */
+export function inkWithin(ink: Stroke[]): Stroke[] {
+  const out: Stroke[] = [];
+  let total = 0;
+  for (let i = ink.length - 1; i >= 0 && out.length < INK_LIMITS.strokes; i--) {
+    total += ink[i].pts.length;
+    if (total > INK_LIMITS.total) break;
+    out.unshift(ink[i]);
+  }
+  return out;
+}
+export const STROKE_ID_RE = /^k_[a-z0-9]{4,16}$/;
+
+/** A stroke, checked: a proper id, pairs of finite numbers within the plane, at least two points. Null otherwise. */
+export function sanitizeStroke(raw: unknown): Stroke | null {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!o || typeof o.id !== 'string' || !STROKE_ID_RE.test(o.id) || !Array.isArray(o.pts)) return null;
+  const pts: number[] = [];
+  for (let i = 0; i + 1 < o.pts.length && pts.length < INK_LIMITS.points * 2; i += 2) {
+    const x = o.pts[i], y = o.pts[i + 1];
+    if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    pts.push(Math.round(num(x, -CANVAS_LIMITS.coord, CANVAS_LIMITS.coord, 0)), Math.round(num(y, -CANVAS_LIMITS.coord, CANVAS_LIMITS.coord, 0)));
+  }
+  return pts.length >= 4 ? { id: o.id, pts } : null;
 }
 
 export const EMPTY_LAYOUT: CanvasLayout = { items: {} };
@@ -73,6 +111,7 @@ export function sanitizeLayout(raw: unknown): CanvasLayout {
     if (typeof o.x !== 'number' || typeof o.y !== 'number' || !Number.isFinite(o.x) || !Number.isFinite(o.y)) continue;
     const it: ItemLayout = { x: Math.round(num(o.x, -CANVAS_LIMITS.coord, CANVAS_LIMITS.coord, 0)), y: Math.round(num(o.y, -CANVAS_LIMITS.coord, CANVAS_LIMITS.coord, 0)) };
     if (o.open === true) it.open = true;
+    if (o.locked === true) it.locked = true;
     if (typeof o.from === 'string' && REF_RE.test(o.from) && o.from !== ref) it.from = o.from;
     if (typeof o.group === 'string' && GROUP_ID_RE.test(o.group)) it.group = o.group;
     items[ref] = it;
@@ -109,6 +148,11 @@ export function sanitizeLayout(raw: unknown): CanvasLayout {
   }
   for (const it of Object.values(items)) if (it.group && !groups[it.group]) delete it.group;
   const out: CanvasLayout = { items, ...(Object.keys(groups).length ? { groups } : {}) };
+  if (Array.isArray(r.ink)) {
+    const seen = new Set<string>();
+    const ink = inkWithin(r.ink.map(sanitizeStroke).filter((s): s is Stroke => !!s && !seen.has(s.id) && !!seen.add(s.id)));
+    if (ink.length) out.ink = ink;
+  }
   const v = r.view as Record<string, unknown> | undefined;
   if (v && typeof v === 'object' && [v.x, v.y, v.k].every((x) => typeof x === 'number' && Number.isFinite(x))) {
     out.view = {
@@ -130,6 +174,7 @@ export function withItem(layout: CanvasLayout, ref: string, patch: Partial<ItemL
     if (!next.open) delete next.open;
     if (!next.from) delete next.from;
     if (!next.group) delete next.group;
+    if (!next.locked) delete next.locked;
     items[ref] = next;
   }
   return { ...layout, items };

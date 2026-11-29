@@ -33,16 +33,16 @@ import { PRIMITIVE_ID_RE, PRIMITIVE_LIMITS, sanitizePrimitive, sanitizeVariable,
 
 // ── vocabulary ───────────────────────────────────────────────────────
 
-export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media'] as const;
+export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
 export type RepKind = (typeof REP_KINDS)[number];
 export const isRepKind = (v: unknown): v is RepKind => typeof v === 'string' && (REP_KINDS as readonly string[]).includes(v);
 
 /** The kinds that are composition primitives: the interactive model (equations, variables, plots, tables sharing one
  *  scope), diagrams and media. */
-export const MODEL_KINDS = ['equation', 'variable', 'plot', 'matrix', 'diagram', 'media'] as const;
+export const MODEL_KINDS = ['equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
 export type ModelKind = (typeof MODEL_KINDS)[number];
 export const isModelKind = (v: unknown): v is ModelKind => typeof v === 'string' && (MODEL_KINDS as readonly string[]).includes(v);
-export const PRIM_TYPE: Record<ModelKind, PrimitiveType> = { equation: 'equation', variable: 'control', plot: 'plot', matrix: 'table', diagram: 'diagram', media: 'media' };
+export const PRIM_TYPE: Record<ModelKind, PrimitiveType> = { equation: 'equation', variable: 'control', plot: 'plot', matrix: 'table', diagram: 'diagram', media: 'media', space: 'space' };
 
 export const BASES = ['known', 'derived', 'sourced', 'interpretation'] as const;
 export type Basis = (typeof BASES)[number];
@@ -91,6 +91,7 @@ export const KIND_WORD: Record<RepKind, string> = {
   matrix: 'Comparison',
   diagram: 'Diagram',
   media: 'Image',
+  space: '3D space',
 };
 export const KIND_COUNT: Record<RepKind, [string, string]> = {
   question: ['question', 'questions'],
@@ -113,6 +114,7 @@ export const KIND_COUNT: Record<RepKind, [string, string]> = {
   matrix: ['comparison', 'comparisons'],
   diagram: ['diagram', 'diagrams'],
   media: ['image', 'images'],
+  space: ['3D space', '3D spaces'],
 };
 export const STATUS_WORD: Record<HypothesisStatus, string> = { open: 'Open', stronger: 'More likely', weaker: 'Less likely', ruled_out: 'Ruled out' };
 export const ASSUMPTION_WORD: Record<AssumptionStatus, string> = { held: 'Held', questioned: 'Questioned', wrong: 'Wrong' };
@@ -262,6 +264,7 @@ export type RepItem = ItemBase &
     | { kind: 'matrix'; text: string; prim: Primitive }
     | { kind: 'diagram'; text: string; prim: Primitive }
     | { kind: 'media'; text: string; prim: Primitive }
+    | { kind: 'space'; text: string; prim: Primitive }
   );
 export type ItemOf<K extends RepKind> = Extract<RepItem, { kind: K }>;
 
@@ -345,6 +348,7 @@ export const TEXT_MAX: Record<RepKind, number> = {
   matrix: 120,
   diagram: 120,
   media: 120,
+  space: 120,
 };
 
 // ── ids ──────────────────────────────────────────────────────────────
@@ -583,7 +587,8 @@ export function sanitizeItem(raw: unknown): RepItem | null {
     case 'plot':
     case 'matrix':
     case 'diagram':
-    case 'media': {
+    case 'media':
+    case 'space': {
       const p = obj(o.prim);
       if (!p || p.type !== PRIM_TYPE[kind]) return null;
       const prim = sanitizePrimitive({ ...p, id: o.id, label: text || (typeof p.label === 'string' ? p.label : '') });
@@ -800,6 +805,10 @@ function itemLineOnly(it: RepItem, rep: Representation, values?: Record<string, 
     }
     case 'media':
       return `${it.id} · image${who} · ${q(it.text || 'an image')}`;
+    case 'space': {
+      const d = it.prim.type === 'space' ? it.prim.data : null;
+      return `${it.id} · 3D space${who} · ${d ? d.solids.map((s) => `${s.kind}${s.r ? ` r=${s.r}` : ''}${s.h ? ` h=${s.h}` : ''}${s.a ? ` a=${s.a}` : ''}${s.expr ? ` ${s.expr}` : ''}`).join('; ') : ''}${d?.slice ? `; sliced at ${d.slice.axis} = ${d.slice.at}` : ''}${it.text ? ` (${q(it.text)})` : ''}`;
+    }
   }
 }
 

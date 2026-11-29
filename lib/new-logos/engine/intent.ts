@@ -10,6 +10,7 @@
 // Pure: no I/O.
 import { tryParse } from '../expr';
 import { tidyMath } from './math-commands';
+import { formulaFor } from '../models/formulas';
 
 export interface Step {
   command: string;
@@ -172,7 +173,130 @@ export function looksMath(words: string | undefined): boolean {
   return t.split(/(?<![<>!=])=(?!=)/).every((side) => !!tryParse(side.trim()).ast);
 }
 const mathOr = (words: string | undefined, step: Step): Step | null => (looksMath(words) ? step : null);
+/** The formula's input named in words ("with mass and velocity" → the first one mentioned that the formula has). */
+function firstVarNamed(formulaWords: string, withWords: string): string | undefined {
+  const f = formulaFor(formulaWords);
+  if (!f) return undefined;
+  const w = withWords.toLowerCase();
+  const hits = f.vars.map((v) => ({ v, at: w.indexOf(v.label.toLowerCase().split(' ')[0]) })).filter((h) => h.at >= 0).sort((a, b) => a.at - b.at);
+  return hits[0]?.v.name;
+}
+const THIS = '(?:this|it|that|the selection|this one)';
+const INSTR = '(dial|knob|rotary dial|slider|lever|fader|switch|toggle|time scrubber|scrubber|number to drag|draggable number|scrubbable number|typed number|number field|coordinate pad|pad|vector)';
+/** Manipulating what is on the canvas, in everyday words: the same operations the person has by hand. */
+const MANIPULATION_RULES: Rule[] = [
+  // a compound's later steps: the relationship plotted, the original kept
+  { re: /^(?:plot|graph|draw|show) (?:the |this )?relationship$|^plot (?:it|them) against each other$/i, make: () => ({ command: 'plot-relationship', args: {} }) },
+  { re: /^(?:and )?(?:preserve|keep|freeze|save) the original(?: (?:equation|function|graph|version|one))?$/i, make: () => ({ command: 'freeze', args: { target: 'the original' } }) },
+  // what a change would do, before it is made
+  { re: /^show (?:me )?what (?:changes|would change|happens|would happen) (?:when|if) (?:i |we )?(double|halve|increase|decrease|raise|lower|cut|change) (this|it|that|the [^,;]+?)(?: by (\d+(?:\.\d+)?)\s*(%)?)?$/i, make: (m) => ({ command: 'impact', args: { target: m[2], how: m[1].toLowerCase(), ...(m[3] ? { amount: Number(m[3]), by: true, unit: m[4] ?? '' } : {}) } }) },
+  // three dimensions
+  { re: /^(?:show|see|view|put|make)(?: me)? (?:this|it|that|the (?:function|graph|curve|surface)) (?:in|as) 3d$|^(?:make|turn) (?:this|it) (?:into )?(?:a )?3d(?: surface| solid| shape)?$/i, make: () => ({ command: 'to-3d', args: { target: 'this' } }) },
+  // instruments
+  { re: new RegExp(`^(?:give me|i want|i'd like|use|put|add) (?:a |an )?${INSTR} (?:for|on|to control) (?:the )?(.+?)$`, 'i'), make: (m) => ({ command: 'instrument', args: { as: m[1], target: m[2] } }) },
+  { re: new RegExp(`^(?:make|turn|change|show) (${THIS}|(?:the )?.+?) (?:into |as |to )?(?:a |an )${INSTR}$`, 'i'), make: (m) => ({ command: 'instrument', args: { as: m[2], target: m[1] } }) },
+  { re: /^(?:make|let me) (them|these|those|all of them|both) (?:adjustable|draggable|scrubbable)$|^make (?:them|these) (?:into )?(?:numbers to drag)$/i, make: (m) => ({ command: 'instrument', args: { as: 'scrub', target: m[1] ?? 'them' } }) },
+  { re: /^(?:make (?:this|it|that) (?:number )?(?:adjustable|draggable|scrubbable)|make this number adjustable)$/i, make: () => ({ command: 'make-interactive', args: { target: 'this' } }) },
+  { re: /^let me (?:adjust|change|move|play with|control) (?:the )?(.+?)$/i, make: (m) => ({ command: 'instrument', args: { as: 'scrub', target: m[1] } }) },
+  { re: /^(?:make (?:this|it|that) (?:interactive|live|manipulable|easier to (?:manipulate|change|play with|adjust))|make (?:this|it) something i can (?:manipulate|play with))$/i, make: () => ({ command: 'make-interactive', args: { target: 'this' } }) },
+  // extract
+  { re: /^(?:pull|take|get|bring|extract|separate) (?:out )?(?:the |its |all the )?(variables?|inputs?|parameters?)(?: (?:out )?(?:of|from|in) (?:the |this |that )?([^,;]+?))?(?:,? (?:as )?(?:an? )?(independent(?: copy)?|linked|copy))?$/i, make: (m) => ({ command: 'extract', args: { target: m[2] && !/^(?:equation|it|this)$/i.test(m[2]) ? m[2] : 'this', ...(m[3] && /independent|copy/i.test(m[3]) ? { independent: true } : {}) } }) },
+  { re: /^(?:pull|take|extract|separate) (?:out )?(?:the |this |that )?(curve|series|column|function|data)(?: (?:called |named )?(.+?))?(?: (?:of|from|out of) (?:the |this )?(?:graph|plot|table|chart))?$/i, make: (m) => ({ command: 'extract', args: { target: 'this', ...(m[2] ? { which: m[2] } : {}) } }) },
+  // decompose
+  { re: /^(?:break|split|decompose|separate|resolve|divide)(?: up| down)? (?:this|it|that|the (?:equation|function|vector|force|expression)|(.+?)) (?:in)?to (?:its |their )?(?:individual |separate |constituent |horizontal and vertical )?(terms|components|parts|pieces)$/i, make: (m) => ({ command: 'decompose', args: { target: m[1] ?? 'this' } }) },
+  { re: /^(?:decompose|break down)(?: this| it| that)?$|^(?:what are|show me) (?:its|the) (?:components|terms)$/i, make: () => ({ command: 'decompose', args: { target: 'this' } }) },
+  // combine, overlay
+  { re: /^(?:combine|merge|join|put together)(?: these| them| those| both| the selected| all of them)?(?: (?:graphs|plots|equations|vectors|variables|things))?(?: together)?(?: into (?:a |one )?(?:system|graph|model))?$/i, make: () => ({ command: 'combine', args: { targets: 'these' } }) },
+  { re: /^(?:add|sum) (?:these|the|the two|both) vectors(?: together)?$|^(?:find|show) (?:me )?the resultant(?: vector| force)?$/i, make: () => ({ command: 'combine', args: { targets: 'these' } }) },
+  { re: /^(?:make|form|create) (?:a |an )?(?:system|simultaneous equations) (?:of|from|with) (?:these|them|the selected)(?: equations)?$|^solve (?:these|them) (?:together|simultaneously)$/i, make: () => ({ command: 'combine', args: { targets: 'these' } }) },
+  { re: /^overlay the (?:original|frozen|first|old) (?:function|curve|graph|one|version)$|^overlay (?:what|how) it (?:was|is now)$/i, make: () => ({ command: 'freeze', args: { target: 'this' } }) },
+  { re: /^(?:overlay|superimpose|layer)(?: these| them| both| the graphs| the plots| the two graphs| these (?:two )?(?:graphs|plots|curves)| both (?:graphs|plots|curves))?(?: (?:on|onto|over) (?:each other|one graph|the same axes))?$|^(?:put|show|draw) (?:these|them|both) on (?:one|the same) (?:graph|plot|axes)$/i, make: () => ({ command: 'overlay', args: { targets: 'these' } }) },
+  // freeze, ghosts, compare
+  { re: /^(?:freeze|preserve|keep|snapshot|capture|save) (?:the whole model|this model|everything|the model|the current (?:state|model)|all (?:of )?(?:the )?values)(?: as it is)?(?: (?:as|for) (?:a )?(?:reference|comparison))?$/i, make: () => ({ command: 'freeze', args: { model: true } }) },
+  { re: /^(?:freeze|preserve|snapshot|keep a copy of)(?: this| it| that| the (?:current )?(?:version|state|graph|function|equation|original|value|measure|curve))?(?: (?:version|as it is|for comparison|as a reference))?$/i, make: () => ({ command: 'freeze', args: { target: 'this' } }) },
+  { re: /^(?:show|draw|overlay)(?: me)? (?:the )?(previous|frozen|original|old|earlier) (?:version|state|geometry|function|curve|graph|model|one|trajectory|values)(?: (?:faintly|as a ghost|underneath|too))?$|^show both (?:states|versions|scenarios|models) together$/i, make: (m) => ({ command: 'ghost', args: { of: !m[1] || /frozen|original|old/i.test(m[1]) ? 'frozen' : 'previous' } }) },
+  { re: /^(?:hide|remove|clear) the (?:ghost|previous (?:version|state)|frozen (?:version|one|model)|faint (?:version|one))$/i, make: () => ({ command: 'ghost', args: { of: 'off' } }) },
+  { re: /^compare (?:these|them|those|the two|both|the selected)(?: two)?(?: (?:states|graphs|values|numbers|things|models|equations|curves))?$|^what(?:'s| is) the difference(?: between (?:these|them|the two))?$/i, make: () => ({ command: 'compare-values', args: { targets: 'these' } }) },
+  { re: /^compare (?:it|this|the model|the current (?:model|state)) (?:with|to|against) the (?:frozen|original|previous|earlier) (?:version|one|model|state)$/i, make: () => ({ command: 'ghost', args: { of: 'frozen' } }) },
+  // link, copies, pins
+  { re: /^(?:link|connect|tie|share|join) (?:these|the two|both|the selected) variables?(?: together)?$|^make (?:these|them) (?:share|use) (?:one|the same) (?:value|variable)$/i, make: () => ({ command: 'link', args: { targets: 'these' } }) },
+  { re: /^(?:make|create) (?:another |an |a second )?(?:independent|separate|unlinked) copy(?: of (?:this|it))?$|^copy (?:this|it) (?:independently|with its own (?:variables|values))$/i, make: () => ({ command: 'copy-independent', args: { target: 'this' } }) },
+  { re: /^(?:pin|lock)(?: this| it| that| these| them)?(?: in place| here| where it is| down)?$/i, make: () => ({ command: 'lock', args: {} }) },
+  { re: /^(?:unpin|unlock|free)(?: this| it| that| these| them)?$/i, make: () => ({ command: 'lock', args: { unlock: true } }) },
+  // isolate, expand, tidy
+  { re: /^(?:isolate|spotlight)(?: (?:this|it|that|the selection|(.+?)))?$|^collapse everything (?:else|unrelated)$|^(?:hide|fade) everything (?:else|unrelated)$/i, make: (m) => ({ command: 'isolate', args: { ...(m[1] ? { target: m[1] } : {}), depth: 0 } }) },
+  { re: /^(?:only show|show only|highlight) (?:what|everything) (?:that )?(?:affects|is affected by|affected by|relates to|is related to|is connected to|depends on) (?:this|it|that|(.+?))$|^(?:show|highlight) how (?:these|the) variables affect each other$/i, make: (m) => ({ command: 'isolate', args: { ...(m[1] ? { target: m[1] } : {}), depth: 3 } }) },
+  { re: /^(?:widen|expand|grow) the (?:focus|spotlight|isolation)$|^include (?:what(?:'s| is) connected|its neighbours|more)$/i, make: () => ({ command: 'isolate', args: { depth: 2 } }) },
+  { re: /^(?:expand|open up|show more of|unfold) (?:this|it|that)$/i, make: () => ({ command: 'expand-item', args: { target: 'this' } }) },
+  { re: /^(?:make (?:this|the) (?:workspace|canvas|page) (?:less cluttered|tidier|cleaner)|tidy(?: up)?(?: (?:this|the workspace|the canvas|everything))?|clean up (?:the )?(?:canvas|workspace|layout)|declutter(?: this| the workspace)?)$/i, make: () => ({ command: 'organise', args: {} }) },
+  // playback, animation
+  { re: /^(?:play|start|run|resume)(?: the)?(?: simulation| animation| trace| playback| it)?$/i, make: () => ({ command: 'playback', args: { action: 'play' } }) },
+  { re: /^(?:pause|stop|freeze frame)(?: the)?(?: simulation| animation| trace| playback| it)?$/i, make: () => ({ command: 'playback', args: { action: 'pause' } }) },
+  { re: /^(?:slow (?:it|this|the simulation|the animation) down|slower|play (?:it )?slower)$/i, make: () => ({ command: 'playback', args: { action: 'slower' } }) },
+  { re: /^(?:speed (?:it|this|the simulation|the animation) up|faster|play (?:it )?faster)$/i, make: () => ({ command: 'playback', args: { action: 'faster' } }) },
+  { re: /^play (?:it )?at (half|double|quarter|normal|\d+(?:\.\d+)?×?x?) speed$/i, make: (m) => ({ command: 'playback', args: { action: 'speed', speed: /half/i.test(m[1]) ? 0.5 : /double/i.test(m[1]) ? 2 : /quarter/i.test(m[1]) ? 0.25 : /normal/i.test(m[1]) ? 1 : parseFloat(m[1]) } }) },
+  { re: /^(?:return|go back|reset|rewind) (?:it )?to the (?:initial state|start|beginning)$|^(?:reset|rewind)(?: the)?(?: simulation| animation| trace)$/i, make: () => ({ command: 'playback', args: { action: 'reset' } }) },
+  { re: /^(?:one )?step (forward|on|back|backward)s?$/i, make: (m) => ({ command: 'playback', args: { action: /back/i.test(m[1]) ? 'back' : 'forward' } }) },
+  { re: /^animate(?: (?:this|it|that|the (?:equation|graph|function|transformation|model)))?$|^(?:make (?:this|it) move|show (?:it|this) changing)$/i, make: () => ({ command: 'animate', args: { target: 'this' } }) },
+  // this person's canvas
+  { re: /^(?:turn off|disable|stop|no more|switch off) (?:the |all )?(?:animations?|motion)$|^reduce (?:the )?(?:motion|animations?)$/i, make: () => ({ command: 'prefs', args: { motion: 'reduced' } }) },
+  { re: /^(?:turn on|enable|switch on) (?:the |all )?(?:animations?|motion)$|^(?:full|more) (?:motion|animation)$/i, make: () => ({ command: 'prefs', args: { motion: 'full' } }) },
+  { re: /^(?:subtle|less|gentler|calmer) (?:motion|animations?)$/i, make: () => ({ command: 'prefs', args: { motion: 'subtle' } }) },
+  { re: /^(?:turn on|enable|switch on|play) (?:the )?sounds?(?: effects)?$/i, make: () => ({ command: 'prefs', args: { sound: true } }) },
+  { re: /^(?:turn off|disable|mute|switch off|no) (?:the )?sounds?(?: effects)?$/i, make: () => ({ command: 'prefs', args: { sound: false } }) },
+  { re: /^(?:turn (on|off)|enable|disable) snapping$/i, make: (m) => ({ command: 'prefs', args: { snapping: /^(?:turn on|enable)/i.test(m[0]) } }) },
+  { re: /^(?:use|switch to|show|give me) (?:a |an |the )?(graph paper|fine grid|grid|dots|dotted|isometric(?: grid)?|blank|plain|paper(?: texture)?)(?: background)?$/i, make: (m) => ({ command: 'prefs', args: { background: /graph/i.test(m[1]) ? 'graph' : /iso/i.test(m[1]) ? 'iso' : /grid/i.test(m[1]) ? 'grid' : /dot/i.test(m[1]) ? 'dots' : /blank|plain/i.test(m[1]) ? 'blank' : 'paper' } }) },
+  { re: /^(?:always )?show all (?:the )?connections$|^show connections in full$/i, make: () => ({ command: 'prefs', args: { relations: 'all' } }) },
+  { re: /^(?:quieten|quiet|fade|soften) (?:the )?connections$|^show connections only when needed$/i, make: () => ({ command: 'prefs', args: { relations: 'quiet' } }) },
+];
 /** Quantitative reasoning in everyday words: models of what a course studies, and the computation engine. */
+/** Living geometry and 3D: read whole, before anything else (so "plot the surface z = …" is a surface, not a graph). */
+const PRISM_SIDES: Record<string, number> = { triangular: 3, square: 4, pentagonal: 5, hexagonal: 6, heptagonal: 7, octagonal: 8 };
+function solidArgs(kindWord: string, rest: string | undefined): Step {
+  const k = kindWord.toLowerCase();
+  const kind = /sphere|ball/.test(k) ? 'sphere' : /cube/.test(k) ? 'cube' : /box|cuboid|rectangular/.test(k) ? 'box' : /cylinder/.test(k) ? 'cylinder' : /cone/.test(k) ? 'cone' : 'prism';
+  const args: Record<string, string | number | boolean | undefined> = { model: 'solid', solid: kind };
+  const adj = Object.keys(PRISM_SIDES).find((w) => k.includes(w));
+  if (adj) args.n = PRISM_SIDES[adj];
+  const r = rest ?? '';
+  if (/\bthe same (?:radius|size|side)\b/i.test(r)) args.same = true;
+  const grab = (re: RegExp) => {
+    const m = re.exec(r);
+    return m ? Number(m[1]) : undefined;
+  };
+  const radius = grab(new RegExp(`(?:radius|r\\s*=)\\s*(?:of\\s*)?(${NUM})`, 'i'));
+  const height = grab(new RegExp(`(?:height|h\\s*=)\\s*(?:of\\s*)?(${NUM})|(${NUM})\\s*(?:tall|high)`, 'i')) ?? grab(new RegExp(`(${NUM})\\s*(?:tall|high)`, 'i'));
+  const side = grab(new RegExp(`(?:side|edge|a\\s*=)(?:s)?\\s*(?:of\\s*)?(?:length\\s*)?(${NUM})`, 'i'));
+  const sides = grab(new RegExp(`(\\d+)\\s*sides`, 'i'));
+  const by = new RegExp(`(${NUM})\\s*(?:by|x|×)\\s*(${NUM})\\s*(?:by|x|×)\\s*(${NUM})`, 'i').exec(r);
+  if (radius !== undefined) args.r = radius;
+  if (height !== undefined) args.h = height;
+  if (side !== undefined) args.a = side;
+  if (sides !== undefined && kind === 'prism') args.n = sides;
+  if (by) [args.w, args.d, args.h] = [Number(by[1]), Number(by[2]), Number(by[3])];
+  return { command: 'model-of', args };
+}
+const VOLUME_TAIL = '(?:,? (?:and|to) (?:show|give|tell|find|work out)(?: me)? (?:the |its )?volume| to (?:make|get|form) a solid)?';
+const GEOMETRY_RULES: Rule[] = [
+  { re: new RegExp(`^(?:draw|make|show|create|give me|add|build)(?: me)? (?:a |an )?circle(?: (?:with (?:an? )?(?:adjustable|draggable|variable|changeable) radius|(?:of|with) (?:a )?radius(?: of)? (${NUM})))?(?:,? (?:and |so )?(?:that )?i can (?:drag|adjust|change) (?:its |the )?radius)?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'circle', ...(m[1] ? { r: Number(m[1]) } : {}) } }) },
+  { re: /^(?:make|draw|show|create|add|give me|build)(?: me)? (?:an? )?(sphere|ball|cylinder|cone|cube)(?: with| of| using)? the same (?:radius|size|side)$/i, make: (m) => solidArgs(m[1], 'the same radius') },
+  { re: /^(?:draw|make|show|create|build|give me|add)(?: me)? (?:an? )?(sphere|ball|cube|box|cuboid|rectangular prism|cylinder|cone|(?:triangular|square|pentagonal|hexagonal|heptagonal|octagonal) prism|prism)(?: (?:with|of|that has|having|that is) (.+)| (\d.*))?$/i, make: (m) => solidArgs(m[1], m[2] ?? m[3]) },
+  { re: /^(?:plot|draw|show|graph|make)(?: me)? (?:the |a )?(?:3d )?surface(?: of)? (?:z\s*=\s*)?(.+?)(?: in 3d)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'solid', solid: 'surface', expr: m[1] } }) },
+  { re: /^(?:plot|graph|draw|show)(?: me)? z\s*=\s*(.+?)(?: in 3d| as a surface)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'solid', solid: 'surface', expr: m[1] } }) },
+  { re: new RegExp(`^(?:draw|show|plot|make)(?: me)? (?:the |a )?(?:3d )?vector \\(?\\s*(${NUM})\\s*,\\s*(${NUM})\\s*,\\s*(${NUM})\\s*\\)?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'solid', solid: 'vector', tx: Number(m[1]), ty: Number(m[2]), tz: Number(m[3]) } }) },
+  { re: new RegExp(`^(?:rotate|revolve|spin|turn) (?:this|it|that|the (?:function|curve|graph))(?: function| curve| graph)? ?(?:a?round|about) the (x|y)[- ]?axis(?: from (${NUM}) to (${NUM}))?${VOLUME_TAIL}$`, 'i'), make: (m) => ({ command: 'revolve', args: { target: 'this', axis: m[1].toLowerCase(), ...(m[2] ? { from: Number(m[2]), to: Number(m[3]) } : {}) } }) },
+  { re: new RegExp(`^(?:rotate|revolve|spin|turn) (?:y\\s*=\\s*)?(.+?) (?:a?round|about) the (x|y)[- ]?axis(?: from (${NUM}) to (${NUM}))?${VOLUME_TAIL}$`, 'i'), make: (m) => (/^(?:this|it|that)$/i.test(m[1]) ? null : { command: 'revolve', args: { expr: m[1], axis: m[2].toLowerCase(), ...(m[3] ? { from: Number(m[3]), to: Number(m[4]) } : {}) } }) },
+  { re: new RegExp(`^(?:make|show|draw|build)(?: me)? (?:a |the )?solid of revolution(?: (?:of|from) (?:y\\s*=\\s*)?(.+?))?(?: from (${NUM}) to (${NUM}))?$`, 'i'), make: (m) => ({ command: 'revolve', args: { ...(m[1] && !/^(?:this|it)$/i.test(m[1]) ? { expr: m[1] } : { target: 'this' }), ...(m[2] ? { from: Number(m[2]), to: Number(m[3]) } : {}) } }) },
+  { re: new RegExp(`^(?:slice|cut) (?:this|it|that|the (?:solid|sphere|cylinder|cone|cube|box|prism|shape))?(?: (horizontally|vertically|with a (?:horizontal|vertical) plane|across|through the middle))?(?: at (x|y|z)\\s*=\\s*(${NUM}))?$`, 'i'), make: (m) => ({ command: 'slice', args: { axis: m[2] ? m[2].toLowerCase() : m[1] && /vertical/i.test(m[1]) ? 'x' : 'z', ...(m[3] ? { at: Number(m[3]) } : {}) } }) },
+  { re: new RegExp(`^(?:show|give|draw)(?: me)? (?:a |the )?cross[- ]section(?: of (?:this|it|the \\w+))?(?: at (x|y|z)\\s*=\\s*(${NUM}))?$`, 'i'), make: (m) => ({ command: 'slice', args: { axis: m[1] ? m[1].toLowerCase() : 'z', ...(m[2] ? { at: Number(m[2]) } : {}) } }) },
+  { re: /^(?:show|make|turn|draw)(?: me)? (?:this|it|that|the circle) (?:as|into) a sphere$/i, make: () => ({ command: 'to-3d', args: { solid: 'sphere' } }) },
+  // freehand ink
+  { re: /^(?:let me |i want to |i'd like to )?(?:draw|sketch|annotate|scribble)(?: freely| freehand| on (?:the |this )?canvas| by hand| on it)?$|^(?:pen|ink|freehand|drawing)(?: mode)?$|^(?:turn on|use|give me) (?:the |a )?(?:pen|ink)$/i, make: () => ({ command: 'ink', args: { mode: 'pen' } }) },
+  { re: /^(?:erase|rub out)(?: (?:my |the )?(?:ink|marks|drawing|strokes))$|^(?:use |give me )?(?:the |an )?eraser$/i, make: () => ({ command: 'ink', args: { mode: 'erase' } }) },
+  { re: /^(?:stop|done|finish(?:ed)?|exit|leave) (?:drawing|inking|the pen|ink mode|drawing mode)$/i, make: () => ({ command: 'ink', args: { mode: 'off' } }) },
+  { re: /^(?:clear|remove|delete|wipe) (?:all )?(?:of )?(?:the |my )?(?:ink|drawing|drawings|marks|annotations|scribbles)$/i, make: () => ({ command: 'ink-clear', args: {} }) },
+];
+
 const MATH_RULES: Rule[] = [
   // living models
   { re: /^what (?:happens|would happen) (?:to (?:the market )?)?if (?:the )?government (?:taxes|puts a tax on|imposes a tax on|places a tax on) (sellers|buyers|producers|consumers)(?: by| of)? \$?(\d+(?:\.\d+)?)(?: (?:per unit|a unit|each))?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', tax: Number(m[2]), on: /buyers|consumers/i.test(m[1]) ? 'buyers' : 'sellers' } }) },
@@ -190,6 +314,10 @@ const MATH_RULES: Rule[] = [
   { re: /^(?:show|visuali[sz]e)(?: me)? (?:what )?(?:a |this |the )?(?:2x2 |2×2 )?matrix (?:does|transformation)(?: to the plane)?$|^(?:(?:build|make|show) )?(?:me )?(?:(?:a|the) )?linear (?:transformation|map)$/i, make: () => ({ command: 'model-of', args: { model: 'linear-map' } }) },
   { re: /^(?:(?:build|make|show|work out|explore) )?(?:me )?(?:(?:a|the) )?(?:present value|net present value|npv|annuity|discounted cash flows?)(?: model| calculation)?$/i, make: () => ({ command: 'model-of', args: { model: 'money' } }) },
   { re: /^balance(?: the)?(?: chemical)?(?: equation| reaction)?:? (.+(?:->|→|=>|=).+)$/i, make: (m) => ({ command: 'model-of', args: { model: 'reaction', equation: m[1] } }) },
+  // a formula, made a living equation ("show me how kinetic energy changes with mass and velocity")
+  { re: /^(?:(?:show|explore|model|build|make|give|visuali[sz]e)(?: me)?(?: how)?|help me (?:understand|explore)|how (?:does|do|is))\s+(?:the |a |an )?(.+?)(?:\s+(?:changes?|depends?|varies|vary|relates?|grows?|works?)(?:\s+(?:with|on|as)\s+(.+?))?)?\??$/i, make: (m) => (m[1].split(/\s+/).length <= 6 && formulaFor(m[1]) ? { command: 'model-of', args: { model: 'formula', expr: m[1], ...(m[2] ? { var: firstVarNamed(m[1], m[2]) } : {}) } } : null) },
+  // derivatives, felt: a function with a point to drag and its tangent
+  { re: /^(?:help me |i want to |can you help me )?(?:understand|explore|learn|see|visuali[sz]e)(?: what)? (?:derivatives?|differentiation|the derivative|slopes? of curves)(?: (?:are|is|mean|means))?\??$|^what (?:is|are) (?:a )?derivatives?\??$/i, make: () => ({ command: 'tangent', args: { expr: 'x^3 - 3*x', at: 1.5 } }) },
   // practice: problems at the right level, checked by the engine
   { re: /^(?:(?:i (?:want|would like|'d like) to |let me |can i |help me )?(?:practi[sc]e)|(?:give|set) me (?:a |an |some )?(?:practice )?(?:problems?|questions?|exercises?)(?: (?:on|about|in|for))?|(?:quiz|test) me(?: on)?) ?(.*?)\??$/i, make: (m) => ({ command: 'practice', args: { topic: m[1].replace(/^(?:on|some|more|the|a|an)\s+/i, '').replace(/\s*(?:problems?|questions?|exercises?)$/i, '').trim() } }) },
   { re: /^(?:another(?: one)?|(?:the )?next (?:one|problem|question)|one more|give me another(?: one)?|more practice)\.?$/i, make: () => ({ command: 'practice', args: {} }) },
@@ -222,7 +350,7 @@ const MATH_RULES: Rule[] = [
   { re: /^(?:find |what is |what's )?(?:the )?limit of (.+?) as ([a-z]) (?:approaches|goes to|tends to|->|→) (.+?)(?: from (?:the )?(left|right|above|below))?$/i, make: (m) => mathOr(m[1], { command: 'limit', args: { expr: m[1], var: m[2], at: m[3], ...(m[4] ? { side: /left|below/i.test(m[4]) ? 'left' : 'right' } : {}) } }) },
   { re: /^show (?:me )?what happens (?:to (.+?) )?(?:when|as) ([a-z]) (?:approaches|goes to|gets close to|tends to) (.+?)(?: from (?:the )?(left|right))?$/i, make: (m) => ({ command: 'limit', args: { expr: m[1] ?? 'this', var: m[2], at: m[3], ...(m[4] ? { side: m[4].toLowerCase() } : {}) } }) },
   { re: /^solve (.+?)(?: for ([a-z][a-z0-9_]*))?$/i, make: (m) => mathOr(m[1], { command: 'solve', args: { equation: m[1], ...(m[2] ? { for: m[2] } : {}) } }) },
-  { re: /^(simplify|expand|factor|factorise|factorize|multiply out) (.+)$/i, make: (m) => mathOr(m[2], { command: 'rewrite', args: { how: /^(?:expand|multiply)/i.test(m[1]) ? 'expand' : /^factor/i.test(m[1]) ? 'factor' : 'simplify', expr: m[2] } }) },
+  { re: /^(simplify|expand|factor|factorise|factorize|multiply out) (.+)$/i, make: (m) => (/^expand$/i.test(m[1]) && /^(?:this|it|that)$/i.test(m[2].trim()) ? null : mathOr(m[2], { command: 'rewrite', args: { how: /^(?:expand|multiply)/i.test(m[1]) ? 'expand' : /^factor/i.test(m[1]) ? 'factor' : 'simplify', expr: m[2] } })) },
   { re: /^(?:find|where are|show|what are)(?: me)? (?:the |its )?(roots|zeros|zeroes|extrema|turning points|maxim(?:a|um)|minim(?:a|um)|critical points|stationary points|inflection points|points of inflection)(?: of (.+?))?$/i, make: (m) => mathOr(m[2] ?? 'this', { command: 'features', args: { expr: m[2] ?? 'this' } }) },
   { re: new RegExp(`^(?:find |draw |show |what is )?(?:me )?(?:the )?tangent(?: line)?(?: to (.+?))? at (?:x\\s*=\\s*)?(${NUM})$`, 'i'), make: (m) => ({ command: 'tangent', args: { expr: m[1] ?? 'this', at: Number(m[2]) } }) },
   { re: /^(?:show |build |find |give me )?(?:the |a )?(?:taylor|maclaurin) (?:polynomials?|series|expansion|approximation)(?: of degree (\d+))? (?:of|for) (.+?)(?: (?:about|around|at|centred at|centered at) (?:x\s*=\s*)?(-?[\d.]+))?(?: (?:of|to|up to) degree (\d+))?$/i, make: (m) => ({ command: 'taylor', args: { expr: m[2], ...(m[3] ? { at: Number(m[3]) } : {}), ...(m[1] || m[4] ? { degree: Number(m[1] ?? m[4]) } : {}) } }) },
@@ -237,6 +365,7 @@ const MATH_RULES: Rule[] = [
 ];
 
 const RULES: Rule[] = [
+  ...MANIPULATION_RULES,
   ...MATH_RULES,
   ...REASONING_RULES,
   // history
@@ -332,6 +461,16 @@ export function clauses(text: string): string[] {
     .filter(Boolean);
 }
 
+const LIST_VERB = '(?:make|plot|graph|draw|show|preserve|keep|freeze|save|extract|pull|break|split|combine|overlay|compare|group|connect|link|animate|play|isolate|expand|collapse|give|let|turn|put|add|set|change|move|pin|tidy|copy|duplicate|hide|highlight|focus|solve|differentiate|integrate|rotate|slice|undo)';
+/** A list of instructions: parts separated by commas, or by "and" before a verb. */
+export function listClauses(text: string): string[] {
+  return text
+    .replace(/[.!]+$/, '')
+    .split(new RegExp(`\\s*,\\s*(?:and\\s+)?(?=${LIST_VERB}\\b)|\\s+and\\s+(?=${LIST_VERB}\\b)`, 'i'))
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
 /** Read one instruction into a step, or nothing. */
 export function readClause(raw: string): Step | Step[] | null {
   const t = clean(raw);
@@ -356,7 +495,7 @@ export function readIntent(text: string): Reading {
   // a quantitative request is read whole first: "find the derivative and plot it", "check my work: a; b; c" are one
   // instruction, not clauses to split
   const whole = clean(t);
-  for (const r of MATH_RULES) {
+  for (const r of [...GEOMETRY_RULES, ...MATH_RULES]) {
     const m = r.re.exec(whole);
     if (m) {
       const made = r.make(m);
@@ -376,6 +515,22 @@ export function readIntent(text: string): Reading {
     // "show me why prices rose" reads as focus on "why prices rose": a question, not a place to go
     if (steps.length === 1 && steps[0].command === 'focus' && /^(?:why|how|what|whether|if) /i.test(String(steps[0].args.target))) return { kind: 'question' };
     return { kind: 'steps', steps };
+  }
+  // a list of instructions ("extract the variables, make them adjustable, plot the relationship, and keep the
+  // original"): split at commas and at "and" before a verb — accepted only when every part is an instruction read here
+  const listed = listClauses(t);
+  if (listed.length > 1) {
+    const ls: Step[] = [];
+    let ok = true;
+    for (const p of listed) {
+      const s = readClause(p);
+      if (!s) {
+        ok = false;
+        break;
+      }
+      ls.push(...(Array.isArray(s) ? s : [s]));
+    }
+    if (ok && ls.length) return { kind: 'steps', steps: ls };
   }
   if (QUESTION.test(clean(t)) && !steps.length) return { kind: 'question' };
   if (IMPERATIVE.test(clean(t))) return { kind: 'instruction' };

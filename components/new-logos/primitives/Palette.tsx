@@ -15,6 +15,7 @@ export const PRIMITIVE_HINT: Record<PrimitiveType, string> = {
   graph: 'Concepts and how they relate',
   diagram: 'Shapes, connectors, processes',
   media: 'An image or visual evidence',
+  space: 'Solids, surfaces and vectors in three dimensions',
 };
 
 export function Palette({ screen, onPick, onClose }: { screen: { x: number; y: number }; onPick: (t: PrimitiveType) => void; onClose: () => void }) {

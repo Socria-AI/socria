@@ -16,6 +16,7 @@ import { renameIn } from '../expr';
 import type { RepOp } from '../representation-ops';
 import { CHEM, balance, formulaMass, type Balanced } from './chemistry';
 import { binarySearchTrace, sortTrace, worstComparisons, type SortAlgorithm } from './algorithms';
+import type { Formula } from './formulas';
 
 export interface BuiltModel {
   /** what was made, in words */
@@ -61,7 +62,7 @@ function settle(ops: RepOp[], names: string[], taken: ReadonlySet<string>): RepO
       const o = v as Record<string, unknown>;
       const out: Record<string, unknown> = {};
       for (const [k, x] of Object.entries(o))
-        out[k] = ['expr', 'x', 'y', 'top', 'bottom', 'from', 'to', 't0', 't1', 'formula', 'f', 'x0', 'y0'].includes(k)
+        out[k] = ['expr', 'x', 'y', 'top', 'bottom', 'from', 'to', 't0', 't1', 'formula', 'f', 'x0', 'y0', 'x1', 'y1', 'r', 'h', 'a', 'w', 'd', 'n', 'z', 'tx', 'ty', 'tz', 'turn', 'at'].includes(k)
           ? re(x)
           : ['ys', 'hi'].includes(k) && Array.isArray(x)
             ? x.map(re)
@@ -612,4 +613,132 @@ export function accountingModel(_o: unknown, ctx: ModelCtx): BuiltModel {
     ASSUME('a_ac_cost', 'Assets recorded at historical cost; the figures are one moment in time (a balance sheet)'),
   ];
   return { label: 'The accounting equation: change an account and see whether assets still equal liabilities plus equity', ops: settle(ops, ['cash', 'receivable', 'inventory', 'equipment', 'payable', 'loan', 'capital', 'retained', 'assets', 'liabilities', 'equity', 'gap'], ctx.taken), focus: 'm_ac_gap' };
+}
+
+// ── a formula, made a living equation ───────────────────────────────
+
+export function formulaModel(o: { formula: Formula; against?: string }, ctx: ModelCtx): BuiltModel {
+  const f = o.formula;
+  const first = f.vars.find((v) => v.name === o.against) ?? f.vars.find((v) => v.name === 'v') ?? f.vars[0];
+  const ops: RepOp[] = f.vars.map((v, k) => add({ id: `p_fm${k}`, kind: 'variable', name: v.name, value: v.value, min: v.min, max: v.max, step: v.step, text: v.label, ...(v.unit ? { unit: v.unit } : {}) }));
+  ops.push(EQ('p_fmEq', `${f.result.name} = ${f.expr}`, f.title));
+  ops.push(MET('m_fm_result', f.result.label, f.result.name, f.result.unit || undefined));
+  // the result against one input, the others held where they are; the present point on the curve
+  ops.push(
+    PLOT('p_fmPlot', `${f.result.label} against ${first.label.toLowerCase()}`, {
+      x: { min: first.min, max: first.max, label: `${first.label}${first.unit ? ` (${first.unit})` : ''}` },
+      y: { min: 0, max: 10, label: `${f.result.label}${f.result.unit ? ` (${f.result.unit})` : ''}`, auto: true },
+      series: [fn(renameIn(f.expr, first.name, 'x'), f.result.label), pt(first.name, f.result.name, 'Now')],
+    })
+  );
+  return { label: `${f.title}: ${f.result.name} = ${f.expr.replace(/\s*\*\s*/g, '·')} — drag any input (in the equation or beside it) and everything follows`, ops: settle(ops, [...f.vars.map((v) => v.name), f.result.name], ctx.taken), focus: 'p_fmEq' };
+}
+
+// ── living geometry: a circle, and solids in three dimensions ───────
+
+/** A circle whose radius is a variable: drag its edge, or the number, or r in either equation, and the area, the
+ *  circumference and the graph of area against radius all follow. */
+export function circleModel(o: { r?: number }, ctx: ModelCtx): BuiltModel {
+  const r = o.r !== undefined && o.r > 0 ? Math.min(o.r, 50) : 2;
+  const top = Math.max(4.5, Math.ceil(r * 1.6));
+  // the drawing's axes in the proportion of the plot's own area, so the circle is round
+  const half = Math.max(5, r * 1.4);
+  const ops: RepOp[] = [
+    V('p_circR', 'r', r, 0, top, 'Radius', '', 0.1),
+    EQ('p_circA', 'A = pi * r^2', 'Area of the circle'),
+    EQ('p_circC', 'C = 2 * pi * r', 'Circumference'),
+    MET('m_circA', 'Area', 'A'),
+    MET('m_circC', 'Circumference', 'C'),
+    PLOT('p_circle', 'The circle', {
+      x: { min: -half, max: half, label: '' },
+      y: { min: -half * 0.688, max: half * 0.688, label: '', auto: false },
+      series: [{ kind: 'param', x: 'r * cos(t)', y: 'r * sin(t)', t0: '0', t1: '2 * pi', label: 'The circle', style: 'solid' }, pt('r', '0', 'Drag to change the radius')],
+    }),
+    PLOT('p_circAr', 'Area against radius', {
+      x: { min: 0, max: top, label: 'Radius' },
+      y: { min: 0, max: 10, label: 'Area', auto: true },
+      series: [fn('pi * x^2', 'Area'), pt('r', 'A', 'Now')],
+    }),
+    rel('m_circA', 'p_circA', 'derives'),
+    rel('m_circC', 'p_circC', 'derives'),
+  ];
+  return { label: `A circle of radius ${r}: A = πr², C = 2πr — drag its edge (or r anywhere) and the area, the circumference and the graph follow`, ops: settle(ops, ['r', 'A', 'C'], ctx.taken), focus: 'p_circle' };
+}
+
+export type SolidChoice = 'sphere' | 'cube' | 'box' | 'cylinder' | 'cone' | 'prism' | 'vector' | 'surface';
+const DIM: Record<string, { label: string; dflt: number; min: number; max: number; step: number }> = {
+  r: { label: 'Radius', dflt: 2, min: 0.1, max: 5, step: 0.1 },
+  h: { label: 'Height', dflt: 3, min: 0.1, max: 8, step: 0.1 },
+  a: { label: 'Side', dflt: 2, min: 0.1, max: 5, step: 0.1 },
+  w: { label: 'Width', dflt: 3, min: 0.1, max: 6, step: 0.1 },
+  d: { label: 'Depth', dflt: 2, min: 0.1, max: 6, step: 0.1 },
+  n: { label: 'Sides of the base', dflt: 6, min: 3, max: 12, step: 1 },
+};
+const SOLID_DIMS: Record<Exclude<SolidChoice, 'vector' | 'surface'>, string[]> = { sphere: ['r'], cube: ['a'], box: ['w', 'd', 'h'], cylinder: ['r', 'h'], cone: ['r', 'h'], prism: ['n', 'r', 'h'] };
+/** Volume and surface area, as equations in the shared scope (so they can be graphed, pulled out, compared). */
+const SOLID_MEASURES: Record<Exclude<SolidChoice, 'vector' | 'surface'>, [string, string]> = {
+  sphere: ['4/3 * pi * r^3', '4 * pi * r^2'],
+  cube: ['a^3', '6 * a^2'],
+  box: ['w * d * h', '2 * (w * d + w * h + d * h)'],
+  cylinder: ['pi * r^2 * h', '2 * pi * r * (r + h)'],
+  cone: ['1/3 * pi * r^2 * h', 'pi * r * (r + sqrt(r^2 + h^2))'],
+  prism: ['1/2 * n * r^2 * sin(2 * pi / n) * h', 'n * r^2 * sin(2 * pi / n) + 2 * n * r * sin(pi / n) * h'],
+};
+const SOLID_TITLE: Record<SolidChoice, string> = { sphere: 'Sphere', cube: 'Cube', box: 'Box', cylinder: 'Cylinder', cone: 'Cone', prism: 'Prism', vector: 'Vector', surface: 'Surface' };
+
+/**
+ * A solid in a 3D space, its dimensions variables (or ones already in the workspace — `reuse` — so "a sphere with
+ * the same radius" grows with the circle), and its volume and surface area as living equations. A vector's
+ * components are variables; a surface z = f(x, y) gets variables for any names its function reads.
+ */
+export function solidModel(o: { kind: SolidChoice; dims?: Partial<Record<'r' | 'h' | 'a' | 'w' | 'd' | 'n', number>>; reuse?: string[]; expr?: string; tip?: [number, number, number]; reads?: string[] }, ctx: ModelCtx): BuiltModel {
+  const reuse = new Set(o.reuse ?? []);
+  const ops: RepOp[] = [];
+  const names: string[] = [];
+  const title = SOLID_TITLE[o.kind];
+  if (o.kind === 'vector') {
+    const t = o.tip ?? [2, 1, 2];
+    (['vx', 'vy', 'vz'] as const).forEach((n, k) => ops.push(V(`p_sv${k}`, n, t[k], -6, 6, `${'xyz'[k]} component`, '', 0.1)));
+    ops.push(EQ('p_svLen', 'L = sqrt(vx^2 + vy^2 + vz^2)', 'Length of the vector'));
+    ops.push(MET('m_svLen', 'Length', 'L'));
+    const ext = Math.max(3, Math.ceil(Math.max(...t.map(Math.abs)) * 1.2));
+    ops.push(add({ id: 'p_space', kind: 'space', text: 'The vector', prim: { type: 'space', data: { solids: [{ id: 's1', kind: 'vector', label: 'v', tx: 'vx', ty: 'vy', tz: 'vz', style: 'solid' }], slice: null, view: 'iso', axes: true, extent: ext } } }));
+    return { label: `The vector (${t.join(', ')}): its components are numbers to drag, and its length L = √(x² + y² + z²) follows`, ops: settle(ops, ['vx', 'vy', 'vz', 'L'], ctx.taken), focus: 'p_space' };
+  }
+  if (o.kind === 'surface') {
+    const expr = (o.expr ?? 'sin(x) * cos(y)').trim();
+    (o.reads ?? []).forEach((n, k) => {
+      ops.push(V(`p_ss${k}`, n, 1, -5, 5, n, '', 0.1));
+      names.push(n);
+    });
+    ops.push(add({ id: 'p_space', kind: 'space', text: `z = ${expr}`, prim: { type: 'space', data: { solids: [{ id: 's1', kind: 'surface', label: '', expr, x0: '-3', x1: '3', y0: '-3', y1: '3', style: 'solid' }], slice: null, view: 'iso', axes: true, extent: 3.5 } } }));
+    return { label: `The surface z = ${expr}, for x and y from −3 to 3${names.length ? ` — ${names.join(', ')} to drag` : ''}`, ops: settle(ops, names, ctx.taken), focus: 'p_space' };
+  }
+  const dims = SOLID_DIMS[o.kind];
+  dims.forEach((k, i) => {
+    if (reuse.has(k)) return;
+    const spec = DIM[k];
+    const given = (o.dims as Record<string, number | undefined> | undefined)?.[k];
+    const value = given !== undefined && given > 0 ? (k === 'n' ? Math.max(3, Math.min(12, Math.round(given))) : given) : spec.dflt;
+    ops.push(V(`p_sd${i}`, k, value, Math.min(spec.min, value), Math.max(spec.max, value * 2), spec.label, '', spec.step));
+    names.push(k);
+  });
+  const [vol, area] = SOLID_MEASURES[o.kind];
+  ops.push(EQ('p_sV', `V = ${vol}`, `Volume of the ${title.toLowerCase()}`));
+  ops.push(EQ('p_sS', `S = ${area}`, `Surface area of the ${title.toLowerCase()}`));
+  ops.push(MET('m_sV', 'Volume', 'V'));
+  ops.push(MET('m_sS', 'Surface area', 'S'));
+  names.push('V', 'S');
+  const solid: Record<string, unknown> = { id: 's1', kind: o.kind, label: '', style: 'solid' };
+  for (const k of dims) solid[k] = k;
+  const size = (k: string) => (reuse.has(k) ? 2 : (o.dims?.[k as 'r'] ?? DIM[k].dflt));
+  const ext = Math.max(2.5, Math.ceil(Math.max(...dims.filter((k) => k !== 'n').map(size)) * 1.3));
+  ops.push(add({ id: 'p_space', kind: 'space', text: title, prim: { type: 'space', data: { solids: [solid], slice: null, view: 'iso', axes: true, extent: ext } } }));
+  ops.push(rel('m_sV', 'p_sV', 'derives'), rel('m_sS', 'p_sS', 'derives'), rel('p_sV', 'p_space', 'derives'));
+  const shared = [...reuse].filter((k) => dims.includes(k));
+  return {
+    label: `${title}${shared.length ? ` with the same ${shared.map((k) => DIM[k].label.toLowerCase()).join(' and ')} (${shared.join(', ')}, shared: change it anywhere and both follow)` : ''}: V = ${vol.replace(/\s*\*\s*/g, '·')}, S = ${area.replace(/\s*\*\s*/g, '·')} — drag ${dims.filter((k) => !reuse.has(k)).join(', ') || shared.join(', ')} and the solid and its measures follow`,
+    ops: settle(ops, names, ctx.taken),
+    focus: 'p_space',
+  };
 }

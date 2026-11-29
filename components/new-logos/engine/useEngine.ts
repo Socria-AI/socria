@@ -190,12 +190,12 @@ export function useEngine(deps: EngineDeps) {
       let made: string | null = null;
       if (plan.scenario) {
         const s = plan.scenario;
-        const r = await x.R.scenarioAction(s.do === 'create' ? { action: 'create', name: s.name, ...(s.assuming ? { assuming: s.assuming } : {}), ...(s.from ? { from: s.from } : {}), ...(s.ops?.length ? { ops: s.ops } : {}) } : s.do === 'discard' ? { action: 'discard', id: s.id } : { action: 'rename', id: s.id, name: s.name });
+        const r = await x.R.scenarioAction(s.do === 'create' ? { action: 'create', name: s.name, ...(s.assuming ? { assuming: s.assuming } : {}), ...(s.from ? { from: s.from } : {}), ...(s.ops?.length ? { ops: s.ops } : {}), ...(s.pin ? { pin: true } : {}) } : s.do === 'discard' ? { action: 'discard', id: s.id } : { action: 'rename', id: s.id, name: s.name });
         if (!r.ok) return fail(r.error ?? 'That could not be done.');
         if (r.entry) parts.push({ kind: 'rep', entry: r.entry.id });
         made = r.id ?? null;
       }
-      if (plan.layout && (plan.layout.items || plan.layout.groups)) {
+      if (plan.layout && (plan.layout.items || plan.layout.groups || plan.layout.ink)) {
         const before = x.layout.current();
         const inv = invertPatch(before, plan.layout);
         x.layout.apply(plan.layout);
@@ -219,6 +219,8 @@ export function useEngine(deps: EngineDeps) {
       for (const u of plan.ui ?? []) {
         if (u.do === 'scenario' && u.id === '__made') {
           if (made) x.ui({ do: 'scenario', id: made });
+        } else if (u.do === 'ghost' && u.of === '__made') {
+          if (made) x.ui({ do: 'ghost', of: made });
         } else x.ui(u);
       }
       for (const f of after) f();

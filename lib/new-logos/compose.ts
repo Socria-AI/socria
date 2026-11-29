@@ -15,6 +15,7 @@
 //
 // Pure: no I/O.
 
+import { describeSpace } from './space';
 import { CONSTANTS, formatNumber, referencesOf, tryEvaluate, tryParse, type Ast, type UserFn } from './expr';
 import { PRIMITIVE_LABEL, type Composition, type PlotData, type Primitive, type PrimitiveOf, type TableData } from './primitives';
 
@@ -570,6 +571,13 @@ export function namesUsed(p: Primitive): Set<string> {
     case 'text':
       if (p.data.live !== false) for (const m of p.data.body.matchAll(LIVE_VALUE_RE)) add(m[1]);
       break;
+    case 'space':
+      for (const s of p.data.solids) {
+        for (const k of ['r', 'h', 'a', 'w', 'd', 'n', 'x', 'y', 'z', 'tx', 'ty', 'tz', 'x0', 'x1', 'y0', 'y1', 'turn', 'at'] as const) if (s[k]) add(s[k] as string);
+        if (s.expr) add(s.expr, s.kind === 'surface' ? ['x', 'y'] : ['x']);
+      }
+      if (p.data.slice) add(p.data.slice.at);
+      break;
     default:
       break;
   }
@@ -621,7 +629,7 @@ export function summarize(c: Composition): string {
   if (!c.primitives.length) return 'Empty';
   const counts = new Map<string, number>();
   for (const p of c.primitives) counts.set(p.type, (counts.get(p.type) ?? 0) + 1);
-  const plural: Record<Primitive['type'], string> = { text: 'text blocks', equation: 'equations', control: 'controls', plot: 'plots', table: 'tables', graph: 'relationship graphs', diagram: 'diagrams', media: 'media' };
+  const plural: Record<Primitive['type'], string> = { text: 'text blocks', equation: 'equations', control: 'controls', plot: 'plots', table: 'tables', graph: 'relationship graphs', diagram: 'diagrams', media: 'media', space: '3D spaces' };
   const parts = [...counts.entries()].map(([t, n]) => (n === 1 ? PRIMITIVE_LABEL[t as Primitive['type']].toLowerCase() : `${n} ${plural[t as Primitive['type']]}`));
   const s = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   return s[0].toUpperCase() + s.slice(1);
@@ -695,6 +703,8 @@ export function describePrimitive(p: Primitive, c: Composition, scope: Scope): s
       const flows = p.data.connectors.map((k) => `${label.get(k.from)} ${k.end === 'none' ? '—' : k.end === 'both' ? '↔' : '→'} ${label.get(k.to)}${k.label ? ` (${k.label})` : ''}`);
       return `Diagram${name}: ${flows.join('; ') || p.data.shapes.map((s) => plain(s.label)).filter(Boolean).join(', ') || 'empty'}`;
     }
+    case 'space':
+      return `3D space${name}: ${describeSpace(p.data, (src, locals) => evalIn(scope, src, locals))}`;
     case 'media': {
       const d = p.data;
       const what = d.src ? (d.src.kind === 'upload' ? 'an uploaded image' : `an image from ${d.src.url}`) : 'no image yet';
@@ -714,7 +724,7 @@ export function describeComposition(c: Composition, scope: Scope = evaluateScope
     lines.push(cut(`Shared variables: ${c.variables.map((v) => (v.kind === 'boolean' ? `${v.name} = ${v.value ? 'on' : 'off'}` : `${v.name} = ${formatNumber(v.value)}${v.unit ? ` ${v.unit}` : ''}`)).join(', ')}`, width));
   // the model first (what defines and moves the shared values), then what shows it, then the rest — each in reading
   // order, top to bottom and left to right — so a large artifact's lines are spent where they say most
-  const rank: Record<Primitive['type'], number> = { equation: 0, control: 0, plot: 1, table: 1, text: 2, graph: 2, diagram: 2, media: 2 };
+  const rank: Record<Primitive['type'], number> = { equation: 0, control: 0, plot: 1, table: 1, space: 1, text: 2, graph: 2, diagram: 2, media: 2 };
   const reading = [...c.primitives].sort((a, b) => rank[a.type] - rank[b.type] || a.y - b.y || a.x - b.x);
   for (const p of reading) {
     if (lines.length >= maxLines) break;

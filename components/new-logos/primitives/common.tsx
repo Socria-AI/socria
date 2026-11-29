@@ -18,17 +18,20 @@ export interface PrimProps<K extends PrimitiveType> {
   selected: boolean;
   /** apply operations to the artifact */
   run: (ops: ArtifactOp[]) => void;
+  /** another state drawn faintly over this one (a frozen version, the values before a change): never an input */
+  ghost?: { comp: Composition; scope: Scope; label: string } | null;
 }
 
 /** Mathematics, drawn by KaTeX from LaTeX this code wrote from an expression's structure (never from markup kept). */
-export function Tex({ src, display }: { src: string; display?: boolean }) {
+export function Tex({ src, display, living }: { src: string; display?: boolean; /** let \htmlData mark symbols (a living equation's names) */ living?: boolean }) {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(src, { displayMode: !!display, throwOnError: false, strict: 'ignore', trust: false, output: 'html' });
+      // only \htmlData is trusted, and only when the LaTeX was written here from a parsed expression (toTex with mark)
+      return katex.renderToString(src, { displayMode: !!display, throwOnError: false, strict: 'ignore', trust: living ? (c: { command: string }) => c.command === '\\htmlData' : false, output: 'html' });
     } catch {
       return '';
     }
-  }, [src, display]);
+  }, [src, display, living]);
   return html ? <span className="nl-tex" dangerouslySetInnerHTML={{ __html: html }} /> : <code>{src}</code>;
 }
 
@@ -174,6 +177,13 @@ export function PrimGlyph({ type, size = 14 }: { type: PrimitiveType; size?: num
           <rect x="2.5" y="3" width="11" height="10" />
           <path d="m3.5 12 3.5-4 2.5 2.5 1.5-1.5 2 3" strokeLinejoin="round" />
           <circle cx="10.5" cy="6" r="1" />
+        </svg>
+      );
+    case 'space':
+      return (
+        <svg {...p}>
+          <path d="M8 2.5 13.5 5.5v5L8 13.5 2.5 10.5v-5Z" strokeLinejoin="round" />
+          <path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5" strokeLinejoin="round" />
         </svg>
       );
   }

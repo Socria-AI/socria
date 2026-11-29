@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { KIND_WORD, STATUS_WORD, sanitizeRepresentation, type RepItem, type Representation } from '@/lib/new-logos/representation';
 
-const ORDER: RepItem['kind'][] = ['statement', 'observation', 'hypothesis', 'metric', 'unknown', 'caveat', 'timeline', 'sequence', 'equation', 'variable', 'plot', 'matrix', 'entity', 'document', 'diagram', 'media'];
+const ORDER: RepItem['kind'][] = ['statement', 'observation', 'hypothesis', 'metric', 'unknown', 'caveat', 'timeline', 'sequence', 'equation', 'variable', 'plot', 'matrix', 'entity', 'document', 'diagram', 'media', 'space'];
 
 export function useRepPreview(convId: string | null | undefined, nonce = 0): Representation | null {
   const [rep, setRep] = useState<Representation | null>(null);

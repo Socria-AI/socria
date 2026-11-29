@@ -237,7 +237,8 @@ function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Compositio
       const boolean = o.kind === 'boolean' || o.kind === 'toggle' || o.control === 'toggle' || o.type === 'boolean';
       const exists = comp.variables.some((v) => v.name === name);
       return {
-        data: { variable: name, kind: boolean ? 'toggle' : o.control === 'number' ? 'number' : 'slider', options: [] },
+        // the instrument: as asked for, else chosen to suit the variable when it is drawn ('auto')
+        data: { variable: name, kind: boolean ? 'toggle' : (['number', 'slider', 'scrub', 'dial', 'time', 'pad', 'vector'] as const).find((k) => k === o.control) ?? 'auto', options: [], ...(typeof o.control2 === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,30}$/.test(o.control2) ? { variable2: o.control2 } : {}) },
         ...(exists
           ? {}
           : {
@@ -311,6 +312,13 @@ function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Compositio
     case 'media':
       // images come from the person (their uploads); the assistant cannot make one
       return null;
+    case 'space': {
+      // solids whose dimensions are expressions over the model's variables (checked by the primitive's sanitiser)
+      const solids = Array.isArray(o.solids) ? o.solids.slice(0, 12) : [];
+      if (!solids.length) return null;
+      const sl = obj(o.slice);
+      return { data: { solids, ...(sl ? { slice: sl } : {}), ...(typeof o.view === 'string' ? { view: o.view } : {}), ...(typeof o.extent === 'number' ? { extent: o.extent } : {}), ...(o.axes === false ? { axes: false } : {}) } };
+    }
     case 'matrix': {
       const colsRaw: unknown[] = Array.isArray(o.columns) ? o.columns : [];
       const rowsRaw: unknown[] = Array.isArray(o.rows) ? o.rows : [];
@@ -368,6 +376,7 @@ const SETTABLE: Record<RepKind, string[]> = {
   matrix: ['text', 'detail'],
   diagram: ['text', 'detail'],
   media: ['text', 'detail'],
+  space: ['text', 'detail'],
 };
 
 const withWas = (it: RepItem, text: string, by: Origin, at: number): RepItem => ({ ...it, was: [...(it.was ?? []), { at, by, text: clip(text, 300) }].slice(-REP_LIMITS.was) });
@@ -913,7 +922,7 @@ export function scenarioCommit(record: RepRecord, scenarioId: string, ops: reado
 }
 
 export type ScenarioAction =
-  | { action: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[] }
+  | { action: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[]; /** every value kept as it is now (a frozen version), not only those it changes */ pin?: boolean }
   | { action: 'discard'; id: string }
   | { action: 'rename'; id: string; name: string };
 
@@ -928,7 +937,10 @@ export function scenarioAct(record: RepRecord, a: ScenarioAction, ctx: Ctx): { r
     if (a.ops?.length) version = applyRepOps(start, a.ops, ctx).rep;
     const name = clip(a.name, SCENARIO_LIMITS.name) || 'Another scenario';
     const assuming = clip(a.assuming, SCENARIO_LIMITS.assuming);
-    const sc: Scenario = { id: newScenarioId(scs), name, ...(assuming ? { assuming } : {}), at: ctx.at, by: ctx.by, ...(a.from ? { from: a.from } : {}), delta: deltaOf(record.rep, version) };
+    const delta = deltaOf(record.rep, version);
+    // a frozen version: every value recorded, so later changes to the original do not reach it
+    if (a.pin) for (const v of version.variables) delta.variables[v.name] = v;
+    const sc: Scenario = { id: newScenarioId(scs), name, ...(assuming ? { assuming } : {}), at: ctx.at, by: ctx.by, ...(a.from ? { from: a.from } : {}), delta };
     if (JSON.stringify(sc.delta).length > SCENARIO_LIMITS.deltaBytes) return { record, entry: null, error: 'That scenario would be too large.' };
     const log = appendLog(record.log, { at: ctx.at, by: ctx.by, summary: a.from ? `Explored ‘${name}’, from an earlier state` : `Explored ‘${name}’`, before: EMPTY_PATCH, scenarios: scs, scenario: sc.id });
     return { record: { ...record, log, scenarios: [...scs, sc] }, entry: log[log.length - 1], id: sc.id };

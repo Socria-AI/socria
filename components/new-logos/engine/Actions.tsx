@@ -25,7 +25,10 @@ const SHORT: Record<string, string> = {
   trace: 'Trace', impact: 'What would change', reviewed: 'Still holds', assess: 'Ask if it holds', contradictions: 'Find contradictions', 'keep-tension': 'Keep open', 'reject-suggestion': 'Not a contradiction',
   'select-connected': 'Select connected', 'select-upstream': 'Select what it rests on', 'select-downstream': 'Select what depends on it',
   explore: 'What if it is wrong?', across: 'Elsewhere', 'merge-scenario': 'Bring into the original', 'restore-previous': 'Earlier wording',
+  instrument: 'Control with…', extract: 'Pull out', decompose: 'Break into parts', overlay: 'Overlay', combine: 'Combine', freeze: 'Freeze', 'compare-values': 'Compare', link: 'Link',
+  isolate: 'Isolate', animate: 'Animate', 'copy-independent': 'Independent copy', lock: 'Pin', graph: 'Plot it', differentiate: 'Derivative', solve: 'Solve', regression: 'Fit a line', slice: 'Slice', revolve: 'Revolve', 'to-3d': 'Show in 3D',
 };
+const INSTRUMENT_LABEL: Record<string, string> = { scrub: 'As a number to drag', dial: 'As a dial', lever: 'As a slider', time: 'As a time scrubber', number: 'As a typed number', switch: 'As a switch' };
 
 /** The selection's place on screen: the box around its objects. */
 function useSelectionBox(refs: readonly string[]) {
@@ -60,10 +63,16 @@ function entries(ctx: WorkspaceCtx): { primary: Act[]; more: { label: string; ac
   const analytic = analyticalFor(sel.items);
   const primary: Act[] = [];
   for (const v of views.slice(0, 2)) primary.push({ kind: 'view', view: v, ref: sel.refs[0] });
-  for (const c of cmds.filter((c) => c.id !== 'transform').slice(0, Math.max(1, 4 - primary.length))) primary.push({ kind: 'command', id: c.id });
+  // an instrument is chosen by name ("as a dial"), not by a command that asks which
+  const plain = cmds.filter((c) => c.id !== 'transform' && c.id !== 'instrument');
+  for (const c of plain.slice(0, Math.max(1, 4 - primary.length))) primary.push({ kind: 'command', id: c.id });
   const more: { label: string; act: Act }[] = [];
+  // opening it up, without a double-click (a touch screen, a keyboard): the same as Enter or a second tap
+  if (sel.refs.length === 1 && sel.refs[0].startsWith('r:')) more.push({ label: 'Open', act: { kind: 'command', id: 'expand-item', args: { target: sel.refs[0] } } });
+  if (cmds.some((c) => c.id === 'instrument'))
+    for (const k of ['scrub', 'dial', 'lever', 'time', 'number']) more.push({ label: INSTRUMENT_LABEL[k], act: { kind: 'command', id: 'instrument', args: { as: k, target: sel.refs[0] } } });
   for (const v of views.slice(2)) more.push({ label: v.label, act: { kind: 'view', view: v, ref: sel.refs[0] } });
-  for (const c of cmds.filter((c) => c.id !== 'transform' && !primary.some((p) => p.kind === 'command' && p.id === c.id))) more.push({ label: c.title, act: { kind: 'command', id: c.id } });
+  for (const c of plain.filter((c) => !primary.some((p) => p.kind === 'command' && p.id === c.id))) more.push({ label: c.title, act: { kind: 'command', id: c.id } });
   for (const a of analytic) more.push({ label: a.label, act: { kind: 'ask', text: a.ask, refs: sel.refs } });
   const label = (a: Act) => (a.kind === 'view' ? a.view.label : a.kind === 'ask' ? 'Ask' : a.kind === 'make' ? a.what : SHORT[a.id] ?? a.id);
   return { primary, more, label };

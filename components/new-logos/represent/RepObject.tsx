@@ -53,6 +53,7 @@ export function spokenOf(it: RepItem): string {
 export function RepObject({
   item,
   model,
+  ghost,
   fresh,
   selected,
   run,
@@ -64,6 +65,8 @@ export function RepObject({
 }: {
   item: RepItem;
   model: RepModel;
+  /** another state, drawn faintly where it differs (a frozen version, the values before a change) */
+  ghost?: (RepModel & { label: string }) | null;
   /** changed by the latest batch */
   fresh: 'added' | 'revised' | null;
   selected: boolean;
@@ -191,6 +194,12 @@ export function RepObject({
             {metricValue(it, model.values)}
             {it.unit && !it.value ? <span className="nl-r-unit"> {it.unit}</span> : null}
           </div>
+          {ghost && !it.value && metricValue(it, ghost.values) !== metricValue(it, model.values) ? (
+            <div className="nl-r-ghost" title={`In “${ghost.label}”`}>
+              was {metricValue(it, ghost.values)}
+              {it.unit ? ` ${it.unit}` : ''}
+            </div>
+          ) : null}
           <div className="nl-r-label">
             {it.text}
             {cites}
@@ -275,7 +284,8 @@ export function RepObject({
     case 'plot':
     case 'matrix':
     case 'diagram':
-    case 'media': {
+    case 'media':
+    case 'space': {
       const as = it.view?.as;
       const view =
         it.kind === 'matrix' && as === 'plot' ? <TableAsPlot it={it} model={model} selected={selected} run={run} />
@@ -297,7 +307,7 @@ export function RepObject({
           {it.text && it.kind !== 'variable' ? <div className="nl-r-title">{it.text}</div> : null}
           {view ?? (
             <div className={`nl-r-prim is-${it.kind}`}>
-              <PrimitiveBody p={prim} comp={model.comp} scope={model.scope} editable selected={selected} run={run} />
+              <PrimitiveBody p={prim} comp={model.comp} scope={model.scope} editable selected={selected} run={run} ghost={ghost ? { comp: ghost.comp, scope: ghost.scope, label: ghost.label } : null} />
             </div>
           )}
         </>
@@ -308,8 +318,10 @@ export function RepObject({
   const origin = originOf(it);
   const review = it.review;
   return (
-    <div className={cls} data-drag title={selected ? undefined : 'Select to inspect; drag to move'} aria-label={`${spokenOf(it)}${review ? '. Marked to reconsider' : ''}${tension === 'open' ? '. In tension with something' : ''}`}>
+    <div className={cls} data-drag title={selected ? undefined : 'Drag to move; double-click to open it up'} aria-label={`${spokenOf(it)}${review ? '. Marked to reconsider' : ''}${tension === 'open' ? '. In tension with something' : ''}`}>
       {/* the overview: a few words, the same size on screen whatever the zoom (what matters at a glance) */}
+      {/* a handle to move it by, when its body is itself something to touch */}
+      {'prim' in it ? <span className="nl-r-grip" aria-hidden="true" /> : null}
       <span className="nl-r-ov" aria-hidden="true">
         {clip(it.text || KIND_WORD[it.kind], 64)}
       </span>

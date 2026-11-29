@@ -13,6 +13,7 @@ import { SourcesProvider } from './sources/state';
 import { SourceLibrary } from './sources/Library';
 import { SourceViewer } from './sources/Viewer';
 import { Glyph } from './ui';
+import { ViewSettings } from './living/ViewSettings';
 
 function Account() {
   const { user } = useUser();
@@ -50,6 +51,7 @@ function Frame({ children }: { children: ReactNode }) {
           <Link href="/new-logos/archive" className="nl-top-link" aria-current={here('/new-logos/archive')}>
             Archive
           </Link>
+          <ViewSettings />
           <Account />
         </nav>
       </header>

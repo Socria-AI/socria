@@ -9,7 +9,7 @@
 // Every change here is a LAYOUT PATCH — the items and groups it touches, as they will be — so the operation engine
 // applies it, saves it with the rest of the layout, and reverses it exactly (invertPatch). Pure: no I/O.
 
-import { GAP, GROUP_ID_RE, GROUP_LIMITS, withItem, type Box, type CanvasLayout, type Group, type ItemLayout } from './canvas';
+import { GAP, GROUP_ID_RE, GROUP_LIMITS, inkWithin, sanitizeStroke, withItem, type Box, type CanvasLayout, type Group, type ItemLayout, type Stroke } from './canvas';
 
 /** A collapsed group's tile on a canvas (drawn in its members' place; not a layout item). */
 export const groupRef = (gid: string) => `g:${gid}`;
@@ -18,6 +18,8 @@ export const isGroupRef = (ref: string) => ref.startsWith('g:');
 export interface LayoutPatch {
   items?: Record<string, Partial<ItemLayout> | null>;
   groups?: Record<string, Group | null>;
+  /** freehand marks added, and taken away (by id) */
+  ink?: { add?: Stroke[]; remove?: string[] };
 }
 
 function rnd(n: number): string {
@@ -139,6 +141,15 @@ export function applyPatch(l: CanvasLayout, p: LayoutPatch): CanvasLayout {
     if (Object.keys(groups).length) out.groups = groups;
     next = out;
   }
+  if (p.ink && (p.ink.add?.length || p.ink.remove?.length)) {
+    const gone = new Set(p.ink.remove ?? []);
+    const kept = (next.ink ?? []).filter((s) => !gone.has(s.id));
+    const ids = new Set(kept.map((s) => s.id));
+    const added = (p.ink.add ?? []).map(sanitizeStroke).filter((s): s is Stroke => !!s && !ids.has(s.id));
+    const ink = inkWithin([...kept, ...added]);
+    next = { ...next, ...(ink.length ? { ink } : {}) };
+    if (!ink.length) delete next.ink;
+  }
   return next;
 }
 
@@ -147,11 +158,13 @@ export function invertPatch(before: CanvasLayout, p: LayoutPatch): LayoutPatch {
   const items: Record<string, Partial<ItemLayout> | null> = {};
   for (const ref of Object.keys(p.items ?? {})) {
     const was = before.items[ref];
-    items[ref] = was ? { x: was.x, y: was.y, open: was.open ?? undefined, from: was.from ?? undefined, group: was.group ?? undefined } : null;
+    items[ref] = was ? { x: was.x, y: was.y, open: was.open ?? undefined, from: was.from ?? undefined, group: was.group ?? undefined, locked: was.locked ?? undefined } : null;
   }
   const groups: Record<string, Group | null> = {};
   for (const gid of Object.keys(p.groups ?? {})) groups[gid] = groupsOf(before)[gid] ? { ...groupsOf(before)[gid] } : null;
-  return { ...(Object.keys(items).length ? { items } : {}), ...(Object.keys(groups).length ? { groups } : {}) };
+  // ink: what was added is taken away again; what was taken away comes back as it was
+  const ink = p.ink ? { add: (before.ink ?? []).filter((s) => p.ink!.remove?.includes(s.id)), remove: (p.ink.add ?? []).map((s) => s.id) } : null;
+  return { ...(Object.keys(items).length ? { items } : {}), ...(Object.keys(groups).length ? { groups } : {}), ...(ink && (ink.add.length || ink.remove.length) ? { ink } : {}) };
 }
 
 /**

@@ -414,6 +414,8 @@ export function propagate(before: Representation, after: Representation, ctx: { 
   for (const [id, m] of marks) {
     const it = aMap.get(id);
     if (!it || changedNow.has(id) || !RECONSIDERED.has(it.kind)) continue;
+    // a measure the model works out is never stale: it is worked out again (one written in as a number can be)
+    if (it.kind === 'metric' && it.expr && !it.value) continue;
     if (ctx.by === 'ai' && it.by !== 'person') continue;
     const from = [...new Set([...(it.review?.from ?? []), ...m.from])].filter((x) => x !== id).slice(-8);
     if (!from.length) continue;

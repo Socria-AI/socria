@@ -17,8 +17,10 @@ const M = { l: 44, r: 14, t: 10, b: 26 };
 
 const styleOf = (s: PlotSeries): string => ('style' in s ? s.style : 'solid');
 
-export function PlotPrim({ p, comp, scope, editable, run }: PrimProps<'plot'>) {
+export function PlotPrim({ p, comp, scope, editable: canEdit, selected, run, ghost }: PrimProps<'plot'>) {
   const d = p.data;
+  // its series are edited in place only while it is selected: at rest a plot is its curves and their names
+  const editable = canEdit && selected;
   const boxRef = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(boxRef);
   const [hover, setHover] = useState<number | null>(null);
@@ -33,6 +35,8 @@ export function PlotPrim({ p, comp, scope, editable, run }: PrimProps<'plot'>) {
   const width = Math.max(120, w), height = Math.max(80, h);
   const pw = width - M.l - M.r, ph = height - M.t - M.b;
   const smp = useMemo(() => samplePlot(d, comp, scope, Math.max(120, Math.min(600, Math.round(pw)))), [d, comp, scope, pw]);
+  // the ghost: the same plot worked out in the other state, on these axes (never an input to anything)
+  const ghostSmp = useMemo(() => (ghost ? samplePlot(d, ghost.comp, ghost.scope, Math.max(120, Math.min(400, Math.round(pw)))) : null), [d, ghost, pw]);
   const sx = (x: number) => M.l + ((x - smp.x.min) / (smp.x.max - smp.x.min)) * pw;
   const sy = (y: number) => M.t + ph - ((y - smp.y.min) / (smp.y.max - smp.y.min)) * ph;
   const xt = ticks(smp.x.min, smp.x.max, Math.max(2, Math.round(pw / 70)));
@@ -133,6 +137,13 @@ export function PlotPrim({ p, comp, scope, editable, run }: PrimProps<'plot'>) {
                 </g>
               ) : null
             )}
+            {ghostSmp ? (
+              <g className="nl-plot-ghost" aria-label={`Drawn faintly: ${ghost?.label}`}>
+                {ghostSmp.areas.map((a) => (a.poly.length > 2 ? <path key={`ga${a.id}`} d={`${path(a.poly)}Z`} className="nl-plot-area" /> : null))}
+                {ghostSmp.curves.map((c) => c.segments.map((seg, k) => (seg.length > 1 ? <path key={`gc${c.id}${k}`} d={path(seg)} className="nl-plot-line" /> : null)))}
+                {ghostSmp.points.map((pt) => (Number.isFinite(pt.x) && Number.isFinite(pt.y) ? <circle key={`gp${pt.id}`} cx={sx(pt.x)} cy={sy(pt.y)} r={4} className="nl-plot-datum" /> : null))}
+              </g>
+            ) : null}
             {smp.fields.map((f) => (
               <g key={f.id} className="nl-plot-field">
                 {f.strokes.map(([ax, ay, bx, by], k) => (
@@ -172,7 +183,7 @@ export function PlotPrim({ p, comp, scope, editable, run }: PrimProps<'plot'>) {
             ))}
             {smp.points.map((pt) => {
               const ser = d.series.find((x) => x.id === pt.id);
-              const draggable = !!ser && ser.kind === 'point' && (varNames.has(ser.x.trim()) || varNames.has(ser.y.trim()));
+              const draggable = canEdit && !!ser && ser.kind === 'point' && (varNames.has(ser.x.trim()) || varNames.has(ser.y.trim()));
               return !pt.error && Number.isFinite(pt.x) && Number.isFinite(pt.y) ? (
                 <g key={pt.id} className={`nl-plot-point${draggable ? ' is-draggable' : ''}${dragging === pt.id ? ' is-dragging' : ''}`}>
                   <line x1={sx(pt.x)} x2={sx(pt.x)} y1={sy(pt.y)} y2={M.t + ph} className="nl-plot-drop" />

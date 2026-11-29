@@ -27,6 +27,9 @@ import { LENSES, lensOf, type Lens } from '../lenses';
 import { bringOps, compareReps, comparisonWords, materialise, scenarioName, type Scenario } from '../scenarios';
 import { MATH_COMMANDS } from './math-commands';
 import { PRACTICE_COMMANDS } from './practice-commands';
+import { MANIPULATE_COMMANDS, setCommandLookup } from './manipulate-commands';
+import { GEOMETRY_COMMANDS, setGeometryLookup } from './geometry-commands';
+import { capabilityText } from '../capabilities';
 import { formatNumber } from '../expr';
 import {
   applyPatch,
@@ -68,7 +71,16 @@ export type UiIntent =
   | { do: 'across'; refs: string[] }
   | { do: 'history' }
   | { do: 'connect'; from: string; to: string }
-  | { do: 'transform'; ref: string };
+  | { do: 'transform'; ref: string }
+  /** play, pause, step or speed a time variable (the same controller its time scrubber uses) */
+  | { do: 'playback'; action: 'play' | 'pause' | 'toggle' | 'reset' | 'forward' | 'back' | 'faster' | 'slower' | 'speed'; name?: string; speed?: number }
+  /** this person's canvas preferences, on this device (motion, sound, background, snapping, connections) */
+  | { do: 'prefs'; patch: Record<string, unknown> }
+  /** another state drawn faintly over this one for comparison: a scenario (its id; '__made' for the one this change
+   *  makes), the values before the latest change ('previous'), or none */
+  | { do: 'ghost'; of: string | 'previous' | null }
+  /** freehand ink: draw, rub out, or stop */
+  | { do: 'ink'; mode: 'off' | 'pen' | 'erase' };
 
 export type NodeIntent =
   | { do: 'create'; type: 'objective'; title: string; then?: 'navigate' }
@@ -104,7 +116,7 @@ export interface Plan {
 }
 
 export type ScenarioIntent =
-  | { do: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[] }
+  | { do: 'create'; name: string; assuming?: string; from?: string; ops?: RepOp[]; pin?: boolean }
   | { do: 'discard'; id: string }
   | { do: 'rename'; id: string; name: string };
 
@@ -712,7 +724,8 @@ export const COMMANDS: CommandDef[] = [
     available: always,
     plan(ctx) {
       const order = ['goal', 'question', 'decision', 'statement', 'assumption', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'metric', 'variable', 'equation', 'plot', 'matrix', 'timeline', 'sequence', 'diagram', 'document', 'media'];
-      const loose = visibleRefs(ctx).filter((r) => r.startsWith('r:') && !ctx.layout.items[r]?.group);
+      // pinned things stay where the person put them
+      const loose = visibleRefs(ctx).filter((r) => r.startsWith('r:') && !ctx.layout.items[r]?.group && !ctx.layout.items[r]?.locked);
       const rank = (r: string) => order.indexOf(itemById(ctx.rep, r.slice(2))?.kind ?? 'statement');
       const sorted = [...loose].sort((x, y) => rank(x) - rank(y) || (itemById(ctx.rep, x.slice(2))?.at ?? 0) - (itemById(ctx.rep, y.slice(2))?.at ?? 0));
       const p = arrangePatch(ctx.layout, sorted, ctx.sizeOf, 3);
@@ -767,6 +780,8 @@ export const COMMANDS: CommandDef[] = [
 ];
 
 export const commandById = (id: string) => COMMANDS.find((c) => c.id === id);
+setCommandLookup((id) => commandById(id) as never);
+setGeometryLookup((id) => commandById(id) as never);
 // every plan says which command made it
 for (const c of COMMANDS) {
   const made = c.plan;
@@ -1003,6 +1018,29 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
     case 'practice-hint':
     case 'practice-solution':
     case 'practice-progress':
+    case 'instrument':
+    case 'extract':
+    case 'decompose':
+    case 'overlay':
+    case 'combine':
+    case 'freeze':
+    case 'compare-values':
+    case 'link':
+    case 'isolate':
+    case 'animate':
+    case 'copy-independent':
+    case 'lock':
+    case 'prefs':
+    case 'playback':
+    case 'ghost':
+    case 'make-interactive':
+    case 'expand-item':
+    case 'plot-relationship':
+    case 'to-3d':
+    case 'slice':
+    case 'revolve':
+    case 'ink':
+    case 'ink-clear':
       return { args: { ...(s as Args) } };
     case 'merge-scenario':
     case 'restore-previous':
@@ -1131,7 +1169,9 @@ export const COMMANDS_FOR_MODEL = `WORKSPACE COMMANDS (for instructions about th
 { "command": "transform", "target": "r:…", "as": "plot|table|bars|metrics|timeline|steps" } · { "command": "filter", "refs": ["r:…"] } · { "command": "focus", "target": "r:…" }
 { "command": "delete", "refs": ["r:…"] } · { "command": "duplicate", "refs": ["r:…"] } · { "command": "rename", "target": "r:…|g:…", "name": "…" } · { "command": "set", "target": "r:<variable>", "value": 30 }
 { "command": "lens", "lens": "risk|evidence|unsupported|uncertainty|financial|unresolved|decisions|weakest|contradictions|dependencies" } (what to bring forward) · { "command": "trace", "target": "r:…" } (where it comes from) · { "command": "impact", "target": "r:…" } (what changing it would reach)
-LIVING MODELS AND COMPUTATION (deterministic, never your own arithmetic): { "command": "model-of", "model": "market|adas|newton|projectile|ladder|beam|resistors|logic|linear-map|money|reaction|sort|search|binomial|normal|ode|rc|depreciation|accounting", "tax": 5, "expr": "A and (B or not C)", "equation": "H2 + O2 -> H2O", "algorithm": "bubble|insertion|selection", "values": "5, 3, 8, 1", "find": 7, "f": "x - y" } · { "command": "practice", "topic": "the chain rule" } (a problem at the student's level, checked by the engine; never answer it for them) · { "command": "practice-progress" } · { "command": "graph", "expr": "x^2 - 3" } · { "command": "differentiate", "expr": "…", "plot": true } · { "command": "integrate", "expr": "…", "lo": "0", "hi": "2" } · { "command": "solve", "equation": "x^2 - 5x + 6 = 0" } · { "command": "limit", "expr": "…", "at": "0" } · { "command": "features", "expr": "…" } · { "command": "tangent", "expr": "…", "at": 2 } · { "command": "taylor", "expr": "exp(x)", "at": 0 } · { "command": "convert", "value": 36, "from": "km/h", "to": "m/s" }`;
+LIVING MODELS AND COMPUTATION (deterministic, never your own arithmetic): { "command": "model-of", "model": "market|adas|newton|projectile|ladder|beam|resistors|logic|linear-map|money|reaction|sort|search|binomial|normal|ode|rc|depreciation|accounting", "tax": 5, "expr": "A and (B or not C)", "equation": "H2 + O2 -> H2O", "algorithm": "bubble|insertion|selection", "values": "5, 3, 8, 1", "find": 7, "f": "x - y" } · { "command": "practice", "topic": "the chain rule" } (a problem at the student's level, checked by the engine; never answer it for them) · { "command": "practice-progress" }
+MANIPULATION (the same operations the person has; what each component supports: ${capabilityText()}): { "command": "instrument", "target": "r:…", "as": "dial|scrub|lever|switch|time|number|pad|vector" } · { "command": "extract", "target": "r:…", "independent": false } · { "command": "decompose", "target": "r:…" } · { "command": "overlay", "refs": ["r:<graph>", "r:…"] } · { "command": "combine", "refs": ["r:…", "r:…"] } · { "command": "freeze", "target": "r:…" } or { "command": "freeze", "model": true } · { "command": "compare-values", "refs": ["r:…", "r:…"] } · { "command": "isolate", "refs": ["r:…"], "depth": 1 } · { "command": "animate", "target": "r:…" } · { "command": "copy-independent", "target": "r:…" } · { "command": "graph", "expr": "x^2 - 3" } · { "command": "differentiate", "expr": "…", "plot": true } · { "command": "integrate", "expr": "…", "lo": "0", "hi": "2" } · { "command": "solve", "equation": "x^2 - 5x + 6 = 0" } · { "command": "limit", "expr": "…", "at": "0" } · { "command": "features", "expr": "…" } · { "command": "tangent", "expr": "…", "at": 2 } · { "command": "taylor", "expr": "exp(x)", "at": 0 } · { "command": "convert", "value": 36, "from": "km/h", "to": "m/s" }
+GEOMETRY AND 3D (solids are sized by the model's variables; their volumes are equations): { "command": "model-of", "model": "circle", "r": 2 } · { "command": "model-of", "model": "solid", "solid": "sphere|cube|box|cylinder|cone|prism", "r": 2, "h": 3, "a": 2, "n": 6 } · { "command": "model-of", "model": "solid", "solid": "sphere", "same": true } (the radius already here) · { "command": "model-of", "model": "solid", "solid": "surface", "expr": "sin(x)*cos(y)" } · { "command": "model-of", "model": "solid", "solid": "vector", "tx": 1, "ty": 2, "tz": 3 } · { "command": "revolve", "target": "r:<graph or equation>", "from": 0, "to": 2 } or { "command": "revolve", "expr": "sqrt(x)", "from": 0, "to": 4 } · { "command": "slice", "target": "r:<3D view>", "axis": "z", "at": 1 } · { "command": "to-3d", "target": "r:…" }`;
 
 /** A command the assistant asked for, planned by the same rules as the person's (its refs must be here). */
 export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: string } {
@@ -1140,7 +1180,9 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   // practice is the student's: the assistant may set a problem or summarise progress, never answer, hint or reveal
   if (cmd && ['practice-answer', 'practice-hint', 'practice-solution'].includes(cmd.id)) return err('Answering, hints and solutions are the student’s to ask for.');
   // other versions and the history are the person's to make, bring back, discard or restore
-  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  // a version (a frozen model) is the person's to make
+  if (cmd.id === 'freeze' && o.model === true) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);
   const ok = (r: unknown): r is string => typeof r === 'string' && here.has(r);
   const args: Args = {};
@@ -1148,13 +1190,15 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   for (const k of ['target', 'from', 'to', 'beside', 'below'] as const) if (ok(o[k])) args[k] = o[k] as string;
   for (const k of ['name', 'kind', 'as', 'lens'] as const) if (typeof o[k] === 'string') args[k] = clip(o[k], 120);
   // a computation or a model: its own words and numbers (checked by the command itself)
-  for (const k of ['model', 'expr', 'equation', 'for', 'var', 'lo', 'hi', 'at', 'side', 'how', 'n', 'rule', 'degree', 'tax', 'on', 'v0', 'angle', 'shock', 'value', 'matrix', 'op', 'data', 'steps', 'algorithm', 'values', 'find', 'p', 'mu', 'sigma', 'f', 'x0', 'y0', 'topic'] as const) {
+  for (const k of ['model', 'expr', 'equation', 'for', 'var', 'lo', 'hi', 'at', 'side', 'how', 'n', 'rule', 'degree', 'tax', 'on', 'v0', 'angle', 'shock', 'value', 'matrix', 'op', 'data', 'steps', 'algorithm', 'values', 'find', 'p', 'mu', 'sigma', 'f', 'x0', 'y0', 'topic', 'as', 'which', 'with', 'into', 'lead', 'of', 'action', 'depth', 'speed', 'solid', 'r', 'h', 'a', 'w', 'd', 'tx', 'ty', 'tz', 'axis'] as const) {
     const v = o[k];
     const out = args as Record<string, unknown>;
     if (typeof v === 'string') out[k] = clip(v, 300);
     else if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
   }
-  for (const k of ['reveal', 'solve', 'plot'] as const) if (typeof o[k] === 'boolean') (args as Record<string, unknown>)[k] = o[k];
+  for (const k of ['reveal', 'solve', 'plot', 'independent', 'model', 'unlock', 'same'] as const) if (typeof o[k] === 'boolean') (args as Record<string, unknown>)[k] = o[k];
+  // a solid of revolution's bounds are numbers, not things on the canvas
+  if (cmd.id === 'revolve') for (const k of ['from', 'to'] as const) if (typeof o[k] === 'number' && Number.isFinite(o[k])) (args as Record<string, unknown>)[k] = o[k];
   if (typeof o.from === 'string' && !ok(o.from) && cmd.id === 'convert') args.from = clip(o.from, 30);
   if (typeof o.to === 'string' && !ok(o.to) && cmd.id === 'convert') args.to = clip(o.to, 30);
   if (typeof o.value === 'number') args.value = o.value;
@@ -1374,6 +1418,8 @@ function REASONING_COMMANDS(): CommandDef[] {
     ...SCENARIO_COMMANDS(),
     ...(MATH_COMMANDS() as unknown as CommandDef[]),
     ...(PRACTICE_COMMANDS() as unknown as CommandDef[]),
+    ...(MANIPULATE_COMMANDS() as unknown as CommandDef[]),
+    ...(GEOMETRY_COMMANDS() as unknown as CommandDef[]),
     {
       id: 'keep-tension',
       title: 'Keep the tension open',

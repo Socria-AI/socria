@@ -10,8 +10,10 @@
 // workspace's business: this is presentation and direct manipulation, nothing more.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CANVAS_LIMITS, DEFAULT_SIZE, connector, fitView, type Box, type CanvasLayout, type View } from '@/lib/new-logos/canvas';
+import { CANVAS_LIMITS, DEFAULT_SIZE, INK_LIMITS, connector, fitView, type Box, type CanvasLayout, type Stroke, type View } from '@/lib/new-logos/canvas';
 import { SOURCE_DRAG } from '@/lib/new-logos/sources';
+import { boxAt, curvePath, snapBox, type Guide } from '@/lib/new-logos/living';
+import { play as sound } from '../living/sound';
 
 export interface CanvasObject {
   ref: string;
@@ -76,6 +78,12 @@ export interface CanvasProps {
   onSelect: (ref: string | null) => void;
   /** a double-click (or the add button) on the empty plane, at a plane point and a screen point */
   onCreateAt?: (at: { x: number; y: number }, screen: { x: number; y: number }) => void;
+  /** a double-click on an object: its expanded state (more of it, and what can be done with it) */
+  onExpand?: (ref: string) => void;
+  /** what dropping `ref` on `target` would do, in words (shown while it is held there), or null: nothing */
+  dropFor?: (ref: string, target: string) => string | null;
+  /** `ref` dropped on `target`: the operation that joins them (the dragged one goes back where it was) */
+  onDropOn?: (ref: string, target: string) => void;
   onConnect?: (from: string, to: string) => void;
   /** an object resized by its handle, to a size in plane units */
   onResize?: (ref: string, w: number, h: number) => void;
@@ -108,6 +116,12 @@ export interface CanvasProps {
   onContext?: (ref: string | null, screen: { x: number; y: number }, at: { x: number; y: number }) => void;
   /** objects shown faint and out of the way (a filter: nothing is removed) */
   dimmed?: ReadonlySet<string>;
+  /** freehand marks on the plane, and whether the pointer draws ('pen'), rubs out ('erase') or does as usual */
+  ink?: readonly Stroke[];
+  inkMode?: 'off' | 'pen' | 'erase';
+  onInk?: (patch: { add?: Stroke[]; remove?: string[] }) => void;
+  /** stop drawing (Escape) */
+  onInkMode?: (mode: 'off' | 'pen' | 'erase') => void;
   /** drawn faintly, still there to touch (what a lens, a trace or an impact leaves aside) */
   faded?: ReadonlySet<string>;
 }
@@ -121,6 +135,25 @@ const fitInto = (boxes: Box[], w: number, h: number): View => {
   const v = fitView(boxes, w, Math.max(120, h - TOP_INSET), 48, 1);
   return { ...v, y: v.y + TOP_INSET };
 };
+/** A stroke as an SVG path, smoothed through the midpoints of its points. */
+function inkPath(pts: readonly number[]): string {
+  if (pts.length < 4) return pts.length === 2 ? `M${pts[0]} ${pts[1]}h0.01` : '';
+  let d = `M${pts[0]} ${pts[1]}`;
+  for (let i = 2; i + 3 < pts.length; i += 2) d += ` Q${pts[i]} ${pts[i + 1]} ${(pts[i] + pts[i + 2]) / 2} ${(pts[i + 1] + pts[i + 3]) / 2}`;
+  return `${d} L${pts[pts.length - 2]} ${pts[pts.length - 1]}`;
+}
+/** Whether a point is within `reach` of a stroke (of any of its segments). */
+function nearStroke(pts: readonly number[], x: number, y: number, reach: number): boolean {
+  for (let i = 0; i + 3 < pts.length; i += 2) {
+    const ax = pts[i], ay = pts[i + 1], bx = pts[i + 2], by = pts[i + 3];
+    const dx = bx - ax, dy = by - ay;
+    const t = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
+    if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= reach) return true;
+  }
+  return false;
+}
+const strokeId = () => `k_${Math.random().toString(36).slice(2, 10).padEnd(6, '0')}`;
+
 const INTERACTIVE = 'button, a, input, textarea, select, label, [contenteditable="true"], .nl-cv-noDrag';
 
 /** Whether a point lies inside a polygon (even-odd rule). */
@@ -143,6 +176,9 @@ export function Canvas(p: CanvasProps) {
   const [resizing, setResizing] = useState<{ ref: string; w: number; h: number } | null>(null);
   const [linking, setLinking] = useState<{ from: string; x: number; y: number } | null>(null);
   const [hoverTarget, setHoverTarget] = useState<string | null>(null);
+  // while dragging: what dropping here would do, and the lines it has snapped to
+  const [dropHint, setDropHint] = useState<{ target: string; label: string; x: number; y: number } | null>(null);
+  const [guides, setGuides] = useState<Guide[]>([]);
   // several moved together (a multi-selection, or a group by its frame): how far, while dragging
   const [shift, setShift] = useState<{ refs: Set<string>; dx: number; dy: number } | null>(null);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -150,7 +186,9 @@ export function Canvas(p: CanvasProps) {
   const [lasso, setLasso] = useState<{ x: number; y: number }[] | null>(null);
   const [level, setLevel] = useState<ZoomLevel>('working');
   const press = useRef<number | null>(null);
-  const gesture = useRef<{ kind: 'pan' | 'drag' | 'link' | 'pinch' | 'resize' | 'many' | 'frame' | 'marquee' | 'lasso'; [k: string]: unknown } | null>(null);
+  const [inking, setInking] = useState<number[] | null>(null);
+  const [rubbed, setRubbed] = useState<Set<string>>(() => new Set());
+  const gesture = useRef<{ kind: 'pan' | 'drag' | 'link' | 'pinch' | 'resize' | 'many' | 'frame' | 'marquee' | 'lasso' | 'ink' | 'rub'; [k: string]: unknown } | null>(null);
   const pointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const viewTimer = useRef<number | null>(null);
   const onViewRef = useRef(p.onView);
@@ -277,6 +315,13 @@ export function Canvas(p: CanvasProps) {
     return { x: (cx - r.left - v.x) / v.k, y: (cy - r.top - v.y) / v.k };
   }, []);
 
+  /** the eraser: every stroke passing near the pointer is marked to go (taken away when the pointer lifts) */
+  const rubAt = (at: { x: number; y: number }) => {
+    const reach = 10 / (viewRef.current?.k ?? 1);
+    const hit = (p.ink ?? []).filter((st) => nearStroke(st.pts, at.x, at.y, reach)).map((st) => st.id);
+    if (hit.length) setRubbed((r) => (hit.every((id) => r.has(id)) ? r : new Set([...r, ...hit])));
+  };
+
   const zoomAt = useCallback(
     (factor: number, cx?: number, cy?: number) => {
       const el = hostRef.current;
@@ -313,6 +358,18 @@ export function Canvas(p: CanvasProps) {
     const t = e.target as HTMLElement;
     // the canvas's own controls (zoom, the empty-state note) are pressed, not panned through
     if (t.closest('.nl-cv-ui')) return;
+    // drawing or rubbing out: the pointer marks the plane, over everything on it
+    if (p.inkMode && p.inkMode !== 'off' && p.onInk) {
+      const at = toPlane(e.clientX, e.clientY);
+      gesture.current = { kind: p.inkMode === 'pen' ? 'ink' : 'rub', moved: false };
+      if (p.inkMode === 'pen') setInking([Math.round(at.x), Math.round(at.y)]);
+      else rubAt(at);
+      e.preventDefault();
+      // the canvas takes the keys (Escape stops drawing)
+      hostRef.current?.focus({ preventScroll: true });
+      hostRef.current?.setPointerCapture(e.pointerId);
+      return;
+    }
     // a long press on a touch screen is the context menu
     if (e.pointerType !== 'mouse' && p.onContext) {
       const x = e.clientX, y = e.clientY;
@@ -380,11 +437,11 @@ export function Canvas(p: CanvasProps) {
       hostRef.current?.setPointerCapture(e.pointerId);
       return;
     }
-    if (obj && handle && !t.closest(INTERACTIVE)) {
+    if (obj && handle && !t.closest(INTERACTIVE) && !p.layout.items[obj.dataset.ref as string]?.locked) {
       const ref = obj.dataset.ref as string;
       const it = p.layout.items[ref] ?? { x: 0, y: 0 };
       const at = toPlane(e.clientX, e.clientY);
-      gesture.current = { kind: 'drag', ref, dx: at.x - it.x, dy: at.y - it.y, sx: e.clientX, sy: e.clientY, moved: false };
+      gesture.current = { kind: 'drag', ref, dx: at.x - it.x, dy: at.y - it.y, sx: e.clientX, sy: e.clientY, moved: false, wasSelected: p.selected === ref || !!p.selection?.includes(ref) };
       // no text selection under a drag; and since that also keeps focus where it was, the canvas takes it (its keys)
       e.preventDefault();
       hostRef.current?.focus({ preventScroll: true });
@@ -424,6 +481,19 @@ export function Canvas(p: CanvasProps) {
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const g = gesture.current;
     if (!g) return;
+    if (g.kind === 'ink' || g.kind === 'rub') {
+      const at = toPlane(e.clientX, e.clientY);
+      g.moved = true;
+      if (g.kind === 'rub') return rubAt(at);
+      // a point only when the pen has moved enough to show (strokes stay small to keep)
+      const min = 2.5 / (viewRef.current?.k ?? 1);
+      setInking((pts) => {
+        if (!pts || pts.length >= 2 * INK_LIMITS.points) return pts;
+        const lx = pts[pts.length - 2], ly = pts[pts.length - 1];
+        return Math.hypot(at.x - lx, at.y - ly) < min ? pts : [...pts, Math.round(at.x), Math.round(at.y)];
+      });
+      return;
+    }
     if (g.kind === 'pinch') {
       if (pointers.current.size < 2) return;
       const [a, b] = [...pointers.current.values()];
@@ -470,7 +540,27 @@ export function Canvas(p: CanvasProps) {
       if (!g.moved && Math.hypot(e.clientX - (g.sx as number), e.clientY - (g.sy as number)) < 4) return;
       g.moved = true;
       const at = toPlane(e.clientX, e.clientY);
-      setDrag({ ref: g.ref as string, x: Math.round(at.x - (g.dx as number)), y: Math.round(at.y - (g.dy as number)) });
+      const ref = g.ref as string;
+      let x = Math.round(at.x - (g.dx as number)), y = Math.round(at.y - (g.dy as number));
+      // held over something it can join: say what dropping would do (nothing happens until it is dropped)
+      const others = p.objects.filter((o) => o.ref !== ref).map((o) => ({ ref: o.ref, ...(boxOf(o.ref) as Box) })).filter((b) => Number.isFinite(b.x));
+      const over = p.dropFor ? boxAt(at, others) : null;
+      const label = over && p.dropFor ? p.dropFor(ref, over) : null;
+      setDropHint(label && over ? { target: over, label, x: at.x, y: at.y } : null);
+      // lining up with what is near (Alt held: free), unless it is about to be dropped on something
+      const me = boxOf(ref);
+      if (!label && me && !e.altKey && document.documentElement.dataset.nlSnap !== 'off') {
+        const k = viewRef.current?.k ?? 1;
+        const near = others.filter((b) => Math.abs(b.x - x) < 700 && Math.abs(b.y - y) < 700);
+        const sn = snapBox({ x, y, w: me.w, h: me.h }, near, 6 / k);
+        x = Math.round(sn.x);
+        y = Math.round(sn.y);
+        g.snapped = sn.guides.length > 0;
+        setGuides(sn.guides);
+      } else setGuides([]);
+      g.lastX = x;
+      g.lastY = y;
+      setDrag({ ref, x, y });
       return;
     }
     if (g.kind === 'resize') {
@@ -499,6 +589,18 @@ export function Canvas(p: CanvasProps) {
     if (press.current) {
       window.clearTimeout(press.current);
       press.current = null;
+    }
+    if (g.kind === 'ink') {
+      const pts = inking;
+      setInking(null);
+      if (pts && pts.length >= 4) p.onInk?.({ add: [{ id: strokeId(), pts }] });
+      return;
+    }
+    if (g.kind === 'rub') {
+      const ids = [...rubbed];
+      setRubbed(new Set());
+      if (ids.length) p.onInk?.({ remove: ids });
+      return;
     }
     if (g.kind === 'pinch') {
       if (viewRef.current) commitView(viewRef.current);
@@ -550,12 +652,25 @@ export function Canvas(p: CanvasProps) {
     }
     if (g.kind === 'drag') {
       const ref = g.ref as string;
+      const hint = dropHint;
+      setDropHint(null);
+      setGuides([]);
+      if (g.moved && hint && p.onDropOn) {
+        // dropped on something it joins: that operation, and the dragged thing goes back where it was
+        setDrag(null);
+        sound('connect');
+        p.onDropOn(ref, hint.target);
+        return;
+      }
       if (g.moved) {
         const at = toPlane(e.clientX, e.clientY);
-        p.onMove(ref, Math.round(at.x - (g.dx as number)), Math.round(at.y - (g.dy as number)));
+        if (g.snapped) sound('snap');
+        p.onMove(ref, typeof g.lastX === 'number' ? (g.lastX as number) : Math.round(at.x - (g.dx as number)), typeof g.lastY === 'number' ? (g.lastY as number) : Math.round(at.y - (g.dy as number)));
       }
       setDrag(null);
       p.onSelect(ref);
+      // on a touch screen there is no double-click: a tap selects, a second tap on what is selected opens it up
+      if (!g.moved && e.pointerType === 'touch' && g.wasSelected) p.onExpand?.(ref);
       return;
     }
     if (g.kind === 'resize') {
@@ -573,7 +688,19 @@ export function Canvas(p: CanvasProps) {
   };
 
   const onDoubleClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-ref], .nl-cv-ui')) return;
+    // while drawing, a double-click is two marks, not a request to make something
+    if (p.inkMode && p.inkMode !== 'off') return;
+    // a press on an object captures the pointer to the canvas (it may become a drag), so the double-click arrives
+    // at the canvas itself: what is under the pointer is what was double-clicked
+    const under = typeof document !== 'undefined' ? (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null) : null;
+    const t = (under && hostRef.current?.contains(under) ? under : e.target) as HTMLElement;
+    // on an object (not on something inside it that takes the pointer itself): expand it
+    const on = t.closest<HTMLElement>('[data-ref]');
+    if (on) {
+      if (!t.closest('input, textarea, select, button, [contenteditable="true"], [role="spinbutton"], [role="slider"], .nl-cv-noDrag')) p.onExpand?.(on.dataset.ref as string);
+      return;
+    }
+    if (t.closest('.nl-cv-ui')) return;
     p.onCreateAt?.(toPlane(e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
   };
 
@@ -602,20 +729,37 @@ export function Canvas(p: CanvasProps) {
     } else if (e.key === '0') {
       e.preventDefault();
       fitAll();
+    } else if (e.key === 'Escape' && p.inkMode && p.inkMode !== 'off' && p.onInkMode) {
+      e.preventDefault();
+      p.onInkMode('off');
     } else if (e.key === 'Escape') {
       p.onSelect(null);
+    } else if (e.key === 'Enter' && p.selected && p.onExpand) {
+      // the keyboard's double-click: open up what is selected
+      e.preventDefault();
+      p.onExpand(p.selected);
     }
   };
 
+  // connections as gentle curves; two between the same objects bow to opposite sides rather than lie on one another
   const drawn = useMemo(() => {
+    const lanes = new Map<string, number>();
     return p.lines
       .map((l) => {
         const a = boxOf(l.from), b = boxOf(l.to);
         if (!a || !b) return null;
-        return { l, c: connector(a, b) };
+        const pair = l.from < l.to ? `${l.from}|${l.to}` : `${l.to}|${l.from}`;
+        const lane = lanes.get(pair) ?? 0;
+        lanes.set(pair, lane + 1);
+        const c = connector(a, b);
+        const curve = curvePath(c, lane);
+        return { l, c: { ...c, mx: curve.mx, my: curve.my }, d: curve.d };
       })
-      .filter((x): x is { l: CanvasLine; c: ReturnType<typeof connector> } => !!x);
+      .filter((x): x is { l: CanvasLine; c: ReturnType<typeof connector>; d: string } => !!x);
   }, [p.lines, boxOf]);
+  // what the pointer is over: its connections come forward (quiet otherwise)
+  const [hot, setHot] = useState<string | null>(null);
+  const isHot = (l: CanvasLine) => l.from === p.selected || l.to === p.selected || l.from === hot || l.to === hot || !!p.selection?.some((r) => r === l.from || r === l.to);
 
   const v = view ?? { x: 0, y: 0, k: 1 };
   const linkFrom = linking ? boxOf(linking.from) : null;
@@ -623,11 +767,15 @@ export function Canvas(p: CanvasProps) {
   return (
     <div
       ref={hostRef}
-      className={`nl-cv is-z-${level}${linking ? ' is-linking' : ''}${v.k < 0.55 ? ' is-far' : ''}${v.k < 0.32 ? ' is-farther' : ''}${lasso ? ' is-lassoing' : ''}`}
+      className={`nl-cv is-z-${level}${linking ? ' is-linking' : ''}${v.k < 0.55 ? ' is-far' : ''}${v.k < 0.32 ? ' is-farther' : ''}${lasso ? ' is-lassoing' : ''}${p.inkMode && p.inkMode !== 'off' ? ' is-inking' : ''}`}
       tabIndex={0}
       role="application"
       aria-label="Canvas. Drag the empty space to move around; ctrl and the wheel, or a pinch, zooms; arrow keys pan; plus and minus zoom; 0 fits everything."
       onPointerDown={onPointerDown}
+      onPointerOver={(e) => {
+        const r = (e.target as HTMLElement).closest?.<HTMLElement>('.nl-cv-obj')?.dataset.ref ?? null;
+        if (r !== hot) setHot(r);
+      }}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
@@ -672,7 +820,7 @@ export function Canvas(p: CanvasProps) {
             }
           : undefined
       }
-      style={{ backgroundPosition: `${v.x}px ${v.y}px`, backgroundSize: `${24 * v.k}px ${24 * v.k}px`, ['--k' as string]: String(v.k) }}
+      style={{ ['--cv-x' as string]: `${v.x}px`, ['--cv-y' as string]: `${v.y}px`, ['--cv-s' as string]: `${24 * v.k}px`, ['--k' as string]: String(v.k) }}
     >
       <div className="nl-cv-plane" style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}>
         {(p.frames ?? []).map((f) => {
@@ -692,15 +840,29 @@ export function Canvas(p: CanvasProps) {
               <path d="M0 0 L10 5 L0 10 z" />
             </marker>
           </defs>
-          {drawn.map(({ l, c }) => (
-            <line key={l.id} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} className={`nl-cv-line is-${l.style}${l.minor ? ' is-minor' : ''}${l.className ? ` ${l.className}` : ''}`} markerEnd="url(#nl-cv-arrow)" />
+          {drawn.map(({ l, d }) => (
+            <path key={l.id} d={d} className={`nl-cv-line is-${l.style}${l.minor ? ' is-minor' : ''}${isHot(l) ? ' is-hot' : ''}${l.className ? ` ${l.className}` : ''}`} markerEnd="url(#nl-cv-arrow)" />
           ))}
+          {guides.map((gd, k) => (gd.axis === 'x' ? <line key={`g${k}`} x1={gd.at} x2={gd.at} y1={gd.from - 12} y2={gd.to + 12} className="nl-cv-guide" /> : <line key={`g${k}`} y1={gd.at} y2={gd.at} x1={gd.from - 12} x2={gd.to + 12} className="nl-cv-guide" />))}
           {lasso && lasso.length > 1 ? <polygon points={lasso.map((q) => `${q.x},${q.y}`).join(' ')} className="nl-cv-lasso" /> : null}
           {linking && linkFrom ? <line x1={linkFrom.x + linkFrom.w / 2} y1={linkFrom.y + linkFrom.h / 2} x2={linking.x} y2={linking.y} className="nl-cv-line is-linking" /> : null}
         </svg>
+        {dropHint ? (
+          <span className="nl-cv-drop-hint" style={{ left: dropHint.x, top: dropHint.y }} role="status">
+            {dropHint.label}
+          </span>
+        ) : null}
+        {p.ink?.length || inking ? (
+          <svg className={`nl-cv-ink${p.inkMode === 'erase' ? ' is-erasing' : ''}`} width="1" height="1" aria-hidden="true">
+            {(p.ink ?? []).map((st) => (
+              <path key={st.id} d={inkPath(st.pts)} className={rubbed.has(st.id) ? 'is-rubbed' : undefined} />
+            ))}
+            {inking ? <path d={inkPath(inking)} className="is-drawing" /> : null}
+          </svg>
+        ) : null}
         {marquee ? <div className="nl-cv-marquee" style={{ left: Math.min(marquee.x0, marquee.x1), top: Math.min(marquee.y0, marquee.y1), width: Math.abs(marquee.x1 - marquee.x0), height: Math.abs(marquee.y1 - marquee.y0) }} /> : null}
         {drawn.map(({ l, c }) =>
-          l.label && (!l.quiet || p.selected === l.from || p.selected === l.to) ? (
+          l.label && (!l.quiet || isHot(l)) ? (
             <span key={`label-${l.id}`} className={`nl-cv-label is-${l.style}${l.minor ? ' is-minor' : ''}${l.className ? ` ${l.className}` : ''}`} style={{ left: c.mx, top: c.my }}>
               {l.label}
             </span>
@@ -719,7 +881,7 @@ export function Canvas(p: CanvasProps) {
               {...(o.importance !== undefined ? { 'data-imp': o.importance } : {})}
               role="group"
               aria-label={o.label}
-              className={`nl-cv-obj${o.className ? ` ${o.className}` : ''}${p.selected === o.ref || inSel ? ' is-selected' : ''}${inSel ? ' is-multi' : ''}${drag?.ref === o.ref || shift?.refs.has(o.ref) ? ' is-dragging' : ''}${hoverTarget === o.ref ? ' is-target' : ''}${dim ? ' is-dimmed' : ''}${!dim && p.faded?.has(o.ref) ? ' is-faded' : ''}`}
+              className={`nl-cv-obj${o.className ? ` ${o.className}` : ''}${p.selected === o.ref || inSel ? ' is-selected' : ''}${inSel ? ' is-multi' : ''}${drag?.ref === o.ref || shift?.refs.has(o.ref) ? ' is-dragging' : ''}${hoverTarget === o.ref ? ' is-target' : ''}${dropHint?.target === o.ref ? ' is-drop' : ''}${p.layout.items[o.ref]?.locked ? ' is-locked' : ''}${dim ? ' is-dimmed' : ''}${!dim && p.faded?.has(o.ref) ? ' is-faded' : ''}`}
               {...(dim ? { 'aria-hidden': true, inert: '' as unknown as boolean } : {})}
               style={{ left: it.x, top: it.y, width: resizing?.ref === o.ref ? resizing.w : o.width, ...(o.height || resizing?.ref === o.ref ? { height: resizing?.ref === o.ref ? resizing.h : o.height } : {}) }}
               onFocus={() => p.selected !== o.ref && p.onSelect(o.ref)}

@@ -94,7 +94,7 @@ console.log('\n=== primitives: structured, serialisable, checked ===');
   const m2 = P.sanitizePrimitive({ type: 'media', data: { src: { kind: 'upload', id: '../../etc/passwd' } } });
   const m3 = P.sanitizePrimitive({ type: 'media', data: { src: { kind: 'upload', id: 'a'.repeat(32) }, caption: 'Figure 1', source: { label: 'Bulletin', url: 'https://example.org/b' } } });
   ok('media: script and data addresses refused, an upload only by a proper id', m1.data.src === null && !m1.data.source.url && m2.data.src === null && m3.data.src.id === 'a'.repeat(32) && m3.data.source.url === 'https://example.org/b');
-  const ctl = P.sanitizePrimitive({ type: 'control', data: { variable: 'pi', kind: 'dial', options: [{ label: 'Low', value: 1 }, { value: 'x' }] } });
+  const ctl = P.sanitizePrimitive({ type: 'control', data: { variable: 'pi', kind: 'wheel', options: [{ label: 'Low', value: 1 }, { value: 'x' }] } });
   ok('control: bound only to a proper name; unknown kinds become sliders; choices need numbers', ctl.data.variable === '' && ctl.data.kind === 'slider' && ctl.data.options.length === 1);
   const pl = P.sanitizePrimitive({ type: 'plot', data: { x: { min: 5, max: 1 }, series: Array.from({ length: 12 }, () => ({ kind: 'fn', expr: 'x' })) } });
   ok('plot: an empty range is reset; at most 8 series', pl.data.x.min === -10 && pl.data.x.max === 10 && pl.data.series.length === 8);

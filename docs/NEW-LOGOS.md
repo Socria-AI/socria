@@ -1211,12 +1211,12 @@ it; the assistant can still lay a problem out from the shared parts, but nothing
 |---|---|---|---|
 | Symbolic computation | Simplify, expand, factor, derivatives, solve (exact linear/quadratic, rational roots), equivalence | Solving beyond those (numerical, said so); simplification of trigonometric identities | Proof, symbolic summation |
 | Living equations and variables | Reactive recomputation, sliders, units on variables, renaming without collisions | Units carried through equations (checked on request, not enforced as values change) | — |
-| Graphing (2D) | Functions, draggable points, shaded areas, parametric curves, paths and vectors, bars, slope fields | Polar curves (as parametric) | 3D surfaces, contour plots |
+| Graphing | Functions, draggable points, shaded areas, parametric curves, paths and vectors, bars, slope fields; 3D surfaces z = f(x, y) and solids (see the living canvas) | Polar curves (as parametric) | Contour plots |
 | Verification | Expression, equation and derivative steps: first wrong step, likely cause, no answer given | Integrals and word problems (not checked step by step) | Proofs |
 | Problem decomposition | Prompted, and validated structurally | Behaviour with a live model not measured | — |
 | Calculus I | Limits, derivatives, tangents, curve features, Riemann sums, definite integrals, related rates (ladder) | Optimisation word problems (via features of a typed function) | — |
 | Calculus II | Integration by rule and by parts, improper integrals, Taylor polynomials, partial sums, parametric curves | Partial fractions, trigonometric substitution | Convergence tests |
-| Calculus III | Partial derivatives ("differentiate … with respect to y") | — | Multivariable plots, multiple integrals, vector calculus |
+| Calculus III | Partial derivatives ("differentiate … with respect to y"); surfaces z = f(x, y) in 3D | — | Multiple integrals, vector calculus |
 | Microeconomics | Supply and demand, tax incidence by elasticity, surpluses, deadweight loss, branching by scenario | — | Price controls, externalities, monopoly, cost curves as templates |
 | Macroeconomics | AD–AS with monetary and fiscal shocks | — | IS–LM, Solow, the multiplier as templates |
 | Physics I | Newton's second law, projectile motion | Kinematics as practice problems | Energy, momentum, circular motion as templates |
@@ -1252,6 +1252,171 @@ it; the assistant can still lay a problem out from the shared parts, but nothing
 | Spatial functionality | browser (models laid out, never over existing work, brought into view; direct manipulation) | Fully |
 | Universal natural language | plain-English rules tested for every model and computation; anything else goes to the assistant, which can only ask for the same commands | Partially: only the phrasings listed are read without the assistant |
 | Validation | the suites below, the browser harness, this matrix | — |
+
+## The living canvas
+
+The canvas is where the reasoning is done by hand: numbers are dragged, symbols in an equation are pulled, graphs are
+dropped on graphs, a circle's radius grows a sphere beside it. Everything on it is the same shared model the Omnibox
+and the assistant change, through the same operation engine, so what a hand does and what a sentence asks for are the
+same operation, checked by the same rules and undone the same way.
+
+### Principles
+
+- **The model computes; the interface shows.** Every number on the canvas is worked out by the expression language
+  from the shared variables (`lib/new-logos/expr.ts`, `lib/new-logos/compose.ts`). No instrument, drawing or 3D view
+  holds a number of its own. Volumes, areas and cross-sections come from formulas, or from a definite integral
+  evaluated by Simpson's rule, never from a mesh and never from the language model.
+- **Nothing is boxed that does not need to be.** Components sit on the plane without cards: a question in italic
+  serif, a measure as a large numeral, a possibility inside a dashed boundary, what was said marked with a solid
+  point. An outline appears when something is pointed at or selected.
+- **Controls appear when they are relevant.** An equation shows its input values when it is selected or pointed at; a
+  graph's legend becomes editable when it is selected; a 3D view offers its camera only when selected; the action bar
+  appears for a selection and offers what the capability registry says that selection can do.
+- **Nothing moves by itself.** What the person placed stays where it is. New things are placed beside what they came
+  from, never over anything. Organising is done only when asked, and pinned objects are left alone even then.
+- **Motion explains, then stops.** A change spreads through what depends on it as a short ripple, in order of
+  distance, along the links it travels; then the canvas is still. Motion follows the person's preference (Full,
+  Subtle, Reduced, or the system's), and the system's reduced-motion setting is respected until they choose.
+
+### Instruments
+
+A variable is shown as an instrument chosen to suit it (`instrumentFor` in `lib/new-logos/living.ts`), which the person
+can change in words ("give me a dial for the velocity") or in its properties:
+
+| Instrument | Chosen for | What it does |
+|---|---|---|
+| Number to drag | most quantities | drag sideways to change it (Shift finer, Alt coarser), click to type exactly, arrows, Page Up/Down, Home and End; a drag is one change to undo |
+| Dial | angles (by unit, name or label) | a full or part turn, by pointer or keyboard |
+| Time scrubber | time, the step of a trace | play, pause, step, speed (¼× to 4×), back to the start; the same player answers "play the simulation" |
+| Switch | yes-or-no values | a rocker |
+| Lever | when asked | a slider |
+| Coordinate pad and vector | two variables together | drag a point; a vector in magnitude and direction when the second is an angle |
+
+In a living equation every input symbol can itself be dragged or tapped (`components/new-logos/primitives/Equation.tsx`).
+
+### Universal manipulation
+
+The capability registry (`lib/new-logos/capabilities.ts`) says what each kind of component can do, alone and with
+others, and what dropping one on another would do. The operations (`lib/new-logos/engine/manipulate-commands.ts`) are
+ordinary plans of representation operations: placed beside their source, related to it, and undoable.
+
+| Operation | What it does |
+|---|---|
+| Manipulate | an instrument for any variable; symbols in equations; points on graphs |
+| Extract | an equation's variables as instruments (linked), or an independent copy with variables of its own; a curve from a graph |
+| Decompose | an equation into its terms; a vector into its components, which stay linked |
+| Combine | graphs onto one; vectors into a resultant; two variables onto one pad; equations into a system, solved exactly |
+| Overlay | curves, an equation or data on a graph, the originals untouched |
+| Freeze | a graph's curves, an equation or a measure as they are now; or the whole model, as a version that keeps every value and is drawn faintly over the live one |
+| Compare | two numbers (difference and ratio, live), two graphs (on one), two states (faintly) |
+| Link | one variable made to follow another (asks first: the second stops being its own) |
+| Isolate | everything else recedes, without removing anything; widen to what is connected |
+| Animate | an input becomes a time scrubber and plays |
+| Pin | an object is not dragged by accident or moved when organising |
+
+The grammar is the same everywhere: a click selects and reveals what can be done; a double-click (or Enter, or a second
+tap on a touch screen) opens it up; a drag moves it, or, over something it can join, shows what letting go would do
+and does it; snapping aligns edges with a guide (Alt, or the View menu, turns it off). Dropping is one change to undo.
+
+### Living geometry and 3D
+
+`space` is a primitive of its own (`lib/new-logos/primitives.ts`): solids whose every dimension is an expression over
+the shared variables. `lib/new-logos/space.ts` evaluates them, measures them and works out cross-sections; the drawing
+(`components/new-logos/primitives/SpaceCanvas.tsx`) reuses the Three.js stack already in the app, is loaded only in the
+browser and only while the view is on screen, renders a frame only when something changes, and falls back to the
+measures and a description where WebGL is not available.
+
+- "Draw a circle with an adjustable radius": the circle, A = πr² and C = 2πr, the area against the radius; its edge
+  can be dragged.
+- "Make a sphere with the same radius": a sphere reading the same r, with V = 4/3·πr³ and S = 4πr² as equations. Drag
+  the radius anywhere and the circle and the sphere follow together.
+- Spheres, cubes, boxes, cylinders, cones, prisms, vectors and surfaces z = f(x, y) from words, each with its volume
+  and surface area as living equations.
+- "Rotate this function around the x-axis": a solid of revolution whose bounds are variables, its volume the living
+  equation V = π∫f(x)² dx (the expression language's `integral(body, t, a, b)`), and its sweep a time scrubber.
+- "Slice it horizontally": a plane whose position is a variable; the cross-section is measured, and for the simple
+  solids its area is an equation too.
+- Freezing the model draws the frozen solids faintly under the live ones.
+
+### Creative exploration
+
+- **Spotlight**: "isolate this", "highlight everything affected by this variable", "widen the focus".
+- **Versions drawn faintly**: "freeze this model", "show the previous geometry", "compare with the frozen version".
+- **Freehand ink**: "let me draw" gives a pen and an eraser over everything on the plane; marks are kept with the
+  layout (within a budget that keeps a layout small enough to save), undone like anything else, and cleared on request.
+  The assistant can neither draw nor clear them.
+- **Backgrounds, motion and sound**: the View menu (or "use graph paper", "turn off animations", "turn on sounds").
+  Sounds are off unless chosen. Preferences belong to the device, not to a workspace.
+
+### Parity between hand and words
+
+Every operation above can be asked for in ordinary words, and compound instructions are read as one plan when every
+part is an instruction read here ("Extract the variables from this equation, make them adjustable, plot the
+relationship, and preserve the original"). The assistant can ask for the same commands, validated the same way, with
+a narrower set: it cannot make versions, link variables, pin, change preferences, play, draw or clear ink.
+
+### Implementation coverage
+
+**Built** means it works, is reachable by hand and in words, and is checked by the tests below. **Partial** means
+part of it is built and the rest is said in words or not offered. **Not built** means nothing here does it yet.
+
+| Capability | Status | Notes |
+|---|---|---|
+| Borderless components, semantic materials | Built | |
+| Contextual controls | Built | equations, graphs, 3D views, the action bar |
+| Numbers to drag | Built | sensitivity, modifiers, range and step, typed entry, keyboard, touch, one undo per drag |
+| Living equations with draggable symbols | Built | |
+| Dial, time scrubber, switch, lever, pad, vector | Built | |
+| Instrument chosen to suit, overridable | Built | |
+| Drag and drop with compatibility and a preview | Built | the preview is a highlighted target and a sentence, not a drawn result |
+| Magnetic snapping, can be turned off | Built | |
+| Live previews of every operation | Partial | drops and "what would change" preview; other operations apply, then can be undone |
+| Shared motion system, ripples along dependencies | Built | |
+| Morphing between representations | Partial | a settle and fade when a representation changes; no geometric morph |
+| Motion preferences, system reduced motion | Built | |
+| Optional sounds, off by default | Built | |
+| 3D as a canvas component | Built | |
+| Sphere, cube, box, cylinder, cone, prism, vector, point, surface | Built | |
+| Planes | Partial | as slicing planes; no command makes a free plane |
+| Camera: orbit, zoom, presets, reset | Built | only while the view is selected |
+| Dragging a solid's own handles in 3D | Not built | dimensions are changed through their variables |
+| Solids of revolution about the x-axis, live volume | Built | |
+| About the y-axis | Not built | said in words when asked |
+| Slicing with measured cross-sections | Built | sphere, cube, box, cylinder, cone, prism, solid of revolution across its axis; other slices said to be not worked out |
+| Vector fields in 3D | Not built | |
+| Transformations of solids with the original faint | Partial | through frozen versions and faint solids; no rotate or scale command for solids |
+| Exploded views | Not built | |
+| Linked 2D and 3D | Built | through shared variables |
+| Immersive 3D focus | Partial | Focus enlarges any component; no full-screen 3D mode |
+| Simulations with playback | Partial | wherever a model has a time-like variable (projectile, traces, RC charging); chemistry has none |
+| Spotlight | Built | |
+| Freehand ink | Built | |
+| Versions drawn faintly, sandbox by versions | Built | |
+| Canvas backgrounds | Built | dots, blank, grid, graph paper, isometric, paper |
+| Plain-English parity | Partial | the phrasings in the tests are read here; anything else goes to the assistant, which can only ask for the same commands |
+| Extract, decompose, combine, overlay, freeze, compare, link, isolate, animate, pin | Built | |
+| Rewind | Built | the existing history and look-back |
+| Select, expand (double-click, Enter, second tap), drag, scrub, multi-select | Built | |
+| Deterministic updates told apart from the assistant's | Partial | ripples mark the model's updates; the assistant's changes are marked as its own in history and provenance, without an animation of their own |
+| Interruptible interaction | Partial | playback pauses, drags cancel; nothing here computes long enough to need interrupting |
+| Accessibility | Partial | instruments are keyboard-operable with ARIA roles; 3D views carry a description and their measures; not yet audited with a screen reader |
+| Performance | Partial | 3D draws on demand and only on screen; one ripple per burst; not measured on very large workspaces |
+
+### Acceptance
+
+| Test | Where it is checked | Status |
+|---|---|---|
+| "Show me how kinetic energy changes with mass and velocity" | browser: a living equation, no request to the assistant; dragging v in it changes KE; keyboard and typed entry | Built |
+| Living geometry: circle, then a sphere with the same radius | `new-logos-space`; browser: the edge dragged, the sphere's volume following the circle's radius | Built |
+| Living equation: extract, manipulate, graph | `new-logos-living` (the compound instruction, end to end) | Built |
+| Graph composition: graph dropped on graph, originals intact | `new-logos-living`; browser: the drop previewed, applied, undone | Built |
+| Vector decomposition, components linked | `new-logos-living` (8.66 and 5; turned to 90°: 0 and 10) | Built |
+| Experimental exploration: freeze a model, change an assumption, compare | `new-logos-living` (the frozen version keeps its values); browser: "was" beside the measure, the frozen curve faint | Built |
+| Rotate a function about the x-axis, with its volume | `new-logos-space` (8π for √x on [0, 4]; π/5 for x² on [0, 1]); browser (25.13) | Built |
+| A projectile with a dial and playback | browser: the angle a dial, time a scrubber, play and pause, the range following the dial | Built |
+| Natural-language parity | `new-logos-living`, `new-logos-space` (every operation from words; the assistant's command makes the same plan) | Partial, as above |
+| Reliability | every value checked against formulas worked by hand; undo of drops, ink and pins; reduced motion | Built |
+| Performance, accessibility | as in the matrix | Partial |
 
 ## Not yet built, deliberately
 
@@ -1406,6 +1571,24 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
   - practice going back to an earlier skill when mistakes point there;
   - the workspace flow through the Omnibox;
   - the assistant unable to answer for the student.
+- `test/new-logos-living.test.mjs` (69 checks): the living canvas and universal manipulation. It covers:
+  - preferences and motion, including the system's reduced motion;
+  - numbers moved by hand (steps, modifiers, ends, rounding) and the instrument chosen for each kind of variable;
+  - ripples along dependencies, snapping, the box under a point, connections between the same pair bowing apart;
+  - the capability registry and what dropping one thing on another offers;
+  - every operation through the Omnibox's path, checked by the values it leaves (extract, decompose, combine,
+    overlay, freeze, compare, link, isolate, animate, independent copies, organising around what is pinned);
+  - a frozen version that keeps its values when the original changes;
+  - the compound instruction as one plan, and the assistant's command making the same plan as the person's words;
+  - freehand ink (kept, undone, rubbed out and brought back, within its budget) and pinning undone.
+- `test/new-logos-space.test.mjs` (71 checks): living geometry and 3D. It covers:
+  - the live integral (values, bounds read from the model, the bound name not a variable, written as an integral);
+  - the space primitive, kept through a save and described in words;
+  - volumes, surface areas and cross-sections against the formulas worked by hand, and what is said instead of
+    drawn when a dimension is not usable;
+  - the circle, a sphere sharing its radius, solids from words, surfaces, solids of revolution, slicing;
+  - computed measures never marked to reconsider when a value changes;
+  - parity with the assistant, and frozen versions of a 3D model.
 
 ## What comes next (deliberately not built)
 

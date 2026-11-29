@@ -24,7 +24,7 @@
 import { cleanText, cleanUrl } from './clean';
 import { EXPR_LIMITS, IDENT_RE, isIdent } from './expr';
 
-export const PRIMITIVE_TYPES = ['text', 'equation', 'control', 'plot', 'table', 'graph', 'diagram', 'media'] as const;
+export const PRIMITIVE_TYPES = ['text', 'equation', 'control', 'plot', 'table', 'graph', 'diagram', 'media', 'space'] as const;
 export type PrimitiveType = (typeof PRIMITIVE_TYPES)[number];
 export const isPrimitiveType = (v: unknown): v is PrimitiveType => typeof v === 'string' && (PRIMITIVE_TYPES as readonly string[]).includes(v);
 
@@ -37,6 +37,7 @@ export const PRIMITIVE_LABEL: Record<PrimitiveType, string> = {
   graph: 'Relationship graph',
   diagram: 'Diagram',
   media: 'Media',
+  space: '3D space',
 };
 
 export const PRIMITIVE_LIMITS = {
@@ -59,6 +60,7 @@ export const PRIMITIVE_LIMITS = {
   cell: 500,
   options: 12,
   params: 4,
+  solids: 12,
   /** the whole composition, as JSON */
   bytes: 240_000,
 } as const;
@@ -72,6 +74,7 @@ export const DEFAULT_SIZE: Record<PrimitiveType, { w: number; h: number }> = {
   graph: { w: 480, h: 320 },
   diagram: { w: 560, h: 300 },
   media: { w: 380, h: 300 },
+  space: { w: 480, h: 380 },
 };
 
 // ── the shapes ───────────────────────────────────────────────────────
@@ -165,11 +168,16 @@ export interface EquationData {
   expr: string;
 }
 
-export type ControlKind = 'slider' | 'number' | 'toggle' | 'choice';
+/** How a variable is shown: 'auto' lets the canvas choose (lib/new-logos/living.ts instrumentFor); the rest are chosen.
+ *  A pad and a vector move two variables together (the second is `variable2`). */
+export type ControlKind = 'auto' | 'slider' | 'number' | 'toggle' | 'choice' | 'scrub' | 'dial' | 'time' | 'pad' | 'vector';
+export const CONTROL_KINDS: readonly ControlKind[] = ['auto', 'slider', 'number', 'toggle', 'choice', 'scrub', 'dial', 'time', 'pad', 'vector'];
 export interface ControlData {
   variable: string;
   kind: ControlKind;
   options: { label: string; value: number }[];
+  /** the second variable a pad or a vector moves (y, or the direction) */
+  variable2?: string;
 }
 
 export type ShapeKind = 'box' | 'round' | 'ellipse' | 'diamond' | 'text';
@@ -204,6 +212,59 @@ export interface MediaData {
   fit: 'contain' | 'cover';
 }
 
+/** A solid in a 3D space. Every dimension is an expression read from the shared scope, so a sphere whose radius is r
+ *  grows when r is dragged anywhere: in the circle beside it, in an equation, in the Omnibox. Math axes: z is up. */
+export const SOLID_KINDS = ['sphere', 'cube', 'box', 'cylinder', 'cone', 'prism', 'plane', 'vector', 'point', 'surface', 'revolve', 'curve'] as const;
+export type SolidKind = (typeof SOLID_KINDS)[number];
+export type Axis3 = 'x' | 'y' | 'z';
+export interface Solid {
+  id: string;
+  kind: SolidKind;
+  label: string;
+  /** radius (sphere, cylinder, cone, prism's circumradius, point) */
+  r?: string;
+  /** height (cylinder, cone, prism), along z */
+  h?: string;
+  /** side (cube) */
+  a?: string;
+  /** width, depth (box: along x, y; with h along z) */
+  w?: string;
+  d?: string;
+  /** sides of a prism's base */
+  n?: string;
+  /** where it sits (its centre, or a vector's tail); a vector's tip is (tx, ty, tz) */
+  x?: string;
+  y?: string;
+  z?: string;
+  tx?: string;
+  ty?: string;
+  tz?: string;
+  /** a surface z = f(x, y); a solid of revolution's profile y = f(x); a curve y = f(x) drawn in the x–y plane */
+  expr?: string;
+  x0?: string;
+  x1?: string;
+  y0?: string;
+  y1?: string;
+  /** how much of a full turn a solid of revolution has swept, 0 to 1 */
+  turn?: string;
+  /** the axis a plane is perpendicular to, or a solid of revolution turns about */
+  axis?: Axis3;
+  /** a plane's position along its axis */
+  at?: string;
+  /** solid; a ghost (the original, or another version, faintly); a wire frame */
+  style: 'solid' | 'ghost' | 'wire';
+}
+export interface SpaceData {
+  solids: Solid[];
+  /** a slicing plane, perpendicular to an axis, at a position (an expression): the cross-section it cuts is measured */
+  slice: { axis: Axis3; at: string } | null;
+  /** where the camera starts */
+  view: 'iso' | 'front' | 'top' | 'side';
+  axes: boolean;
+  /** half the width of the box the camera frames, in the model's units */
+  extent: number;
+}
+
 export interface DataOf {
   text: TextData;
   equation: EquationData;
@@ -213,6 +274,7 @@ export interface DataOf {
   graph: GraphData;
   diagram: DiagramData;
   media: MediaData;
+  space: SpaceData;
 }
 
 export type Primitive = { [K in PrimitiveType]: { id: string; type: K; x: number; y: number; w: number; h: number; label: string; data: DataOf[K] } }[PrimitiveType];
@@ -336,7 +398,8 @@ function sanitizeData(type: PrimitiveType, raw: unknown): DataOf[PrimitiveType] 
         .filter((o) => finite(o.value))
         .map((o) => ({ label: cleanText(o.label, 40) || String(o.value), value: o.value as number }))
         .slice(0, PRIMITIVE_LIMITS.options);
-      return { variable: typeof r.variable === 'string' && isIdent(r.variable) ? r.variable : '', kind: pick(r.kind, ['slider', 'number', 'toggle', 'choice'] as const, 'slider'), options };
+      const variable2 = typeof r.variable2 === 'string' && isIdent(r.variable2) ? r.variable2 : '';
+      return { variable: typeof r.variable === 'string' && isIdent(r.variable) ? r.variable : '', kind: pick(r.kind, CONTROL_KINDS, 'slider'), options, ...(variable2 ? { variable2 } : {}) };
     }
     case 'plot': {
       const x = obj(r.x), y = obj(r.y);
@@ -452,6 +515,27 @@ function sanitizeData(type: PrimitiveType, raw: unknown): DataOf[PrimitiveType] 
         .slice(0, PRIMITIVE_LIMITS.connectors)
         .map((c) => ({ id: itemId(c.id, cseen, 'k'), from: c.from as string, to: c.to as string, label: cleanText(c.label, 80), end: pick(c.end, ['arrow', 'none', 'both'] as const, 'arrow'), style: pick(c.style, ['solid', 'dashed'] as const, 'solid') }));
       return { shapes, connectors };
+    }
+    case 'space': {
+      const seen = new Set<string>();
+      const ax = (v: unknown): Axis3 | undefined => (v === 'x' || v === 'y' || v === 'z' ? v : undefined);
+      const solids: Solid[] = arr(r.solids)
+        .slice(0, PRIMITIVE_LIMITS.solids)
+        .map(obj)
+        .filter((o) => (SOLID_KINDS as readonly unknown[]).includes(o.kind))
+        .map((o) => {
+          const out: Solid = { id: itemId(o.id, seen, 's'), kind: o.kind as SolidKind, label: cleanText(o.label, 80), style: pick(o.style, ['solid', 'ghost', 'wire'] as const, 'solid') };
+          for (const k of ['r', 'h', 'a', 'w', 'd', 'n', 'x', 'y', 'z', 'tx', 'ty', 'tz', 'expr', 'x0', 'x1', 'y0', 'y1', 'turn', 'at'] as const) {
+            const e = exprText(o[k]);
+            if (e) out[k] = e;
+          }
+          const a = ax(o.axis);
+          if (a) out.axis = a;
+          return out;
+        });
+      const sl = obj(r.slice);
+      const slice = ax(sl.axis) && exprText(sl.at) ? { axis: ax(sl.axis) as Axis3, at: exprText(sl.at) } : null;
+      return { solids, slice, view: pick(r.view, ['iso', 'front', 'top', 'side'] as const, 'iso'), axes: r.axes !== false, extent: finite(r.extent) ? clamp(r.extent, 0.5, 1e6) : 5 };
     }
     case 'media': {
       const s = obj(r.src);
@@ -584,6 +668,7 @@ export function newPrimitive<K extends PrimitiveType>(type: K, at: { x: number; 
       ],
     },
     media: { src: null, alt: '', caption: '', fit: 'contain' },
+    space: { solids: [{ id: 's1', kind: 'sphere', label: '', r: '1', style: 'solid' }], slice: null, view: 'iso', axes: true, extent: 3 },
   };
   const raw = { id: newPrimitiveId(), type, x: at.x, y: at.y, w: size.w, h: size.h, label: '', data: { ...(base[type] as object), ...(data ?? {}) } };
   return sanitizePrimitive(raw) as PrimitiveOf<K>;

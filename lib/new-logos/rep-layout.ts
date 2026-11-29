@@ -37,6 +37,7 @@ export const REP_WIDTH: Record<RepKind, number> = {
   matrix: 460,
   diagram: 520,
   media: 360,
+  space: 480,
 };
 
 /** A fair estimate of an item's drawn size before it is measured: its width, and its words wrapped at ~7px a character. */
@@ -65,6 +66,9 @@ export function estimateSize(it: RepItem): { w: number; h: number } {
       return { w, h: it.prim.type === 'diagram' ? Math.max(160, ...it.prim.data.shapes.map((sh) => sh.y + sh.h + 24)) + 28 : 260 };
     case 'media':
       return { w, h: 280 };
+    case 'space':
+      // the view, then a line of what it measures
+      return { w, h: 400 };
     case 'matrix':
       return { w, h: 64 + (it.prim.type === 'table' ? it.prim.data.rows.length : 3) * 30 };
     case 'unknown':
@@ -96,6 +100,7 @@ const SIDES: Record<RepKind, Side[]> = {
   matrix: ['below', 'right'],
   diagram: ['below', 'right'],
   media: ['left', 'below'],
+  space: ['below', 'right'],
 };
 
 /** Places on one side of an anchor, in reading order: a column to the right or left, rows below or above. */

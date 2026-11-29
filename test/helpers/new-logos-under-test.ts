@@ -49,6 +49,10 @@ export * as Models from '../../lib/new-logos/models/templates';
 export * as Chem from '../../lib/new-logos/models/chemistry';
 export * as Alg from '../../lib/new-logos/models/algorithms';
 export * as Practice from '../../lib/new-logos/practice';
+export * as Living from '../../lib/new-logos/living';
+export * as Caps from '../../lib/new-logos/capabilities';
+export * as Manip from '../../lib/new-logos/engine/manipulate-commands';
+export * as Formulas from '../../lib/new-logos/models/formulas';
 export * as MathCmd from '../../lib/new-logos/engine/math-commands';
 // the unified operation engine: spatial groups, placement, commands, intent, references, transformations
 export * as Groups from '../../lib/new-logos/groups';
@@ -59,3 +63,4 @@ export * as Resolve from '../../lib/new-logos/engine/resolve';
 export * as Xf from '../../lib/new-logos/engine/transforms';
 export * as RepSvc from '../../lib/new-logos/representation-service';
 export { memoryRepresentationStore } from '../../lib/new-logos/representation-store';
+export * as Space from '../../lib/new-logos/space';
