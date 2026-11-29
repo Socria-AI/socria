@@ -653,6 +653,7 @@ export function circleModel(o: { r?: number }, ctx: ModelCtx): BuiltModel {
       x: { min: -half, max: half, label: '' },
       y: { min: -half * 0.688, max: half * 0.688, label: '', auto: false },
       series: [{ kind: 'param', x: 'r * cos(t)', y: 'r * sin(t)', t0: '0', t1: '2 * pi', label: 'The circle', style: 'solid' }, pt('r', '0', 'Drag to change the radius')],
+      equal: true,
     }),
     PLOT('p_circAr', 'Area against radius', {
       x: { min: 0, max: top, label: 'Radius' },
@@ -720,14 +721,15 @@ export function solidModel(o: { kind: SolidChoice; dims?: Partial<Record<'r' | '
     const spec = DIM[k];
     const given = (o.dims as Record<string, number | undefined> | undefined)?.[k];
     const value = given !== undefined && given > 0 ? (k === 'n' ? Math.max(3, Math.min(12, Math.round(given))) : given) : spec.dflt;
-    ops.push(V(`p_sd${i}`, k, value, Math.min(spec.min, value), Math.max(spec.max, value * 2), spec.label, '', spec.step));
+    // named for its solid, so a cone's height and a prism's are told apart on the canvas
+    ops.push(V(`p_sd${i}`, k, value, Math.min(spec.min, value), Math.max(spec.max, value * 2), `${title} ${spec.label.toLowerCase()}`, '', spec.step));
     names.push(k);
   });
   const [vol, area] = SOLID_MEASURES[o.kind];
   ops.push(EQ('p_sV', `V = ${vol}`, `Volume of the ${title.toLowerCase()}`));
   ops.push(EQ('p_sS', `S = ${area}`, `Surface area of the ${title.toLowerCase()}`));
-  ops.push(MET('m_sV', 'Volume', 'V'));
-  ops.push(MET('m_sS', 'Surface area', 'S'));
+  ops.push(MET('m_sV', `${title} volume`, 'V'));
+  ops.push(MET('m_sS', `${title} surface area`, 'S'));
   names.push('V', 'S');
   const solid: Record<string, unknown> = { id: 's1', kind: o.kind, label: '', style: 'solid' };
   for (const k of dims) solid[k] = k;

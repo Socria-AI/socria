@@ -18,7 +18,7 @@ const M = { l: 44, r: 14, t: 10, b: 26 };
 const styleOf = (s: PlotSeries): string => ('style' in s ? s.style : 'solid');
 
 export function PlotPrim({ p, comp, scope, editable: canEdit, selected, run, ghost }: PrimProps<'plot'>) {
-  const d = p.data;
+  const data = p.data;
   // its series are edited in place only while it is selected: at rest a plot is its curves and their names
   const editable = canEdit && selected;
   const boxRef = useRef<HTMLDivElement>(null);
@@ -34,6 +34,13 @@ export function PlotPrim({ p, comp, scope, editable: canEdit, selected, run, gho
   const varNames = useMemo(() => new Set(comp.variables.map((v) => v.name)), [comp.variables]);
   const width = Math.max(120, w), height = Math.max(80, h);
   const pw = width - M.l - M.r, ph = height - M.t - M.b;
+  // equal axes: the vertical range is set by the horizontal one and the drawing's proportions (centred where it was)
+  const d = useMemo(() => {
+    if (!data.equal || !(pw > 0) || !(ph > 0)) return data;
+    const half = ((data.x.max - data.x.min) * ph) / pw / 2;
+    const mid = (data.y.min + data.y.max) / 2;
+    return { ...data, y: { ...data.y, min: mid - half, max: mid + half, auto: false } };
+  }, [data, pw, ph]);
   const smp = useMemo(() => samplePlot(d, comp, scope, Math.max(120, Math.min(600, Math.round(pw)))), [d, comp, scope, pw]);
   // the ghost: the same plot worked out in the other state, on these axes (never an input to anything)
   const ghostSmp = useMemo(() => (ghost ? samplePlot(d, ghost.comp, ghost.scope, Math.max(120, Math.min(400, Math.round(pw)))) : null), [d, ghost, pw]);

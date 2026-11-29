@@ -64,15 +64,15 @@ export function quantityKey(label: string): string {
 }
 
 /** The figures the picture states for named quantities: variables' values and fixed measures. */
-export function quantitiesOf(rep: Representation): { id: string; key: string; value: number; label: string }[] {
-  const out: { id: string; key: string; value: number; label: string }[] = [];
+export function quantitiesOf(rep: Representation): { id: string; key: string; value: number; label: string; variable?: true }[] {
+  const out: { id: string; key: string; value: number; label: string; variable?: true }[] = [];
   for (const it of rep.items) {
     if (it.kind === 'variable' && it.prim.type === 'control') {
       const v = rep.variables.find((x) => x.name === (it.prim.type === 'control' ? it.prim.data.variable : ''));
       if (!v) continue;
       for (const label of new Set([v.label || '', it.text || '', v.name])) {
         const key = quantityKey(label);
-        if (key) out.push({ id: it.id, key, value: v.value, label: label || v.name });
+        if (key) out.push({ id: it.id, key, value: v.value, label: label || v.name, variable: true });
       }
     } else if (it.kind === 'metric' && !it.expr) {
       const value = figureOf(it.value);
@@ -130,6 +130,9 @@ export function tensionsOf(rep: Representation): Tension[] {
     for (let j = i + 1; j < qs.length; j++) {
       const x = qs[i], y = qs[j];
       if (x.id === y.id || x.key !== y.key || Math.abs(x.value - y.value) <= 1e-9 * Math.max(1, Math.abs(x.value))) continue;
+      // two variables of the model are two quantities, each with its own name, however alike their labels (a cone's
+      // height and a prism's; "from x" and "to x"): only a figure written in can disagree with one
+      if (x.variable && y.variable) continue;
       const [p, q] = x.id < y.id ? [x, y] : [y, x];
       push({ key: `num:${p.id}>${q.id}`, kind: 'inconsistent-values', a: p.id, b: q.id, found: 'rule', kept: false, words: `Two figures for ${clip(p.label, 40).toLowerCase()}: ${p.value} and ${q.value}`, weight: 2 });
     }

@@ -1581,7 +1581,7 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
   - a frozen version that keeps its values when the original changes;
   - the compound instruction as one plan, and the assistant's command making the same plan as the person's words;
   - freehand ink (kept, undone, rubbed out and brought back, within its budget) and pinning undone.
-- `test/new-logos-space.test.mjs` (71 checks): living geometry and 3D. It covers:
+- `test/new-logos-space.test.mjs` (74 checks): living geometry and 3D. It covers:
   - the live integral (values, bounds read from the model, the bound name not a variable, written as an integral);
   - the space primitive, kept through a save and described in words;
   - volumes, surface areas and cross-sections against the formulas worked by hand, and what is said instead of

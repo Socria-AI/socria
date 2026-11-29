@@ -140,6 +140,8 @@ export interface PlotData {
   y: { min: number; max: number; label: string; auto: boolean };
   grid: boolean;
   series: PlotSeries[];
+  /** one unit the same length on both axes (a circle drawn round): the vertical range follows the horizontal */
+  equal?: boolean;
 }
 
 export type ColumnKind = 'text' | 'number' | 'formula';
@@ -442,6 +444,7 @@ function sanitizeData(type: PrimitiveType, raw: unknown): DataOf[PrimitiveType] 
         y: { min: ymin, max: ymax, label: cleanText(y.label, 60), auto: y.auto !== false },
         grid: r.grid !== false,
         series,
+        ...(r.equal === true ? { equal: true } : {}),
       };
     }
     case 'table': {

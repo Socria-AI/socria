@@ -190,6 +190,17 @@ console.log('\nparity, and versions');
     const moved = O.commit({ ...O.EMPTY_RECORD, rep: sph.rep }, [{ op: 'model', ops: [{ op: 'var.set', name: 'r', value: 3 }] }], { by: 'person', at: NOW + 2 });
     ok('dragging the radius leaves the computed measures unmarked (no “reconsider” on numbers that recompute)', moved.record.rep.items.filter((i) => i.kind === 'metric').every((i) => !i.review), JSON.stringify(moved.record.rep.items.filter((i) => i.review).map((i) => i.text)));
   }
+  {
+    // two solids side by side, and a solid of revolution's bounds: no "two figures for one quantity" between variables
+    let two = run('draw a cone with radius 2 and height 5').rep;
+    two = run('make a hexagonal prism', two).rep;
+    const g = run('graph sqrt(x)', two);
+    const rv = run('rotate this around the x-axis', g.rep, [ref(item(g.rep, (i) => i.kind === 'plot'))]);
+    ok('a cone’s height and a prism’s, and “from x” and “to x”, are different quantities: no tension is found between them', X.Tensions.tensionsOf(rv.rep).length === 0, JSON.stringify(X.Tensions.tensionsOf(rv.rep).map((t) => t.words)));
+    ok('…and each solid’s controls are named for it', rv.rep.items.some((i) => i.kind === 'variable' && i.text === 'Cone height') && rv.rep.items.some((i) => i.kind === 'variable' && i.text === 'Prism height'));
+    const c = run('Draw a circle with an adjustable radius');
+    ok('the circle is drawn on equal axes, so it is round', item(c.rep, (i) => i.kind === 'plot' && i.prim.data.series.some((s) => s.kind === 'param'))?.prim.data.equal === true);
+  }
   const words = ['Draw a circle with an adjustable radius', 'make a sphere with the same radius', 'Make a sphere with radius 2', 'draw a cylinder of radius 1 and height 4', 'make a hexagonal prism', 'draw a box 3 by 2 by 1', 'plot the surface z = sin(x)*cos(y)', 'draw the vector (1, 2, 3)', 'Rotate this function around the x-axis', 'revolve y = sqrt(x) about the x-axis from 0 to 4', 'slice it horizontally', 'show the cross-section at z = 1', 'show this in 3D', 'make a solid of revolution'];
   const unread = words.filter((t) => I.readIntent(t).kind !== 'steps');
   ok('every one of them can be asked for in ordinary words', unread.length === 0, unread.join(' | '));
