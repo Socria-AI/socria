@@ -1998,3 +1998,135 @@ a.dx-badge {
 .dx-batch li > .dx-link {
   justify-self: start;
 }
+
+/* ── the creative director's questions beside the work (./Explore.tsx): never over the canvas's centre, never
+ * blocking; closed with one click. ── */
+.dx-explore {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  z-index: 6;
+  display: grid;
+  gap: 14px;
+  width: min(380px, calc(100% - 32px));
+  max-height: calc(100% - 96px);
+  overflow-y: auto;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--sd-line, #e7e2d3);
+  border-radius: 4px;
+  background: var(--sd-paper, #f5f3eb);
+  box-shadow: 0 18px 40px -24px rgba(35, 36, 31, 0.34);
+}
+.dx-ex-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+.dx-ex-k {
+  font: 500 11.5px/1 var(--sb-ui, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(32, 32, 27, 0.55);
+}
+.dx-ex-n {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 16px/1.2 var(--sb-voice, Georgia, serif);
+}
+.dx-ex-x {
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: rgba(32, 32, 27, 0.6);
+}
+.dx-ex-note {
+  margin: 0;
+  font: 400 13px/1.45 var(--sb-ui, system-ui, sans-serif);
+  color: rgba(32, 32, 27, 0.75);
+}
+.dx-ex-q {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sd-line, #e7e2d3);
+}
+.dx-ex-q .sbx-question {
+  margin: 0;
+  font: 400 20px/1.2 var(--sb-voice, Georgia, serif);
+}
+.dx-ex-q .sbx-option {
+  font-size: 17px;
+}
+.dx-ex-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.dx-ex-words input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--sd-line-2, #ded8c6);
+  border-radius: 3px;
+  background: #fff;
+  font: 400 13.5px/1.3 var(--sb-ui, system-ui, sans-serif);
+}
+.dx-ex-words button,
+.dx-ex-direct {
+  padding: 8px 14px;
+  border: 1px solid #20201b;
+  border-radius: 999px;
+  background: #20201b;
+  color: #f5f3eb;
+  font: 500 13px/1 var(--sb-ui, system-ui, sans-serif);
+  cursor: pointer;
+}
+.dx-ex-direct {
+  justify-self: start;
+  background: transparent;
+  color: #20201b;
+}
+.dx-ex-details ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-ex-details li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font: 400 13px/1.35 var(--sb-ui, system-ui, sans-serif);
+}
+.dx-ex-detail-b {
+  display: flex;
+  gap: 4px;
+}
+.dx-explore-thinking {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  z-index: 6;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #20201b;
+  color: #f5f3eb;
+  font: 500 12.5px/1 var(--sb-ui, system-ui, sans-serif);
+}
+@media (max-width: 720px) {
+  .dx-explore {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: 60vh;
+  }
+}

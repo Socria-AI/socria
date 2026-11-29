@@ -10,8 +10,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Aid, Mood, Palette, TypePair } from '@/lib/ux-v0/studio/brief';
 import { loadFaces, type Face } from './faces';
+import { fontStack } from '@/lib/ux-v0/fonts';
 
-const stack = (face: string) => `"${face}", Inter, system-ui, sans-serif`;
+// a face's own fallback of its kind, never a favourite face: while a face loads, what shows is plainly not it
+const stack = (face: string) => fontStack(face);
 
 /** The faces an aid sets its words in, loaded before they are shown (so no specimen is shown in a fallback face). */
 function useFaces(faces: readonly Face[]): boolean {
@@ -81,7 +83,7 @@ function TypeCard({ t, i, sample, ready, onPick }: { t: TypePair; i: number; sam
   return (
     <li style={{ ['--i' as string]: i }}>
       <button type="button" className="sd-dq-card is-face" onClick={() => onPick(i)} aria-label={`${t.name}: ${t.display}${t.body !== t.display ? ` with ${t.body}` : ''}. ${t.note}`}>
-        <span ref={spec} className="sd-dq-spec" style={{ fontFamily: stack(t.display), fontWeight: t.weight ?? 400, textTransform: t.upper ? 'uppercase' : 'none', letterSpacing: t.upper ? '0.04em' : '-0.01em' }}>
+        <span ref={spec} className="sd-dq-spec" style={{ fontFamily: stack(t.display), fontWeight: t.weight ?? 400, textTransform: t.upper ? 'uppercase' : 'none', letterSpacing: t.tracking !== undefined ? `${t.tracking}em` : t.upper ? '0.04em' : '-0.01em', ...(t.width ? { fontStretch: `${t.width}%`, fontVariationSettings: `'wdth' ${t.width}` } : {}), ...(t.italic ? { fontStyle: 'italic' } : {}) }}>
           {sample}
         </span>
         {t.note && (
@@ -89,11 +91,20 @@ function TypeCard({ t, i, sample, ready, onPick }: { t: TypePair; i: number; sam
             {t.note}
           </span>
         )}
+        {t.caption && (
+          <span className="sd-dq-spec-cap" style={{ fontFamily: stack(t.caption) }}>
+            Captions and labels · 0123456789
+          </span>
+        )}
         <span className="sd-dq-meta">
           <span className="sd-dq-name">{t.name}</span>
           <span className="sd-dq-hex">
             {t.display}
-            {t.body !== t.display ? ` · ${t.body}` : ''}
+            {t.weight ? ` ${t.weight}` : ''}
+            {t.width ? ` · width ${t.width}` : ''}
+            {t.tracking !== undefined ? ` · ${t.tracking > 0 ? '+' : ''}${t.tracking}em` : ''}
+            {t.body !== t.display ? ` · ${t.body}` : ' · one family'}
+            {t.caption ? ` · ${t.caption}` : ''}
           </span>
         </span>
       </button>
@@ -157,8 +168,9 @@ export function AidPicker({ aid, onPick, onWrite }: { aid: Aid; onPick: (index: 
   const faces: Face[] =
     aid.kind === 'type'
       ? aid.options.flatMap((t) => [
-          { face: t.display, weight: t.weight ?? 400, italic: false },
+          { face: t.display, weight: t.weight ?? 400, italic: !!t.italic },
           { face: t.body, weight: 400, italic: false },
+          ...(t.caption ? [{ face: t.caption, weight: 400, italic: false }] : []),
         ])
       : aid.kind === 'moods'
         ? aid.options.map((m) => ({ face: m.display, weight: 400, italic: false }))

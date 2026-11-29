@@ -1,0 +1,777 @@
+[
+  {
+    "id": "eval.brief-intent",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge the work against what it is for",
+    "principle": "There is no universal rubric for design quality. A design is judged against its own intent: what it is for, who it is for, where it will be met, what the brief and the person asked for, what the brand has established and what was deliberately chosen. A dense, noisy club flyer and a calm hospital leaflet cannot be scored on one scale of clarity or restraint. Before judging, state the intent in a sentence (from the brief, the direction, the person's own words) and the criteria it implies: a poster meant to stop people needs impact at distance; a form needs completion without errors; an identity needs recognition across applications. Then judge against those criteria, keeping fixed floors (legibility wherever reading is required, accessibility, technical correctness) separate from the criteria that depend on intent. Where the intent is unknown, say so and judge provisionally rather than substituting personal taste.",
+    "why": "A single rubric quietly encodes one aesthetic, usually calm, sparse and conventional, and penalises everything else. Review then steers every design toward the same safe middle, which is exactly the convergence a design tool has to resist. Judging against intent lets loud work be judged as loud and quiet work as quiet, and it makes findings defensible: each one can say which part of the intent it serves.",
+    "useful_when": [
+      "Reviewing any design, before listing findings.",
+      "A design offends the reviewer's taste and it is unclear whether it is wrong for its purpose.",
+      "Comparing alternatives for the same brief.",
+      "Deciding what a correction pass may and may not change."
+    ],
+    "inappropriate_when": [
+      "Checking fixed floors (contrast where text has to be read, text cut off, broken images), which do not depend on intent and are judged the same everywhere.",
+      "The intent itself is the problem (the brief asks for something that will fail its audience); say so separately, as a finding about the brief rather than the design."
+    ],
+    "examples": [
+      "An experimental music poster with distorted type that resists reading: against a calm-reading rubric it fails; against its intent (stop people, signal the scene, deliver the date and venue) it succeeds if the date and venue can be found within a few seconds.",
+      "A benefits claim page with a plain, conventional layout and one typeface: against a distinctiveness rubric it looks dull; against its intent (people under stress complete a claim) its plainness is a strength.",
+      "A review that opens “The brief asks for a quiet, bookish identity for a poetry press, so the criteria are restraint, typographic quality and warmth” and then evaluates only against those criteria and the fixed floors."
+    ],
+    "media": {
+      "poster": "Intent usually centres on stopping power and essential information at distance; judge the readability of the essentials, not of every line.",
+      "product": "Intent is the task: judge whether people can complete it, recover from errors and understand what is happening before judging the look.",
+      "identity": "Intent is recognition and range across applications; judge the system, not one application in isolation.",
+      "editorial": "Intent is sustained reading and navigation of content; judge hierarchy, rhythm and readability against the publication's voice.",
+      "social": "Intent is to stop the scroll and say one thing quickly; judge at feed size and speed.",
+      "presentation": "Intent is an argument made to an audience; judge whether each slide advances it and can be read from the back of the room or on a shared screen."
+    },
+    "failure_modes": [
+      "Applying a personal or universal aesthetic standard and calling it quality.",
+      "Judging loud work for not being calm, or calm work for not being striking.",
+      "Using intent as an excuse for real defects: cut-off text is a defect whatever the intent.",
+      "Inventing an intent the brief does not support in order to justify a finding."
+    ],
+    "exceptions": [
+      "When the person explicitly asks for the reviewer's own taste (“what would you do?”), personal judgement is welcome, labelled as such."
+    ],
+    "related": ["eval.defect-or-preference", "eval.intentional-unfamiliar", "eval.critique-language", "eval.medium-conditions"],
+    "tags": ["review", "critique", "evaluation", "brief", "intent", "rubric", "is this good", "feedback", "judgement", "purpose", "context", "subjective"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.minimal-identity",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge a minimal identity by the precision of its restraint",
+    "principle": "A minimal identity can be the result of many decisions or of none, and in a thumbnail the two look alike. Judge restraint by its precision. Is the mark drawn with care: optical corrections, a consistent stroke logic, curves that meet cleanly, counters that stay open at small sizes? Is the wordmark spaced by eye rather than left at the font's default spacing? Is there one owned detail (a cut, a proportion, an unusual letterform, a colour used in a particular way) that makes it recognisable, or could the name be retyped in a common face with the same result? Does the restraint belong to the subject (an organisation whose character is calm, exact or austere) or is it the designer's default? Does the system have rules that let a quiet identity vary across applications without becoming anonymous? Intentional, precise restraint is a strong position; restraint that is only absence reads as generic.",
+    "why": "Minimalism is the easiest look to produce by omission and among the hardest to produce well, so evaluations tend either to praise all of it as elegant or to dismiss all of it as boring. Both are lazy. The difference lies in details a reviewer can point to, which makes the judgement objective enough to defend and specific enough to act on.",
+    "useful_when": [
+      "Reviewing a wordmark, monogram or simple mark.",
+      "Feedback calls an identity boring, generic or too plain, or praises it as clean, without saying why.",
+      "Deciding whether a minimal direction needs more detail or more precision."
+    ],
+    "inappropriate_when": [
+      "Evaluating an expressive or maximal identity, where precision still matters but restraint is not the intent.",
+      "Early sketches, where drawing quality is not yet the point."
+    ],
+    "examples": [
+      "Two wordmarks in similar sans faces: one is the font at its default spacing; the other has tightened pairs, the crossbar of the A moved to the height of the e's bar and a slightly heavier lowercase to balance the capitals. Only the second is a designed minimal identity.",
+      "A minimal mark for a land-surveying firm judged strong because its single detail, one terminal cut at the angle of a surveyor's sight line, is specific to the subject and survives at favicon size.",
+      "A minimal identity for a children's charity judged weak not for its restraint but because the restraint belongs to nothing in the subject: the charity's warmth and the voices of the children it works with appear nowhere in the system."
+    ],
+    "media": {
+      "identity": "Check the mark at its smallest and largest uses, in one colour, reversed and beside other marks; minimal marks fail most often by disappearing or by becoming indistinguishable from others.",
+      "packaging": "A minimal pack relies on material, finish and precise type; check that the restraint still reads as this product at shelf distance.",
+      "signage": "Minimal identities on signs depend on spacing, proportion and material quality, and defaults show at architectural scale.",
+      "web": "On screen, a minimal identity depends on typographic detail and spacing rhythm; check whether the pages carry its precision or only its sparseness."
+    },
+    "failure_modes": [
+      "Praising emptiness as elegance without checking the drawing and the spacing.",
+      "Calling a precise minimal identity boring because it is quiet.",
+      "Recommending more elements when the identity needs more precision.",
+      "Ignoring whether the restraint fits the subject."
+    ],
+    "exceptions": [
+      "An identity built to be neutral (a platform for many voices, a public service) may legitimately have no owned detail; judge its clarity and robustness instead of its distinctiveness."
+    ],
+    "related": ["eval.underdevelopment", "eval.generic-convergence", "eval.brief-intent", "eval.too-basic"],
+    "tags": ["minimal", "minimalist", "logo", "wordmark", "boring", "too plain", "clean", "elegant", "generic", "restraint", "identity review", "simple"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.experimental-poster",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge an experimental poster by what still gets through",
+    "principle": "An experimental poster may distort, overlap, crop, fragment or obscure its type and image on purpose. Judge it by whether the expression still communicates what the poster has to deliver, not by whether it is easy to read. First find the essential information (usually what, when and where, sometimes who and how to get in) and check that a willing viewer can find it within a few seconds, even if the rest of the sheet resists reading. Then judge the expression itself. Does the distortion, density or difficulty connect to the event, the scene or the subject? Is it carried out consistently, so it reads as a decision rather than a malfunction? Is there a focal gesture visible from a distance? Unreadable secondary text can be part of the texture; an unreadable date usually cannot. An experiment is judged on its own terms, and those terms include getting the essentials across, not on the terms of calm information design.",
+    "why": "Experimental work is the easiest to misjudge in both directions: a conventional rubric marks it wrong everywhere, while an uncritical one lets broken work pass as experiment. Separating the path to the essential information from the expressive field gives a fair test: the expression can be as difficult as the idea wants, provided the poster still does its job of getting someone to the event.",
+    "useful_when": [
+      "Reviewing posters, flyers, covers or campaign pieces that deliberately resist easy reading.",
+      "A correction pass is tempted to straighten, enlarge or clarify expressive type.",
+      "Deciding whether an illegible area is a defect or a texture."
+    ],
+    "inappropriate_when": [
+      "Posters whose main job is information for a broad public under time pressure (public health notices, safety information), where experiment that slows reading is a defect.",
+      "Work where the person asked for clarity first and the experimental quality arrived by accident."
+    ],
+    "examples": [
+      "A club night poster where the line-up is layered and stretched into an almost abstract texture, while the date and venue sit along the bottom edge in a plain, solid face: the expression is total and the essentials are a few seconds away.",
+      "A failing version: the same treatment applied to the date and venue, so that even someone who wants to go cannot tell which night it is.",
+      "An art school's degree show poster with type cropped off every edge, judged successful because the cropping repeats the show's theme of fragments and the cropped letters still spell the essentials once the eye completes them."
+    ],
+    "media": {
+      "poster": "Check the essentials at real size and distance, and in a phone photograph of the poster, which is how many people keep it.",
+      "social": "An experimental post has less time to work; the essentials often need to be legible at feed size even when the rest is not.",
+      "motion": "In moving experimental type, check that the essentials hold still long enough to be read at some point in the sequence.",
+      "book": "An experimental cover can resist reading if the spine and the title area carry what a buyer needs."
+    },
+    "failure_modes": [
+      "Marking all distortion or illegibility as a defect.",
+      "Accepting broken essentials (an unreadable date) because the work is experimental.",
+      "Mistaking inconsistent, accidental mess for intended expression.",
+      "Taming the expression during correction, so the poster loses the energy that was its point."
+    ],
+    "exceptions": [
+      "Some experimental posters are made for an audience that already knows the essentials (a scene's regulars, an art context), where withholding information is part of the code; the brief should say so."
+    ],
+    "related": ["eval.intentional-unfamiliar", "eval.correction-scope", "eval.brief-intent", "eval.medium-conditions"],
+    "tags": ["experimental", "poster", "illegible", "hard to read", "chaotic", "too much", "expressive", "distorted type", "legibility", "communication", "too messy", "risky"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.intricate-editorial",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge an intricate page by its relationships, not its density",
+    "principle": "An intricate editorial page (a dense spread, a data-rich feature, a layered opener) is judged by how well its many elements relate, not by how many there are. Look at four things. Relationships: are similar elements treated alike and different ones clearly differentiated; does each caption sit with its image; does every element align to a shared structure or break it visibly and on purpose? Readability: is running text set at a comfortable size, measure and leading for sustained reading, with breaks, rags and hyphenation cared for? Detail: are the small parts (folios, captions, rules, credits, pull quotes) consistent and finished? Hierarchy: is there a clear way into the page and through it, a first thing and then a second, even when the page is full? A dense page with clear relationships reads as rich; a sparse page with confused relationships reads as messy. Density in itself is not a fault.",
+    "why": "Reviewers and correction passes often answer intricacy by simplifying: removing elements, widening margins, cutting secondary content. That destroys the richness the page was built for and rarely fixes the real problem, which is usually a relationship: a caption that floats, two hierarchies competing, inconsistent spacing. Judging relationships keeps the density and repairs the structure.",
+    "useful_when": [
+      "Reviewing magazine spreads, newspaper pages, reports, long-form articles or catalogue pages.",
+      "Feedback calls a page busy or cluttered and its content cannot be reduced.",
+      "A correction pass is considering removing elements from a dense layout."
+    ],
+    "inappropriate_when": [
+      "Pages meant to deliver one message at a glance (a cover line, an advertisement), where density is the wrong strategy whatever the relationships.",
+      "Task interfaces, where density is judged by how efficiently people work rather than by editorial reading."
+    ],
+    "examples": [
+      "A dense science feature with six diagrams, captions, a sidebar and running text, judged strong because each diagram shares a column with its caption, the sidebar sits on its own ground, and the text never competes with the headline's scale.",
+      "A spread criticised as cluttered whose real problem is three caption styles and two different gutter widths, which make related items look unrelated; unifying them leaves every element in place and removes the clutter.",
+      "A failing version: a sparse spread with a large image, a small headline and a block of text, where the text's first line aligns with nothing and the caption sits nearer the wrong image; fewer elements, worse relationships."
+    ],
+    "media": {
+      "editorial": "Check the grid, the caption logic, the setting of running text, the folios and the entry point; density is acceptable when these are consistent.",
+      "book": "In long reading, consistent small parts (running heads, notes, captions) matter more than a dramatic spread.",
+      "web": "Long-form pages need the same relationships as print, plus a readable measure at every screen width and a clear entry point for each section.",
+      "data": "Dense data pages work when annotation, labels and data share a clear structure; judge clutter by redundant ink and unclear grouping, not by quantity.",
+      "exhibition": "Dense wall panels are read standing; judge the entry hierarchy (title, introduction, body) and text sizes for the viewing distance."
+    },
+    "failure_modes": [
+      "Treating density as the defect and removing content.",
+      "Missing near-alignments, inconsistent caption styles and uneven spacing, which are what make a dense page look messy.",
+      "Judging the readability of running text by the display treatment.",
+      "Accepting a page with no clear entry point because each part is well made."
+    ],
+    "exceptions": [
+      "Some editorial forms deliberately offer no single entry point (a collage spread, an archive page made for browsing); judge whether browsing is rewarding and whether the page signals that it is meant to be browsed."
+    ],
+    "related": ["eval.intentional-unfamiliar", "eval.critique-language", "eval.brief-intent", "eval.correction-scope"],
+    "tags": ["editorial", "dense", "busy", "cluttered", "magazine", "layout", "hierarchy", "readability", "details", "too much going on", "relationships", "spread"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.product-interface",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge an interface by its task, its states and its access",
+    "principle": "A product interface is judged first by whether people can do what they came to do, and only then by how it looks. Four areas matter. Usability: is the main task visible and possible from where people arrive, is the next step obvious, do controls look like controls, can people recover from mistakes? States: are empty, loading, error, success, disabled and partial states designed, and does the interface show what happened after every action? Accessibility: contrast of text and controls, target sizes, visible focus, labels for fields and icon buttons, and meaning that is never carried by colour alone. Organisation: are related things grouped, is navigation consistent, is the structure shaped by the task rather than by the company's departments? A static screen that looks finished can hide failures in all four, so ask what happens next, what happens when there is no data, and what happens when something goes wrong.",
+    "why": "Reviewing interfaces as pictures rewards visual polish and misses the failures that matter to the people using them: a missing error state, an unlabelled icon button, a primary action that looks no different from three others. These cost real people time, money and trust. Evaluating the task first also stops an aesthetic review from pushing an interface toward novelty where familiarity is doing the work.",
+    "useful_when": [
+      "Reviewing app screens, dashboards, forms, checkout flows or any product interface.",
+      "A screen is presented only in its happy-path state.",
+      "Visual feedback (“make it modern”, “make it cleaner”) is requested on functional screens."
+    ],
+    "inappropriate_when": [
+      "Marketing pages or brand pieces whose task is persuasion or expression, judged by other criteria.",
+      "Concept explorations meant to provoke ideas rather than to be built as shown; say which criteria are being set aside."
+    ],
+    "examples": [
+      "A money-transfer screen judged weak despite a handsome layout: the confirm and cancel buttons are styled identically, the amount field has no label for screen readers, and nothing is designed for an insufficient balance.",
+      "A dense analytics dashboard judged strong: it looks busy, but every chart has a title and units, filters sit together in one place, the empty state explains how to bring data in, and keyboard focus is visible.",
+      "A sign-up form where errors appear only as red borders; people who cannot distinguish the red, or who use a screen reader, receive no message at all."
+    ],
+    "media": {
+      "product": "Walk the task: arrival, first action, feedback, error, completion. Check every state, keyboard use, focus, labels and measured contrast.",
+      "web": "Judge transactional pages (sign-up, checkout, booking) as product: the task, its errors and its states come before visual expression.",
+      "data": "Judge dashboards by whether a person can answer their question quickly and trust the numbers: labels, units, empty and stale states.",
+      "motion": "Judge interface motion by whether it explains changes of state and respects reduced-motion preferences, not by its spectacle."
+    },
+    "failure_modes": [
+      "Reviewing one static state and calling the design complete.",
+      "Praising visual novelty in controls people need to recognise instantly.",
+      "Overlooking accessibility because the screen looks clean.",
+      "Recommending visual simplification that removes information people need for the task."
+    ],
+    "exceptions": [
+      "Expert tools sometimes trade learnability for speed (dense, keyboard-driven interfaces); judge them by expert efficiency and by whether the density is consistent and predictable."
+    ],
+    "related": ["eval.brief-intent", "eval.technical-defects", "eval.defect-or-preference", "eval.medium-conditions"],
+    "tags": ["ui", "interface", "app", "usability", "ux", "accessibility", "states", "empty state", "error state", "forms", "dashboard", "confusing", "hard to use"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.defect-or-preference",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Separate defects from preferences, and label each",
+    "principle": "Every observation in a review is one of two kinds, and each needs different handling. A defect is something on the sheet that fails what the work itself needs: text cut off, colliding or drawn in a fallback face; contrast too low for the reading required; a message a stranger would not take away; a breach of a stated brand rule (name the rule); a broken image or a misaligned edge that was plainly not chosen. A preference is a different good answer: another face, colour, crop or layout the reviewer would have chosen. Sort observations in layers from the most objective to the most arguable: technical correctness; then communication against the brief; then brand coherence against what the brand has stated; then judgements of originality, subject specificity, appropriate complexity and suitability for the medium. Report defects as problems, with their evidence. Offer the lower layers as opportunities, marked as judgements the person may reasonably decline.",
+    "why": "When preferences are reported as defects, reviews push all work toward the reviewer's taste, and the person cannot tell what has to be fixed from what could be changed. When defects are softened into preferences, real failures ship. Sorting by layer gives each observation its proper weight and gives a correction pass a clear instruction: fix the defects and leave the opportunities to the person.",
+    "useful_when": [
+      "Writing review findings, or deciding what a correction pass may change.",
+      "Feedback mixes objective problems and taste in one list.",
+      "A person asks whether something is wrong or only different."
+    ],
+    "inappropriate_when": [
+      "The person explicitly asks for the reviewer's taste or for alternatives, so preferences are the requested content (still labelled as preferences).",
+      "Purely technical audits (accessibility checks, print preflight), where only the first layer is in scope."
+    ],
+    "examples": [
+      "Defect: “At 390 px the second line of the headline is cut off at the right edge; its last word is not visible.” Preference: “A condensed face would let the headline sit on one line; this is a matter of judgement.”",
+      "Brand defect: “Body text is set on the accent colour, which the brand's guidelines reserve for highlights.” Not a brand defect: a campaign using an image style that the guidelines do not address.",
+      "A review that lists two technical defects and one communication defect as problems, then one originality observation explicitly marked as an opportunity the designer may decline."
+    ],
+    "media": {
+      "poster": "The technical and communication layers dominate: cut or colliding text and the legibility of the essentials at distance come before any judgement of the expression.",
+      "identity": "Brand coherence is judged against the identity's own rules; views on the mark itself are opportunities unless it fails at small sizes or in one colour.",
+      "product": "Usability and accessibility failures are defects; visual style preferences are opportunities unless they cost the task.",
+      "web": "Overflow, layouts that break at narrow widths, contrast failures and dead links are defects; layout and style alternatives are preferences.",
+      "packaging": "Regulatory and legibility failures are defects; judgements of shelf impact are opportunities, argued against the category and the brief."
+    },
+    "failure_modes": [
+      "Presenting personal taste as a defect (“the font is wrong”).",
+      "Softening a measured defect into a suggestion (“you might consider making the cut-off text visible”).",
+      "Mixing layers in one finding, so the person cannot tell which part is required.",
+      "Reporting as a defect something the person locked, approved or asked to keep."
+    ],
+    "exceptions": [
+      "A preference the organisation shares (documented in its guidelines or stated repeatedly by the person) becomes a brand rule, and departing from it becomes a defect."
+    ],
+    "related": ["eval.technical-defects", "eval.brief-intent", "eval.feedback-scope", "eval.critique-language", "eval.correction-scope"],
+    "tags": ["defect", "preference", "subjective", "objective", "taste", "review", "findings", "feedback", "is it wrong", "just different", "brand rules", "opinion"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.technical-defects",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Find technical defects first, and know their look-alikes",
+    "principle": "Technical defects are failures of execution that are wrong under almost any intent, and they are checked first because they undermine everything else: text cut off by its container or the sheet's edge; text colliding with other text or images; a face drawn in a fallback because the intended font did not load; contrast below what the text's role requires; content wider than the screen; broken or low-resolution images; stretched or artificially emboldened type; near-miss alignments (edges a few pixels apart that look accidental); a single word stranded on the last line of a headline; missing glyphs. Most have a deliberate look-alike: type cropped by the sheet's edge as a device, overlap as composition, an unusual face that resembles a fallback, a low-contrast layer of atmosphere behind readable text, roughness as texture. Tell them apart by consistency (a deliberate move recurs, or is singular and emphatic), by precision (deliberate crops and overlaps are placed exactly), and by cost (a deliberate move does not hide essential information).",
+    "why": "Technical defects are the fastest way for good work to look careless or broken, and they are easy to verify, so they are never worth leaving in. But a check that flags every crop, overlap or low-contrast layer will destroy deliberate work. Knowing the look-alikes lets measurement do its job, catching real defects, without flattening expression.",
+    "useful_when": [
+      "The first pass of any review or correction.",
+      "A rendered picture of the design is available, with measurements.",
+      "Measured issues need interpreting before they are reported."
+    ],
+    "inappropriate_when": [
+      "Concept sketches explicitly marked as rough, where execution is not yet under review (cut-off text is still worth a mention).",
+      "Work deliberately made in a raw or broken idiom, where rough edges, misregistration or overlap are the language; check only whether essential information survives."
+    ],
+    "examples": [
+      "A headline whose last word runs off the edge only at phone width: a defect, because at desktop width the same line is complete, so the cut is an accident of reflow, not a crop.",
+      "A display word cropped by the poster's top edge, with the cropped letters still recognisable and the crop line falling through their middle: a look-alike, consistent with the rest of the composition.",
+      "A paragraph rendered in a generic system serif while the rest of the design uses a particular contemporary sans: a fallback, confirmed by the measured font list, fixed by loading or replacing the face.",
+      "Two text blocks whose left edges sit 3 px apart: a near-miss that reads as error; aligning them exactly, or separating them clearly, resolves it."
+    ],
+    "media": {
+      "web": "Check every breakpoint for overflow, cut-off text, contrast on every background and failed font loading; reflow causes defects the desktop view hides.",
+      "poster": "Check the sheet's edges and bleed, collisions in dense typographic areas and the legibility of small text at printed size.",
+      "social": "Check the areas the platform's interface covers, crops at different aspect ratios and type size at feed scale.",
+      "presentation": "Check text overflowing its area, fonts that will not be available where the deck is shown, and contrast on projectors, which wash colour out.",
+      "packaging": "Check bleed and trim, minimum sizes for required information, and that folds and cut lines do not run through text."
+    },
+    "failure_modes": [
+      "Flagging deliberate crops, overlaps or atmospheric low-contrast layers as defects.",
+      "Missing fallback fonts because the fallback looks plausible.",
+      "Checking only the desktop view or the main artboard.",
+      "Fixing one defect in a way that creates another, such as shrinking a cut-off headline until the hierarchy collapses."
+    ],
+    "exceptions": [
+      "Where the person has approved or locked an element that measures as a defect (a brand colour that fails contrast at small sizes), report it once with the measurement and the trade-off, and do not change it."
+    ],
+    "related": ["eval.defect-or-preference", "eval.correction-scope", "eval.product-interface", "eval.medium-conditions"],
+    "tags": ["broken", "cut off", "text overflow", "overlapping text", "fallback font", "contrast", "misaligned", "looks off", "something is off", "sloppy", "bugs", "preflight", "low resolution"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.intentional-unfamiliar",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Do not mark the unfamiliar as wrong",
+    "principle": "Asymmetry, density, extreme scale, clashing colour, unusual faces, raw textures and unfamiliar aesthetics are not defects. A reviewer's sense that something is “off” often means only that it is unfamiliar to the reviewer. Before reporting an unusual choice, test it for intention. Consistency: does the move recur, does the system make room for it, or is it a single emphatic exception placed where emphasis is wanted? Counterweight: does an asymmetric layout balance its weight somewhere; does a dense area have a quiet area or a structure that organises it? Connection: does the choice relate to the idea, the subject or the brief? Cost: does it prevent something the work needs, such as finding essential information, completing a task or reading at the required size? A choice that passes these tests is a decision to respect even if the reviewer would not have made it. Only the cost test can turn an intended choice into a defect, and then the finding concerns the cost, not the aesthetic.",
+    "why": "Evaluations that penalise the unfamiliar push all work toward the centre of taste, which for generated design is already crowded. They also discourage the decisions that make work distinctive. Testing for intention protects bold work while still catching the cases where an unusual choice really costs the audience something.",
+    "useful_when": [
+      "A design makes choices outside conventional expectations.",
+      "A reviewer's first reaction is discomfort, or a sense that something is off, without a nameable defect.",
+      "A correction pass is about to normalise an unusual layout, colour or face."
+    ],
+    "inappropriate_when": [
+      "The unusual element is plainly an accident (a stray element, a fallback face, a broken alignment), where the technical check applies instead.",
+      "The brief explicitly asks for convention and familiarity and the unfamiliar choice contradicts it; the finding is then about fidelity to the brief, stated plainly."
+    ],
+    "examples": [
+      "A book cover with a small title in the bottom right corner and a vast empty field above it: tested for intention, the empty field echoes the novel's setting and the title is the only element, so the asymmetry is a decision.",
+      "A restaurant identity in a clashing orange and pink, consistent across every application, taken from the street signs of the cuisine's home city and costing nothing in legibility: a reviewer who finds it garish is stating a preference.",
+      "A failing case: an asymmetric web layout whose offset pushes the main call to action out of view on phones; the asymmetry is fine, and the cost is the finding."
+    ],
+    "media": {
+      "poster": "Posters can carry extreme asymmetry, density and clash; test only whether the essentials can be found and whether the gesture is consistent.",
+      "web": "Unusual layouts are acceptable if reading order, navigation and actions stay clear at every screen width.",
+      "editorial": "Unconventional spreads belong to editorial tradition; test the reader's way in and the readability of running text.",
+      "identity": "Unusual colours or faces in an identity are judged by consistency across applications and fit with the subject, not by familiarity.",
+      "illustration": "An unfamiliar style is judged by its consistency and by whether it serves the content, not by its closeness to prevailing styles."
+    },
+    "failure_modes": [
+      "Reporting unfamiliar choices as errors because they differ from common practice.",
+      "Centring, regularising or calming a deliberate composition during correction.",
+      "Using “balance” or “harmony” to mean conventional.",
+      "Ignoring a real cost because the choice is bold."
+    ],
+    "exceptions": [
+      "When the person themselves says an unusual choice feels wrong, their discomfort is real information about their intent; explore it with them rather than defending the choice."
+    ],
+    "related": ["eval.brief-intent", "eval.experimental-poster", "eval.intricate-editorial", "eval.correction-scope", "eval.defect-or-preference"],
+    "tags": ["asymmetry", "unusual", "weird", "dense", "bold", "unconventional", "something is off", "not quite right", "feels wrong", "garish", "unbalanced", "unfamiliar", "risky"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.underdevelopment",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Tell sparse from unfinished by the evidence of decisions",
+    "principle": "Sparse work and underdeveloped work can look alike at a glance; they differ in the evidence of decisions. Underdevelopment shows as defaults left in place (the font's default spacing and line height, the first size and weight offered, equal gaps everywhere, everything left-aligned or everything centred), hierarchy left unresolved (several elements at similar size and weight), an idea that appears in one place and is then abandoned, elements that do nothing, placeholder or generic copy, images used at their stock crop, and a composition parked in the middle of the frame without using its edges or proportions. Sparse work shows the opposite: few elements, each sized, spaced and placed with care, and a reason for the emptiness. A useful question is what another hour would change: for a finished sparse design, very little; for an underdeveloped one, almost everything.",
+    "why": "Underdevelopment is among the most common faults in generated work and among the most often misdiagnosed. It gets called boring, basic or generic, and the usual remedy is to add things, which produces a busier underdeveloped design. Recognising the absence of decisions points to the real remedy: make the decisions (scale, spacing, hierarchy, crop, use of the frame) for the elements already there.",
+    "useful_when": [
+      "A design is called basic, plain, unfinished, flat or missing something.",
+      "Deciding whether to add elements or to refine the existing ones.",
+      "Checking a first draft before it is shown."
+    ],
+    "inappropriate_when": [
+      "Restraint is the intent and the precision checks pass, as in a carefully drawn minimal identity.",
+      "Early exploration, whose purpose is to compare rough directions quickly."
+    ],
+    "examples": [
+      "A poster with a centred photograph, a centred headline at a size nobody chose and a line of details beneath at uniform spacing: no use of the sheet's edges, no scale contrast, no decision about where the details live. Underdeveloped, not minimal.",
+      "A sparse book cover with only the title, set so its width matches the image above, letterspacing adjusted and the title placed on a proportion of the cover's height: sparse and finished.",
+      "A landing page whose idea (the product as a field notebook) appears in the opening illustration and nowhere else, while the rest reverts to generic cards: the idea is underdeveloped, not wrong."
+    ],
+    "media": {
+      "poster": "Check use of the whole sheet, scale contrast and the placement of secondary information; underdeveloped posters sit timidly in the centre.",
+      "web": "Check spacing rhythm, type scale, whether every section carries the idea and whether images are cropped for their place.",
+      "identity": "Check the wordmark's spacing, the mark's drawing and whether the system has any rules beyond the logo.",
+      "presentation": "Check whether each slide is composed for its point or poured into a default layout of uniform bullet text.",
+      "social": "Check whether the format's frame is used (crop, scale, the first glance) or whether the post is a shrunken poster."
+    },
+    "failure_modes": [
+      "Adding elements to an underdeveloped design instead of deciding about the existing ones.",
+      "Calling underdeveloped work minimal.",
+      "Calling sparse, precise work underdeveloped because it has few elements.",
+      "Developing the opening and leaving the rest at defaults."
+    ],
+    "exceptions": [
+      "Some deliberately plain genres (a rough zine, a protest placard, a raw documentary layout) use the look of the unfinished as their language; the decisions show in what is chosen to be rough."
+    ],
+    "related": ["eval.too-basic", "eval.minimal-identity", "eval.generic-convergence", "eval.correction-scope"],
+    "tags": ["unfinished", "basic", "too basic", "plain", "flat", "missing something", "underdeveloped", "defaults", "lazy", "draft", "not quite right", "boring", "half-done"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.generic-convergence",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Recognise the generic look by its combination, not its parts",
+    "principle": "Generated design converges on a few recognisable combinations, and a reviewer should be able to name them. Each is a combination, not one choice: a cream or bone ground with a refined serif display, small letter-spaced capitals, hairline rules and a strip of details at the foot; the dark premium inversion of the same (a deep slate, green or navy ground, an elegant serif, a warm metallic accent); a purple-to-blue gradient opening on white, with rounded cards and soft shadows; a row of three equal features with icons; a centred stack of headline, subhead and button; an accent bar down the side of rounded cards; emoji as markers. No part of these is wrong. The combination becomes a finding when nobody chose it: the brief did not ask for it, and the swap test (put another company's name on it, from another sector) leaves the design just as suitable. Report it as a lack of subject specificity, name the parts present, and point to what in the subject could replace them.",
+    "why": "Convergence is what makes generated work look generated: it reads as tasteful and says nothing about its subject, and audiences increasingly recognise it. Because each part is defensible, a review that checks parts one at a time will never catch it. Naming the combination and applying the swap test catches convergence without banning any single choice a brief might legitimately need.",
+    "useful_when": [
+      "A design looks polished but could belong to anyone.",
+      "Feedback says the work looks like AI, like a template or like everything else.",
+      "Designs for different briefs are starting to look like siblings."
+    ],
+    "inappropriate_when": [
+      "The person or the brand asked for the parts in question, or locked them; they are then decisions, not convergence.",
+      "The subject's own visual culture genuinely uses the combination (a letterpress printer whose real ephemera is cream stock and fine rules), so it is specific rather than generic."
+    ],
+    "examples": [
+      "A hotel identity reviewed as: “cream ground, a high-contrast serif in small capitals, hairline rules and a details strip at the foot; none of it was asked for, and the same sheet would suit a winery or a law firm. The hotel's own building, its terrazzo floors and its original signage, offers specific alternatives.”",
+      "A software landing page with a purple gradient, three icon cards and a centred opening: the review names the combination and the swap test result, and points to the product's own interface as a more specific opening.",
+      "Not a finding: a funeral director's design with a dark ground and a serif, where the brief asked for solemnity and the type and imagery come from the firm's own history; the parts overlap with the convergent look, but the combination was chosen."
+    ],
+    "media": {
+      "web": "Software and service pages converge most on gradients, icon rows, centred opening stacks and rounded cards; check what the subject itself could put in their place.",
+      "identity": "Identities converge on refined serifs or geometric sans with muted palettes; apply the swap test across the identity's applications.",
+      "poster": "Posters converge on a picture above a title above a details strip; check whether the structure came from the event or from habit.",
+      "social": "Social templates converge on centred text on a gradient or a photograph under a dark overlay; check whether the post would be recognisable without its logo.",
+      "presentation": "Decks converge on a title and bullets over a gradient; check whether each slide is composed for its argument."
+    },
+    "failure_modes": [
+      "Banning a single part (cream, serifs, centring) instead of examining the combination.",
+      "Reporting convergence when the person asked for the look.",
+      "Replacing one convergent look with the other, such as cream editorial swapped for dark premium.",
+      "Noting convergence without pointing to what in the subject could replace it."
+    ],
+    "exceptions": [
+      "In deliberately conventional genres (a utility interface, a standard document), some convergence is the expected convention rather than a fault; the swap test then matters less than clarity."
+    ],
+    "related": ["eval.generic-typography", "eval.underdevelopment", "eval.brief-intent", "eval.too-boxy"],
+    "tags": ["generic", "looks like ai", "ai-generated", "template", "looks like a template", "same as everything", "cliché", "no personality", "too safe", "convergence", "swap test", "tasteful but bland"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.critique-language",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Name the element, the effect and the cause",
+    "principle": "A useful finding names the elements involved, the effect on the viewer and the cause that can be changed: “the date competes with the title because both are set at nearly the same size and weight, so the eye has no first place to land”. Vague advice (“improve the hierarchy”, “make it more dynamic”, “the colours feel off”) names none of these, so it cannot be acted on, checked or disputed. Build each finding from what is there (the elements, with their measurable properties where known), what it does (the effect on reading, attention, meaning or use), why (the relationship that causes it) and, where useful, what would address it, given as a direction rather than one prescribed fix. Call elements by the work's own content (the date, the second headline, the price) rather than generic labels. Say what works as specifically as what does not, so that revision protects it.",
+    "why": "Vague critique causes vague revision: told to “improve the hierarchy”, a designer or a model changes many things at once, often the wrong ones, and loses what was good. Specific critique localises the change, lets the person check the claim against the picture and lets them disagree with a reason. Writing it also forces the reviewer to look closely, which catches first impressions that were wrong.",
+    "useful_when": [
+      "Writing any review finding or correction instruction.",
+      "Turning a general impression into something a person can act on.",
+      "Explaining a judgement to someone who disagrees with it."
+    ],
+    "inappropriate_when": [
+      "The person asked for a quick overall impression and does not want detailed findings (one specific example still helps).",
+      "Discussing strategy or the brief itself, before there are elements on a sheet to name."
+    ],
+    "examples": [
+      "Vague: “The layout feels unbalanced.” Specific: “The photograph and the headline both sit in the left half, leaving only a small logo on the right, so the composition tips left; moving the headline across, or giving the logo a larger field, would rebalance it.”",
+      "Vague: “Make the button pop.” Specific: “The sign-up button shares its colour with three decorative shapes nearby, so it does not read as the one action; giving that colour to the button alone would isolate it.”",
+      "Specific praise: “The captions, set in the same narrow face as the folios, tie the small parts into one system; keep this when revising the openers.”"
+    ],
+    "media": {
+      "poster": "Name elements by their content (the date, the venue, the line-up) and describe effects in terms of distance and the first glance.",
+      "product": "Name controls and states by their function (the confirm button, the inbox's empty state) and describe effects in terms of the task.",
+      "identity": "Name parts of the mark and the system precisely (the counter of the a, the gap between mark and wordmark, the secondary palette).",
+      "editorial": "Name the parts of a spread (the standfirst, the pull quote, the caption under the left image) and describe effects on reading order.",
+      "web": "Name sections and components by their content and position, and say at which screen width the effect occurs."
+    },
+    "failure_modes": [
+      "Abstract advice that names no element (“add more contrast”).",
+      "Naming an effect without its cause, so the fix has to be guessed.",
+      "Prescribing one fix as if it were the only possible one.",
+      "Reporting only problems, which leaves strengths unprotected in revision."
+    ],
+    "exceptions": [
+      "Early conversations about a direction can rightly use broader language about mood and intent, because there are not yet elements to name."
+    ],
+    "related": ["eval.defect-or-preference", "eval.vague-criticism", "eval.correction-scope", "eval.brief-intent"],
+    "tags": ["critique", "feedback", "how to give feedback", "vague feedback", "specific", "hierarchy", "competes", "review language", "make it pop", "actionable", "design review"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.correction-scope",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Correct what is broken; never tame what is bold",
+    "principle": "When correcting a rendered design, change as little as removes each defect, and nothing that was chosen. Defects (text cut off or colliding, a fallback face, a contrast failure, an element that does nothing, a change too slight to see for what was asked, a weak focal point where one was intended) are corrected precisely, with the smallest change that fixes them and no side effects elsewhere. Deliberate choices (clashing colour, distortion, extreme scale, an unusual face, density, asymmetry, illegibility that is part of the idea) are left alone even when the corrector would have chosen otherwise. Correct only what the last change touched or broke: a correction pass is not a redesign. Before changing anything, name what should survive (the idea, the carrier of the personality, the boldest gesture) and check afterwards that it did. When a defect and a bold choice are entangled, such as a huge headline that overflows on phones, fix the defect in a way that keeps the boldness (break the line differently, step the scale at that width) rather than shrinking it into safety.",
+    "why": "Correction passes drift toward the average: each small improvement moves a bold design closer to the safe middle, until after a few rounds it looks like everything else. That is how review sanitises good work. Limiting correction to defects and protecting named strengths keeps the corrector useful, because it still catches what is really broken, without letting it overwrite the direction. Small, targeted corrections are also easier to verify and to undo.",
+    "useful_when": [
+      "A second pass looks at the rendered picture and decides what to edit.",
+      "Revising after review findings.",
+      "A person asks for one thing to be fixed and the corrector notices other things it would change."
+    ],
+    "inappropriate_when": [
+      "The person asks for a redesign or a new direction, so broad change is the request.",
+      "The design is broken at the level of its idea (it communicates the wrong thing), where small corrections cannot help; say so instead of patching."
+    ],
+    "examples": [
+      "A poster's enormous headline overflows the right edge: the correction rebreaks the line at a word boundary and keeps the size, rather than shrinking it until it fits on one line.",
+      "A design built on a clashing red and pink, where a contrast check shows a small pink caption on red failing: the correction changes only that caption's colour and leaves the clash everywhere else.",
+      "A failing correction: asked to fix a caption colliding with an image, the pass also centres the layout, swaps the expressive face for a neutral one and adds margins; the collision is gone, and so is the design."
+    ],
+    "media": {
+      "poster": "Fix collisions, cuts and fallbacks precisely; leave scale, distortion and clash alone; protect the focal gesture.",
+      "web": "Fix overflow, contrast and broken states at the width where they occur, with a rule for that width, rather than changing the desktop design.",
+      "identity": "Correct drawing faults (uneven strokes, counters that clog at small sizes) without redrawing the mark's character.",
+      "editorial": "Correct near-alignments, inconsistent captions and bad breaks without removing elements or opening up a deliberately dense page.",
+      "motion": "Fix timing faults (a step too fast to read, a frame where text collides) without changing the sequence's idea."
+    },
+    "failure_modes": [
+      "Fixing a defect by removing boldness: shrinking, centring, desaturating.",
+      "Making many changes at once, so it is unclear what fixed what.",
+      "Redesigning during a correction pass.",
+      "Correcting choices the person locked or approved.",
+      "Declaring a design fine without checking the defects that were measured."
+    ],
+    "exceptions": [
+      "When a bold treatment itself makes essential information illegible and no other fix exists, the defect wins in the parts where reading is essential; change those parts only, and say why."
+    ],
+    "related": ["eval.technical-defects", "eval.intentional-unfamiliar", "eval.experimental-poster", "eval.defect-or-preference", "eval.critique-language"],
+    "tags": ["correction", "fix", "revision", "too safe", "tamed", "watered down", "sanitised", "lost its edge", "make it better", "over-corrected", "minimal change", "boring after edits"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "eval.vague-criticism",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Read vague criticism as a symptom with several causes",
+    "principle": "Vague criticism (“make it pop”, “something is off”, “it's not quite right”, “it needs more energy”) reports a real experience without its cause. Treat it as a symptom: list the causes that commonly produce it, look at the sheet for which of them are present, and if more than one is plausible, ask the single question that tells them apart. “Make it pop”, for example, can mean that nothing is clearly the focal point (hierarchy), that the colour is timid or muddy (contrast or saturation), that the scale is timid (everything mid-sized), that the composition is static (everything centred and evenly spaced), that the image is weak, or that the piece disappears against its context (a feed, a shelf, a wall of posters). Each needs a different change. A good distinguishing question offers the alternatives concretely: “Is it that nothing grabs you first, or that the whole thing goes quiet in the feed?” Do not answer a symptom with a stock remedy (more colour, a bigger logo, a gradient) before the cause is known.",
+    "why": "People describe how a design feels, not what causes the feeling; that is normal and useful. The failure is on the receiving side: treating the words as an instruction (pop means brighter colours) leads to changes that miss the experience and often make things worse. Diagnosing first gives a targeted change, and a sharp question shows the person their feedback was understood rather than mechanically executed.",
+    "useful_when": [
+      "Feedback uses vague or emotional words without naming elements.",
+      "A person says something is wrong but cannot say what.",
+      "Several rounds of changes have not satisfied a vague request."
+    ],
+    "inappropriate_when": [
+      "The cause is obvious from the sheet (a measured defect, one dominant problem); name it and fix it instead of asking.",
+      "The person has given a specific instruction in plain terms, and reinterpreting it would be presumptuous."
+    ],
+    "examples": [
+      "“Something is off” on a business card, traced to two near-miss alignments and a logo sitting slightly above the optical centre of its line; nothing about the style needed to change.",
+      "“Make it pop” on a social post where the image is strong but the headline has the same weight and colour as the caption: the cause is hierarchy, not colour, and no question was needed.",
+      "“It needs more energy” on an event page with three plausible causes (a centred, static layout; uniform type sizes; muted photography), answered with one question: should the energy come from the layout, the type or the photographs?"
+    ],
+    "media": {
+      "social": "“Pop” often means stopping power in the feed: test at feed size beside other posts before deciding whether the cause is colour, scale or image.",
+      "poster": "“Pop” often means impact at distance: check the first glance from across a room for a focal point and scale contrast.",
+      "web": "“Something is off” on a page is often inconsistent spacing, near-alignments or the rhythm between sections; check these before changing style.",
+      "packaging": "“Pop” often means standing out on the shelf: test against the real category shelf, where the cause may be similarity to competitors rather than timidity.",
+      "presentation": "“Not quite right” on a slide often means it makes two points or none; check the argument before the visuals."
+    },
+    "failure_modes": [
+      "Mapping vague words straight to stock remedies (pop to brighter colours, energy to diagonals, modern to sans serif).",
+      "Asking open questions (“what do you mean?”) instead of offering concrete alternatives to choose between.",
+      "Changing many things at once in the hope that one hits the cause.",
+      "Dismissing vague feedback because it is not specific."
+    ],
+    "exceptions": [
+      "Some vague feedback really is taste and has no cause on the sheet; it is then a preference to explore through alternatives, not a defect to diagnose."
+    ],
+    "related": ["eval.too-boxy", "eval.generic-typography", "eval.too-basic", "eval.critique-language", "eval.feedback-scope"],
+    "tags": ["make it pop", "something is off", "not quite right", "needs more energy", "vague feedback", "client feedback", "it's missing something", "diagnosis", "focal point", "stand out", "interpreting feedback"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.too-boxy",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Diagnose “too boxy” before removing any boxes",
+    "principle": "“Too boxy” has several distinct causes, and only some are about boxes. It can mean that every element is enclosed (cards, borders, a background behind each block), so the page is a set of containers rather than a composition. It can mean a grid of equal rectangles of equal weight, so nothing leads. It can mean that every edge aligns to the same few verticals and horizontals with no overlap, bleed or crossing, so the layout feels like stacked shelves. It can mean that all imagery sits in rectangular frames of one proportion. It can mean rounded rectangles everywhere, which reads as an interface kit. Or it can mean the absence of any curved, diagonal or organic form in a subject that calls for one. The distinguishing question: “Is it the outlines around things, that everything is the same size, or that nothing ever breaks out of its slot?” Each answer leads to a different change: removing containers and grouping by space, introducing contrast of scale, or letting one element cross the structure.",
+    "why": "The literal response to “too boxy” (round the corners, remove the borders) often fails, because the complaint is about rhythm or uniformity rather than outlines; rounded corners can even worsen it by adding the interface-kit look. Finding the specific cause keeps the structure that works and changes only what makes the design feel caged.",
+    "useful_when": [
+      "Feedback calls a design boxy, blocky, rigid, caged, grid-like or like a dashboard.",
+      "A page or poster is built from many equal containers.",
+      "A correction pass has to decide whether to change containers, scale or alignment."
+    ],
+    "inappropriate_when": [
+      "The boxiness is the idea (a modular system, a gridded timetable, a deliberately architectural identity) and is executed precisely; the complaint is then a preference to discuss rather than a fault to fix.",
+      "Interfaces where containers carry real grouping for a task (each card is one item), and removing them would cost comprehension."
+    ],
+    "examples": [
+      "A charity's homepage with every section in a bordered card: the cause was enclosure; removing the borders and separating groups with space and type scale made it read as one page.",
+      "A product grid whose boxes were necessary, one per product, but all equal: the cause was uniformity; one featured product at double size broke the monotony and kept the boxes.",
+      "A poster built from aligned rectangles of text and image: the cause was that nothing crossed the structure; letting the headline run across two columns and off the edge kept the grid and removed the cage."
+    ],
+    "media": {
+      "web": "Often caused by every section in a card or a band of equal height; check grouping by space, contrast of scale between sections and whether anything crosses the grid.",
+      "poster": "Often caused by every element in its own aligned slot; one element that crosses, overlaps or bleeds can release the composition.",
+      "presentation": "Often caused by every slide being built from the same text boxes; vary the composition per slide and let images run to the edges.",
+      "social": "Often caused by bordered frames and text boxes on every post; check whether type can sit directly on the image or the ground.",
+      "data": "Dashboards are made of panels by necessity; reduce boxiness with fewer borders, clearer grouping and one leading panel with more weight."
+    },
+    "failure_modes": [
+      "Rounding the corners and calling it fixed.",
+      "Removing containers that carried real grouping.",
+      "Breaking the grid at random in many places instead of once, deliberately.",
+      "Adding decorative curves or blobs to counteract the boxes."
+    ],
+    "exceptions": [
+      "When the person dislikes square corners or hard edges as such, the complaint really is about corners; the distinguishing question will show it."
+    ],
+    "related": ["eval.vague-criticism", "eval.generic-convergence", "eval.too-basic"],
+    "tags": ["too boxy", "boxy", "blocky", "rigid", "cards", "grid", "caged", "everything in boxes", "too structured", "looks like a dashboard", "containers", "monotonous"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.generic-typography",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Diagnose “generic typography”: the face, its setting or its fit",
+    "principle": "“Generic typography” comes from three different places, and changing the face fixes only one of them. The face may be ubiquitous: one of the few families seen everywhere in current digital design, so it brings no voice of its own. The setting may be default: a perfectly characterful face set at default sizes, weights, spacing, leading and line breaks, on a timid scale, with no typographic decisions. Or the fit may be missing: the face is neither common nor badly set but has no relation to the subject, so it reads as arbitrary rather than chosen. Other contributors are the stock pairing of a refined serif with a neutral sans, letter-spaced capitals applied to every label, and a hierarchy flattened into four similar sizes. The distinguishing question: “Would the same face, set with more conviction, fix it, or does the face itself say nothing about this subject?”",
+    "why": "The reflex answer to “generic typography” is to swap the font, often for another familiar one, which leaves the default setting and flat hierarchy in place. Many strong designs use common faces set with real decisions; many weak ones use rare faces set by default. Knowing which cause is present avoids a swap that would not help and points to the change that would.",
+    "useful_when": [
+      "Feedback says the type is generic, boring, safe, default or like every website.",
+      "A design uses a very common face and the question is whether to change it.",
+      "Typography looks unconsidered even though the face is unusual."
+    ],
+    "inappropriate_when": [
+      "The face is fixed by a brand system; only setting and hierarchy are open, and the finding concerns those.",
+      "Interface and running text where a common, very legible face is right for reading and its genericness is invisible to the people using it; character belongs in display settings."
+    ],
+    "examples": [
+      "A literary festival poster in a widely used neutral sans, where the setting is the problem (all text at three similar sizes, default tracking, centred); set with a huge title, tight leading and a strong jump in size, the same face becomes the poster's voice.",
+      "A stonemason's site set carefully in a geometric sans: not a setting problem; the face's construction has nothing to do with cut letters, and a face whose forms relate to incised lettering is one way to fit the subject.",
+      "A product page whose type looks generic because of the stock serif-and-sans pairing and spaced capitals on every label; dropping the label spacing and using one family in several weights gave it a clearer voice without a new face."
+    ],
+    "media": {
+      "web": "Common interface faces are often right for text; the generic feeling usually comes from display settings and hierarchy, which is where character can live.",
+      "poster": "Display type is the poster's main instrument; generic typography here is usually timid scale, default spacing and line breaks that ignore the sense.",
+      "identity": "A wordmark in an unaltered common face at default spacing is about as generic as an identity can be; adjustment, spacing or a face chosen for the subject addresses it.",
+      "editorial": "Generic editorial typography is often the stock serif-and-sans pairing with a uniform hierarchy; a voice can come from one family's range or from real tension between two.",
+      "packaging": "On the shelf, generic type usually means the category's common faces; fit with the product's material and origin sets it apart."
+    },
+    "failure_modes": [
+      "Swapping one familiar face for another familiar face.",
+      "Choosing a rare face for novelty, without fit, and setting it by default.",
+      "Changing faces when the problem is a flat hierarchy.",
+      "Using a display face for running text to escape genericness."
+    ],
+    "exceptions": [
+      "Some briefs want deliberately neutral typography so that content or imagery carries the voice; genericness is then a feature, judged by legibility and the quality of the setting."
+    ],
+    "related": ["eval.vague-criticism", "eval.generic-convergence", "eval.underdevelopment"],
+    "tags": ["generic typography", "boring fonts", "default font", "font choice", "typeface", "looks like every website", "safe", "type hierarchy", "typography", "looks like ai", "font pairing", "bland"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.too-basic",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Diagnose “too basic”: missing content, decisions, layer or idea",
+    "principle": "“Too basic”, “too simple” or “too plain” covers several separate problems. Missing decisions: the elements are right but set at defaults, with timid scale and uniform spacing. Missing layer: there is a clear primary level but no secondary level of detail, texture or information to reward a closer look, which matters when the subject promises richness. Missing idea: everything is competent and nothing connects it to the subject, so it feels like a placeholder. Missing content: the piece genuinely lacks information the audience expects (prices, dates, products, people), so it feels empty. Mismatched expectation: the person expected another genre or level of finish, such as a finished campaign when the draft is a layout study. The distinguishing question: “Does it feel as if something is missing, or as if what is there is not finished?” Missing content and a missing layer call for additions; missing decisions call for refinement; a missing idea calls for rethinking; a mismatched expectation calls for a conversation.",
+    "why": "“Basic” is usually answered by adding decoration (gradients, shapes, effects, icons), which makes a basic design busy as well as basic. The cause is more often missing decisions or a missing idea, and neither is solved by addition. Sorting the causes leads to the right kind of work and avoids the generic enrichment that makes generated designs look alike.",
+    "useful_when": [
+      "Feedback says the work is too basic, too simple, too plain, too empty or looks cheap.",
+      "A design feels thin and the instinct is to add decorative elements.",
+      "Deciding whether a revision round should add, refine or rethink."
+    ],
+    "inappropriate_when": [
+      "The work is intentionally plain for its genre (a utility notice, a form, a precisely executed minimal identity); “basic” is then a view about the genre and is discussed as such.",
+      "The draft is explicitly a structural sketch, so a low level of finish is expected."
+    ],
+    "examples": [
+      "A café menu called basic: the content was complete, but every line was set at one size with default spacing; giving dishes, prices and sections distinct, deliberate settings made it feel considered without any decoration.",
+      "A natural history society's site called basic: the decisions were well made, but there was no second layer; small specimen drawings in the margins and fuller captions gave it the depth its subject promises.",
+      "A failing response to “too basic”: floating gradient shapes, drop shadows and icons added to a landing page; it became busier and stayed basic, because what was missing was the idea."
+    ],
+    "media": {
+      "web": "Often missing decisions (defaults, uniform sections) or missing content (no real specifics); check which before adding visual elements.",
+      "poster": "Often missing decisions (timid scale, centred defaults) or a missing idea; posters rarely need more elements.",
+      "identity": "Often a wordmark at defaults with no system around it; the remedy is drawing, spacing and system rules, not ornament.",
+      "social": "Often a missing idea or a weak image; decoration rarely rescues a post that has nothing to say.",
+      "book": "A cover called basic may lack a second layer (texture, detail, a considered spine and back) that rewards handling."
+    },
+    "failure_modes": [
+      "Adding decoration to fix basicness.",
+      "Treating a missing idea as a styling problem.",
+      "Calling a precise, restrained design basic because it has few elements.",
+      "Filling the emptiness with content that was not provided, such as invented facts or figures."
+    ],
+    "exceptions": [
+      "When the person shows a reference that is richer in layers, the complaint is probably about the missing layer; match the reference's depth of detail, not its look."
+    ],
+    "related": ["eval.underdevelopment", "eval.vague-criticism", "eval.minimal-identity", "eval.too-boxy"],
+    "tags": ["too basic", "too simple", "too plain", "empty", "boring", "looks cheap", "needs more", "missing something", "underwhelming", "thin", "bland", "lacks depth"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.feedback-scope",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Decide how far a piece of feedback reaches",
+    "principle": "Each piece of feedback has a reach, and acting on it at the wrong reach does harm. Five kinds are worth telling apart. Project-specific: it applies to this piece and this brief only (“the date should be bigger on this poster”). Organisation-wide: it states something about the brand or the organisation's standards (“we never show people who do not work here”) and should inform every future piece for that organisation. Individual taste: one person's preference, valid for their own decisions but not a rule for others (“I don't like green”). Technical defect: a failure that would be wrong anywhere (text cut off, a font not loading), to be fixed and also looked for elsewhere. Recurring quality problem: the same kind of fault appearing across many pieces (every design drifting to one look, headlines always timid), which points to a cause upstream in the process rather than in one design. Clues to reach: who said it and with what authority, whether it is phrased as a rule or a reaction, whether it has been said before, and whether it names this piece or work in general.",
+    "why": "Promoting one person's taste to an organisation-wide rule narrows all future work for no reason; treating an organisation's stated standard as passing taste means it gets broken again. Fixing a recurring problem one design at a time wastes effort and never removes its cause. Deciding the reach of feedback is how a design process learns the right things and forgets the wrong ones.",
+    "useful_when": [
+      "Feedback arrives that has to be acted on now and may need remembering.",
+      "The same comment has appeared on several projects.",
+      "Deciding whether a comment should change guidelines, a project or nothing beyond this piece."
+    ],
+    "inappropriate_when": [
+      "A one-off piece with no organisation or future work behind it, where the distinction has nothing to act on.",
+      "The person has stated the reach explicitly (“this is just for this campaign”)."
+    ],
+    "examples": [
+      "A marketing lead says “no more lime green”. Asked whether this is about the campaign or the brand, they explain that it clashed with a partner's colours at one event: project-specific, not a brand rule.",
+      "Three separate reviews find that headlines on generated posters sit at timid sizes: a recurring quality problem, addressed where scale is decided rather than poster by poster.",
+      "A chief executive's passing remark that they prefer serif faces is recorded as their taste and not imposed on the product team's interface work."
+    ],
+    "media": {
+      "identity": "Feedback on identity applications often contains organisation-wide rules in disguise; confirm them before writing them into guidelines.",
+      "web": "A comment on one page often applies to a component used on many; check whether the fix belongs in the shared component or on the page.",
+      "social": "Feedback on one post may express a standard for the whole channel; ask before applying it to the series.",
+      "presentation": "Feedback on one deck often reflects the presenter's taste; tell it apart from the organisation's own rules for decks."
+    },
+    "failure_modes": [
+      "Turning an individual's passing preference into a permanent rule.",
+      "Treating an organisation's standard as one-off taste, so it is broken again.",
+      "Fixing a recurring problem in each design instead of at its cause.",
+      "Carrying feedback from one project into another where its reasons do not hold."
+    ],
+    "exceptions": [
+      "When the person giving taste feedback is the final decision maker for the brand, their taste may in practice be the standard; record it as taste with that authority, so it can be revisited."
+    ],
+    "related": ["eval.defect-or-preference", "eval.vague-criticism", "eval.technical-defects", "eval.generic-convergence"],
+    "tags": ["feedback", "client feedback", "brand rules", "guidelines", "taste", "personal preference", "recurring problem", "stakeholder", "consistency", "scope", "learning from feedback", "remember this"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "eval.medium-conditions",
+    "type": "heuristic",
+    "domain": "evaluation",
+    "title": "Judge the work at its real size and in its real conditions",
+    "principle": "A design is evaluated as it will be met, not as it looks on the evaluator's screen at full size. Each medium has viewing conditions that change what counts as a problem. A poster is seen from metres away, briefly, and often later as a photograph on a phone. A social post is seen small and fast among other posts, partly covered by the platform's interface. A sign is read while walking, in changing light. A book is held close for hours. A product screen is used rather than viewed: with a thumb, in a hurry, after an error. A presentation is read at distance on a projector that washes colour out. A pack is seen on a crowded shelf and then in the hand. Before judging, recreate the conditions as far as possible: view at real size or reduced in proportion to distance, view in a feed or on a shelf, at phone width, in sequence for motion. Many judgements reverse under real conditions: delicate detail vanishes, timid scale disappears, bold choices look right and small type becomes illegible.",
+    "why": "Most design is reviewed on a large screen at close range, a condition almost no audience shares. That flatters detail and subtlety and hides problems of scale, legibility and context. A design that is good at full zoom can fail entirely where it lives, and one that looks crude up close can be right at distance. Judging in real conditions catches the first and protects the second.",
+    "useful_when": [
+      "Any review of a piece made for a particular medium.",
+      "A design looks good in the editor but fails in use, or the reverse.",
+      "Deciding whether fine detail, small type or subtle colour will survive."
+    ],
+    "inappropriate_when": [
+      "Inspecting a component or asset out of context on purpose (a type specimen, a logo construction sheet), where close inspection is the point.",
+      "Early concept comparisons, before the conditions are known."
+    ],
+    "examples": [
+      "A gig poster that looked balanced on screen, viewed as a small thumbnail to approximate ten metres: only the large red block and the headline remain, and the date has disappeared. The finding concerns the date's size at distance.",
+      "A social post whose bottom third is covered by the platform's caption and buttons, exactly where its call to action sits.",
+      "A rough, hand-drawn identity that looked crude at full zoom, judged at business-card and sign size: it read as warm and confident, and the roughness no longer looked like error."
+    ],
+    "media": {
+      "poster": "Judge at the distance and dwell time of its site, and as a phone photograph.",
+      "social": "Judge at feed size, in a feed, with the platform's overlays, at each aspect ratio it will appear in.",
+      "signage": "Judge at reading distance and walking pace, in the expected light, and in sequence with the signs around it.",
+      "product": "Judge in use on the target devices: thumb reach, real data, slow connections, errors and interrupted tasks.",
+      "presentation": "Judge on a projector or shared screen from the back row's distance, where colour and fine type suffer most.",
+      "motion": "Judge in time at real speed, including the final frame and the reduced-motion version."
+    },
+    "failure_modes": [
+      "Judging every design at full zoom on a large screen.",
+      "Approving fine detail that disappears at real size.",
+      "Penalising rough or bold choices that work at distance.",
+      "Ignoring the context the work will sit in: a feed, a shelf, a wall of competing posters."
+    ],
+    "exceptions": [
+      "Some work is met in several conditions (a poster seen at distance and then read up close); judge each level in its own condition."
+    ],
+    "related": ["eval.brief-intent", "eval.technical-defects", "eval.experimental-poster", "eval.product-interface"],
+    "tags": ["real size", "viewing distance", "context", "thumbnail", "mobile", "feed", "legibility", "scale", "looks different printed", "medium", "in situ", "test it"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  }
+]

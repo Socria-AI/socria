@@ -1,0 +1,2443 @@
+[
+  {
+    "id": "type.break-by-sense",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Break display lines by sense",
+    "principle": "In any text set in short lines (headlines, titles, slogans, pull quotes, poster copy, two- or three-line captions), where a line ends is a decision about meaning, not a by-product of the box width. Breaking by sense means ending each line at a natural pause in the phrase: after a complete thought, between subject and predicate, before a preposition rather than after it, and never between an article and its noun, a number and its unit, a first and last name, or an adjective and the word it qualifies. Each line then reads as a unit the eye can take in at once, and the shape of the text follows the shape of the sentence. The resulting line lengths are usually uneven; that unevenness is acceptable, and often better than a tidy block that splits the phrase in the wrong place.",
+    "why": "Short lines are read one at a time, and the reader pauses at every line end. When the pause falls inside a phrase, the reader briefly misreads or has to reassemble the meaning: 'a new / way to think' asks the eye to hold 'a new' with nothing to attach it to. Sense breaks make display text faster to grasp at a glance, which is the whole job of display text, and they make a headline sound the way it would be spoken. They also remove one of the commonest small signs of automated layout: a headline wrapped wherever the container happened to end.",
+    "useful_when": [
+      "Headlines, titles and slogans of two to six lines, where every break is visible and each line is taken in as a unit.",
+      "Poster and billboard copy that has to be understood in a few seconds, often from a distance.",
+      "Pull quotes, decks and standfirsts, where a break at the wrong word shifts the emphasis of a quoted voice.",
+      "Centred or symmetrical settings, where each line's shape is exposed and an awkward break is doubly obvious.",
+      "Bilingual and multilingual settings, where each language needs its own break points rather than a mirrored layout."
+    ],
+    "inappropriate_when": [
+      "Continuous body text, where lines are long enough that breaks are not read as units; there, even colour and a good rag matter more than sense at line ends.",
+      "A deliberate expressive break is the idea, cutting against sense to create tension or a double reading (see the record on expressive line breaking).",
+      "Text that flows into containers of unknown width, such as user-generated titles, where hand-placed breaks cannot be guaranteed and binding a few key word pairs is the realistic goal.",
+      "Languages written without spaces between words, such as Chinese, Japanese or Thai, where line breaking follows other conventions (for example, rules about which characters may not begin or end a line) rather than English phrase structure."
+    ],
+    "examples": [
+      "A conference poster about urban rivers with its headline in three lines, 'Cities that / turn back / to their rivers', each line a grammatical unit, the short verb phrase alone in the middle line acting as a pivot.",
+      "An exhibition title wrapped by the browser as 'The architecture of / everyday / life', re-broken by hand as 'The architecture / of everyday life', which keeps 'everyday life' together and puts the subject first.",
+      "A book jacket with a long subtitle broken at its commas, so the subtitle reads as a list even though it is set in one size and weight.",
+      "A two-line caption broken after the name of the place rather than in the middle of it, so the first line identifies and the second explains."
+    ],
+    "media": {
+      "poster": "Every break is read. Break by phrase first, then check that the resulting shape (stepped, blocky, tapering) also works in the composition; changing one break often fixes a shape problem better than changing the size.",
+      "web": "Browser wrapping ignores sense. text-wrap: balance evens out line lengths in short headings but does not know the words; non-breaking spaces between bound pairs, or phrases wrapped in spans with white-space: nowrap, keep sense units together at every width. Hard line breaks have to be checked at narrow widths, where they can leave one-word lines.",
+      "editorial": "Headlines, decks and pull quotes are re-broken by hand at proof stage, and a headline may be rewritten slightly so that it breaks well; sense breaking is part of subediting.",
+      "presentation": "Slide titles are read in a glance while the speaker talks; a title broken by phrase is understood before the audience looks back at the speaker.",
+      "packaging": "Product names and claims on narrow panels fall into short lines; keep a product name, or a quantity and its unit, on one line even if that line becomes longer than its neighbours.",
+      "signage": "Destinations and instructions are read on the move; never split a place name, or a number from its unit, and break multi-line messages at their natural pauses."
+    },
+    "failure_modes": [
+      "Ending a line on 'a', 'the', 'of', 'to' or 'and', leaving the reader hanging on a word that needs the next line to mean anything.",
+      "Splitting names, dates, numbers and units, or titles of works across lines ('New / York', or a year alone on the next line).",
+      "Forcing an even rectangular block by breaking mid-phrase, so the text looks tidy but reads badly.",
+      "Hard line breaks placed for one width that turn into a staircase of one- and two-word lines on a phone.",
+      "Breaking by sense but ignoring the resulting shape, so the lines form an accidental arrow or diagonal that pulls the composition sideways."
+    ],
+    "exceptions": [
+      "Very long display lines, such as one sentence across the width of a poster, hold several sense units per line, so only the final break needs care.",
+      "Where a fixed shape is part of the concept (text justified into a square, or set to the exact width of an image), the shape may win, and the words are rewritten or resized rather than broken badly.",
+      "Poetry and lyrics carry their author's line breaks, which are part of the text and are kept even where a designer would have broken differently."
+    ],
+    "related": [
+      "type.expressive-breaks",
+      "type.rag",
+      "type.widows-orphans",
+      "type.distance-reading",
+      "type.oversized"
+    ],
+    "tags": [
+      "line breaks",
+      "headline",
+      "awkward",
+      "hard to read",
+      "line endings",
+      "phrasing",
+      "display type",
+      "text-wrap",
+      "amateur",
+      "looks automated",
+      "poster copy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.expressive-breaks",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Expressive line breaking against sense",
+    "principle": "A line break can also cut against the phrase on purpose. Splitting a word across lines, isolating one syllable or one word, stepping a sentence down the format, or breaking so that each line makes its own partial statement ('I am / not / afraid') turns the break into a second layer of meaning: emphasis, hesitation, a double reading, a rhythm closer to speech or music. The break works expressively only when it is legibly deliberate, meaning the rest of the setting is controlled enough, and the cut striking enough, that the reader sees a decision rather than an accident, and only when the words stay recoverable. The test is whether the broken version says something that the sense-broken version cannot.",
+    "why": "Readers expect lines to end at pauses, so a break in an unexpected place is noticed, and whatever is noticed carries emphasis. That makes the break one of the cheapest strong devices in typography: no extra size, colour or image is needed to make a word land. It also gives a design time, because a word split across lines is read in two beats, slowing the reader exactly where the message needs weight. The device depends on contrast with expectation, so it weakens with every additional use in the same piece.",
+    "useful_when": [
+      "A poster, cover or campaign line where one word carries the idea and a break can isolate or fracture it.",
+      "Texts about rupture, hesitation, multiplicity or rhythm (music, performance, protest, poetry), where the break can enact the content without a literal visual pun.",
+      "A short phrase across a large format, where each line is big enough to be read even when it holds only a fragment.",
+      "Titles and lockups where a name split into stacked syllables becomes a recognizable shape."
+    ],
+    "inappropriate_when": [
+      "Information that has to be read correctly the first time: wayfinding, instructions, prices, dates, safety messages, forms.",
+      "Long text, where repeated mid-word breaks make reading laborious and stop feeling like a choice.",
+      "Words that turn into a different or unfortunate word when split, or names whose owners need them read whole.",
+      "Audiences reading in a second language, or translated layouts where the break in one language has no equivalent in the other.",
+      "A design that already has several loud devices; the break competes with them instead of adding a voice."
+    ],
+    "examples": [
+      "A dance festival poster where 'movement' is split 'move / ment' at a very large size, the second half shifted to the right so the word itself seems to travel, while dates and venue below are set plainly and broken by sense.",
+      "A novel's cover where the title breaks after its first letter on each line, so a column of capitals runs down the left edge and reads as a second word.",
+      "A theatre season brochure where every play title is stepped down the page one word per line, always by the same step distance, so the device reads as a system rather than a series of accidents.",
+      "A placard-like poster where 'no / more / waiting' runs one word per line, each line filling the width, slowing the reading to the pace of a chant."
+    ],
+    "media": {
+      "poster": "The natural home of the device: a large format, a short text, a reader with time to notice. Keep the secondary information conventional so the break reads as the exception.",
+      "identity": "A broken or stacked wordmark becomes a fixed shape that has to survive small sizes and single-line uses; design the unbroken version too, because many applications will need it.",
+      "book": "Covers and title pages can carry an expressive break; running text, contents pages and running heads cannot.",
+      "web": "A deliberate mid-word break needs explicit markup (spans set to display: block, or a visible hyphen) and a check at every breakpoint. Assistive technology should still receive the whole word, which may mean an aria-label on the element holding the broken version.",
+      "motion": "In motion, the break can become a cut in time: the second half of a word arriving after a pause gives the same emphasis without asking a still reader to reassemble it."
+    },
+    "failure_modes": [
+      "Breaks that look like a container that was simply too narrow, because nothing else in the design signals control.",
+      "Using the device on every line and every heading, so it becomes texture instead of emphasis.",
+      "Fragments that form an unintended word, or a word no longer recognizable at the viewing distance.",
+      "Enacting the meaning too literally (the word 'broken' broken, 'fall' falling down the page), which reads as a pun rather than an idea.",
+      "Markup that splits a word into separate elements or adds spaces, so screen readers speak meaningless fragments."
+    ],
+    "exceptions": [
+      "Narrow justified newspaper columns hyphenate words constantly; a word broken across lines there is a convention, not a statement, which is why the expressive device depends on a setting where breaks are not expected.",
+      "Concrete and visual poetry treats the line as material; the poet's breaks are the text and need no justification by sense."
+    ],
+    "related": [
+      "type.break-by-sense",
+      "type.concept-carrier",
+      "type.as-image",
+      "type.oversized",
+      "type.distance-reading"
+    ],
+    "tags": [
+      "line breaks",
+      "expressive typography",
+      "experimental",
+      "boring",
+      "too safe",
+      "no personality",
+      "poster",
+      "word break",
+      "fragmented text",
+      "emphasis"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.scale-ratios",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Typographic scale and the ratios between sizes",
+    "principle": "The sizes in a design form a system whether or not anyone planned one, and the reader perceives the ratios between them before any individual size. Choosing sizes from a scale makes the steps feel related: a constant ratio (each step perhaps a fifth, a quarter or a third larger than the last), the traditional printers' series of 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 21, 24, 36, 48, 60 and 72, or a set derived from the format itself. More important than which scale is how far apart the sizes actually used are. Neighbouring sizes that differ only slightly read as an error; wide, deliberate gaps read as hierarchy. A few sizes, clearly separated, usually do more than many. The ratio also sets the voice of the whole: small steps give an even, continuous, document-like surface, while large leaps with nothing in between give drama and a sharp division between what is announced and what is read.",
+    "why": "Hierarchy is read from difference. When two sizes are close (a heading at 18 beside text at 16), the reader cannot tell whether the difference is intended, and the page looks uncertain. A scale prevents accidental near-misses and gives every level a reason. Ratios also carry across a system: a poster, a programme and a website that share proportional steps feel like one family even when their absolute sizes differ enormously. Above all, setting the ratios forces a decision about how loud the top of the hierarchy is relative to the bottom, which is one of the most character-defining choices in any layout.",
+    "useful_when": [
+      "Any document or page with several levels: books, reports, magazines, websites, apps, slide decks, programmes.",
+      "Design systems and identities whose type has to behave consistently across many pieces and sizes.",
+      "Responsive pages, where the scale can be expressed as a ratio that tightens on small screens and opens on large ones.",
+      "Diagnosing a muddled design: listing the sizes in use often reveals six sizes doing the work of three."
+    ],
+    "inappropriate_when": [
+      "A poster or cover whose dominant type is sized to fit something (the width of the sheet, a column, an image) rather than stepped from the text size; the fit is then the logic and a scale would be arbitrary.",
+      "Expressive or collage work where size variation is deliberately irregular and the irregularity is the voice.",
+      "Single-level texts, such as a novel's running text or a plain letter, where scale hardly arises beyond the title.",
+      "When following the scale produces a size that is wrong for the words, such as a heading too large for its long wording; a scale serves consistency and is not a reason to ignore the content."
+    ],
+    "examples": [
+      "A report using only three sizes, a 10-point text, a 14-point section heading and a 36-point chapter number, with every other distinction made by weight or space, so each size change is unmistakable.",
+      "An event identity built on one large ratio (each step roughly double the last) across poster, programme and website, so a 24-point programme heading and a 300-point poster title clearly belong together.",
+      "A documentation site with a gentle scale where headings sit close to the text size and differ mainly in weight, giving an even surface suited to long consultation.",
+      "A magazine opener whose headline is set five or six times the text size with no intermediate sizes at all, dividing the page cleanly into what is announced and what is read."
+    ],
+    "media": {
+      "web": "Express the scale as custom properties, with fluid steps via clamp() so the ratio can narrow on phones (where very large top sizes push content off the screen) and widen on large displays. Check the smallest step against the smallest size that is comfortable on a phone.",
+      "editorial": "A magazine can run two scales: a restrained one for regular pages and an open one for features and openers, so the change of ratio itself signals a change of pace.",
+      "book": "Books need very few sizes; part, chapter and section levels can be told apart by space, capitals, small caps and italic rather than by more sizes.",
+      "presentation": "Slides are read at a distance, so the smallest step has to work at the back of the room; that compresses the usable range and argues for fewer, larger steps.",
+      "data": "Dense dashboards and tables use small ratios so that labels, values and headings stay close; hierarchy comes more from weight, tone and position than from size.",
+      "identity": "State an identity's scale as ratios and minimum sizes rather than fixed values, so it holds from business card to building."
+    },
+    "failure_modes": [
+      "Many sizes a point or two apart, which reads as indecision and makes the hierarchy impossible to learn.",
+      "A mathematically tidy modular scale applied without looking, producing a heading that breaks long words badly or a caption too small to read.",
+      "One enormous size dominating while every other level is squeezed into a narrow band near the text size, so secondary information becomes an undifferentiated grey.",
+      "Sizes that are reasonable one by one but unrelated across the pieces of one identity, so the set never looks like a family.",
+      "Treating size as the whole hierarchy and forgetting space, weight and position, which do as much of the work."
+    ],
+    "exceptions": [
+      "Optical correction overrides arithmetic: a line of capitals may need to be smaller than its step to look the same size as lowercase, and a light weight larger than a bold one to hold equal presence.",
+      "Display type on posters and covers is often sized by eye to the space available; consistency then comes from the relationships between elements rather than from a numeric series."
+    ],
+    "related": [
+      "type.contrast-axes",
+      "type.oversized",
+      "type.small-supporting",
+      "type.rhythm",
+      "type.single-family"
+    ],
+    "tags": [
+      "type scale",
+      "modular scale",
+      "font sizes",
+      "no hierarchy",
+      "hierarchy",
+      "muddled",
+      "too many sizes",
+      "ratio",
+      "proportion",
+      "inconsistent",
+      "type system"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "discusses composing with a deliberate scale of type sizes"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.contrast-axes",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Typographic contrast and its variables",
+    "principle": "Typography tells one element from another along a small number of variables: size, weight, width (condensed to extended), case (capitals, lowercase, small caps), style (roman or italic, upright or slanted), colour and tone, and the space and position around a line. Hierarchy and voice come from how these are combined. A clear system usually changes few variables per level and changes each one decisively: a heading that differs from the text only in size, or only in weight, reads as clearly as one that differs in everything, and it leaves the other variables free for other jobs. Contrast can be stacked on the single most important element, but when many elements each vary along several axes at once, nothing is distinct because everything is. Contrast is expressive as well as structural: a heavy condensed capital set against a light, wide lowercase creates a tension neither has alone, while elements that share most variables and differ in one feel calm and related.",
+    "why": "The eye ranks elements by difference, not by absolute properties; a bold word is loud only because its neighbours are not. Using one or two variables per level makes a hierarchy learnable (readers soon understand that italic means a title or capitals mean a label) and keeps the remaining variables available for emphasis, captions, links or states. Combining variables at random is the most common reason a page feels busy and flat at the same time.",
+    "useful_when": [
+      "Building the hierarchy of any multi-level text: headings, subheadings, captions, labels, notes, metadata.",
+      "Diagnosing a page that 'has no hierarchy' or 'looks busy': listing which variables each element changes usually reveals too many changes, or changes too small to see.",
+      "Working within one family or one face, where width, weight, case and style are the only instruments.",
+      "Interfaces and data displays, where states (selected, disabled, error) also need contrast that must not collide with the content hierarchy."
+    ],
+    "inappropriate_when": [
+      "Deliberately flat settings, such as a manifesto in one size and weight, a list of names, or a text-only poster where uniform setting is the statement, and order comes from sequence and space.",
+      "Distinctions that colour alone would carry for readers who cannot see it; when colour carries meaning, pair it with a second variable such as weight, position or a symbol.",
+      "Expressive work that overloads variables on purpose to create noise or energy; there the overload is chosen, and other parts of the piece usually stay quiet so that it registers."
+    ],
+    "examples": [
+      "A museum guide where gallery names are set in capitals, artwork titles in italic and descriptions in roman, all at one size: three levels without a single size change, which keeps the pages calm.",
+      "A festival programme in which the only heavy weight in the whole publication is the time of each event, so the eye scans the times first.",
+      "A poster whose title is extremely condensed, bold and in capitals while the supporting text is wide, light lowercase, so the two read as two voices in conversation rather than a big and a small version of one voice.",
+      "A report whose headings had changed size, weight, colour and case at once; reduced to a weight change plus space above, the structure became clearer and the page quieter."
+    ],
+    "media": {
+      "editorial": "Magazines keep a small set of fixed contrasts (italic decks, capital kickers, bold bylines) so readers learn the code across issues; breaking the code is then available for features.",
+      "web": "Links, buttons, states and headings compete for the same variables; decide which belong to interaction (often colour and underline) and which to content hierarchy (size and weight) so they never collide.",
+      "data": "Tables and dashboards lean on weight and tone more than size; reserving bold for totals or highlights keeps it meaningful.",
+      "poster": "A poster can put all its contrast into one element and leave everything else uniform; the dominant element then needs no further help.",
+      "identity": "An identity's typographic code (which variable means what) is often more recognizable than its typeface, and it survives better across media."
+    },
+    "failure_modes": [
+      "Every element varies in size, weight and colour, so the page is busy and nothing stands out.",
+      "Contrasts too small to read as intended, such as medium next to regular, or two greys a few percent apart.",
+      "Capitals, bold and colour used together for emphasis inside running text, turning emphasized words into blotches.",
+      "Faked variables the face does not have (browser-synthesized bold, slanted roman in place of italic, shrunken capitals as small caps), which makes the contrast look cheap.",
+      "A code that changes between sections, so one variable means different things in different places."
+    ],
+    "exceptions": [
+      "In very short pieces such as a business card or a label, there may be room for only one strong contrast, and it can be stacked on the name.",
+      "Many writing systems lack some of these variables (most scripts have no case, and italic is a Latin tradition), so hierarchy relies more on weight, size, colour and space."
+    ],
+    "related": [
+      "type.scale-ratios",
+      "type.single-family",
+      "type.oversized",
+      "type.small-supporting",
+      "type.figures-small-caps",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "hierarchy",
+      "no hierarchy",
+      "contrast",
+      "busy",
+      "flat",
+      "font weight",
+      "italic",
+      "capitals",
+      "emphasis",
+      "boring",
+      "cluttered",
+      "type system"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Typographie",
+          "author": "Emil Ruder",
+          "year": 1967,
+          "note": "treats contrast as a basic means of typographic design"
+        },
+        {
+          "title": "Die neue Typographie",
+          "author": "Jan Tschichold",
+          "year": 1928,
+          "note": "argues for typographic order built on contrast rather than ornament"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.optical-margins",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Optical margins and hanging punctuation",
+    "principle": "An edge of type looks straight only when it is optically straight, which is not the same as mechanically aligned. Punctuation and open characters at the start or end of a line (quotation marks, hyphens, full stops, commas, dashes, bullets, and letters such as T, V, W, Y and A, or round O and C) carry less ink at the edge than a straight stem, so a mechanically flush edge looks dented wherever they fall. Hanging them partly or wholly into the margin restores the visual line. The same applies at display sizes to the side space built into every letter (its sidebearing): a headline set very large has a visibly wider gap before its first letter than small text aligned to the same edge, so the large type appears indented unless it is nudged back. Optical alignment means judging edges by how they look at the size they are set, and correcting by small, consistent amounts.",
+    "why": "Readers do not see coordinates; they see edges. A column with a dented edge, or a headline that seems to start a little to the right of the text below it, looks careless even to people who cannot say why, and it weakens the alignment the whole layout depends on. The corrections are tiny, but they separate typesetting that has been looked at from typesetting that has only been placed, and they are magnified by size: an error invisible at 10 points is obvious at 100.",
+    "useful_when": [
+      "A large headline, title or numeral aligned to the same edge as smaller text, where the difference in sidebearing becomes visible.",
+      "Pull quotes and blockquotes that open with a quotation mark, especially at display size.",
+      "Justified text and any strong flush edge in books and editorial pages.",
+      "Bulleted or numbered lists where the text, not the bullets, should align with the surrounding paragraphs.",
+      "Wordmarks whose first or last letter is round or diagonal and has to sit optically on a grid line."
+    ],
+    "inappropriate_when": [
+      "Small ragged text on screens, where the correction is a fraction of a pixel and makes no visible difference.",
+      "Text inside boxes or panels with visible borders, where the eye compares the type with the border and a hung mark can look as if it is escaping the container.",
+      "Interface elements where mechanical alignment matters for interaction (input fields, editable table columns) more than visual polish."
+    ],
+    "examples": [
+      "A magazine pull quote whose opening quotation mark hangs fully in the left margin, so the first letter of the quote aligns with the column edge below and the mark floats as a graphic accent.",
+      "A poster whose very large title begins with a T: the crossbar reaches the left text margin and the stem sits inside it, so the letter looks flush rather than indented.",
+      "A justified book page set with optical margin alignment, where line-end hyphens and commas protrude slightly past the right edge and the column reads as a cleaner rectangle.",
+      "A web page where a large heading carries a small negative left margin, set in em so it scales with the type, aligning its first stem with the edge of the body text."
+    ],
+    "media": {
+      "web": "The CSS hanging-punctuation property is not supported in every browser; a negative text-indent on paragraphs that open with a quotation mark, or a negative margin on display headings in em (often a few hundredths of an em, judged per face), does the same work. A correction tuned to one font looks wrong if a fallback loads, so check the fallback too.",
+      "editorial": "Layout software offers optical margin alignment for whole stories; display type and pull quotes usually still need individual adjustment by eye.",
+      "book": "Hanging punctuation in justified text is a mark of careful book work; hyphens and full stops usually hang partly, quotation marks more fully.",
+      "identity": "Wordmarks are aligned optically within their lockups and clear-space rules, and the corrected position becomes part of the master artwork.",
+      "poster": "At poster sizes, sidebearings and overshoots are measured in millimetres; align large type to small type by eye at actual size, never by bounding boxes."
+    },
+    "failure_modes": [
+      "A large headline that appears indented relative to the text below because its box, not its letters, was aligned.",
+      "An opening quotation mark sitting inside the column, pushing the first word in and breaking the edge.",
+      "Over-correction, so that hung punctuation or letters visibly stick out and the edge looks ragged the other way.",
+      "Correcting some instances and not others, so similar elements sit at slightly different positions.",
+      "Pixel-fixed corrections that are right at one size and wrong at every other size in a responsive layout."
+    ],
+    "exceptions": [
+      "Where a visible mechanical structure is the idea (a specimen, or a grid drawn with rules), aligning boxes to the drawn grid can be the more honest choice.",
+      "In right-to-left scripts such as Arabic and Hebrew the edge where punctuation hangs is mirrored and punctuation conventions differ; corrections follow the script, not the Latin habit."
+    ],
+    "related": [
+      "type.cross-size-alignment",
+      "type.kerning-display",
+      "type.punctuation-detail",
+      "type.oversized",
+      "type.baseline-relationships"
+    ],
+    "tags": [
+      "optical alignment",
+      "hanging punctuation",
+      "alignment",
+      "looks off",
+      "misaligned",
+      "sidebearing",
+      "pull quote",
+      "details",
+      "unfinished",
+      "text looks cheap",
+      "margins"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.cross-size-alignment",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Aligning type of different sizes by cap height, x-height or baseline",
+    "principle": "When type of very different sizes sits side by side or stacked, the boxes software draws around each line do not coincide with the letters. Every line box holds extra space above the capitals and below the baseline (from the line height and from the font's own vertical metrics), and that space grows with size. Aligning the tops of two text boxes therefore leaves the large letters sitting visibly lower than the small ones. Elements look aligned only when they share a typographic line: the baseline, when different sizes should read along one line; the cap height, when a large heading and a small text block should share a top edge; the x-height, when lowercase settings meet. Choosing which line two elements share, and aligning them to that line rather than to their boxes, is what makes a combination of sizes look built rather than arranged.",
+    "why": "Alignment is how a layout shows that things belong together. When a large title and its supporting text almost align, off by the large type's internal spacing, the eye reads the near miss as an error. Exact cross-size alignment makes even very loud scale contrasts feel controlled, which is often the difference between dramatic and chaotic. It also gives the designer a vocabulary: hanging small text from a large word's cap line and seating a label on its baseline are distinct relationships with different effects.",
+    "useful_when": [
+      "A large title beside a column of small text, both meant to start at the same height.",
+      "Labels, units or currency signs set next to a large figure (a price, a statistic, a date), where the small text should sit on the big figure's baseline or hang from its cap line.",
+      "Mixed sizes within one line, where shared baselines decide whether it still reads as one line.",
+      "Grids where pictures and text share top edges, and the text should meet the picture with its cap height, not its line box."
+    ],
+    "inappropriate_when": [
+      "Layered or collaged compositions where elements are meant to float and overlap without a shared line, and exact alignment would make them stiff.",
+      "Fluid layouts where sizes change at different rates; an alignment that holds at one width may need to relax into a looser relationship rather than be forced everywhere.",
+      "Long documents, where consistent spacing of headings on the baseline grid matters more than aligning each heading to a neighbour."
+    ],
+    "examples": [
+      "An annual report spread where a very large '38%' and its small explanation share a top edge at the figure's cap height, so the text appears to hang from the number.",
+      "A price on a pack where the currency sign and the cents are smaller and sit on the main figure's baseline, reading as one value.",
+      "A poster where three lines of small information align their first baseline with the first baseline of a huge headline across the sheet, tying the two scales together.",
+      "A web page whose heading was aligned with the top of an adjacent photograph by trimming the space above the cap height, instead of being nudged by eye at one screen width."
+    ],
+    "media": {
+      "web": "Flexbox and grid can align items on their first baselines (align-items: baseline), which handles side-by-side sizes. For shared top edges, CSS text-box trimming (text-box: trim-both cap alphabetic), where supported, removes the space above the capitals and below the baseline; elsewhere a negative margin in em, derived from the face's metrics, does the same for one font.",
+      "editorial": "Openers pair a large headline with a deck and byline; aligning their baselines to the text grid, or hanging the deck from the headline's cap line, makes the opener read as one designed unit.",
+      "poster": "Sizes far apart on a sheet can still be tied by a shared baseline or cap line; the alignment is felt across the whole format.",
+      "packaging": "Prices, weights and units combine sizes in tight spaces; baseline alignment keeps each reading as one value.",
+      "presentation": "A large number with its label on a slide looks intentional when the label sits on the number's baseline or hangs from its cap line, not centred against its box."
+    },
+    "failure_modes": [
+      "Aligning boxes rather than letters, so a large heading sits lower than the small text beside it.",
+      "A different alignment line chosen for every pairing, so the page has many near-alignments instead of a few exact ones.",
+      "Alignment fixed by eye at one screen width with pixel offsets that drift at other sizes.",
+      "Small text vertically centred against a large word's box, sitting on neither its baseline nor its cap line and appearing to float.",
+      "Aligning to the visual bottom of descenders or the top of accents instead of to the baseline and cap height."
+    ],
+    "exceptions": [
+      "Faces with unusual vertical proportions or very tall ascenders may look best with an optical compromise between cap height and ascender height.",
+      "Scripts without a Latin-style baseline follow their own reference line: Devanagari hangs from a headstroke, and CJK characters are set within an em square."
+    ],
+    "related": [
+      "type.optical-margins",
+      "type.baseline-relationships",
+      "type.scale-ratios",
+      "type.oversized",
+      "type.text-image-anchoring"
+    ],
+    "tags": [
+      "alignment",
+      "cap height",
+      "baseline",
+      "x-height",
+      "misaligned",
+      "looks off",
+      "sloppy",
+      "line box",
+      "leading trim",
+      "mixed sizes",
+      "precision"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.baseline-relationships",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Baselines shared across columns and sizes",
+    "principle": "In a layout with several columns or several text sizes, baselines can be related deliberately. A baseline grid, a regular vertical interval taken from the body text's line spacing, lets lines in neighbouring columns fall at the same heights, so text reads as one woven surface rather than parallel strips. Other sizes join the system through simple ratios: captions on a line interval that meets the text interval every few lines (text on 15-point lines and captions on 10-point lines meet every 30 points), headings that with their space occupy a whole number of text lines, pictures whose top and bottom edges coincide with a cap line and a baseline. The relationship can be strict, with every line on the grid, or partial, with columns starting on a shared line and other elements re-joining at intervals. What matters is that alignments across the page happen by design, not by chance.",
+    "why": "When baselines in adjacent columns are offset by a fraction of a line, the page shimmers: neighbouring lines appear to wobble against each other, and the eye senses disorder before it can name it. Shared baselines create calm, let readers move across columns without losing their place, and let a dense page combine many sizes without visual noise, because everything returns to one underlying beat. On thin paper, lines that back up exactly on both sides of the leaf also reduce show-through.",
+    "useful_when": [
+      "Multi-column text: magazines, newspapers, reports, books with marginal notes, long web articles with sidebars.",
+      "Pages combining text, captions, notes and pictures that should feel like one system.",
+      "Thin paper (dictionaries, bibles, catalogues), where lines registering on both sides of the leaf reduce show-through.",
+      "Grid-based identities where the vertical interval is part of the system across many pieces."
+    ],
+    "inappropriate_when": [
+      "Single-column web text with fluid sizes and user zoom, where a rigid pixel grid is brittle and consistent spacing in line-height units gives most of the benefit.",
+      "Headings forced onto the grid with awkward gaps above or below because their size does not fit the interval; better to let a heading take its own space and resume the grid with the next text block.",
+      "Free, layered or collaged compositions whose energy depends on elements not sharing a structure.",
+      "Very short pieces with one text size, where there is nothing to relate."
+    ],
+    "examples": [
+      "A three-column magazine feature where every text line in all three columns sits on the same baselines, and the sidebar in a smaller size meets the main grid every third line.",
+      "A book with notes in the outer margin set smaller, each note's first baseline level with the baseline of the line it comments on.",
+      "A catalogue page where each product photograph's top edge aligns with the cap height of the first text line beside it and its bottom edge with a baseline several lines down.",
+      "A long web article whose paragraph, heading and figure spacing are all multiples of the body line height, so the vertical cadence stays even without a strict grid."
+    ],
+    "media": {
+      "editorial": "The baseline grid is a standard tool of magazine layout, governing text, captions, folios and picture edges; a deliberate exception, such as a headline off the grid, is visible because everything else holds.",
+      "book": "Lines that back up across facing pages and through the leaf are part of the craft of the book page; marginal notes and footnotes join the grid at simple ratios.",
+      "web": "Exact baseline grids are fragile on the web because line boxes include half-leading and fonts differ in metrics. Spacing in multiples of the line height (the lh and rlh units, or rem tied to the body line height) gives most of the benefit; in CSS multi-column layouts, lines align across columns only if every element's height is a multiple of the line height.",
+      "data": "Table rows on the same interval as the adjacent text lines let readers move from figures into commentary.",
+      "presentation": "Slides with few text blocks gain less from a baseline grid than from consistent margins, but side-by-side columns still benefit from shared baselines."
+    },
+    "failure_modes": [
+      "Neighbouring columns offset by half a line, so the page shimmers.",
+      "Captions and notes on an arbitrary line spacing that never meets the main text.",
+      "Headings forced onto the grid with uneven gaps, so they float between paragraphs.",
+      "Picture edges placed arbitrarily relative to the text lines beside them.",
+      "Treating the grid as the goal, so spacing that should vary for meaning (more space before a new section) is suppressed to keep the beat."
+    ],
+    "exceptions": [
+      "A deliberately off-grid element, such as a headline breaking free of the baseline structure, gains emphasis precisely because everything else is locked.",
+      "Fast production contexts, such as daily news, may accept small baseline drift in exchange for flexibility."
+    ],
+    "related": [
+      "type.cross-size-alignment",
+      "type.rhythm",
+      "type.leading-measure",
+      "type.captions",
+      "type.marginalia",
+      "type.notes"
+    ],
+    "tags": [
+      "baseline grid",
+      "baseline",
+      "columns",
+      "vertical rhythm",
+      "alignment",
+      "messy",
+      "uneven",
+      "multi-column",
+      "grid",
+      "shimmering"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Grid Systems in Graphic Design",
+          "author": "Josef Müller-Brockmann",
+          "year": 1981,
+          "note": "relates the heights of grid fields to whole numbers of text lines, so that text and fields align"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.rhythm",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Typographic rhythm: the beat of spacing and sizes",
+    "principle": "Typography has rhythm on several scales at once. Within a line, the alternation of stems and spaces makes a regular beat. Within a text, the intervals between lines, paragraphs, headings and sections form a vertical cadence. Across a publication or a long scroll, the sequence of dense and open spreads, quiet and loud pages, makes a larger pacing. Rhythm comes from repetition that sets up an expectation and variation that breaks it: a consistent spacing unit and recurring styles make the structure legible, and a deliberate change (a larger gap before a new part, a page given to a single line, a sudden full-width quotation) becomes an accent because the beat exists. Spacing also tells the reader what belongs with what: a heading closer to the text it introduces than to the text before it is read as belonging forward.",
+    "why": "Readers perceive structure through intervals before they read a word. When intervals are irregular (a different gap above every heading, paragraph spacing that wanders), the page feels unsteady and its structure has to be worked out by reading. When intervals are perfectly uniform with no variation at all, a long piece becomes monotonous and nothing signals that a new part has begun. A clear rhythm makes long reading less tiring and navigation intuitive, and it gives the designer a way to create emphasis through timing rather than through more size or colour.",
+    "useful_when": [
+      "Long documents, books, magazines and long scrolling pages, where pacing across many pages or screens matters.",
+      "Sequenced work such as slide decks, carousels and motion titles, where rhythm is also temporal.",
+      "Pages with several heading levels, where space above and below each level encodes the structure.",
+      "Designs that feel monotonous or jumpy, where the intervals usually reveal the cause."
+    ],
+    "inappropriate_when": [
+      "Single-moment pieces such as a poster or a label, where there is no sequence and composition matters more than cadence, although spacing still carries grouping.",
+      "Reference material consulted out of order (dictionaries, timetables, tables), where strict uniformity serves better than variation.",
+      "Deliberately arrhythmic expressive work where unsettled spacing is part of the voice; even there, a few constant intervals usually anchor the reader."
+    ],
+    "examples": [
+      "A long-form article where every paragraph is separated by one interval, section breaks by three times that interval with a small ornament, and a full-width pull quote appears every few screens, giving the reader a sense of progress.",
+      "A monograph that alternates dense essay spreads with spreads holding one picture and a caption, so the reader's pace slows and quickens through the book.",
+      "A programme where every event entry has the same vertical spacing, so the eye scans down a regular beat, and the one entry given extra space stands out without a larger size.",
+      "A slide deck where each section opens with a single large word, interrupting a run of denser slides and marking a new chapter."
+    ],
+    "media": {
+      "book": "Rhythm in a book is the pacing of spreads as well as spacing within pages; chapter openings, part titles and blank pages are part of the cadence.",
+      "editorial": "A magazine's flatplan is a rhythm diagram of dense news pages, open features and recurring departments; typography reinforces it with recurring styles and occasional breaks.",
+      "web": "On long pages, spacing tokens in multiples of the body line height keep the cadence even; a change of section needs a clearly larger interval or a change of ground, not a margin a few pixels bigger.",
+      "presentation": "A deck's rhythm is the alternation of dense and sparse slides; when every slide holds the same amount of text, the audience loses the sense of structure.",
+      "social": "Carousels read as rhythm: a consistent typographic frame with a varying focal element keeps the set coherent and the swiping worthwhile.",
+      "motion": "In motion typography rhythm is literal timing: holds, cuts and how long a word stays on screen form the beat, and changes in that beat create emphasis."
+    },
+    "failure_modes": [
+      "Spacing chosen element by element, so gaps differ everywhere and the structure feels unsteady.",
+      "Equal space above and below headings, so a heading floats between sections instead of binding to its own text.",
+      "Uniform intervals with no variation across a long piece, which makes it monotonous and hides its structure.",
+      "Too many accents (pull quotes and breakouts every few paragraphs), which destroys the beat they depend on.",
+      "Sections separated by spacing changes too small to perceive."
+    ],
+    "exceptions": [
+      "Lists, schedules and indexes benefit from strict, invariant rhythm because readers scan rather than read in sequence.",
+      "Some publications vary their rhythm unpredictably to create surprise; that works when the variation is pronounced and the typographic styles themselves stay consistent."
+    ],
+    "related": [
+      "type.baseline-relationships",
+      "type.paragraph-signals",
+      "type.scale-ratios",
+      "type.colour-density",
+      "type.leading-measure"
+    ],
+    "tags": [
+      "rhythm",
+      "spacing",
+      "vertical rhythm",
+      "pacing",
+      "monotonous",
+      "boring",
+      "jumpy",
+      "inconsistent spacing",
+      "whitespace",
+      "structure",
+      "flow"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.colour-density",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Text colour: the grey value of a text block",
+    "principle": "Seen from a distance or with half-closed eyes, a block of text is a tone, a particular grey, and typographers call that tone its colour. It depends on the weight and stroke contrast of the letters, their x-height and width, the letterspacing, word spacing and line spacing, and the size. Good text colour is even: no rivers of white running down through justified lines, no loose lines beside tight ones, no dark spots where bold or capitals cluster, no pale patches where a lighter style intrudes. Colour is also compositional material. A page can be built from blocks of different grey (a dense dark column, a light open one, a mid-grey field of captions), and those tones balance and contrast like areas of a picture, independently of what the words say.",
+    "why": "Uneven colour is perceived before reading begins. It makes a page look careless and interrupts the reader, because spots and holes in the texture pull the eye. Even colour lets the reader settle into the text. As a compositional tool, the grey value of text blocks is how typographic layouts achieve balance and depth without pictures: a designer who sees text as tone can weigh a small dark block against a large light one, or let density itself express abundance, calm or urgency.",
+    "useful_when": [
+      "Setting any continuous text, especially justified columns, where word spacing changes from line to line.",
+      "Composing text-only or text-led layouts, where the tones of text blocks are the main visual material.",
+      "Choosing size, weight and spacing together for a text style, judged by the tone of a whole paragraph rather than one line.",
+      "Checking a page by squinting at it, or by blurring a screenshot, to see where the texture breaks."
+    ],
+    "inappropriate_when": [
+      "Deliberately rough or vernacular typography (zines, protest material, handmade work), where uneven texture is part of the voice and polish would misrepresent it.",
+      "Single lines of display type, where spacing is judged letter by letter and word by word rather than as a texture.",
+      "Data tables and code, where alignment and scanning matter more than an even grey, and columns of figures always produce some unevenness."
+    ],
+    "examples": [
+      "A literary magazine spread where an essay is set as a dense, dark block and the facing page holds one paragraph in a lighter, more open setting, so the spread balances two greys rather than two pictures.",
+      "A justified column on a phone with large gaps between words, re-set ragged right with hyphenation so the texture evens out and the rivers disappear.",
+      "A report whose emphasis inside paragraphs was changed from bold to italic, removing dark blotches and keeping each page an even tone.",
+      "A text style chosen by comparing squinted paragraphs of several candidate settings and keeping the one whose tone sits best against the other surfaces of the design."
+    ],
+    "media": {
+      "book": "Even colour is the central quality of book typography; spacing, hyphenation and justification settings are tuned to keep paragraphs uniform over hundreds of pages.",
+      "editorial": "A spread is often composed in tones: headlines as dark masses, body text as mid-grey fields, captions and space as light areas.",
+      "web": "On screens, very light weights at small sizes break up and lose their colour. The same type also has a different colour dark on light and light on dark, because light text on a dark ground appears heavier.",
+      "poster": "Text-heavy posters use texture deliberately: a field of small text can serve as a grey ground for a dark or coloured focal word.",
+      "data": "Dense tables accept some unevenness but can still manage tone, for example by setting row labels lighter than values and using tabular figures so columns form even stripes."
+    },
+    "failure_modes": [
+      "Justified text in narrow columns without hyphenation, producing rivers and loose lines.",
+      "Bold, capitals or coloured words scattered through paragraphs, leaving dark spots in the texture.",
+      "A light weight at a small size on screen, breaking up into a patchy grey that is hard to read.",
+      "Tight letterspacing combined with wide word spacing, or the reverse, giving a mottled texture.",
+      "Seeing only the words and never the tone, so the text areas of a page have no balance between them."
+    ],
+    "exceptions": [
+      "Annotated, layered or collage designs often juxtapose very different textures on purpose; evenness then applies within each block, not across the page.",
+      "Scripts have characteristic textures (the varied stroke density of Arabic, the uniform square rhythm of CJK), and evenness is judged by each script's own norms."
+    ],
+    "related": [
+      "type.leading-measure",
+      "type.tracking",
+      "type.rag",
+      "type.rhythm",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "texture",
+      "typographic colour",
+      "grey value",
+      "rivers",
+      "uneven",
+      "patchy",
+      "text looks cheap",
+      "word spacing",
+      "density",
+      "justified",
+      "hard to read"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Detail in Typography",
+          "author": "Jost Hochuli",
+          "year": 1987,
+          "note": "treats letter, word and line spacing as what makes text even or uneven"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.leading-measure",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Leading in proportion to measure, x-height and size",
+    "principle": "Line spacing is not a fixed number but a relationship. Longer lines need more leading, because the eye travels further back to find the start of the next line and needs a clear channel to follow. Faces with a large x-height fill more of each line and need more leading than faces with a small x-height at the same size. Darker, heavier and wider settings need more than light, narrow ones. Size reverses the logic: text sizes want generous leading, while display sizes look better much tighter, because gaps that help reading at 10 points look like holes at 100, and lines of capitals, which have no descenders, can go tighter still. The measure, the length of the line, belongs to the same decision: for continuous reading in a single column, something like 45 to 75 characters per line is widely regarded as comfortable, and leading is tuned together with it rather than chosen alone.",
+    "why": "Leading decides whether lines read as a sequence or a pile. Too little, and ascenders and descenders crowd, lines merge and the eye slips to the wrong line on its way back. Too much, and the block falls apart into separate strips, losing its colour and its sense of being a paragraph. Because the right amount depends on measure, x-height, weight and size together, one default line height applied everywhere is wrong in most places: too loose in headlines, too tight in long lines, inconsistent between faces.",
+    "useful_when": [
+      "Setting body text in any medium, especially where the measure changes across breakpoints or formats.",
+      "Setting headlines and display lines, where default line heights are almost always too loose.",
+      "Combining faces of different x-heights, where the same numeric line height gives different apparent spacing.",
+      "Diagnosing text that feels cramped and hard to follow, or oddly airy and disconnected."
+    ],
+    "inappropriate_when": [
+      "Expressive display settings where lines deliberately overlap or interlock; the leading is then a compositional choice, not a reading aid.",
+      "Very short texts such as a two-line label, where the measure is irrelevant and the spacing is judged as a shape.",
+      "Scripts with tall marks above and below the line (Thai, Devanagari, vocalized Arabic, Vietnamese with stacked diacritics), where Latin habits are too tight and more space is needed whatever the measure."
+    ],
+    "examples": [
+      "An article set at about 65 characters per line with line height near 1.5; on a wide screen, the column is capped to keep that measure rather than letting lines run to 110 characters and raising the leading to compensate.",
+      "A two-line headline set at a line height near 1.0, the descenders of the first line nearly meeting the ascenders of the second, so the headline reads as one block instead of two floating strips.",
+      "A caption style at the body's line-height ratio that looked loose because its lines were short; a slightly lower ratio made the captions read as compact units.",
+      "A large-x-height sans and a small-x-height serif in one document, the sans given slightly more leading so both settings look equally spaced."
+    ],
+    "media": {
+      "web": "Unitless line-height scales leading with size; headings need a much lower ratio than body text. Constrain the measure with max-width in ch (roughly 60 to 75ch for long text). Line-height also adds space above the first line and below the last, which affects alignment and spacing between blocks.",
+      "book": "Leading is decided with page size, margins and measure so that the page reads as an even rectangle; slightly more leading is often a better answer to a long measure than a smaller size.",
+      "editorial": "Narrow newspaper and magazine columns tolerate tighter leading because the eye's return is short; wide single-column features need more.",
+      "presentation": "Projected text reads better with open leading, but multi-line titles still need to be tighter than body text or they fall apart.",
+      "poster": "Display lines on posters are often set solid or tighter; the leading becomes part of the shape of the text block and is judged by eye.",
+      "signage": "Signs use short lines and clear spacing between them; the space between separate messages has to be clearly larger than the space between lines of one message."
+    },
+    "failure_modes": [
+      "One line height applied everywhere, so headlines look gappy while long body lines feel cramped.",
+      "Very long lines with ordinary leading, so readers lose their place on the return sweep.",
+      "Tight display leading where descenders crash into ascenders or into the accents of capitals.",
+      "Over-generous leading in body text that turns paragraphs into stripes and loses the block's colour.",
+      "Ignoring the measure on large screens and letting text run more than a hundred characters wide."
+    ],
+    "exceptions": [
+      "Poetry and list-like text in short lines can carry much looser leading without falling apart, because each line is already a unit.",
+      "Very open leading can be a deliberate texture: a short statement spread across a large page with wide line spacing reads as a sequence of separate lines, which can be the point."
+    ],
+    "related": [
+      "type.colour-density",
+      "type.tracking",
+      "type.baseline-relationships",
+      "type.distance-reading",
+      "type.rhythm",
+      "type.paragraph-signals"
+    ],
+    "tags": [
+      "leading",
+      "line height",
+      "line spacing",
+      "measure",
+      "line length",
+      "x-height",
+      "cramped",
+      "too loose",
+      "hard to read",
+      "body text",
+      "readability"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "discusses choosing measure and leading together, giving roughly 45 to 75 characters as a comfortable single-column measure"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.tracking",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Tracking for capitals, small sizes and display",
+    "principle": "Tracking, adjusting the space between all the letters in a run of text, is a correction for size and case, not a style to apply everywhere. Type is spaced by its designer for a range of sizes and for lowercase. Capitals are spaced to sit beside lowercase, so a word set entirely in capitals looks cramped and gains legibility from a little extra space, a few hundredths of an em and somewhat more for short labels. Very small sizes look tight because the eye needs more air between details it can barely resolve, and benefit from slightly opened spacing, which faces with optical sizes build in. Large display sizes go the other way: spacing that looked right at text size looks loose and gappy at headline size, and slightly negative tracking pulls the word back together. Lowercase running text at its intended size is usually best left as its designer spaced it.",
+    "why": "Spacing errors are among the main reasons type looks amateurish. Capitals set solid feel crowded and harsh; tiny labels at default spacing smear together; huge headlines at default spacing fall apart into separate letters; and lowercase text tracked out for elegance loses its word shapes and reads more slowly. Tracking applied by size and case keeps every level of a hierarchy looking as if it were set for its job, which is a large part of what makes a design feel finished.",
+    "useful_when": [
+      "Labels, navigation, buttons, kickers and any short text set in capitals or small caps.",
+      "Captions, legal lines, footnotes and interface microcopy set very small.",
+      "Headlines and display lines, especially in faces drawn for text sizes.",
+      "Light text on dark grounds, where letters appear to swell and may need slightly more space and a lighter weight to keep their shapes."
+    ],
+    "inappropriate_when": [
+      "Lowercase body text at normal sizes: tracking it out breaks word shapes and the texture, and tracking it in makes letters collide.",
+      "Script faces and joining scripts such as Arabic, where letterspacing breaks the connections the writing depends on.",
+      "Faces with optical sizes already matched to the size in use, which carry the right spacing already.",
+      "Widely spaced capitals used on every element simply to signal sophistication, which turns a correction into a mannerism."
+    ],
+    "examples": [
+      "Navigation labels in small capitals given a little extra tracking, so each word reads as a unit and the letters no longer clog.",
+      "A very large headline tracked slightly negative, so the word holds together as one shape instead of a row of separate letters.",
+      "A dark-mode interface where white labels looked heavier and tighter than their dark-on-light versions; slightly opened spacing and a lighter weight made both modes look equal.",
+      "A poster with one line of very widely spaced capitals used once as a horizon across the sheet, the extreme spacing a deliberate texture, while every other element keeps normal spacing."
+    ],
+    "media": {
+      "web": "Set letter-spacing in em so it scales with the font size. Browsers add the space after every letter including the last, which shifts centred or right-aligned tracked text slightly, and they switch off optional ligatures when letter-spacing is not zero. Variable fonts with an optical-size axis adjust their spacing automatically while font-optical-sizing is on, which is the default.",
+      "identity": "Wordmarks are spaced letter by letter rather than tracked uniformly; the tracking of supporting typography (taglines, labels, addresses) should be specified per size in the system.",
+      "editorial": "Kickers, bylines and section labels in capitals are traditionally tracked; headlines at display sizes are often tracked negative.",
+      "packaging": "Small mandatory text on packs needs open spacing to survive printing on uncoated or textured stock, where ink spread closes the gaps.",
+      "signage": "Signs read at distance need more open spacing than print, because letters blur together as the visual angle shrinks."
+    },
+    "failure_modes": [
+      "Capitals at default spacing, looking crowded and harsh.",
+      "Lowercase body text tracked out for an airy look, at the cost of readability and texture.",
+      "Display headlines left at default spacing, so they look loose and amateurish at large sizes.",
+      "Tracking set in pixels or points instead of em, so it is right at one size and wrong at the others.",
+      "Extreme letterspacing on everything as a signature, which becomes a cliché and makes the design feel affected."
+    ],
+    "exceptions": [
+      "Letterspaced lowercase has specific historical uses, such as emphasis by letterspacing in older German typesetting, where it carries a meaning of its own.",
+      "Some monospaced and display faces are designed with unusual spacing, and their intended texture is respected rather than normalized."
+    ],
+    "related": [
+      "type.kerning-display",
+      "type.colour-density",
+      "type.small-supporting",
+      "type.distance-reading",
+      "type.variable-axes"
+    ],
+    "tags": [
+      "tracking",
+      "letter-spacing",
+      "capitals",
+      "all caps",
+      "cramped",
+      "too tight",
+      "too loose",
+      "text looks cheap",
+      "small text",
+      "display type",
+      "amateur"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "advises letterspacing strings of capitals and small caps, and not letterspacing lowercase without a reason"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.kerning-display",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Kerning and spacing at display sizes",
+    "principle": "At display sizes, the space between particular pairs of letters becomes visible in a way it never is in text. Fonts carry kerning tables for common pairs (AV, To, Ty, LT, Yo), but those tables are tuned for general use, and large type exposes what they miss: a gap after an r or an f, a hole between L and Y, punctuation drifting away from its word, figures with uneven gaps (a tabular 1 especially), the space inside quotation marks. Display spacing aims at even areas of white between letters rather than equal distances: round letters sit closer than straight ones, and open shapes such as L, T, V and Y need tucking in. Word spaces, drawn for reading text, are usually too wide at large sizes and can be reduced. Kerning is done by eye, at the size of use, pair by pair and sparingly.",
+    "why": "A headline is often the largest thing on the page, and spacing errors grow with size: a gap invisible at 12 points is a hole at 200. Uneven display spacing makes a word read as separate letters, creates false word divisions ('T ypography'), and is among the commonest signs of untended type. Careful display spacing makes a few large words look like a single designed object, which is often all a poster, cover or wordmark is.",
+    "useful_when": [
+      "Headlines, titles, wordmarks, posters and covers: any type large enough for individual gaps to show.",
+      "All-capital display lines, where pairs such as LT, AV, WA and LY open obvious holes.",
+      "Large figures such as prices, dates and statistics, where proportional figures and kerning matter.",
+      "Display lines containing punctuation, apostrophes and quotation marks, which often need pulling closer to the letters."
+    ],
+    "inappropriate_when": [
+      "Body text at reading sizes, where the font's own kerning is enough and manual kerning is invisible and fragile.",
+      "Dynamic or user-generated headings whose letters are not known in advance; there, a well-spaced face and suitable tracking matter more than pair adjustments.",
+      "Monospaced faces used for their even rhythm, where kerning would contradict the design."
+    ],
+    "examples": [
+      "A poster title in capitals where the T and Y were drawn together and the gap after the L tightened, so the word reads as one shape instead of falling into pieces.",
+      "A large price set in tabular figures re-set in proportional figures, so the 1 no longer leaves a gap, with the comma tucked closer.",
+      "A headline whose word spaces were reduced at display size, because the default space read as a gap wide enough to split the line apart.",
+      "A wordmark where an apostrophe was moved closer to the preceding letter, fixing a gap that looked like a mistake at large size."
+    ],
+    "media": {
+      "web": "Browsers apply a font's kerning by default (font-kerning: normal makes it explicit). Manual kerning in HTML means spans with small letter-spacing or margin adjustments in em, tied to one font: if the web font fails, the fallback shows odd gaps, so keep manual pairs few and check the fallback. Display numbers usually want font-variant-numeric: proportional-nums.",
+      "identity": "Wordmarks are spaced letter by letter as artwork; the spacing is fixed in the master files and never left to software defaults.",
+      "poster": "Judge spacing at full size, or on a preview matched to the viewing distance; a poster seen across a room hides some errors, and the reader who comes close sees all of them.",
+      "editorial": "Cover lines and headlines are kerned at proof stage; recurring problem pairs in a magazine's headline face can be recorded in its style guide.",
+      "packaging": "Brand and product names on packs are set large and seen close on the shelf; spacing errors there read as poor quality of the product itself."
+    },
+    "failure_modes": [
+      "Display type left at default spacing, with holes around open letters and punctuation.",
+      "A few pairs over-kerned until they collide while the rest stay loose, so the word is uneven.",
+      "Kerning by numbers rather than by eye, ignoring the shapes of the letters.",
+      "Manual kerning that depends on one font and breaks when a fallback loads or the text is edited.",
+      "Word spaces left at their text width at large sizes, so lines fall apart into separate words."
+    ],
+    "exceptions": [
+      "Some designs use deliberately mechanical spacing (monospaced, or every letter on a fixed module) as part of their language; the evenness of the module then replaces optical spacing.",
+      "Letters that touch or overlap can be a deliberate display style, provided every pair is treated alike and the word remains readable."
+    ],
+    "related": [
+      "type.tracking",
+      "type.optical-margins",
+      "type.oversized",
+      "type.figures-small-caps",
+      "type.punctuation-detail"
+    ],
+    "tags": [
+      "kerning",
+      "letter spacing",
+      "display type",
+      "headline",
+      "gaps",
+      "uneven",
+      "text looks cheap",
+      "amateur",
+      "wordmark",
+      "word spacing",
+      "too big"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.paragraph-signals",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Marking paragraphs: indent or space",
+    "principle": "A new paragraph needs one clear signal, and the choice of signal changes how a text reads. An indent (commonly about one em, up to about one line height) keeps the block continuous, preserving its colour and the sense of an unbroken argument, which suits sustained reading. Space between paragraphs (half a line, or a full line to stay on a baseline grid) divides the text into separate units, which suits scanning, instructions and reading on screens. Using both at once doubles the signal and wastes it. The first paragraph after a heading or a break needs no indent, because its position already marks the start. Other kinds of text want other signals: hanging indents for lists, bibliographies and glossaries, where the first word is the point of access; pilcrows or ornaments inside a run-on block for a dense continuous texture; plain line breaks only where each line is itself a unit, as in poetry or addresses.",
+    "why": "The paragraph is the reader's unit of thought, and its signal is the most often repeated piece of typography in any long text. A doubled signal makes a page look uncertain and fragmented; an indented first paragraph looks like a slip to experienced readers; and a signal that suits the wrong kind of reading (large gaps in a novel, indents in a list of instructions) works against the text. The decision is cheap and shows on every page.",
+    "useful_when": [
+      "Any continuous text of more than a few paragraphs: books, articles, reports, essays, long web pages.",
+      "Setting the house style of a publication or a design system, where the paragraph signal recurs everywhere.",
+      "Texts mixing different kinds of content (argument, lists, reference entries), each of which may want its own signal."
+    ],
+    "inappropriate_when": [
+      "Interface copy and short web blocks of one or two lines, where the space between them is simply part of the layout spacing.",
+      "Expressive layouts that run paragraphs together or set each sentence as a separate block; the signal is then part of the composition, though one signal at a time still keeps it readable.",
+      "Writing systems with their own conventions: Chinese text conventionally indents paragraphs by two character widths and Japanese by one, and those conventions decide, not a Latin habit."
+    ],
+    "examples": [
+      "A novel set with one-em indents and no space between paragraphs, the first paragraph of each chapter flush left and opening with small capitals.",
+      "A technical manual with half a line of space between paragraphs and no indents, so each step or point reads as a separate unit.",
+      "A bibliography set with hanging indents, so authors' names sit at the left edge and the eye can run down them.",
+      "A long web essay that replaced the browser's default paragraph margins with indents, so the prose reads continuously and its section breaks, marked by space and a small ornament, stand out more."
+    ],
+    "media": {
+      "web": "Browsers give paragraphs top and bottom margins of about one line by default. For continuous prose, removing them and indenting only paragraphs that follow paragraphs (the p + p selector with text-indent) keeps the text continuous and frees space to mark sections.",
+      "book": "Indents without space are the norm in running text; space is kept for section breaks, often with an ornament or a line of small capitals in case the break falls at the foot of a page.",
+      "editorial": "Magazines often indent within articles and keep space for breaks, while their screen versions may switch to space; the choice is part of a publication's voice.",
+      "presentation": "Slides rarely hold paragraphs; when they do, space between short blocks reads more clearly at distance than indents.",
+      "data": "Reports mixing narrative and data often use space between paragraphs, so prose blocks match the chunked structure of tables and charts."
+    },
+    "failure_modes": [
+      "Indent and space together on every paragraph.",
+      "An indent on the first paragraph after a heading or a break.",
+      "Indents so small they look like errors, or so large they bite holes in the left edge.",
+      "Paragraph space set to an arbitrary amount that breaks the baseline grid or competes with section spacing.",
+      "Section breaks marked by space alone falling at a page or screen boundary, so the reader cannot see the break happened."
+    ],
+    "exceptions": [
+      "Some editorial designs combine indents and space deliberately as a distinctive voice; it works when the amounts are clearly considered and consistent.",
+      "Dialogue-heavy fiction gives each change of speaker its own indented paragraph; the jagged left edge that results is accepted as part of the form."
+    ],
+    "related": [
+      "type.rhythm",
+      "type.rag",
+      "type.widows-orphans",
+      "type.leading-measure",
+      "type.colour-density"
+    ],
+    "tags": [
+      "paragraphs",
+      "indent",
+      "paragraph spacing",
+      "body text",
+      "fragmented",
+      "amateur",
+      "readability",
+      "long text",
+      "book typography",
+      "house style"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "discusses setting opening paragraphs flush left and marking later paragraphs with an indent"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.rag",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Shaping the rag of unjustified text",
+    "principle": "Text set flush left and ragged right has an edge whose shape is part of the design. A good rag varies gently and without pattern: lines of somewhat different lengths, with no long run of nearly equal lines, no staircase of steadily shortening lines, no wedge, no deep bite where one very short line follows long ones, and no regular long-short alternation. The rag is shaped by the measure (narrow columns rag violently), by hyphenation (which moderates it), by how freely the software may break, and, in display text and short passages, by hand. Justified text trades a straight edge for variable word spaces, which open into rivers and loose lines in narrow measures or without hyphenation; it suits measures long enough, and languages hyphenated well enough, to keep spacing even. Centred and flush-right settings have their rag on both sides or on the left, and the overall silhouette needs the same attention.",
+    "why": "The edge of a text block is one of its most visible contours. An unmanaged rag makes accidental shapes that pull attention from the content and make a column look untidy; an over-managed rag, nearly justified, loses the natural variation that makes ragged text pleasant. Choosing between ragged and justified setting, and tuning either, decides whether a column reads as calm or as patchy. In responsive layouts the rag changes at every width, so it has to be governed by settings rather than fixed by hand.",
+    "useful_when": [
+      "Narrow columns (captions, sidebars, phone layouts), where the rag is most extreme.",
+      "Display text and short passages, where each line's length shapes the block.",
+      "Deciding between ragged and justified setting for a publication.",
+      "Centred settings such as invitations, title pages or inscriptions, where the silhouette is the composition."
+    ],
+    "inappropriate_when": [
+      "Long text at wide measures with good hyphenation, where the rag looks after itself and fussing over single lines is wasted effort.",
+      "Fluid web layouts, where hand-tuned breaks would be wrong at every other width; settings (hyphenation, text-wrap) govern the rag instead of manual breaks.",
+      "Expressive settings where an extreme, jagged rag is part of the voice."
+    ],
+    "examples": [
+      "A sidebar whose unhyphenated rag alternated very long and very short lines; enabling hyphenation with a minimum word length softened it into an even edge.",
+      "A centred invitation re-broken so that its silhouette tapers gently instead of forming an hourglass around one long middle line.",
+      "A justified column that opened rivers on phones; switching to flush left at narrow widths and keeping justification for wide columns fixed the texture.",
+      "A caption placed to the left of a photograph and set flush right, ragged left, so its straight edge meets the picture and the rag faces open space."
+    ],
+    "media": {
+      "web": "text-align: justify without hyphenation produces rivers in narrow columns. hyphens: auto needs a lang attribute on the page and varies by browser and language. text-wrap: pretty, where supported, improves the rag and avoids very short last lines; flush left is the safer default for fluid measures.",
+      "book": "Book text is often justified with careful hyphenation; ragged setting suits narrow columns, poetry or a less formal voice, and needs its own hyphenation limits to avoid ugly shapes.",
+      "editorial": "Magazine columns are commonly justified and hyphenated; captions and sidebars are often ragged, with the rag turned away from adjacent pictures.",
+      "presentation": "Slides are set ragged right; justified text on a slide almost always opens large gaps because the lines are short.",
+      "packaging": "Narrow panels produce extreme rags; rewriting the copy for the space often works better than forcing justification or shrinking the type."
+    },
+    "failure_modes": [
+      "Justified narrow columns with rivers and wildly varying word spaces.",
+      "A ragged edge forming staircases, wedges or a regular long-short zigzag.",
+      "Hyphenation so aggressive that several consecutive lines end in hyphens.",
+      "Rags fixed with hard line breaks that fall apart at other widths.",
+      "Centred text whose silhouette forms an accidental diamond, arrow or hourglass that distracts from the words."
+    ],
+    "exceptions": [
+      "Text whose line breaks belong to its author (poetry, lyrics, addresses) keeps them whatever rag they produce.",
+      "In languages with long compound words, such as German or Finnish, hyphenation is close to essential even for ragged setting at modest measures."
+    ],
+    "related": [
+      "type.break-by-sense",
+      "type.widows-orphans",
+      "type.colour-density",
+      "type.paragraph-signals",
+      "type.leading-measure"
+    ],
+    "tags": [
+      "rag",
+      "ragged right",
+      "justified",
+      "rivers",
+      "hyphenation",
+      "uneven",
+      "messy",
+      "alignment",
+      "narrow columns",
+      "text-wrap",
+      "untidy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.widows-orphans",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Widows, orphans and stranded lines",
+    "principle": "Paragraphs break badly in a few recognizable ways: a last line holding a single short word or part of a word; a paragraph's first line left alone at the foot of a column or page; its last line carried alone to the top of the next; a heading stranded at the bottom while its text begins overleaf or below the fold; a hyphenated word split across a page turn. The names vary between traditions (one typographer's widow is another's orphan), but the condition is the same: a small piece of text separated from the body it belongs to. In fixed layouts these are fixed by small adjustments to the text, such as slightly tighter or looser spacing across a paragraph, a reworded phrase, or a line taken back or pushed on. In responsive layouts they are reduced by rules that keep headings with their text and avoid very short last lines.",
+    "why": "Stranded lines leave gaps and fragments that look accidental, interrupt reading exactly when the reader turns a page or scrolls, and make an otherwise even page look unattended. In display text, a single word left on the last line of a headline is one of the most visible faults a design can have, because it unbalances the headline's shape and puts the emphasis on the wrong word.",
+    "useful_when": [
+      "Headlines, decks and other short multi-line texts, where a single word on the last line is very visible.",
+      "Books, magazines and reports that break text across pages and columns.",
+      "Final checks of any layout with fixed text, where small adjustments are still possible."
+    ],
+    "inappropriate_when": [
+      "Responsive web text at every width, where perfect control is impossible and chasing every case leads to fragile hacks; automatic rules and sensible defaults are the realistic goal.",
+      "Quick, informal or high-volume publishing where speed matters more than perfect pagination and readers do not expect book-level finish.",
+      "Text whose breaks belong to its author, such as a poem that deliberately ends on a single word."
+    ],
+    "examples": [
+      "A headline that broke as 'A new home for / the city's / archives', re-broken so the last line reads 'the city's archives' and no word is left alone.",
+      "A magazine column whose paragraph left its last line alone at the top of the next column; slightly tighter spacing in the preceding paragraph brought it back.",
+      "A report where a section heading landed at the foot of a page with no text beneath it; the heading moved to the next page, and the gap was absorbed by adjusting a picture.",
+      "A web article whose print styles keep headings with their following paragraph, and whose paragraphs use text-wrap: pretty on screen to avoid one-word last lines."
+    ],
+    "media": {
+      "web": "text-wrap: balance on headings and text-wrap: pretty on paragraphs, where supported, reduce short last lines; a non-breaking space between the last two words of a heading guarantees no single-word last line. The CSS widows and orphans properties act only where text breaks across columns or pages, and not in every browser; break-after: avoid on headings helps in print and multi-column layouts.",
+      "book": "Pagination is checked for widows and orphans as standard; facing pages are usually kept the same depth, so a fix may involve adjusting lines across the spread.",
+      "editorial": "Columns are tightened or loosened slightly and copy is cut or extended to remove strays; headline and deck breaks are tuned at proof.",
+      "presentation": "Slide titles with one word on their second line are common and easily fixed by rewording, a slightly smaller size, or a deliberate break by sense.",
+      "poster": "One short word on the last line of a poster headline distorts the composition; resizing, re-breaking or rewording fixes it."
+    },
+    "failure_modes": [
+      "A single word, or the tail of a hyphenated word, alone on the last line of a headline.",
+      "Headings stranded at the foot of a column or page, separated from their text.",
+      "Fixing a stray by compressing spacing so far that the paragraph turns visibly darker than its neighbours.",
+      "Hard line breaks or chains of non-breaking spaces that create worse problems at other widths.",
+      "Leaving strays in fixed media where they could easily have been corrected."
+    ],
+    "exceptions": [
+      "Very short paragraphs of one or two lines cannot always avoid a short line without distortion, and it is acceptable there.",
+      "Traditions differ in tolerance: many typographers accept a short last line in running text as long as it is not a fragment of a word."
+    ],
+    "related": [
+      "type.rag",
+      "type.break-by-sense",
+      "type.paragraph-signals",
+      "type.colour-density"
+    ],
+    "tags": [
+      "widows",
+      "orphans",
+      "line breaks",
+      "single word",
+      "awkward",
+      "unfinished",
+      "amateur",
+      "pagination",
+      "headline",
+      "text-wrap",
+      "sloppy"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "discusses widows, orphans and the handling of breaks in hyphenation and pagination"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.oversized",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Oversized type, and when it is the wrong answer",
+    "principle": "Type set far larger than its role strictly requires (filling the format, running off the edges, letters cropped by the frame, one word as wide as the page) turns words into the dominant visual mass. It works when the words are short, meaningful at a glance and worth that much space: a name, a date, a single verb, a title that carries the idea. It also works as architecture, when giant letters structure the format and smaller elements are placed against them. Oversized type is one tool among many and often the wrong one: when the message has several parts of similar importance, when the voice should be quiet or precise, when the copy is long, when the content needs a picture or data to make its case, or when size is standing in for an idea. Scale works by contrast, so oversized type needs genuinely small elements around it and room for the contrast to register; when everything is large, nothing is.",
+    "why": "Very large type is one of the fastest ways to make a design feel bold, which is exactly why it has become a default move (the giant headline across a web page's opening screen or across a poster) and why it so often makes work generic. Where it fits, it gives instant impact, legibility at distance and a strong figure-ground relationship. Used by reflex, it shouts a message that does not deserve shouting, crowds out hierarchy, pushes content off small screens and makes very different briefs look the same.",
+    "useful_when": [
+      "One short word, name, number or date is the message, and the design gains from its being read before anything else.",
+      "Posters and outdoor work read at distance or in motion, where size is legibility.",
+      "Identity and campaign work where a word as a large shape becomes recognizable on its own.",
+      "Typographic architecture: giant letters as a structure that frames or organizes smaller content.",
+      "Moments of punctuation within a sequence, such as a section opener or a chapter number, that contrast with denser surroundings."
+    ],
+    "inappropriate_when": [
+      "The brief needs nuance, precision or quiet authority, and a shouting headline would misrepresent the voice.",
+      "Several messages share importance, so enlarging one distorts the content's real structure.",
+      "The copy is long, so oversized setting chops it into many short lines and destroys the reading.",
+      "Small screens, where a huge word wraps letter by letter, overflows the viewport or pushes everything else out of view.",
+      "Size is substituting for an idea: the design has nothing to say, so it says it loudly."
+    ],
+    "examples": [
+      "A theatre poster whose one-word title is set so large that its letters are cropped at the top and bottom edges, while performance details sit small in one corner and the scale contrast does most of the work.",
+      "An exhibition identity where one large initial letter is cropped differently on every application, becoming a recognizable fragment.",
+      "A financial report whose first cover draft used a giant headline; the final version set the title modestly and gave the space to a carefully drawn data graphic, which better suited a report about precision.",
+      "A book where each chapter number is set almost as tall as the page, appearing once per chapter among otherwise quiet pages."
+    ],
+    "media": {
+      "poster": "The format best suited to oversized type, because it is read at distance and briefly. Even here, check that the large word deserves its size and that something small and precise answers it.",
+      "web": "Sizes tied to viewport width (clamp() with vw units) need a ceiling and a check that the longest word fits the narrowest screen; text that overflows or breaks letter by letter is a common failure. Giant opening headlines are among the most overused patterns on contemporary sites.",
+      "identity": "A large cropped letter or word can become a recognizable asset if the crop is systematic; the name still needs a clear, legible form somewhere.",
+      "editorial": "Oversized type marks openers and features; on every page it would lose the contrast that makes it work.",
+      "presentation": "A single large word or number can anchor a slide, but a deck of giant words with no supporting information becomes empty theatre.",
+      "social": "In small feeds, large type is legible and stops the scroll, but a feed of giant words looks like every other account; voice and composition need to do more than size."
+    },
+    "failure_modes": [
+      "Giant type as the default answer to every brief, making work generic and interchangeable.",
+      "Everything large, so there is no contrast and no hierarchy.",
+      "Letters cropped until the word can no longer be recognized.",
+      "Huge display type with careless spacing and kerning, magnified at that size.",
+      "Viewport-based sizes that overflow narrow screens or become absurd on very wide ones."
+    ],
+    "exceptions": [
+      "When the brief is about volume, protest or announcement, loudness is the content, and large setting can be justified even for longer phrases.",
+      "In vernaculars such as letterpress wood-type posters, the largest available sizes were the norm; working in that idiom, large type is the language rather than a choice to justify."
+    ],
+    "related": [
+      "type.scale-ratios",
+      "type.contrast-axes",
+      "type.distance-reading",
+      "type.as-image",
+      "type.kerning-display",
+      "type.concept-carrier",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "oversized type",
+      "big type",
+      "too big",
+      "loud",
+      "giant headline",
+      "generic",
+      "looks like ai",
+      "scale contrast",
+      "poster",
+      "cropped type",
+      "impact"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.small-supporting",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Small supporting type gives a design its finish",
+    "principle": "The smallest typography in a design (page numbers and running heads, credits and colophons, dates, labels, bylines, legal lines, navigation, issue numbers, the small information on a poster) is where much of its finish lives. These elements are read last, if at all, but they are seen, and they show whether the design was considered to its edges. Small type works when it forms its own consistent system: one or two sizes, a fixed treatment of case, tracking and colour, positions that relate to the grid and to the large elements, and content that is real and useful. It can also do compositional work: small text at the corners or along an edge frames a format, gives scale to large elements by contrast, and offers a quiet second layer to the reader who comes closer.",
+    "why": "A design with a strong focal element and neglected small type looks unfinished, as if someone stopped at the headline; the same focal element surrounded by precise, consistent supporting type looks complete. Small type also carries trust: credits, dates, sources and page numbers make a piece feel real and usable. And because small text costs little space, it is one of the main ways to add richness and detail without clutter.",
+    "useful_when": [
+      "Posters, covers and identities, where small information can frame the format and give the main element its scale.",
+      "Books and magazines, where folios, running heads and credits appear on every page.",
+      "Websites and interfaces, where labels, metadata, timestamps and footers recur constantly.",
+      "A design that feels nearly there, or basic: the small type is often where the missing finish is."
+    ],
+    "inappropriate_when": [
+      "The small text would be invented decoration (fake catalogue numbers, coordinates, version codes or founding dates with no meaning), which reads as a stylistic tic and misleads.",
+      "Reading conditions where small type becomes illegible, such as low-quality print or text inside images shown small in social feeds.",
+      "Small type would crowd a format that is stronger with fewer elements; finish is not the same as filling every corner."
+    ],
+    "examples": [
+      "A concert poster whose main word fills the sheet while venue, date, ticket details and printer's credit share one small style, aligned on a common baseline along the bottom edge.",
+      "A book whose folios and running heads are set in small capitals with consistent tracking, in the outer margin at the same height on every page.",
+      "A website footer carrying real information (address, date of last update, credits) in one small, slightly tracked size, aligned to the same grid as the content above.",
+      "A magazine cover where issue number, date and price form one small block placed to balance the masthead instead of being scattered."
+    ],
+    "media": {
+      "poster": "Small information along an edge or in a corner frames the format and gives the dominant element its scale; it should be accurate and use one style.",
+      "book": "Folios, running heads, chapter numbers and the colophon belong to the book's typographic system; small capitals or a lighter weight distinguish them without adding sizes.",
+      "web": "Labels, metadata, breadcrumbs and footers at one consistent small size (never below what is comfortable on a phone) make a site feel complete; check that small grey text still meets contrast requirements.",
+      "identity": "Supporting typography (addresses, legal lines, taglines) needs its own specification in an identity system, or every application improvises.",
+      "packaging": "Ingredients, regulatory text and small claims are required content; setting them with the same care as the brand name makes the whole pack look cared for."
+    },
+    "failure_modes": [
+      "Inconsistent small text: different sizes, cases and greys for the same kind of information.",
+      "Small type placed without reference to the grid, floating near edges at arbitrary distances.",
+      "Fake metadata and pseudo-technical labels used as ornament, a common sign of template or generated design.",
+      "Small grey text with too little contrast to be read, especially on screens.",
+      "Small type neglected altogether: default footers, unaligned credits, inconsistent page numbers."
+    ],
+    "exceptions": [
+      "Deliberately minimal pieces, such as a cover with only a title or a poster with a single word, may omit all secondary information, and the omission is the statement.",
+      "In vernacular or deliberately raw styles, small type may be handwritten or irregular, but it still benefits from being intended rather than neglected."
+    ],
+    "related": [
+      "type.captions",
+      "type.notes",
+      "type.tracking",
+      "type.scale-ratios",
+      "type.contrast-axes",
+      "type.figures-small-caps"
+    ],
+    "tags": [
+      "details",
+      "finish",
+      "unfinished",
+      "basic",
+      "small text",
+      "labels",
+      "folios",
+      "credits",
+      "metadata",
+      "too small",
+      "polish",
+      "fake details"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.captions",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Captions that identify, explain and belong to their picture",
+    "principle": "A caption is text with a job: it identifies what is shown, adds what the picture cannot say, and credits who made it. Typographically it needs to be distinct from the main text (usually smaller, or in another weight, style or colour) but fully legible, because captions are among the first things many readers read. It has to belong unmistakably to its picture: close to it, aligned to one of its edges or to the column it shares, and consistent in position and style across a publication, so readers learn where to look. When several pictures share one caption block, a clear key (numbers, positions or directional words) has to connect each caption to its picture. A caption's width, rag and breaks are part of its relationship to the picture: a short caption running far wider than its picture looks detached.",
+    "why": "Pictures attract the eye first, and captions are read next, often before the body text, so they carry a disproportionate share of a publication's meaning. A caption that is hard to connect to its picture, too small to read or inconsistent in placement wastes that attention and can mislead. Well-set captions make picture-led pages feel edited and trustworthy, and their small, consistent treatment is one of the clearest signs of editorial care.",
+    "useful_when": [
+      "Editorial pages, books, catalogues and exhibition material with photographs, artworks or diagrams.",
+      "Web articles and galleries, where figures and captions have to stay together across layouts.",
+      "Spreads with several pictures, where one caption block serves them all.",
+      "Credits and rights statements that have to be present without competing with the content."
+    ],
+    "inappropriate_when": [
+      "Pictures whose meaning is self-evident in context, such as a product shot on its own product page, where a caption would restate the obvious; alternative text and nearby headings may carry the information instead.",
+      "Posters and identity pieces where a picture works as atmosphere rather than as a document; a caption would turn it into evidence.",
+      "Captions that repeat the body text word for word, adding length without meaning."
+    ],
+    "examples": [
+      "A museum catalogue where each caption gives artist, title, date, medium and collection in a fixed order and style, aligned to the left edge of its picture and starting one line below it.",
+      "A magazine spread with four photographs and one caption block in the margin, each caption opening with a small directional word in capitals so the pairing is clear.",
+      "A web article whose captions never run wider than their pictures, because the caption's width is limited to the image's width.",
+      "A photo essay with captions in italic at the body size, distinguished by style rather than size so they remain comfortable to read."
+    ],
+    "media": {
+      "editorial": "Captions are a distinct editorial voice; house style fixes their typography, position and order of information, and grouped captions need a consistent key.",
+      "book": "In illustrated books captions sit in the margin or below the picture on a related baseline interval; numbered plates with captions gathered elsewhere are an alternative when pictures run full page.",
+      "web": "The figure and figcaption elements keep caption and picture together through responsive reflow; limit the caption's width to the picture and keep its size readable on phones.",
+      "exhibition": "Wall labels are read standing, at some distance and often in low light; they need larger sizes than printed captions and consistent mounting heights through a show.",
+      "data": "Chart captions explain what to look for and cite sources; they sit close to the chart, in a style distinct from axis labels."
+    },
+    "failure_modes": [
+      "Captions so small or faint they cannot be read comfortably.",
+      "Captions far from their picture or aligned to nothing, so readers cannot tell what they describe.",
+      "Caption positions and styles that change from page to page.",
+      "Grouped captions with no key linking them to the pictures.",
+      "Captions running wider than narrow pictures, or breaking into awkward short lines beside tall ones."
+    ],
+    "exceptions": [
+      "Some art books gather captions at the back or on a list page so the plates stand without text; the separation is then signalled clearly.",
+      "Captions set over pictures can work where space is scarce, provided contrast is ensured at the exact place the text falls."
+    ],
+    "related": [
+      "type.small-supporting",
+      "type.marginalia",
+      "type.annotations-callouts",
+      "type.text-image-anchoring",
+      "type.baseline-relationships"
+    ],
+    "tags": [
+      "captions",
+      "image captions",
+      "editorial",
+      "labels",
+      "credits",
+      "detached",
+      "too small",
+      "hard to read",
+      "figcaption",
+      "photo captions"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.marginalia",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Marginalia: the margin as a second voice",
+    "principle": "The margin can carry a second layer of text alongside the main one: side notes, glosses, marginal headings, references, small pictures with their captions, timestamps, running commentary, line or paragraph numbers. Marginalia work because they let readers choose whether to follow a second voice without interrupting the first. They need a structure that gives them a home, usually an asymmetric grid with a narrow column beside the text column; a distinct, smaller style; and a precise relationship to the main text, such as a note level with the baseline of the line it refers to or a marginal heading level with the paragraph it names. The emptiness of the margin is valuable too, so marginalia are placed sparingly enough that the margin still reads as space.",
+    "why": "Main text and commentary have different reading speeds and different readers. Parentheses, footnote jumps and inline asides cost every reader something; moving the second voice into the margin lets the curious follow it and the others ignore it. Marginal structures also give long texts a navigable, scholarly richness and a clear visual signature, and they turn empty margins into working space without filling them with decoration.",
+    "useful_when": [
+      "Scholarly, educational and technical texts with references, definitions or commentary.",
+      "Long web articles on wide screens, where side notes can sit beside the paragraph they annotate.",
+      "Books with small figures that are referred to but do not need a full column, such as diagrams or portraits.",
+      "Annotated editions, scripts, transcripts and legal texts, where line numbers or timestamps help reference."
+    ],
+    "inappropriate_when": [
+      "Narrow formats and phones, where there is no margin; side notes have to move into the text (as inline or expandable notes, or end matter), and that alternative needs planning.",
+      "Short promotional pieces, where a second voice dilutes a single message.",
+      "Marginal content that is actually essential to understanding; it belongs in the main text, not in a layer readers may skip."
+    ],
+    "examples": [
+      "A book of essays with a wide outer margin holding the notes, each note's first line level with the line that carries its marker, so the eye moves sideways rather than down the page.",
+      "The traditional printed page of the Talmud, where the central text is surrounded by commentaries set in other sizes and styles, a long-established structure for a text and the voices of its readers.",
+      "An annual report with marginal headings in small capitals to the left of each paragraph, giving a long document a scannable index without interrupting the prose.",
+      "A web essay whose side notes appear beside their reference on wide screens and become tappable inline notes on phones."
+    ],
+    "media": {
+      "book": "Wide outer margins with notes, references or small figures are a long tradition in scholarly and illustrated books; notes align with the referring line and share the main text's baseline interval at a simple ratio.",
+      "web": "Side notes can occupy a grid column beside the text on wide viewports and move inline, or into disclosure elements, below a breakpoint; the order of the markup has to make sense when styles are removed.",
+      "editorial": "Magazine margins carry pull quotes, captions and small facts; a dedicated marginal column makes them consistent rather than scattered.",
+      "presentation": "Speaker notes are the margin of a talk; slides themselves rarely benefit from marginal text, which is too small to read at distance.",
+      "data": "Notes beside a chart or table, rather than over the data, keep the data clear and the explanation close."
+    },
+    "failure_modes": [
+      "Marginal notes floating at arbitrary heights, not aligned with what they refer to.",
+      "Margins so full of notes, pictures and quotes that they no longer read as space.",
+      "No plan for narrow screens, so side notes overlap the text or vanish.",
+      "Marginal text too small or faint to read.",
+      "Essential information placed in the margin, where readers skip it."
+    ],
+    "exceptions": [
+      "Experimental layouts may let marginal text invade or overlap the main column, deliberately blurring primary and secondary voices; this suits texts about multiplicity of voice.",
+      "Some traditions place commentary above or below rather than beside the main text; what matters is a separate, related layer, not which side it is on."
+    ],
+    "related": [
+      "type.notes",
+      "type.captions",
+      "type.annotations-callouts",
+      "type.baseline-relationships",
+      "type.small-supporting"
+    ],
+    "tags": [
+      "marginalia",
+      "side notes",
+      "margin",
+      "sidenotes",
+      "editorial",
+      "scholarly",
+      "empty margins",
+      "richness",
+      "commentary",
+      "layered reading"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.notes",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Footnotes, endnotes and note markers",
+    "principle": "Notes are an apparatus that lets a text cite, qualify and digress without breaking its flow, and their typography decides how much they cost the reader. Markers in the text are small and quiet: superscript figures, or symbols such as the asterisk and dagger when notes are few, placed consistently (in English usage usually after punctuation) and set so they do not disturb the line spacing. The notes themselves are smaller than the text, with leading suited to their size and measure, clearly separated from the main text by space or a short rule, and numbered so the reader can move between marker and note in both directions. Where the notes go (at the foot of the page, at the end of a chapter or book, in the margin, in a popover on screen) is a decision about how often readers will want them and how close they need to be.",
+    "why": "Badly set notes make scholarly reading tiring: markers that push lines apart, notes too small to read, numbers that are hard to find, a back-and-forth that loses the reader's place. Well-set notes make it effortless to check a source and return, which is the reason they exist. Their quiet, consistent typography is also one of the signals that a text is careful and credible.",
+    "useful_when": [
+      "Academic, legal, journalistic and technical documents that cite sources or carry qualifications.",
+      "Books and long reports, where notes accumulate and need a system.",
+      "Web articles with references, where linked notes can offer a jump and a way back."
+    ],
+    "inappropriate_when": [
+      "Posters, packaging and promotional work, where notes would only be disclaimers; those need clarity and legibility rather than a scholarly apparatus.",
+      "Texts with one or two incidental remarks, which can often be rewritten into the text or put in parentheses.",
+      "Interfaces, where information should be visible when needed rather than deferred to a note."
+    ],
+    "examples": [
+      "A history book with footnotes two sizes smaller than the text, on a leading that meets the text's baseline grid every few lines, separated by a short rule, with full-size numbers in the notes and superscript markers in the text.",
+      "A legal opinion with very few notes, using an asterisk and a dagger instead of numbers to keep the page uncluttered.",
+      "A long web article whose markers link to notes at the end, each note ending with a link back to its marker, and whose notes also appear beside the text on wide screens.",
+      "A catalogue essay with endnotes gathered at the back, because the notes are long bibliographic references that most readers will not consult while reading."
+    ],
+    "media": {
+      "book": "Footnotes keep references close; endnotes keep pages clean but make checking slower. Notes are set smaller with suitable leading and kept on the page of their marker where possible.",
+      "web": "The sup element enlarges the height of its line unless controlled, for example by setting its line-height to 0 or positioning it relatively. Markers work best as links with an accessible name, and each note should link back; a popover or side note can show a note without leaving the text.",
+      "editorial": "Magazines seldom use footnotes; references are woven into the text or gathered in a list of sources, which is a typographic decision as well as an editorial one.",
+      "data": "Notes to charts and tables (sources, definitions, exceptions) sit immediately below the graphic in a small consistent style; markers inside tables use symbols or letters so they cannot be mistaken for values or exponents."
+    },
+    "failure_modes": [
+      "Superscript markers that push their line away from its neighbours, making the leading uneven.",
+      "Notes set so small or so tightly that they are hard to read.",
+      "Markers placed inconsistently before and after punctuation.",
+      "Numbered markers in tables or charts that can be mistaken for data or exponents.",
+      "Web notes without a link back, leaving readers stranded at the bottom of the page."
+    ],
+    "exceptions": [
+      "Some writing uses notes as a narrative device, with notes that run for pages or markers made prominent; the apparatus becomes part of the text.",
+      "Legal and regulatory documents may have prescribed note formats that override typographic preferences."
+    ],
+    "related": [
+      "type.marginalia",
+      "type.small-supporting",
+      "type.figures-small-caps",
+      "type.baseline-relationships",
+      "type.punctuation-detail"
+    ],
+    "tags": [
+      "footnotes",
+      "endnotes",
+      "notes",
+      "references",
+      "superscript",
+      "citations",
+      "scholarly",
+      "cluttered",
+      "hard to read",
+      "small text"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.annotations-callouts",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Annotations, callouts and leader lines",
+    "principle": "Annotations put words directly on or beside the thing they describe (a part of a diagram, a feature of a product, a point on a chart, a place on a map, a detail in a photograph), joined to it by proximity or by a leader line. Labelling in place is faster to read than a legend or a numbered key, because the eye does not travel back and forth. Good annotation typography is small, consistent and calm: one style, horizontal text wherever possible, leader lines thin and limited to a few angles, never crossing each other or the important parts of the image, and labels aligned on a common edge or ordered to follow the object. Where labels would crowd, numbered callouts with a nearby key are the fallback. Annotation can also be a voice: a layer of notes, arrows and circled details that shows thinking, like an editor's marks on a proof.",
+    "why": "An annotation joins a word to a place, one of the most efficient things typography can do. Done well, it makes complex objects understandable at a glance and makes a page feel explanatory and generous. Done badly (labels scattered at different sizes, tangled leader lines, text over busy areas), it adds clutter exactly where a design most needs clarity.",
+    "useful_when": [
+      "Technical illustrations, product drawings, exploded views and diagrams.",
+      "Charts and maps, where labels on the data replace a legend.",
+      "Editorial explainers and information graphics.",
+      "Product pages and packs that point out features on a picture.",
+      "Expressive pieces where a layer of annotation adds commentary and a sense of process."
+    ],
+    "inappropriate_when": [
+      "Annotations would cover the subject they describe; a key or a caption is clearer.",
+      "Photographs used for atmosphere, where labels would turn them into diagrams.",
+      "Decoration: arrows, circles and scribbled notes pointing at nothing in particular, which read as a borrowed style rather than explanation."
+    ],
+    "examples": [
+      "A bicycle drawing with eight labelled components, the labels aligned in two vertical columns either side, each joined by a thin horizontal leader ending in a small dot on its part.",
+      "A line chart where each series is named at its right-hand end in the series colour, replacing the legend, with a single note marking one event on the timeline.",
+      "A magazine explainer of a building section where numbered callouts on the drawing correspond to short paragraphs in a side column, because full labels would have crowded the drawing.",
+      "A manifesto poster whose printed paragraph is overlaid with circles and margin remarks in a handwritten manner, the annotation layer carrying a second, critical voice."
+    ],
+    "media": {
+      "data": "Labels placed directly on lines and bars reduce eye travel; keep annotation text horizontal, small and in a muted tone, with emphasis kept for the one point that matters.",
+      "editorial": "Explainers combine leader-line labels and numbered callouts; one label style across a publication makes its graphics speak with one voice.",
+      "web": "Labels over pictures have to follow the picture as it scales; an SVG overlay drawn in the image's own coordinate system keeps labels attached at every size.",
+      "packaging": "Feature callouts on packs need to stay legible at shelf distance without competing with the brand and product name.",
+      "illustration": "Labels and lettering inside an illustration can share its line quality, but still need consistent size and placement to be read."
+    },
+    "failure_modes": [
+      "Leader lines that cross or tangle.",
+      "Labels at mixed sizes and angles, scattered without alignment.",
+      "Label text placed over busy areas of a picture without enough contrast.",
+      "A legend where direct labels would be clearer, forcing the eye back and forth.",
+      "Pseudo-annotations that point at nothing, borrowed as a fashionable style."
+    ],
+    "exceptions": [
+      "Some technical traditions require standardized callouts (numbered parts with a parts list) for consistency across documents.",
+      "A hand-drawn annotation style suits work that is about process, critique or sketching."
+    ],
+    "related": [
+      "type.captions",
+      "type.marginalia",
+      "type.text-over-image",
+      "type.small-supporting",
+      "type.layering"
+    ],
+    "tags": [
+      "annotations",
+      "callouts",
+      "labels",
+      "leader lines",
+      "diagrams",
+      "infographic",
+      "cluttered",
+      "messy",
+      "data labels",
+      "explainer"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.figures-small-caps",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Figures, small caps and ligatures in running text",
+    "principle": "Much of microtypography is choosing the right forms from among those a font already contains. Figures come in styles: lining figures align with the capitals and suit tables, all-capital settings and interfaces; oldstyle (text) figures rise and descend like lowercase letters and blend into running text; tabular figures share one width so that columns align; proportional figures are spaced individually for text and display. Small capitals are capitals drawn at about the height of the lowercase with matching stroke weight, used for acronyms in running text, running heads and the opening words of a chapter, so that capitals do not shout from the line. Ligatures join pairs such as fi and fl that would otherwise collide; discretionary ligatures are decorative and best used rarely. The right choice depends on what the text is doing, and a face's defaults are often wrong for at least one of its uses.",
+    "why": "These details separate type that was set from type that was merely typed. A paragraph with lining figures and full-size acronyms is dotted with tall shapes that interrupt its texture; a table with proportional figures has columns that do not line up; fake small capitals, which are shrunken capitals, look thin and weak beside the text. Each fix is small, but together they give the impression of care, and their absence the impression of defaults.",
+    "useful_when": [
+      "Running text with many numbers or acronyms, such as reports, histories or academic prose.",
+      "Tables, financial statements, timetables and data displays, where tabular figures align columns.",
+      "Running heads, labels and opening lines, where small caps are a quieter alternative to full capitals.",
+      "Fonts that include these features, as many text faces do."
+    ],
+    "inappropriate_when": [
+      "Faces without true small caps or oldstyle figures; synthesized versions look worse than using the forms the face has.",
+      "Interfaces and data-heavy screens, where lining tabular figures are usually more legible than oldstyle figures whatever the tradition.",
+      "Display settings where discretionary ligatures would draw attention to themselves without serving the content."
+    ],
+    "examples": [
+      "A biography set with proportional oldstyle figures in its running text, so dates sit within the line instead of standing up from it, and with acronyms in small caps.",
+      "An annual report whose financial tables use tabular lining figures, while its narrative text uses proportional figures.",
+      "A book that opens each chapter with its first line in small caps, easing the transition from chapter title to text.",
+      "A poster headline that used a discretionary ct ligature for flourish; removing it made the headline cleaner and less mannered."
+    ],
+    "media": {
+      "web": "font-variant-numeric controls figure styles (oldstyle-nums, lining-nums, tabular-nums, proportional-nums), font-variant-caps controls small caps and font-variant-ligatures controls ligatures, each only where the font contains the feature. When a face lacks true small caps, browsers synthesize them; font-synthesis: none prevents that.",
+      "book": "Oldstyle figures and small caps are traditional in book typography when the face has them; consistency across front matter, text and back matter matters.",
+      "data": "Tabular lining figures are standard in tables and dashboards; a slashed or dotted zero helps wherever O and 0 might be confused.",
+      "editorial": "Magazines specify figure styles separately for text, captions, tables and display, since a single default rarely serves all four.",
+      "identity": "An identity system can specify figure styles for prices, dates and addresses, which recur in every application."
+    },
+    "failure_modes": [
+      "Lining figures and full capitals in running text, leaving spots that break the texture.",
+      "Proportional figures in tables, so columns of numbers do not align.",
+      "Fake small caps that look too light and too narrow beside the text.",
+      "Tabular figures in display settings, leaving gaps around the narrow 1.",
+      "Decorative ligatures used for flair where they do not suit the voice."
+    ],
+    "exceptions": [
+      "In some faces oldstyle figures are the default; switching to lining figures is then the exception, for tables and capitals.",
+      "German typesetting traditionally avoids ligatures across the parts of a compound word, a language convention that overrides the general use of ligatures."
+    ],
+    "related": [
+      "type.punctuation-detail",
+      "type.contrast-axes",
+      "type.colour-density",
+      "type.small-supporting",
+      "type.notes"
+    ],
+    "tags": [
+      "figures",
+      "numbers",
+      "oldstyle figures",
+      "tabular figures",
+      "small caps",
+      "ligatures",
+      "opentype",
+      "details",
+      "text looks cheap",
+      "tables",
+      "microtypography"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992,
+          "note": "discusses text and titling figures and the use of true small capitals"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.punctuation-detail",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Quotes, dashes and spacing around punctuation",
+    "principle": "Punctuation has correct forms, and setting them properly is part of typography, not merely proofreading. Quotation marks and apostrophes are curled or angled rather than the straight marks of the typewriter, and an apostrophe takes the form of a closing mark (’90s, not ‘90s). Hyphens join words; en dashes mark ranges and connections (1914–1918, London–Paris); em dashes, or spaced en dashes, mark breaks in a sentence, according to house and national style. The minus sign, the multiplication sign and the primes for feet, inches and minutes are characters distinct from the hyphen, the letter x and quotation marks. Spacing around punctuation follows the language: French puts narrow spaces before some marks and inside guillemets, German uses low-high quotation marks or inward-pointing guillemets, English adds no space. Non-breaking spaces keep together what belongs together (numbers and units, initials, page references), and in display type punctuation is often adjusted by eye because it is magnified.",
+    "why": "Straight quotes, hyphens standing in for dashes and the letter x used for dimensions are among the most immediate signs of untended text, especially in large type, where they are magnified. Correct punctuation is invisible; wrong punctuation looks cheap and can change meaning, as when a minus sign breaks onto a new line away from its number. Because pasted and generated text often arrives with typewriter punctuation, checking it is one of the easiest ways to raise the quality of a design.",
+    "useful_when": [
+      "Any text a reader will see, above all display type, where every mark is magnified.",
+      "Multilingual work, where punctuation and spacing conventions differ by language.",
+      "Text with numbers, ranges, measurements and quotations.",
+      "Content pasted or generated from sources that use typewriter punctuation."
+    ],
+    "inappropriate_when": [
+      "Code, command lines and data formats, where straight quotes and hyphens are syntax and converting them breaks things.",
+      "Deliberately typewritten or monospaced work, where straight marks are part of the genre.",
+      "Text in a language whose conventions differ from the designer's habits; the language's conventions decide."
+    ],
+    "examples": [
+      "A poster headline in large type whose straight quotation marks were replaced with curled ones and drawn slightly closer to the words, removing two visible gaps.",
+      "A schedule where '9-11am' was re-set with an en dash and a non-breaking space before 'am', and dimensions such as '30 x 40 cm' with a true multiplication sign.",
+      "A bilingual French and English programme where the French text uses guillemets with narrow non-breaking spaces and a space before colons and question marks, while the English text follows English conventions.",
+      "A magazine headline in which the apostrophe of an abbreviated decade was corrected from the opening-quote shape that automatic conversion had produced."
+    ],
+    "media": {
+      "web": "Use the real characters in HTML, or entities such as &ldquo; &rdquo; &rsquo; &ndash; &mdash; &minus; &times; and &nbsp;, rather than straight marks. The narrow no-break space (U+202F) suits French punctuation. The OpenType feature 'case' (case-sensitive forms), where the font has it, raises hyphens, brackets and similar marks to suit all-capital settings.",
+      "editorial": "Style guides fix dash usage (spaced en dash or closed em dash), quotation style and spacing; consistency across a publication matters as much as the choice.",
+      "book": "Books follow the conventions of their language and publisher strictly; punctuation in display lines, such as titles and epigraphs, is often kerned by hand.",
+      "packaging": "Measurements and units recur on packs and are often set with hyphens and the letter x by mistake; correcting them makes a pack look more trustworthy.",
+      "presentation": "Slides often carry pasted text with straight quotes and double hyphens; at projection size these errors are prominent."
+    },
+    "failure_modes": [
+      "Straight quotes and apostrophes in display type.",
+      "Apostrophes at the start of abbreviations turned the wrong way by automatic conversion.",
+      "Hyphens used for ranges and dashes, or double hyphens standing in for a dash.",
+      "Line breaks separating numbers from their units, or a minus sign from its number.",
+      "English punctuation conventions imposed on other languages."
+    ],
+    "exceptions": [
+      "Some typefaces draw their quotation marks straight or wedge-shaped; that is their correct form and differs from typewriter marks.",
+      "Brand names and titles sometimes use non-standard punctuation as part of their identity, and are kept as written."
+    ],
+    "related": [
+      "type.figures-small-caps",
+      "type.kerning-display",
+      "type.optical-margins",
+      "type.notes",
+      "type.small-supporting"
+    ],
+    "tags": [
+      "punctuation",
+      "quotes",
+      "smart quotes",
+      "apostrophe",
+      "dashes",
+      "text looks cheap",
+      "details",
+      "microtypography",
+      "spacing",
+      "typos",
+      "amateur"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.text-over-image",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Type over pictures: overlap and legibility",
+    "principle": "When type sits on a photograph or an illustration, its legibility depends on the contrast at the exact places the letters fall, not on the picture's average tone. Busy, mid-toned or highly detailed areas swallow text; calm areas (sky, a wall, shadow, an out-of-focus background) carry it. The options are to place the type where the picture already offers a ground; to change the picture locally (darkening, lightening, blurring or tinting just the area behind the text, or adding a gradient); to change the type (weight, size, colour, or an outline or shadow used with restraint); or to give the type a ground of its own, such as a panel or band. Overlap can also mean something: type passing behind a figure, wrapping round a subject or interrupted by the picture builds a spatial relationship between word and image. The decision has to be made for the specific crop, at every size the picture will appear.",
+    "why": "Type over pictures is one of the most common layouts and one of the most common failures: a headline readable on the designer's screen disappears over a bright patch at another crop or on another device. Done well, it keeps the picture's full presence while the words stay readable, which is usually the reason for the overlap. Done badly, it costs both: a dimmed, obscured picture and words that cannot be read.",
+    "useful_when": [
+      "Covers, posters, opening screens and social images where the picture fills the format and type has to share it.",
+      "Pictures with naturally calm areas that can carry text.",
+      "Concepts where the type should feel part of the scene, interacting with the subject in space.",
+      "Video and motion, where type has to stay legible as the picture changes beneath it."
+    ],
+    "inappropriate_when": [
+      "Long text, which does not belong on pictures; a paragraph over a photograph is hard to read whatever the treatment.",
+      "Pictures whose detail matters (artworks, documentary photographs, products), where covering them with text damages the evidence.",
+      "Responsive layouts that crop the picture unpredictably and cannot guarantee where the type lands.",
+      "Overlays so heavy that the picture becomes a dim texture and might as well not be there."
+    ],
+    "examples": [
+      "A magazine cover whose masthead sits in a band of plain sky and whose cover lines run along a dark wall, planned with the photographer before the shoot.",
+      "A web page where a bright patch in the photograph made the headline illegible on wide screens; a soft local gradient behind the text alone fixed it and left the rest of the picture intact.",
+      "A film poster whose title passes behind the head of the central figure, the overlap making the type part of the picture's space.",
+      "A social image where white text over a mid-grey street failed; a heavier weight placed over the darker lower third solved it."
+    ],
+    "media": {
+      "web": "Background pictures with background-size: cover crop differently at every width, so the text area can land on a bright or busy patch; test several widths, control the crop with object-position or background-position, and prefer a local gradient or a subtle shadow to dimming the whole picture. No single contrast ratio can be guaranteed over a photograph, so check the worst spot.",
+      "editorial": "Cover and opener photography can be commissioned with room for type; choosing and cropping pictures with the type in mind is the best solution.",
+      "poster": "Posters seen at distance need strong local contrast and simple shapes behind the type; fine detail behind letters turns to noise.",
+      "social": "Feeds show pictures small and often cropped by the platform; text over pictures needs larger sizes and placement clear of crop edges and interface overlays.",
+      "motion": "Moving backgrounds change contrast frame by frame; a restrained shadow, a stable band, or type timed to calm passages keeps it legible."
+    },
+    "failure_modes": [
+      "Text over busy, mid-toned areas, unreadable in places.",
+      "Heavy dark overlays that flatten the picture into a muddy texture.",
+      "Thick drop shadows and outlines that make the type look cheap.",
+      "A placement that works at one crop and fails at others.",
+      "Type cut behind a subject as a fashionable effect with no meaning, sometimes making the word unreadable."
+    ],
+    "exceptions": [
+      "Deliberately low-contrast type over pictures can suit atmospheric pieces where the words are secondary, as long as the essential information is legible elsewhere.",
+      "Photographs made as grounds for type (studio shots on plain backgrounds) remove the problem and can be planned at commissioning."
+    ],
+    "related": [
+      "type.text-image-anchoring",
+      "type.layering",
+      "type.distance-reading",
+      "type.annotations-callouts",
+      "type.captions"
+    ],
+    "tags": [
+      "text over image",
+      "legibility",
+      "contrast",
+      "hard to read",
+      "hero image",
+      "overlay",
+      "scrim",
+      "cover",
+      "photography",
+      "unreadable",
+      "muddy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.text-image-anchoring",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Anchoring text to a picture by alignment and scale",
+    "principle": "Text and picture relate through more than overlap. Text can be anchored to a picture: aligned to one of its edges, sharing its top or bottom line, continuing a line within it (a horizon, a table edge, the direction of a gaze), or wrapping closely round a cut-out shape. Their relative scale sets the hierarchy and the voice: a large picture with small text gives the picture authority and the text the role of commentary; large type with a small picture makes the picture an illustration of the words; similar visual weights set up a dialogue. Distance carries meaning too: text touching or nearly touching a picture reads as attached, a clear gap reads as separate, and an ambiguous gap reads as a mistake. Chosen deliberately, these relationships make a layout look composed rather than assembled.",
+    "why": "When text and picture merely sit near each other, the page looks like a collection of parts; when they share lines and edges and a considered scale relationship, they read as one statement. Readers also infer meaning from the relationship: what is larger matters more, what is aligned belongs together, and lines in a picture that lead to the text direct attention to it. Using these relationships gives a design structure without adding elements.",
+    "useful_when": [
+      "Editorial spreads, covers and posters combining photographs with headlines and text.",
+      "Product pages and packs where the product picture and its name need a clear relationship.",
+      "Layouts with cut-out pictures (people, objects without background), where text can wrap or align to the silhouette.",
+      "Identity applications where a wordmark is placed against changing imagery."
+    ],
+    "inappropriate_when": [
+      "Layouts where picture dimensions are unknown or supplied by users, so anchoring to edges or internal lines cannot be guaranteed; robust spacing and clear separation are safer.",
+      "Text wrapped round complex shapes, which produces ragged, hard-to-read lines; wrap only where the shape is simple and the text short.",
+      "Aligning to lines inside a picture would distort the reading order or the grid the rest of a publication relies on."
+    ],
+    "examples": [
+      "An editorial spread whose headline sits with its baseline on the horizon of a photograph that runs across both pages.",
+      "A cookbook page where a short introduction wraps closely round the cut-out shape of a bowl, while the method below runs in regular columns.",
+      "A product poster where the product's name is set almost as tall as the photograph of the product beside it, making the two equal partners.",
+      "A magazine page whose caption sits flush against the bottom edge of a photograph with no gap, reading as part of the picture's frame."
+    ],
+    "media": {
+      "editorial": "Spreads are composed around pictures; aligning text to picture edges, gutters and internal lines is a core editorial skill, and crops are chosen with the type in mind.",
+      "web": "Text can wrap round floated pictures with shape-outside, following a cut-out's outline or an image's transparency; alignments to picture edges have to survive responsive reflow, so test which relationships hold across widths.",
+      "poster": "The scale relationship between type and picture defines a poster's hierarchy; similar weights create tension, a clear dominance creates clarity.",
+      "packaging": "The relationship between product picture and product name is a pack's main statement; alignment and relative scale have to survive every pack size in a range.",
+      "presentation": "A slide with one picture and one statement benefits from shared edges and a clear scale relationship rather than each element centred on its own."
+    },
+    "failure_modes": [
+      "Text and picture placed near each other with no shared line or edge, so they look assembled.",
+      "Ambiguous gaps between text and picture, neither attached nor separate.",
+      "Text wrapped round complex silhouettes, leaving jagged lines and holes.",
+      "Scale relationships that contradict the content's importance, such as a tiny name beside a huge generic picture.",
+      "Alignments to picture features that break at other crops or sizes."
+    ],
+    "exceptions": [
+      "Collage and layered work may refuse alignment deliberately, letting text and picture collide; contrast of scale then usually provides the order.",
+      "Some picture-led formats, such as art books and photobooks, keep text strictly apart from pictures to preserve their integrity."
+    ],
+    "related": [
+      "type.text-over-image",
+      "type.cross-size-alignment",
+      "type.captions",
+      "type.layering",
+      "type.oversized"
+    ],
+    "tags": [
+      "text and image",
+      "alignment",
+      "layout",
+      "image wrap",
+      "scale",
+      "disconnected",
+      "assembled",
+      "composition",
+      "editorial",
+      "relationship"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.layering",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Typographic layering and depth",
+    "principle": "Layering stacks typographic elements so that they overlap and read on different planes: a very large, pale word behind a smaller dark block of text, lines crossing at different angles, translucent or overprinted colours where layers meet, texts of different sizes interleaved. It creates depth, density and a sense of simultaneous voices in a flat format. Layering works when the planes have a clear order: one layer is plainly readable and primary, and the others recede through lighter value, lower contrast, a different colour, or a much larger or smaller scale, so that the eye can separate them. Where layers are close in value, colour and size, they merge into noise and none can be read.",
+    "why": "Layers let a design hold more than a flat arrangement can, and they give typographic work richness and atmosphere without pictures. They also express ideas a flat hierarchy cannot: echo, memory, crowds, simultaneity, a text written over another text. But layering depends entirely on separation, and it is the device most likely to fail into illegibility, so the planes have to read as planes.",
+    "useful_when": [
+      "Text-only posters, covers and identities that need depth and density.",
+      "Content about multiplicity, memory, noise, archives or many voices.",
+      "Motion graphics, where layers moving at different speeds separate by movement.",
+      "Backgrounds and textures made of type behind primary content."
+    ],
+    "inappropriate_when": [
+      "Information that has to be read accurately, such as instructions, forms and wayfinding.",
+      "Small formats and small screens, where the layers merge.",
+      "Pieces where every layer is meant to be read; layering only works if some of the text is allowed to become texture.",
+      "Contexts where accessibility is critical, since layered text can confuse screen readers and readers with low vision."
+    ],
+    "examples": [
+      "A literary festival poster where authors' names are set huge in pale grey, overlapping behind a crisp black programme, so the names read as a texture of voices behind the information.",
+      "A record cover where two lines of text cross at a slight angle in overprinting colours, producing a third colour where they meet.",
+      "An exhibition entrance wall where a quotation in very large, light letters runs behind the title and introductory text.",
+      "A title sequence where background words drift slowly while the title in front holds still, the layers separated by movement."
+    ],
+    "media": {
+      "poster": "Posters are the natural home of typographic layering; make sure the primary layer reads at distance and the others are clearly subordinate.",
+      "web": "Layers can be built with positioning and z-index, and mix-blend-mode: multiply imitates printed overprint. Background text that is purely decorative should be hidden from assistive technology (aria-hidden) so screen readers do not read the texture as content.",
+      "motion": "Different speeds separate typographic layers more effectively than value alone, but still frames need to stay legible too.",
+      "exhibition": "Large layered text on walls can create atmosphere, but labels and essential information need a clear plane of their own.",
+      "identity": "A layered typographic pattern can become an identity asset behind content, as long as the primary marks stay clear."
+    },
+    "failure_modes": [
+      "Layers too similar in value, size and colour, merging into illegible noise.",
+      "Primary information obscured by background layers.",
+      "Layering added for richness when the content has nothing to say in layers.",
+      "Decorative text layers read aloud by screen readers.",
+      "Overprint effects that turn muddy because the colours were not chosen for their mixtures."
+    ],
+    "exceptions": [
+      "Deliberately illegible layering can serve art and experimental contexts where reading is not the aim, provided the essential information is legible elsewhere.",
+      "True overprinting in print produces effects that screen blending only approximates, and designs made for print can rely on it."
+    ],
+    "related": [
+      "type.as-image",
+      "type.text-over-image",
+      "type.contrast-axes",
+      "type.colour-density",
+      "type.oversized"
+    ],
+    "tags": [
+      "layering",
+      "overlap",
+      "depth",
+      "richness",
+      "flat",
+      "boring",
+      "texture",
+      "busy",
+      "illegible",
+      "overprint",
+      "experimental"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.as-image",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Type as image, texture and architecture",
+    "principle": "Letters are shapes before they are words, and typography can use them as such. Type as image arranges words so that they form a picture or a figure. Type as texture repeats text until it becomes a field, a pattern or a grey ground. Type as architecture uses letters at a scale where they become structure, framing the format, forming walls, columns or horizons, defining spaces that other elements occupy. All three move attention from reading to seeing, and the work succeeds when both readings survive: the form is strong as form, and the words, where they matter, can still be found. The device needs words that bear transformation (short, familiar or repeated) and a reason why this form and these words belong together.",
+    "why": "Treating type as visual material opens a wide range of expression without pictures, and it belongs to a long tradition that runs from calligraphic and concrete poetry (Apollinaire's Calligrammes, 1918, arranged poems as pictures) through modernist typographic experiment to contemporary identity systems. It gives a design a distinctive, memorable form, often more ownable than a picture. It can also become decoration that hides the message, or a literal pun that undercuts it.",
+    "useful_when": [
+      "Text-only posters, covers and identities that need a strong visual form.",
+      "Short, familiar words or names that can be read even when transformed.",
+      "Patterns and textures for packaging, environments and identity backgrounds.",
+      "Environmental and exhibition graphics, where letters at architectural scale shape a space."
+    ],
+    "inappropriate_when": [
+      "Information that has to be read quickly and accurately.",
+      "Long or unfamiliar texts, which disappear when treated as form.",
+      "Literal visual puns, such as a word shaped like the thing it names, that state the obvious.",
+      "Translated and multilingual contexts where the form depends on the words of one language."
+    ],
+    "examples": [
+      "A poetry festival poster whose lines of verse are set in a spiral that reads as a vortex, the text still readable by turning one's head along it.",
+      "A packaging range wrapped in a dense, repeated texture of the brand name, working as pattern at a distance and as text up close.",
+      "An exhibition whose title letters are cut as large free-standing panels that visitors walk between, the word becoming architecture.",
+      "A book cover where the author's name is set so large that only parts of the letters fit, forming abstract shapes that resolve into the name on a second look."
+    ],
+    "media": {
+      "poster": "Type as image is a long poster tradition; the transformation should work as form at a distance and as text up close.",
+      "identity": "A typographic texture or pattern can be a strong, ownable identity element where legibility is not required, supported by clear marks elsewhere.",
+      "exhibition": "Letters at architectural scale shape spaces and routes; consider sightlines and the distance from which they will be read.",
+      "packaging": "Typographic textures cover surfaces and build shelf presence; product and legal information needs its own clear typography.",
+      "web": "Text used as image should usually stay real text for accessibility and responsiveness; if it is purely decorative, hide it from assistive technology and give the meaningful text elsewhere."
+    },
+    "failure_modes": [
+      "Form that hides words the viewer needed to read.",
+      "Obvious literal puns that make the work look naive.",
+      "Typographic textures that become generic noise unrelated to the content.",
+      "Experimental forms set with poor spacing and craft, magnified by the attention the form attracts.",
+      "Web implementations where meaningful text exists only as a picture, inaccessible to assistive technology."
+    ],
+    "exceptions": [
+      "In art contexts where reading is not the aim, form can override legibility entirely.",
+      "Scripts with long calligraphic traditions, such as Arabic and Chinese, have their own practices of text as image, with conventions different from Latin experimental typography."
+    ],
+    "related": [
+      "type.concept-carrier",
+      "type.layering",
+      "type.oversized",
+      "type.on-path",
+      "type.expressive-breaks"
+    ],
+    "tags": [
+      "type as image",
+      "texture",
+      "concrete poetry",
+      "typographic pattern",
+      "experimental",
+      "boring",
+      "no personality",
+      "architecture",
+      "graphic form",
+      "lettering"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.vertical-rotated",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Vertical and rotated text",
+    "principle": "Text can leave the horizontal in several ways, each with its own costs. Rotated text turns a whole line through 90 degrees, as on a book spine or a label running up a margin; Latin readers can read it, more slowly, by tilting the head, so it suits short and secondary texts. Stacked text sets Latin letters upright one above another, which destroys word shapes and is legible only for very short words, usually in capitals. Native vertical writing (Chinese, Japanese and Korean set in vertical columns, or Mongolian script) is not a rotation at all but a normal reading direction with its own rules for punctuation, numerals and embedded Latin. Angled text, set on a diagonal, adds energy but slows reading. Choosing a direction means choosing how much reading effort a text deserves, and what the direction adds to the composition: verticals can bind edges, fill tall narrow spaces and set an axis against horizontal masses.",
+    "why": "Rotation is a strong compositional device: a vertical line of type creates an axis, ties text to the edge of a format and fits information into spaces horizontal type cannot use. But every departure from the horizontal costs Latin readers effort, so it has to be paid for by the composition or the format. Misused direction (stacked long words, rotated body text, native vertical writing confused with rotated Latin) produces designs that are hard to read or culturally wrong.",
+    "useful_when": [
+      "Book spines, labels, tabs and narrow vertical formats.",
+      "Secondary information along the edge of a poster or page, such as dates, credits or section labels.",
+      "Compositions that need a vertical axis to balance horizontal masses.",
+      "Chinese, Japanese and Korean text where vertical setting is traditional or wanted."
+    ],
+    "inappropriate_when": [
+      "Body text, or any Latin text read at length.",
+      "Stacking long words or lowercase letters, which become illegible.",
+      "Wayfinding and safety information, which every reader has to take in quickly.",
+      "Vertical CJK setting used as exotic decoration without following its conventions."
+    ],
+    "examples": [
+      "A poster where the date runs up the left edge in a large size, forming an axis against which the horizontal title sits.",
+      "A book spine whose title reads from top to bottom, as is common in English-language publishing, so it is upright when the book lies face up; many continental European publishers run spine titles from bottom to top.",
+      "A Japanese magazine feature set vertically, with short numbers set horizontally within the vertical line, following the convention for embedded figures.",
+      "A narrow hotel sign with three stacked capitals, legible because the word is short and familiar."
+    ],
+    "media": {
+      "web": "writing-mode: vertical-rl sets lines vertically and changes the layout flow, whereas transform: rotate turns an element visually but leaves its original box in the layout. text-combine-upright sets short numbers horizontally inside vertical text; text-orientation: upright stacks Latin letters, which is rarely readable beyond a few characters.",
+      "book": "The direction of spine titles is a convention that varies between publishing traditions; keep it consistent within a series.",
+      "poster": "Vertical lines of type bind edges and create axes; keep rotated text short, and keep one direction of rotation throughout the piece.",
+      "signage": "Stacked lettering on signs works only for very short words; rotated text reduces legibility at distance and in motion.",
+      "packaging": "Narrow panels often carry rotated text; keep it to secondary information and keep the direction consistent across a range."
+    },
+    "failure_modes": [
+      "Rotated body text that readers have to work hard to read.",
+      "Stacked long words or lowercase letters.",
+      "Mixed directions of rotation, forcing readers to tilt their heads both ways.",
+      "Rotated elements overlapping other content because the rotation did not change their layout box.",
+      "Vertical CJK text set without its punctuation and numeral conventions."
+    ],
+    "exceptions": [
+      "Some brands and signs use stacked letters as an established convention, accepted because the word is already known.",
+      "Artworks may rotate text to disorient deliberately; the effect is valid when it serves the concept."
+    ],
+    "related": [
+      "type.on-path",
+      "type.as-image",
+      "type.distance-reading",
+      "type.small-supporting"
+    ],
+    "tags": [
+      "vertical text",
+      "rotated text",
+      "writing-mode",
+      "book spine",
+      "stacked letters",
+      "hard to read",
+      "dynamic",
+      "boring",
+      "cjk",
+      "edges"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.on-path",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Type on a path or circle",
+    "principle": "Setting type along a curve or round a circle bends the baseline, and that changes the spacing: on the outside of a curve the tops of the letters fan apart, on the inside they crowd together, so the tracking has to be adjusted for the direction and tightness of the curve. Text round a circle has a top half that reads naturally and a bottom half that, on the same path, reads upside down; seals, coins and badges solve this by running the lower text on a separate path in the opposite direction, so that it reads left to right with its baseline towards the centre. Curves suit short texts and closed forms such as seals, stamps, labels and badges, where the circle itself is the composition. Longer texts, tight radii and wavy baselines quickly become hard to read.",
+    "why": "Curved and circular type has deep roots in seals, coins, medals and stamps, and it makes a closed, emblematic form that a straight line cannot. It is also easy to do badly: uneven spacing, upside-down text and long phrases forced round small circles are common. Done carefully, it gives a mark or label a crafted, finished presence; done carelessly, it looks like a template badge.",
+    "useful_when": [
+      "Seals, stamps, badges, coins and circular labels.",
+      "Lids, bottle tops and round stickers.",
+      "Marks and emblems that need a closed form.",
+      "Short names that follow a shape in an illustration or map, such as a river or a road."
+    ],
+    "inappropriate_when": [
+      "Long texts, which become tiring to read along a curve.",
+      "Small sizes, where curved letters lose legibility, such as tiny circular marks in an interface.",
+      "Wavy or irregular paths used as decoration, which usually look dated or gimmicky.",
+      "Web pages where a rotating circle of text is added as a fashionable element with no purpose."
+    ],
+    "examples": [
+      "A cooperative's circular seal with its name running clockwise round the top and its founding year on a separate anticlockwise path at the bottom, both reading upright.",
+      "A jam jar lid with the product name curving round the edge, tracked slightly tighter than it would be when straight to offset the spread on the outside of the curve.",
+      "A map where the name of a river follows its course in widely spaced italic letters, a long-standing cartographic convention.",
+      "A café's round stamp-like mark with a stated minimum size at which its curved text stays legible, and a straight version for smaller uses."
+    ],
+    "media": {
+      "identity": "Circular marks need a minimum size and often a straight alternative; the spacing of the curved text is set by hand in the master artwork.",
+      "packaging": "Round lids, labels and stickers are natural places for curved text; consider how the pack sits on the shelf and from which side the curve will be read.",
+      "web": "SVG textPath sets text along a path, with startOffset to position it, and a second path drawn in the opposite direction keeps lower text upright. Rotating circular text animations are a common and tired decorative pattern.",
+      "illustration": "Lettering that follows shapes in illustrations or maps integrates text with the picture, with spacing adjusted along the curve.",
+      "signage": "Curved text is harder to read at distance; reserve it for emblems and keep essential information straight."
+    },
+    "failure_modes": [
+      "Uneven spacing because the tracking was not adjusted for the curve.",
+      "The lower text upside down on a circle.",
+      "Long phrases crammed round small circles.",
+      "Curved text used at sizes where it cannot be read.",
+      "Generic badge layouts that look like templates."
+    ],
+    "exceptions": [
+      "Deliberately rough, hand-cut or vernacular circular lettering can tolerate uneven spacing as part of its character.",
+      "Some emblem traditions run all their text continuously round the circle on one path, accepting that part of it is inverted."
+    ],
+    "related": [
+      "type.vertical-rotated",
+      "type.as-image",
+      "type.tracking",
+      "type.kerning-display",
+      "type.small-supporting"
+    ],
+    "tags": [
+      "circular text",
+      "text on path",
+      "badge",
+      "seal",
+      "stamp",
+      "logo",
+      "curved type",
+      "generic",
+      "template",
+      "packaging"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.single-family",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "One family in many weights and widths",
+    "principle": "A single family with a broad range (many weights from thin to black, several widths from condensed to extended, sometimes italics, small caps and matching members) can carry a whole typographic system. All the contrast a hierarchy needs (size, weight, width, style) is available, while the shared structure of the letters keeps everything coherent: one voice speaking at different volumes and speeds rather than several voices. The approach works best when each variant has a clear role and the differences between roles are decisive, for instance a condensed bold for headlines, a regular for text and a light extended for labels, each instantly distinct. This is a decision about how to use a family's range, not about which family to choose.",
+    "why": "Different families bring contrasts of structure, which can enrich a design or make it incoherent. One family avoids structural clashes and gives a strong, unified identity while still allowing large contrasts. The approach has a long history: Univers was released in 1957 as a planned family of weights and widths with a numbering system, and its systematic range became a model for working within one family. It also simplifies technical systems, with one family to license, load and maintain.",
+    "useful_when": [
+      "Identities and design systems that have to stay coherent across many applications.",
+      "Information-dense work (wayfinding, reports, interfaces) where clarity and consistency matter most.",
+      "Briefs that want one unified voice, with contrast coming from scale and weight rather than from stylistic difference.",
+      "Variable families, where width and weight can be tuned continuously within one file."
+    ],
+    "inappropriate_when": [
+      "Content with genuinely different voices (a quotation and its commentary, a historical document and its modern reading), where different structures help readers tell them apart.",
+      "Families with a narrow range, whose variants are too similar to create real contrast.",
+      "A system that becomes monotonous because every element uses a slightly different weight without decisive differences.",
+      "Long reading in a family whose regular weight was drawn mainly for display."
+    ],
+    "examples": [
+      "A museum's wayfinding where one grotesque family serves in bold for gallery numbers, regular for directions and condensed for long room names, coherent across every sign.",
+      "An annual report set entirely in one family: extended black for section numbers, regular for text, light for captions and condensed medium for tables.",
+      "A festival identity built on one variable family whose width changes from wide on posters to narrow on phone screens while the voice stays the same.",
+      "A magazine using one serif family throughout, with italic display, roman text and small-cap labels distinguished by style and size."
+    ],
+    "media": {
+      "identity": "A single family gives an identity coherence; specify which variants serve which roles, or the system drifts.",
+      "web": "Load only the weights and widths actually used, or one variable font covering the range. A missing weight is synthesized by the browser and looks wrong (font-synthesis: none prevents this); for variable fonts, declare the weight and width ranges in @font-face.",
+      "signage": "Wayfinding benefits from one family's consistent forms, with weight and width used for hierarchy and for fitting long names.",
+      "editorial": "A single family can give a magazine a strong voice; contrast usually comes from extremes of weight or width in display.",
+      "data": "Dashboards and reports in one family keep numbers, labels and text consistent, with tabular figures and condensed widths for tight spaces."
+    },
+    "failure_modes": [
+      "Many adjacent weights (regular, medium, semibold) that readers cannot tell apart.",
+      "A system so uniform that nothing stands out, read as boring or corporate.",
+      "Synthesized weights or styles because the needed variant was never loaded.",
+      "Ignoring the optical differences between widths and weights, so condensed and extended variants at the same size look mismatched.",
+      "Assuming one family covers every script of a multilingual project when it does not."
+    ],
+    "exceptions": [
+      "Superfamilies with serif, sans and mono members provide structural contrast within one system, blurring the line between a single family and a pairing.",
+      "An extremely restrained setting in one weight and one size throughout can be a deliberate statement, with hierarchy carried by space and position alone."
+    ],
+    "related": [
+      "type.variable-axes",
+      "type.contrast-axes",
+      "type.scale-ratios",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "type family",
+      "superfamily",
+      "font weights",
+      "widths",
+      "coherent",
+      "type system",
+      "consistency",
+      "boring",
+      "corporate",
+      "hierarchy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.variable-axes",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Variable-font axes as expressive range, not novelty",
+    "principle": "Variable fonts expose a family's design space as continuous axes. Weight, width, optical size, slant and italic are the registered ones, and many fonts add their own, such as grade, softness or contrast. This allows precise tuning: a weight between two named instances; a width that narrows a headline to fit a phone instead of shrinking its size; an optical size that adjusts proportions and spacing automatically at each size; a grade that thickens strokes without changing widths, for dark grounds or hover states. Axes can also move, in animation and interaction. Their value is range under control: finer hierarchy, better fit, one consistent voice across sizes and media. Their risk is novelty: axes animated because they can be, wobbling hover effects, intermediate weights too close to read as hierarchy, custom axes used as a gimmick.",
+    "why": "Axes solve real typographic problems that static fonts handled poorly: fitting long words into narrow screens, keeping small text sturdy and large text refined, adapting weight for light and dark grounds, and letting one file serve a whole system. Because they are new and visible, they are also prone to overuse; a design whose main idea is letters that change weight on scroll is more a technology demonstration than typography.",
+    "useful_when": [
+      "Responsive headlines that need to fit different widths while keeping their size.",
+      "Systems spanning very small and very large sizes, where optical size improves both ends.",
+      "Dark mode and hover states, where grade changes apparent weight without reflowing the text.",
+      "Motion and interaction where a change of weight or width carries meaning, such as emphasis, state or sound made visible."
+    ],
+    "inappropriate_when": [
+      "Animating axes is the only idea, with no relation to content or interaction.",
+      "Static print work, where named instances already provide what is needed.",
+      "Fine distinctions intended as hierarchy (weight 430 against 470), which readers cannot perceive.",
+      "Performance-sensitive contexts where a large variable file would be loaded for one or two weights."
+    ],
+    "examples": [
+      "A news site whose headlines use a width axis that condenses on narrow screens, so long headlines fit at the same size instead of becoming smaller.",
+      "An app that uses grade to keep text looking equally heavy in light and dark modes without changing line lengths.",
+      "A festival motion piece where the weight of the type follows the volume of the music, an animation tied to content.",
+      "A book series using optical size automatically, so footnotes are sturdy and open while chapter titles are delicate."
+    ],
+    "media": {
+      "web": "Prefer the high-level properties (font-weight, font-stretch, font-style: oblique, font-optical-sizing) to font-variation-settings, which resets every axis it does not mention whenever it is overridden. Declare ranges in @font-face (for example font-weight: 100 900). Animate axes sparingly and respect prefers-reduced-motion.",
+      "motion": "Axis animation can carry meaning (weight as volume, width as compression), but continuous wobbling quickly becomes a cliché.",
+      "identity": "A variable family lets an identity flex across formats while keeping one voice; define which axes may vary, and within what range.",
+      "editorial": "Optical size and width axes help digital publications fit headlines and keep text quality across sizes.",
+      "product": "Interfaces benefit from grade for state changes and optical size for small text; width changes that shift the layout are best avoided."
+    },
+    "failure_modes": [
+      "Animated axes with no purpose, used as decoration.",
+      "Hover effects that change weight and push the surrounding text around.",
+      "Axis values so close that they create inconsistency rather than hierarchy.",
+      "font-variation-settings overridden in a way that unexpectedly resets other axes.",
+      "Novelty custom axes that make text look unstable or gimmicky."
+    ],
+    "exceptions": [
+      "Experimental and art projects can make axis motion their subject, and the novelty is then part of the point.",
+      "Some fonts are built around a custom axis, such as softness, and using it is simply using the font as intended."
+    ],
+    "related": [
+      "type.single-family",
+      "type.tracking",
+      "type.distance-reading",
+      "type.contrast-axes",
+      "type.oversized"
+    ],
+    "tags": [
+      "variable fonts",
+      "font axes",
+      "optical size",
+      "weight",
+      "width",
+      "grade",
+      "animation",
+      "gimmick",
+      "novelty",
+      "responsive type"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.distance-reading",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "Reading at distance and reading in the hand",
+    "principle": "The same type reads differently at different distances; what matters is the size of the letters relative to the distance from which they are seen. A poster across a street, a sign in a station, a slide at the back of a hall and a screen across a living room are read where detail disappears: there, type needs larger sizes, sturdier strokes, open shapes, larger x-heights, generous spacing, strong contrast and few words. A book, a label, a phone or a leaflet is read in the hand, where fine detail, small sizes, long text, delicate weights and subtle hierarchy are visible and welcome. Many designs work at several distances at once: a first layer for the glance from far away, a second for the person who approaches, a third for the person who holds it or stands close.",
+    "why": "Designs are usually made at arm's length on a screen, which hides how they will actually be read. Type that looks refined on screen disappears on a poster across a road; type sized for a projected slide looks crude in a printed report. Designing for the real distance, and for the sequence of distances a reader moves through, decides whether the right information reaches the right reader at the right moment.",
+    "useful_when": [
+      "Posters, outdoor advertising, signage, exhibitions and presentations.",
+      "Packaging, which is seen first on a shelf and then in the hand.",
+      "Screens viewed from different distances: phone, laptop, television, public displays.",
+      "Any design with layered information for the glance, the approach and close reading."
+    ],
+    "inappropriate_when": [
+      "Media read at a single, close distance, such as a book's text pages.",
+      "Distance used as an excuse to make everything large; layered designs need small type for close reading too.",
+      "Interfaces where users control zoom and distance and text sizes follow platform conventions."
+    ],
+    "examples": [
+      "A theatre poster whose title reads from across the street, its date and venue from a few metres, and its credits and booking details only for someone standing in front of it.",
+      "A museum where gallery names are visible from the end of a corridor, object labels are read standing, and the catalogue is read in the hand.",
+      "A talk whose slides carry statements large enough for the back row, with detailed figures moved to a handout rather than squeezed onto the slides.",
+      "A cereal box whose brand and product name read at shelf distance, while its side panel's story and nutrition table are for the breakfast table."
+    ],
+    "media": {
+      "poster": "Design for the distance at which the poster is first seen, and test with a print or a scaled preview viewed from the equivalent distance; most posters also carry a layer for close reading.",
+      "signage": "Wayfinding type is sized for viewing distance and reading time, with simple, sturdy letterforms and strong contrast; rules of thumb exist, but testing on site decides.",
+      "presentation": "Projected text has to be read from the back of the room: fewer words at larger sizes, with detail provided elsewhere.",
+      "packaging": "Packs work at shelf distance (brand, product, key claim) and in the hand (details, story, required text).",
+      "exhibition": "Exhibitions combine distances: titles across rooms, labels at standing distance, catalogues in the hand.",
+      "web": "Web text is mostly read in the hand or at a desk, but large public screens and television interfaces need much larger sizes and sturdier type."
+    },
+    "failure_modes": [
+      "Delicate, light type on posters and signs that disappears at distance.",
+      "Large, coarse type in media read close up, which looks crude.",
+      "Too many words on a poster or slide for the distance and the reading time.",
+      "Designs judged only at screen distance and never at the real one.",
+      "No layering: everything at one size, either all large and empty or all small and illegible."
+    ],
+    "exceptions": [
+      "Some posters set small type deliberately to draw viewers close; the poster's other elements then have to attract from afar.",
+      "Art and experimental works may ignore reading distance to create intimacy or difficulty as part of the concept."
+    ],
+    "related": [
+      "type.oversized",
+      "type.tracking",
+      "type.leading-measure",
+      "type.small-supporting",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "viewing distance",
+      "legibility",
+      "too small",
+      "hard to read",
+      "poster",
+      "signage",
+      "presentation",
+      "glance",
+      "packaging",
+      "readability"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "type.concept-carrier",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "When typography carries the whole concept",
+    "principle": "Without a picture, the idea has to live in how the words are set. That calls for a typographic idea, not just a typographic treatment: a decision about arrangement, scale, sequence, repetition, omission or juxtaposition that says something about the content. A list of names that becomes a crowd through its density; a date that dominates because the date is the point; a phrase whose line breaks change its meaning; repetition that counts; words struck through, cut off by the format or isolated in a vast empty space. What is made big, what is made small, what is left out and what is set next to what is itself the concept. Making the title large and the details small is a hierarchy, not an idea.",
+    "why": "Many briefs have no suitable picture or are better without one: lectures, literary events, statements, identities built on names, reports, manifestos. Typography is then the whole design, and the difference between a generic text layout and a memorable one is whether a typographic decision carries meaning. A strong typographic idea is often more distinctive than a picture, because it belongs to these particular words.",
+    "useful_when": [
+      "Briefs with no imagery or weak imagery, such as lectures, conferences, statements and literary events.",
+      "Identities built around names or words.",
+      "Content whose words are strong in themselves: a title, a quotation, a list, a date.",
+      "Situations where any available picture would be generic or misleading."
+    ],
+    "inappropriate_when": [
+      "Content that needs to be seen: products, places, people, artworks or events whose appearance matters to the audience.",
+      "The idea is a literal pun (a word set to imitate its meaning), which is the most obvious move and rarely the best.",
+      "Typographic cleverness would hide information the audience needs.",
+      "Audiences expect and need pictures for recognition, such as a performer's face on a concert poster."
+    ],
+    "examples": [
+      "A poster for a lecture series on memory where each lecture title is set progressively lighter down the sheet, the last barely visible, so the sequence enacts forgetting without illustrating it.",
+      "An annual report cover carrying only the year's single most important number, centred on an otherwise empty cover, its scale and isolation making the case.",
+      "A memorial publication whose cover is the dense list of every name it commemorates, set small and continuously so the number of names is felt before any one is read.",
+      "A literary festival identity where all the authors' names are set as one continuous line that wraps round every application, joining them into a single sentence."
+    ],
+    "media": {
+      "poster": "Text-only posters have a strong tradition; the typographic idea has to work as form at a distance and as text up close.",
+      "book": "Covers without pictures rely on typographic ideas, and a strong title treatment can define a whole series.",
+      "identity": "Wordmark identities often rest on a typographic idea (a cut, a ligature, a spacing decision) rather than on a symbol.",
+      "presentation": "Text-only slides built on a typographic idea (a single word, a progression, a juxtaposition) are often more memorable than stock pictures.",
+      "social": "Text-only posts depend on a clear typographic idea to stand out in feeds dominated by pictures."
+    },
+    "failure_modes": [
+      "Large title, small details and nothing else: a hierarchy mistaken for an idea.",
+      "Literal typographic puns that state the obvious.",
+      "Ideas that make the essential information unreadable.",
+      "Typographic tricks applied without any relation to the content.",
+      "Text-only designs that look unfinished because the craft (spacing, alignment, detail) is weak."
+    ],
+    "exceptions": [
+      "Sometimes the plainest possible setting is the idea, such as a stark statement in one size in a setting where everything else is loud.",
+      "Some institutions work within fixed typographic systems, where the concept lives in the system across many pieces rather than in each one."
+    ],
+    "related": [
+      "type.as-image",
+      "type.expressive-breaks",
+      "type.oversized",
+      "type.contrast-axes",
+      "type.layering",
+      "type.stepping-back"
+    ],
+    "tags": [
+      "typographic poster",
+      "text only",
+      "no image",
+      "concept",
+      "idea",
+      "boring",
+      "generic",
+      "too safe",
+      "no personality",
+      "typography as image"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "type.stepping-back",
+    "type": "heuristic",
+    "domain": "typography",
+    "title": "When typography should step back",
+    "principle": "Some work asks typography to be as close to invisible as possible: long reading, reference, instructions, forms, timetables, legal and medical information, interfaces, captions to strong photographs, texts whose own words or authors carry the voice, and anything read under stress. Stepping back means typography that serves without drawing attention to itself: comfortable size and measure, even colour, a clear and familiar hierarchy, no ornament, no expressive breaks, type that does not call attention to itself in its context. It is not the absence of design. Every decision still counts (spacing, measure, hierarchy, punctuation), and a restrained setting with careless detail is not quiet but neglected. The judgement is knowing when the content, the picture or the reader's task matters more than any typographic voice.",
+    "why": "Typographic expression takes the reader's attention, and in some contexts that attention belongs elsewhere: on the content, the picture, the task or the decision the reader has to make. Beatrice Warde's essay 'The Crystal Goblet' argued that printing should be a clear vessel for the text, a position that still describes much functional work, while expressive traditions argue the opposite for other purposes; neither is the measure of all typography. Knowing when to step back is what lets expressive typography be a choice rather than a reflex.",
+    "useful_when": [
+      "Books, long articles, documentation and reference works.",
+      "Forms, instructions, timetables, legal and medical information.",
+      "Interfaces, where typography supports tasks.",
+      "Picture-led work in which photographs or artworks carry the voice.",
+      "Content read under stress, in emergencies or while finding the way."
+    ],
+    "inappropriate_when": [
+      "Posters, covers, identities and campaigns where typography is expected to carry a voice and attract attention.",
+      "'Stepping back' becoming an excuse for generic, unconsidered design.",
+      "Briefs that need personality and distinctiveness, where restraint would make the work forgettable."
+    ],
+    "examples": [
+      "A museum catalogue whose typography is quiet and consistent so that the artworks, reproduced large, dominate every spread.",
+      "A tax form redesigned with plain, consistent typography, a clear hierarchy and generous spacing, reducing errors without a single expressive gesture.",
+      "A novel set in a calm text face with careful spacing, where the reader forgets the typography within a page.",
+      "A photobook with small, plain captions gathered at the back, so the photographs are seen without text."
+    ],
+    "media": {
+      "book": "Most book interiors step back; expression is kept for covers, title pages and chapter openings.",
+      "web": "Documentation, articles and tools benefit from quiet, consistent typography; expressive moments belong in a few places, such as a landing page.",
+      "product": "Interfaces support tasks, so typography steps back except in moments such as onboarding, empty states or brand screens.",
+      "data": "Data displays let the data speak; typography is quiet, consistent and supporting.",
+      "exhibition": "Exhibition typography often steps back around artworks while staying strong for titles and wayfinding.",
+      "signage": "Wayfinding typography is clear and consistent, without expressive gestures that slow recognition."
+    },
+    "failure_modes": [
+      "Restraint that is really neglect: default settings, poor spacing and inconsistent details.",
+      "Restraint that makes the work generic and forgettable where a voice was needed.",
+      "Expressive gestures in functional contexts, slowing readers down and causing errors.",
+      "Confusing quiet typography with small, faint typography that is hard to read.",
+      "One restrained style applied to everything, regardless of content."
+    ],
+    "exceptions": [
+      "Even functional work benefits from a few expressive moments, such as a cover or a section opener, that give identity without disturbing the task.",
+      "Some audiences value distinctive typography in functional material, such as a cultural institution's forms that carry its identity."
+    ],
+    "related": [
+      "type.colour-density",
+      "type.contrast-axes",
+      "type.single-family",
+      "type.concept-carrier",
+      "type.oversized",
+      "type.distance-reading"
+    ],
+    "tags": [
+      "restraint",
+      "invisible typography",
+      "readability",
+      "minimal",
+      "too much",
+      "busy",
+      "functional",
+      "calm",
+      "long reading",
+      "generic",
+      "neglected"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  }
+]

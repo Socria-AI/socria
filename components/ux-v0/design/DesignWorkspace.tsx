@@ -79,6 +79,12 @@ import { ProceduralPanel } from './Procedural';
 import { CollectionPanel, MemoryPanel } from './Keep';
 import { itemMaterial, normalizeItem, paletteFrom, paletteIntoTokens, typeCss, typeFrom, typeSaid, type CollectionItem, type CollectionKind } from '@/lib/ux-v0/design/collections';
 import { approvedSaid, learn, memoryLines, normalizeEntry, tasteSaid, type MemoryEntry, type MemoryKind } from '@/lib/ux-v0/design/memory';
+import { addSeen, loadSeen, saveSeen } from '@/lib/ux-v0/design/seen';
+import { directionOf, isVague, type ExploreContext, type Explored } from '@/lib/ux-v0/design/explore';
+import { ExplorePanel, type ExploreAnswer } from './Explore';
+import { operationId, post } from '../api';
+import type { BriefModule } from '@/lib/ux-v0/studio/brief';
+import { lookPicture } from '@/lib/ux-v0/design/export';
 import { deleteKept, listKept, putKept } from '@/lib/ux-v0/design/keep-store';
 import { extractElement, placeSnippet, snippetMaterial } from '@/lib/ux-v0/design/snippets';
 import { dHash, measurePixels, referenceLines, tooClose, type ReferenceNote } from '@/lib/ux-v0/design/references';
@@ -368,9 +374,88 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   // references the person marked (references.ts): told to the designer, shown to it, and checked against afterwards
   const referenceLinesNow = () => referenceLines(cur.current.design!.memory.references ?? [], Object.fromEntries(allAssets().map((a) => [a.id, a.name])));
   const [refClose, setRefClose] = useState<{ artboard: string; name: string; ref: string; refName: string }[]>([]);
-  const checkCloseness = async (ids: string[], doc: DesignDoc = cur.current.design!.doc) => {
+  // ── continuous creative questioning (lib/ux-v0/design/explore.ts): beside the work, never blocking ──
+  const [explore, setExplore] = useState<{ artboard: string; explored: Explored; said?: string } | null>(null);
+  const [thinkingExplore, setThinkingExplore] = useState(false);
+  const exploreWanted = () => {
+    try {
+      return localStorage.getItem('socria-ux-v0-explore') !== 'off';
+    } catch {
+      return true;
+    }
+  };
+  const exploreCall = async (mode: ExploreContext['mode'], a: DesignArtboard, words: string, answering?: ExploreContext['answering'], timeoutMs = 20_000, docNow?: DesignDoc): Promise<Explored | null> => {
+    try {
+      const st = cur.current.design!;
+      const doc = docNow ?? st.doc;
+      const map = await assetsNow();
+      const [picture, m] = await Promise.all([lookPicture(a, doc.tokens, map).catch(() => null), measureArtboard(a, doc, map, brandCtx.current).catch(() => null)]);
+      const pins = st.memory.pins;
+      const context = {
+        mode,
+        artboard: { id: a.id, name: a.name, format: a.format },
+        brief: st.memory.brief.slice(0, 4000),
+        words,
+        ...(answering ? { answering } : {}),
+        measured: m?.facts.slice(0, 10) ?? [],
+        signs: m?.signs ?? [],
+        faces: faceHeads(a, doc.tokens),
+        elements: (m?.texts ?? []).filter((t) => t.text.trim()).slice(0, 16).map((t) => ({ id: t.id, label: t.text.slice(0, 80) })),
+        others: doc.artboards.filter((x) => x.id !== a.id).slice(-8).map((x) => ({ id: x.id, label: x.name })),
+        decided: [...(pins?.faces?.length ? [`faces kept: ${pins.faces.join(', ')}`] : []), ...(pins?.colours?.length ? [`colours kept: ${pins.colours.join(', ')}`] : []), ...(pins?.require?.length ? [`colours approved: ${pins.require.join(', ')}`] : []), ...st.memory.decisions.slice(-8), ...st.memory.rejected.slice(-6).map((x) => `turned down: ${x}`), ...(a.locks ?? []).map((l) => `locked: [${l.id}] ${l.what}`)],
+        said: st.turns.filter((t) => t.role === 'person').slice(-6).map((t) => t.text.slice(0, 300)),
+        recentFaces: loadSeen().faces.slice(0, 12),
+      };
+      const r = await post<{ explored?: Explored }>('/api/ux-v0/design/explore', { context, picture, projectId: project.id }, { operationId: operationId('question'), timeoutMs });
+      return r.ok && r.data?.explored ? r.data.explored : null;
+    } catch {
+      return null;
+    }
+  };
+  /** An answer to the creative director's question, carried out through the art direction it stands for. */
+  const answerExplore = async (x: ExploreAnswer) => {
+    const ex = explore;
+    if (!ex) return;
+    const a = cur.current.design!.doc.artboards.find((y) => y.id === ex.artboard);
+    const m = x.module;
+    let direction = '';
+    if (m.kind === 'slider' && x.value !== undefined) direction = [x.value <= 60 ? m.directions?.[0] : '', x.value >= 40 ? m.directions?.[1] : ''].filter(Boolean).join(x.value > 40 && x.value < 60 ? ' Balance this against: ' : ' ') + ` (set ${x.value}% of the way from “${m.slider?.low}” to “${m.slider?.high}”)`;
+    else direction = directionOf(m, x.picks, x.words ?? '');
+    if (m.aid?.kind === 'type') {
+      const t = m.aid.options[x.picks[0]];
+      if (t) direction += ` Set it in exactly these faces: ${t.display}${t.weight ? ` at ${t.weight}` : ''}${t.body !== t.display ? `, with ${t.body} for text` : ''}${t.caption ? `, ${t.caption} for captions` : ''}.`;
+    }
+    if (x.colours?.length) {
+      // colours approved here are the person's exact decision: each must appear from now on (pins.ts require)
+      update((s) => ({ ...s, memory: { ...s.memory, pins: { ...(s.memory.pins ?? {}), require: [...new Set([...(s.memory.pins?.require ?? []), ...x.colours!.map((c) => c.hex)])].slice(0, 8) } } }));
+      direction += ` Use these approved colours, exactly: ${x.colours.map((c) => c.hex).join(', ')}.`;
+    }
+    if (x.refs?.length && m.refs) direction += ` Carry over, from SocriaUX's library: ${x.refs.map((r) => `from “${m.refs![r.index].title}”, its ${r.aspects.join(' and ')}`).join('; ')} — the quality only, never its composition, imagery or marks.`;
+    if (x.keep?.length && a) for (const id of x.keep) lockElement(a.id, id, (m.details ?? []).find((d) => d.id === id)?.label ?? 'kept');
+    if (!direction.trim()) {
+      const tr = a ? await exploreCall('translate', a, x.said, { question: m.question, options: m.options, picked: [x.said] }) : null;
+      direction = tr?.direction ?? '';
+    }
+    setExplore(null);
+    if (a) setSel({ artboard: a.id, element: null });
+    void ask(`${m.question} — ${x.said}`, { direction: direction.trim() || undefined, noTriage: true, selection: !!a });
+  };
+  const answerExploreWords = async (m: BriefModule, words: string) => {
+    const ex = explore;
+    if (!ex) return;
+    const a = cur.current.design!.doc.artboards.find((y) => y.id === ex.artboard);
+    setThinkingExplore(true);
+    const tr = a ? await exploreCall('translate', a, words, { question: m.question, options: m.options, picked: [] }) : null;
+    setThinkingExplore(false);
+    setExplore(null);
+    void ask(words, { direction: tr?.direction, noTriage: true });
+  };
+  const checkCloseness = async (ids: string[], doc: DesignDoc = cur.current.design!.doc, precedents: { id: string; title: string; institution: string; dhash?: string }[] = []) => {
     const notes = (cur.current.design!.memory.references ?? []).filter((n) => n.measured);
-    if (!notes.length || !ids.length) return;
+    // the library's precedents shown to the designer for this request are held to the same test as the person's own
+    // references: a design is never to come out close to one (lib/ux-v0/knowledge, scripts/knowledge/ingest.mjs dHash)
+    const prec = precedents.filter((p) => p.dhash);
+    if ((!notes.length && !prec.length) || !ids.length) return;
     const map = await assetsNow();
     const found: { artboard: string; name: string; ref: string; refName: string }[] = [];
     for (const id of ids.slice(0, 8)) {
@@ -382,14 +467,30 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       if (!px) continue;
       const h = dHash(px.data, px.width, px.height);
       for (const n of notes) if (tooClose(h, n.measured!.hash)) found.push({ artboard: a.id, name: a.name, ref: n.asset, refName: allAssets().find((x) => x.id === n.asset)?.name ?? 'a reference' });
+      for (const p of prec) if (tooClose(h, p.dhash!)) tell(`“${a.name}” came out very close in structure to “${p.title}” (${p.institution}), a precedent the designer was shown for what it teaches. Ask for it to be made its own — the lesson kept, the composition new.`);
     }
     setRefClose(found);
     if (found.length) tell(`“${found[0].name}” is very close in structure to the reference “${found[0].refName}”. See Tools → References to have it made its own.`);
   };
   const ask = useCallback(
-    async (words: string, o: { selection?: boolean; picture?: boolean; target?: { artboard: string; element: string | null }; finding?: string; kindOf?: 'remix' | 'batch' | 'branch'; formats?: number; material?: string[] } = {}) => {
+    async (words: string, o: { selection?: boolean; picture?: boolean; target?: { artboard: string; element: string | null }; finding?: string; kindOf?: 'remix' | 'batch' | 'branch'; formats?: number; material?: string[]; direction?: string; noTriage?: boolean } = {}) => {
       if (abort.current) return;
       const st = cur.current.design!;
+      // words that are a feeling rather than an instruction ("too boxy", "make it less basic") are read first by the
+      // creative director, who either asks one grounded question beside the work or writes the direction at once
+      // (lib/ux-v0/design/explore.ts); when it cannot answer quickly, the words go to the designer as they are
+      if (!o.direction && !o.noTriage && !o.target && !o.kindOf && st.doc.artboards.length && isVague(words) && exploreWanted()) {
+        const on = artboardOf(st.doc, sel.artboard) ?? st.doc.artboards[st.doc.artboards.length - 1];
+        setThinkingExplore(true);
+        const tri = await exploreCall('triage', on, words, undefined, 9000);
+        setThinkingExplore(false);
+        if (tri?.act === 'ask' && tri.modules.length) {
+          setExplore({ artboard: on.id, explored: tri, said: words });
+          setDraft('');
+          return;
+        }
+        if (tri?.act === 'direct' && tri.direction) o = { ...o, direction: tri.direction };
+      }
       // what they say about taste, in their own words, is remembered (memory.ts tasteSaid: likes, refusals, "too …")
       for (const t of tasteSaid(words)) remember(/\b(hate|dislike|can'?t stand|don'?t like|do not like|never|no more|stop using|avoid|not a fan|too)\b/i.test(t) ? 'avoided' : 'said', t, cur.current.name);
       // asked for a judgement of the work, not a change to it: a review
@@ -434,7 +535,9 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         if (shownNow.length) tell(`Shown to the designer: ${shownNow.map((x) => x.name).join(' and ')}.`);
       }
       const material = [...(o.material ?? []), ...givenRef.current.map((g) => g.material)].slice(0, 6);
-      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(o.kindOf ? { kindOf: o.kindOf, ...(o.formats ? { formats: o.formats } : {}) } : {}), taste: memoryLines(memRef.current, { company: company?.id ?? null }), references: referenceLinesNow(), ...(material.length ? { material } : {}), ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
+      // an answer turned into art direction travels with the words; the conversation shows the person's own words
+      const designerWords = o.direction ? `${words}\n\nArt direction from SocriaUX's creative director, read from what the person chose or said (carry it out; it keeps every locked element and every kept face and colour): ${o.direction}` : words;
+      const out = await runRequest(before, { words: designerWords, ...(o.direction ? { say: words } : {}), selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(o.kindOf ? { kindOf: o.kindOf, ...(o.formats ? { formats: o.formats } : {}) } : {}), taste: memoryLines(memRef.current, { company: company?.id ?? null }), references: referenceLinesNow(), ...(material.length ? { material } : {}), ...(shownNow.length ? { shown: shownNow } : {}), seen: loadSeen() }, transport, bench, {
         parse: parseHtml,
         signal: ctl.signal,
         onDraft: (doc, ans) => {
@@ -471,8 +574,20 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         setSel({ artboard: out.applied.made[0], element: null });
         setPick(null);
       }
+      // what this design was really set in, and what the library offered for it, are remembered so the next one can
+      // vary from them (seen.ts); a face named here is one the artboards made ask for first (frame.ts faceHeads)
+      if (out.kind === 'done' && (out.applied.made.length || out.told)) {
+        const madeBoards = out.state.doc.artboards.filter((x) => out.applied.made.includes(x.id) || out.applied.touched.includes(x.id));
+        const usedFaces = [...new Set(madeBoards.flatMap((x) => faceHeads(x, out.state.doc.tokens)))];
+        saveSeen(addSeen(loadSeen(), { faces: usedFaces, precedents: out.told?.precedents.map((p) => p.id), heuristics: out.told?.heuristics }));
+      }
       // (with the document this request made: it is not rendered into the workspace's state yet)
-      if (out.kind === 'done') void checkCloseness([...new Set([...out.applied.made, ...out.applied.touched])], out.state.doc);
+      if (out.kind === 'done') void checkCloseness([...new Set([...out.applied.made, ...out.applied.touched])], out.state.doc, out.told?.precedents ?? []);
+      // something new was made: the creative director looks at it and may ask what would help decide (never blocking)
+      if (out.kind === 'done' && out.applied.made.length && !o.kindOf && exploreWanted()) {
+        const made = out.state.doc.artboards.find((x) => x.id === out.applied.made[0]);
+        if (made) void exploreCall('explore', made, words, undefined, 45_000, out.state.doc).then((ex) => ex && ex.act !== 'none' && (ex.modules.length || ex.direction) && setExplore({ artboard: made.id, explored: ex }));
+      }
       // a finding is applied when something was really changed for it
       if (o.finding && out.kind === 'done' && (out.applied.touched.length || out.applied.tokensChanged)) update((x) => markFinding(x, o.finding!, 'applied'));
       return out;
@@ -1610,6 +1725,29 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
             guides={guides}
             fontsKey={fontsKey}
           />
+          {thinkingExplore && !explore && (
+            <p className="dx-explore-thinking" role="status">
+              Thinking about what you mean…
+            </p>
+          )}
+          {explore && (
+            <ExplorePanel
+              explored={explore.explored}
+              artboardName={shown.artboards.find((x) => x.id === explore.artboard)?.name ?? 'the design'}
+              format={shown.artboards.find((x) => x.id === explore.artboard)?.format ?? ''}
+              said={explore.said}
+              busy={!!busy || thinkingExplore}
+              names={Object.fromEntries(shown.artboards.map((x) => [x.id, x.name]))}
+              onAnswer={(x) => void answerExplore(x)}
+              onWords={(m, w) => void answerExploreWords(m, w)}
+              onDirect={() => {
+                const ex = explore;
+                setExplore(null);
+                void ask(ex.said ?? 'Do what you suggest', { direction: ex.explored.direction, noTriage: true });
+              }}
+              onClose={() => setExplore(null)}
+            />
+          )}
           {absentPictures > 0 && assets.size + absentPictures > 0 && (
             <div className="dx-warn" role="status">
               {absentPictures === 1 ? 'A picture this design uses is' : `${absentPictures} pictures this design uses are`} not in this browser, so {absentPictures === 1 ? 'it is' : 'they are'} drawn as nothing here. {company ? `Add ${absentPictures === 1 ? 'it' : 'them'} to ${company.name}’s library on this device.` : 'Add the file again to see it.'}

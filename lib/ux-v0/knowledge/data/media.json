@@ -1,0 +1,854 @@
+[
+  {
+    "id": "medium.poster",
+    "type": "medium",
+    "medium": "poster",
+    "title": "Poster: seen across a street, read by the person who stops",
+    "considerations": [
+      "Distance and time: a poster is usually first seen from several metres away by someone walking, cycling or waiting, often for a second or two. What carries at that distance is a silhouette: one dominant word, image or fused type-image, with strong tonal contrast between figure and ground. Detail that needs arm’s length belongs to a second layer.",
+      "Immediate impact comes from difference rather than loudness alone: a jump in scale, a figure-ground that resolves at once, an unexpected crop, a colour field unlike the posters around it. A quiet sheet can stop people on a wall of loud ones.",
+      "Focal hierarchy: one element wins. Secondary information is grouped so it reads as one unit, and tertiary material (sponsors, legal lines, addresses) is small and kept together. Three clear levels usually carry; more levels blur at distance.",
+      "Event information is the job of an event poster: what, when, where and how to get in. These facts are findable and legible for someone who has stopped, and written so they cannot be misread (numeric day and month order differs between countries; a weekday beside the date removes doubt).",
+      "Large-scale type behaves differently from text type: spacing made for reading sizes looks loose when enlarged, so display settings often need tighter tracking and hand-kerning; line breaks follow the sense of the words; the letterforms’ own details (joins, counters, terminals) become visible and part of the image.",
+      "Physical display context: a fly-posted wall, a backlit shelter panel behind reflective glass, a noticeboard where it is printed at A4, a lamp-post, a gallery wall, or a phone screen when shared as an image. Each changes the size, the light, the neighbours and the time people have.",
+      "Print production: bleed past the trim, words inside the safe margin, colours that shift from screen to paper (very saturated screen greens and blues often fall outside what CMYK inks can print), large flat areas that show uneven ink, and hairlines or small reversed-out type that can fill in.",
+      "Memorability: a poster that works is remembered as one image someone could describe to a friend. Posters are often seen again and again across a city, so recognition at second sight matters as much as comprehension at first.",
+      "Series and seasons: posters often come as a campaign or a programme. A shared structure with one varying element lets each sheet read as part of a set without the set becoming identical.",
+      "Adaptation: the same poster is often needed as a social post, a story, a banner and a screen. The idea is recomposed for each proportion rather than scaled, since tall and wide versions need different arrangements."
+    ],
+    "evaluation": [
+      "Reduced to a few centimetres tall (or seen from several metres), does it still say what it is about, with one dominant element?",
+      "Is there one clear entry point, and does the eye travel in a deliberate order from it to the essential facts?",
+      "For an event, can someone who has stopped find the date, time, place and how to attend within a few seconds, without misreading them?",
+      "Does the close read reward attention (secondary text, detail, a second idea) without breaking up the far read?",
+      "Would it be noticed on its real wall among its real neighbours, and does it differ from the default look of its genre?",
+      "Is it ready for its real production: words inside the safe margin, bleed present, colours printable, small type not reversed out of a busy picture?",
+      "Could someone describe it after walking past?"
+    ],
+    "failure_modes": [
+      "Everything at similar size and weight, so nothing carries from a distance: a brochure page enlarged to poster size.",
+      "A strong image with the essential information tiny, scattered, or set over a busy part of the picture where it disappears.",
+      "Several images, several typefaces and decorative elements all claiming attention, so no idea lands.",
+      "Designed and judged only at full size on a monitor at arm’s length, then failing at the size and distance it is actually seen.",
+      "The genre’s stock arrangement, the one every event of its kind uses, so it vanishes among the posters around it.",
+      "Words placed in the trim or outside the safe area, or colours chosen on screen that print dull."
+    ],
+    "related": [
+      "med.poster.two-reads",
+      "med.poster.event-facts",
+      "med.poster.wall-context"
+    ],
+    "tags": [
+      "poster",
+      "flyer",
+      "gig poster",
+      "event poster",
+      "print",
+      "distance",
+      "readable from afar",
+      "impact",
+      "focal point",
+      "hierarchy",
+      "busy",
+      "cluttered",
+      "boring",
+      "memorable"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.editorial",
+    "type": "medium",
+    "medium": "editorial",
+    "title": "Editorial: pages that pace reading across a sequence",
+    "considerations": [
+      "Reading rhythm: a magazine, newspaper, report or catalogue is read as a run of pages (openers, feature spreads, text runs, image breaks). Variation of density and scale across the run keeps readers moving; uniform pages read like a database.",
+      "Pagination: content is assigned to pages and spreads on a flatplan before it is designed. Where an article starts, where advertising or section breaks fall and what sits behind a page turn all shape the composition; a turn can hold a reveal.",
+      "Hierarchy within an article: headline, standfirst, byline, body, subheads, pull quotes, captions, notes. Each keeps one consistent typographic role across the publication, so readers learn the system and move through it quickly.",
+      "Captions and marginalia: captions are often read by people who never begin the article, so they can carry information rather than restate the picture. Sidebars, boxes and marginal notes give second paths for different readers.",
+      "Image sequencing: photographs and illustrations are edited as a sequence (what opens, what pairs on a spread, where scale jumps, what is saved for later), so the pictures can tell the story without the text.",
+      "Text density follows how the content is read: long-form reading wants a comfortable measure, enough leading and margins that hold the column; news, listings and reference can be denser and multi-column. Density is not a fault in itself.",
+      "Narrative progression: a feature unfolds with an opening that sets tone and intrigue, a body that sustains it with changes of pace, and an ending that resolves it, often with a closing image or a sign-off mark.",
+      "Spreads: readers see two pages at once, so composition spans the gutter. Type crossing the gutter is lost in the binding, and faces or key details in crossing images need to sit clear of it.",
+      "System: a publication needs a grid flexible enough for many kinds of content (columns, a baseline, recurring folios, running heads, section markers), so that variety happens inside a recognisable structure.",
+      "Screen editions turn pagination into scroll: spreads disappear, but sequence and pacing still matter, carried by section breaks, image scale and pull quotes punctuating the scroll."
+    ],
+    "evaluation": [
+      "Seen as a run of thumbnails, do density and scale vary in a rhythm, or does every page look alike?",
+      "Are the text roles (headline, standfirst, body, caption, pull quote) distinguishable and consistent throughout?",
+      "Can a skimmer get the gist from headlines, standfirsts, images and captions alone?",
+      "Is long text set for sustained reading (measure, leading, contrast) and kept clear of the gutter?",
+      "Does each spread work as one composition, with nothing important lost in the fold?",
+      "Do the images appear in an order and at sizes that build the story?"
+    ],
+    "failure_modes": [
+      "Every page on the same layout, so a twenty-page feature reads like a form.",
+      "Captions that describe what the picture already shows and add nothing.",
+      "Headlines, pull quotes and subheads at similar sizes and weights, so the hierarchy collapses.",
+      "Faces, colours and effects changing from article to article without a system, so the publication has no voice.",
+      "Key image content or type disappearing into the binding."
+    ],
+    "related": [
+      "med.editorial.spread-as-unit",
+      "med.editorial.pacing",
+      "med.editorial.ways-in"
+    ],
+    "tags": [
+      "editorial",
+      "magazine",
+      "newspaper",
+      "report",
+      "layout",
+      "spread",
+      "pagination",
+      "captions",
+      "reading",
+      "grid",
+      "long-form",
+      "monotonous",
+      "text-heavy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.book",
+    "type": "medium",
+    "medium": "book",
+    "title": "Book: hours of reading inside, a cover that signals outside",
+    "considerations": [
+      "Sustained reading: a text block read for hours rewards a steady texture: a face suited to long reading, a measure the eye can follow back, leading that separates lines without loosening them, and even spacing (justified text needs good hyphenation to avoid rivers; ragged text needs a controlled rag).",
+      "The page as an object: trim size, margins (the inner margin clears the binding; outer and foot margins leave room for thumbs), the position of the text block on the page, paper opacity and show-through, and the weight and flexibility of the book in the hand.",
+      "Structure and conventions: half-title, title page, contents, chapter openings, running heads, folios, notes and index. Readers navigate by them, and their consistency is the book’s interface.",
+      "Detail at length: widows, orphans, stacked hyphens, loose lines, numerals that suit running text, small capitals for abbreviations, proper quotation marks and dashes. Faults invisible on one page become irritating across three hundred.",
+      "Genre sets the brief: a novel, a cookbook, a children’s picture book, an art monograph, a textbook and a field guide ask for entirely different relationships of text and image, density and navigation.",
+      "The cover is seen at three scales: a thumbnail on a retailer’s or library’s site, face-out or spine-out on a shelf or table, and in the hand, where finish, back cover and flaps are read.",
+      "The cover signals genre and tone to the readers who want this kind of book, and away from those who do not, and can interpret the book rather than illustrate a scene from it. Genre cues are signals readers rely on; breaking them is a choice with consequences.",
+      "The spine is often all that is visible: title and author legible in the width available, set in the reading direction of the market (top to bottom is the common convention in English-language publishing, bottom to top in much of continental Europe), and consistent across a series.",
+      "Series and imprints share a system (grid, type, colour logic, placement of the publisher’s mark) so their books are recognised together while each title keeps its own image.",
+      "Production: cover finishes (foil, embossing, spot varnish, uncoated stock), a spine width that depends on page count and paper, and bleed around the full jacket or wrap."
+    ],
+    "evaluation": [
+      "Set across a full chapter, is the text comfortable to read for a long time: even texture, no rivers, clear line separation, a sensible measure?",
+      "Do the navigation conventions (contents, running heads, folios, chapter openings) help readers find and keep their place, consistently?",
+      "Does the cover read at thumbnail size, with the title (or the author’s name, if that sells the book) legible and the genre clear?",
+      "Does the cover say something specific about this book rather than about its genre in general?",
+      "Does the spine work alone on a shelf, and does the cover hold up in the hand?",
+      "Is the design producible: spine width, bleed, finishes and margins checked against the real specification?"
+    ],
+    "failure_modes": [
+      "A text page designed like a display page: tight leading, very long or very short lines, pale grey type, a decorative face for body text.",
+      "Inner margins so narrow that lines curve into the binding.",
+      "A cover that illustrates a literal scene and says nothing about the book’s tone, or copies the genre’s default so closely it disappears.",
+      "A title illegible at thumbnail size because it is thin, small or placed over a busy image.",
+      "Typographic faults accumulated over many pages: widows, stacked hyphens, inconsistent styles for the same element."
+    ],
+    "related": [
+      "med.book.sustained-reading",
+      "med.book.cover-scales",
+      "med.book.series-system"
+    ],
+    "tags": [
+      "book",
+      "book cover",
+      "novel",
+      "typesetting",
+      "spine",
+      "chapter",
+      "reading",
+      "long text",
+      "cover design",
+      "series",
+      "print",
+      "margins",
+      "publishing"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.identity",
+    "type": "medium",
+    "medium": "identity",
+    "title": "Identity: a recognisable language that holds from a favicon to a building",
+    "considerations": [
+      "Recognition comes from several cues working together: a mark, a colour used in a consistent proportion, a typeface or way of setting type, an image style, a recurring graphic device, a tone of voice. The more of them work consistently, the less any one carries the whole burden.",
+      "Distinctiveness is judged against neighbours. Where a category shares colours, symbol types or type, sharing them makes an organisation harder to tell apart; owning a cue nobody nearby uses makes it easier. Convention can still be right where familiarity builds trust or carries a legal or safety meaning.",
+      "Scalability: the mark works from about 16 pixels (a favicon, an app icon in a list, an avatar) to a vehicle or a façade, which usually means a simplified small-size version drawn for the purpose and a check of the drawing quality at large size.",
+      "Consistency is cumulative: the same element looking and behaving the same way across years and applications builds recognition. It depends on rules other people can follow, not on the memory of the original designers.",
+      "Logo application: clear space, minimum sizes, versions for light and dark grounds, one-colour and reversed forms, lockups with other names and marks, and the misuses to avoid (stretching, recolouring, effects, redrawing).",
+      "Type systems: faces chosen for the full range of jobs (display, running text, interface, data, small print) and for the languages and scripts the organisation works in, with a clear division of labour and licences that cover print, web and apps.",
+      "Graphic language: the shapes, patterns, image treatments, illustration rules, iconography and motion behaviours that make applications recognisable even without the logo.",
+      "Reproduction: one colour, embroidery, engraving, a rubber stamp, a photocopy, a low-resolution video frame, cut vinyl, signage materials. Gradients, hairlines and fine detail often fail; a form that survives the crudest reproduction is part of the design.",
+      "Brand architecture: how a parent relates to its products, sub-brands, departments or partners (one identity across everything, endorsed sub-brands, or independent brands under one owner). The visual system expresses the chosen relationship.",
+      "Flexibility: an identity is used for things its designers did not foresee. Systems that state what stays fixed and what may vary survive longer than ones built around a few showcase applications.",
+      "Presentation: identities are judged on real applications (a page, a screen, a poster, a sign, a form, an invoice) rather than on a mark floating on a white sheet."
+    ],
+    "evaluation": [
+      "With the logo covered, is an application still recognisably this organisation?",
+      "Reduced to 16 px and to one colour, is the mark still the same mark?",
+      "Does it differ from the main competitors and the category’s habits in a way people could name?",
+      "Do the type and colour choices cover every job the organisation has: long text, interface, data, small print, its languages?",
+      "Applied to a dull application (a form, an invoice, an error page) as well as a showcase one, does it hold?",
+      "Are the rules clear enough for another designer to apply it consistently without the original team?"
+    ],
+    "failure_modes": [
+      "A logo with no system around it, so every application looks different apart from the mark in the corner.",
+      "A mark that relies on gradients, thin lines or fine detail and falls apart at small sizes or in one colour.",
+      "A look borrowed from the category or the moment (the same gradient, rounded sans and abstract blob as many others), so nothing is ownable.",
+      "Rules so rigid that every application is identical and dull, or so loose that nothing is recognisable.",
+      "A typeface without the weights, languages or licence the real uses need."
+    ],
+    "related": [
+      "med.identity.favicon-to-facade",
+      "med.identity.recognised-without-logo",
+      "med.identity.brand-architecture"
+    ],
+    "tags": [
+      "identity",
+      "branding",
+      "logo",
+      "brand system",
+      "recognition",
+      "distinctive",
+      "generic",
+      "corporate",
+      "favicon",
+      "visual language",
+      "brand guidelines",
+      "consistency",
+      "rebrand"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.web",
+    "type": "medium",
+    "medium": "web",
+    "title": "Web: pages people scan, navigate and act on, at any width",
+    "considerations": [
+      "Information architecture: which pages exist, how they are grouped and named, and what each holds. Labels use the visitor’s words rather than the organisation’s internal terms.",
+      "Responsive composition: a page is used from narrow phones to wide monitors. It is recomposed at each width (order by importance, type that scales, images re-cropped, groups that stack) rather than one layout squeezed.",
+      "Navigation tells visitors where they are, what else exists and how to get there; it is also the most compact summary of what an organisation offers. Many visitors arrive deep, from search or a shared link, not on the home page.",
+      "Accessibility: semantic structure (one page title, headings in order, landmarks), keyboard access with visible focus, text contrast of at least 4.5:1 for body text and 3:1 for large text (WCAG 2.1 AA), names for images and controls, nothing conveyed by colour or motion alone, and respect for reduced-motion settings.",
+      "Conversion: most pages want something (to buy, book, sign up, contact, read on). The next step is clear at the point where the visitor has the information to take it, and does not compete with five other actions of equal weight.",
+      "Reading behaviour: people scan before they read, by headings, first words, links and images. A page whose headings tell its story serves scanners and readers at once; long-form text wants a limited line length.",
+      "Interaction: links that look like links, buttons with plain labels, hover and focus states, short and forgiving forms, touch targets large enough for a thumb, and nothing that only works on hover.",
+      "Content hierarchy: the first view establishes what this is and for whom; the order of sections follows the argument the organisation needs to make; neighbouring sections differ so the page has rhythm.",
+      "Performance: images, fonts, video and scripts cost load time, most on phones and slow networks. A page that shows its main content quickly and does not shift while loading feels better made than a heavier one.",
+      "Real content: a page is judged with its real words. Headings, button labels and section lengths change when real copy arrives, and sections with nothing true to say are better left out than filled with invented claims."
+    ],
+    "evaluation": [
+      "Within the first view, is it clear what this is, who it is for and what to do next?",
+      "Reading only the headings, does the page make sense and follow the organisation’s own argument?",
+      "At about 390 px wide, is the order of importance kept, nothing wider than the screen, type readable without zooming and targets large enough?",
+      "Can it be used with a keyboard alone, and does it meet contrast and naming requirements?",
+      "Does the navigation show what exists and where the visitor is?",
+      "Is it light enough to load quickly: images sized for display, few font files, no effect without a purpose?",
+      "Does the structure belong to this organisation, or could any company’s name be swapped in?"
+    ],
+    "failure_modes": [
+      "The generic software landing page sequence (hero with headline and button, logo strip, three feature cards, testimonials, pricing, closing call to action) applied whatever the organisation has to say.",
+      "A desktop layout shrunk onto a phone: tiny text, side-by-side columns, horizontal scrolling.",
+      "Invented proof (testimonials, client logos, user numbers) filling sections that have no real content.",
+      "Decorative motion and scroll effects that slow the page and get in the way of reading.",
+      "Low-contrast grey text, unlabelled icons, and links indistinguishable from text.",
+      "Navigation labels in internal jargon or clever coinages that tell visitors nothing."
+    ],
+    "related": [
+      "med.web.content-order",
+      "med.web.recompose-per-width",
+      "med.web.navigation-as-map",
+      "med.web.weight-is-design"
+    ],
+    "tags": [
+      "web",
+      "website",
+      "landing page",
+      "home page",
+      "responsive",
+      "mobile",
+      "navigation",
+      "accessibility",
+      "conversion",
+      "template",
+      "generic",
+      "information architecture",
+      "ux",
+      "scrolling"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.product",
+    "type": "medium",
+    "medium": "product",
+    "title": "Product screens: an interface someone uses to get something done",
+    "considerations": [
+      "User goals: each screen exists for something a person is trying to do. Its hierarchy follows the frequency and importance of those tasks, not the structure of the data behind it.",
+      "Interaction states: every control has states (default, hover, focus, pressed, disabled, selected, loading) and every screen has conditions (empty, loading, partial, error, success, offline, overflowing). Designing only the ideal full state leaves most real moments undesigned.",
+      "Discoverability: what can be done is visible or easy to find. Hidden gestures and icon-only controls carry a learning cost; plain labels serve infrequent actions better than clever icons.",
+      "Feedback: every action gets a visible response quickly (a pressed state, progress for longer waits, a confirmation or a result). Silence makes people repeat actions or doubt them.",
+      "Cognitive load: people hold little in working memory. Show what is needed for the decision at hand, let them recognise options rather than recall them, and break long processes into steps.",
+      "Error prevention: constrain inputs where possible, choose sensible defaults, validate as people type, make destructive actions hard to trigger by accident and easy to undo, and write error messages that say what happened and how to fix it.",
+      "Density follows use: tools used all day by experts can be dense; occasional flows (sign-up, checkout, a yearly form) benefit from space and guidance. Density is a decision about use, not a style.",
+      "Accessibility: keyboard and screen-reader access, a logical focus order with visible focus, sufficient contrast, labels for every control and field, and touch targets of a usable size (Apple’s guidelines give 44 points, Material Design 48 dp).",
+      "Functional consistency: the same action looks and works the same everywhere in the product, with consistent placement, wording and patterns for similar tasks, and platform conventions where people expect them.",
+      "Realistic data: layouts are judged with long names, missing values, many items and none, and other languages, because screens that look tidy with ideal data break with real data.",
+      "Flows, not single screens: a screen is a moment in a sequence, and what came before and what happens next decide what it needs to show."
+    ],
+    "evaluation": [
+      "Is the main task of the screen obvious, and is its primary action the most prominent?",
+      "Are the empty, loading, error and edge states designed, or at least decided?",
+      "Does every action produce visible feedback, and can mistakes be prevented or undone?",
+      "Does the screen survive realistic data: long strings, many items, none?",
+      "Are similar things presented and behaving the same way across screens?",
+      "Is it accessible: contrast, target size, keyboard focus, labels?",
+      "Is the density right for how often and by whom it is used?"
+    ],
+    "failure_modes": [
+      "Only the happy path with perfect data is designed.",
+      "A marketing-page look applied to a tool: huge type, decorative imagery and empty space that push the work out of view.",
+      "Icon-only controls for infrequent actions, so features go unnoticed.",
+      "Destructive actions beside frequent ones, at the same visual weight.",
+      "Different patterns for the same action on different screens.",
+      "Features, data or capabilities drawn that were never described, so the design misrepresents the product."
+    ],
+    "related": [
+      "med.product.states",
+      "med.product.task-hierarchy",
+      "med.product.feedback-forgiveness",
+      "med.product.density-by-use"
+    ],
+    "tags": [
+      "product design",
+      "app",
+      "ui",
+      "interface",
+      "dashboard",
+      "screen",
+      "ux",
+      "states",
+      "usability",
+      "saas",
+      "mobile app",
+      "forms",
+      "accessibility",
+      "cluttered"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.packaging",
+    "type": "medium",
+    "medium": "packaging",
+    "title": "Packaging: an object found on a shelf, picked up and used",
+    "considerations": [
+      "Shelf presence: a pack is seen among many competitors, often from a metre or more and at a glance. Blocks of colour and shape, repeated across facings, make it findable before any word is read.",
+      "Product hierarchy: a shopper typically looks for the category, then the brand, then the variant (flavour, size, strength), then a reason to choose. The front panel answers those questions in the order they are asked.",
+      "Material constraints: board, paper, glass, metal, film and labels each take print differently. Uncoated stock dulls colour, metallic and clear substrates need white ink beneath colours that should look solid, and some print processes limit fine detail and registration.",
+      "Regulatory information: ingredients, allergens, nutrition, net quantity, warnings, recycling marks, barcodes and producer details have legal requirements that vary by market and product (the EU’s food information regulation, No 1169/2011, sets a minimum x-height of 1.2 mm for mandatory text on most packs). Space for them is planned from the start.",
+      "Dimensions and dieline: the design is drawn flat on a dieline that folds into an object. Panels meet at edges, some faces are seen only when the pack is handled, and glue flaps, folds and openings take space; the design works on each face and across corners.",
+      "Print requirements: bleed, safe areas clear of folds and cuts, spot colours for brand colours where consistency matters, minimum line weights and type sizes for the process, and proofs on the real material.",
+      "Recognition: repeat purchase depends on finding the same pack again. Changing distinctive assets (colour, shape, character, logo position) can lose regular buyers, so a redesign weighs what to keep.",
+      "Use and handling: opening, resealing, pouring, storing and disposing. Instructions sit where they are needed, and the pack still communicates after purchase, on a fridge door or a bathroom shelf.",
+      "Range: variants are distinguishable quickly while belonging to one family, with the variant signal working at shelf distance and not by colour alone.",
+      "Context of sale: a supermarket shelf, a boutique counter, a vending machine, or an online shop where the pack appears as a small photograph and its words have to survive that size."
+    ],
+    "evaluation": [
+      "At shelf distance among real competitors, can you find it and tell the brand and the variant?",
+      "Does the front panel answer category, brand and variant in that order, with one main message rather than five?",
+      "Is all mandatory information present, legible and placed as required, rather than squeezed into leftover space?",
+      "Does the design work across folds and on every face, and does it look right as a three-dimensional object?",
+      "Can it be produced on the specified material and process?",
+      "Can the variants be told apart quickly while still reading as one range?",
+      "Does it read as a small product photograph online?"
+    ],
+    "failure_modes": [
+      "A front panel crowded with claims, badges and descriptors at similar weight.",
+      "A design that works as a flat image but breaks across folds, with key elements cut by edges or lost on the glue flap.",
+      "Mandatory text squeezed into whatever space is left, illegible or below the legal size.",
+      "Variants differentiated so subtly that shoppers pick the wrong one, or so differently that the range no longer reads as one brand.",
+      "Colours, tints and fine detail the substrate or process cannot reproduce."
+    ],
+    "related": [
+      "med.packaging.shelf-hierarchy",
+      "med.packaging.object-in-the-round",
+      "med.packaging.variant-system"
+    ],
+    "tags": [
+      "packaging",
+      "label",
+      "box",
+      "shelf",
+      "retail",
+      "product",
+      "dieline",
+      "print",
+      "variants",
+      "front of pack",
+      "regulatory",
+      "recognition",
+      "supermarket"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.motion",
+    "type": "medium",
+    "medium": "motion",
+    "title": "Motion: change over time that directs attention and lands on a still",
+    "considerations": [
+      "Timing: duration relates to the size of the change and the distance travelled. Small responses are short, larger scene changes longer, and a consistent set of durations makes a piece feel designed.",
+      "Easing: real objects accelerate and decelerate. Arrivals decelerate, departures accelerate, and constant speed reads mechanical except for continuous motion; easing is what gives movement weight and material.",
+      "Rhythm: motion has tempo, with beats, rests and accents. Holds let viewers read; constant movement becomes noise. Motion set to sound can follow its beat.",
+      "Anticipation: a small preparatory movement or pause before a large change prepares the eye and makes the change readable; it is one of the principles of animation set out in Thomas and Johnston’s book on Disney animation, The Illusion of Life (1981).",
+      "Continuity: elements keep their identity through a change. A thing that moves from one place to another, rather than vanishing and reappearing, lets viewers follow what happened, and spatial logic (where things come from and go) stays consistent.",
+      "Transitions carry meaning: a push suggests sequence, a zoom suggests detail, a fade suggests time passing or a change of subject. One vocabulary used consistently is easier to read than a new effect at every change.",
+      "Motion hierarchy: the most important element moves first or most, secondary elements follow, and much of the frame can stay still. Everything moving at once has no hierarchy.",
+      "Reading time: text in motion needs time to be read, and a line cannot be read while it moves fast; each line holds long enough to be taken in.",
+      "Accessibility: respect the reduced-motion setting by showing the final state; avoid flashing more than three times in any second (WCAG 2.3.1); give a way to pause motion that starts automatically, lasts more than five seconds and sits beside other content (WCAG 2.2.2).",
+      "Where it plays: an autoplaying social video without sound, a web page’s opening, an interface transition, an animated poster on a station screen, a title sequence. Each has its own attention span, sound condition and loop behaviour.",
+      "The final frame: the piece ends, pauses or appears as a thumbnail on a single frame, and that frame works as a composition on its own."
+    ],
+    "evaluation": [
+      "Paused at any moment, is it clear what to look at, and is the final frame a finished composition?",
+      "Does one thing lead and others follow, or does everything move at once?",
+      "Are durations and easing consistent and suited to the size of what moves?",
+      "Is every line of text on screen long enough to read?",
+      "Does the motion carry meaning (sequence, relationship, emphasis) rather than only decorate?",
+      "With reduced motion on, is the content complete?",
+      "Does it work without sound, and through the loop point if it loops?"
+    ],
+    "failure_modes": [
+      "Everything arriving with the same fade-up, so motion adds time but no meaning.",
+      "Text moving while it should be read, or leaving before it can be.",
+      "Motion without rest, so the piece never resolves.",
+      "Durations and easing that vary arbitrarily between elements.",
+      "An ending caught mid-transition, with half-arrived elements and an unbalanced frame.",
+      "Large movements and parallax that cause discomfort, with no reduced-motion alternative."
+    ],
+    "related": [
+      "med.motion.settle-final-frame",
+      "med.motion.lead-and-follow",
+      "med.motion.easing-weight",
+      "med.motion.continuity"
+    ],
+    "tags": [
+      "motion",
+      "animation",
+      "motion graphics",
+      "transitions",
+      "easing",
+      "timing",
+      "kinetic type",
+      "video",
+      "animated poster",
+      "css animation",
+      "reduced motion",
+      "loop",
+      "too much animation"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.presentation",
+    "type": "medium",
+    "medium": "presentation",
+    "title": "Presentation: an argument told to a room, one slide at a time",
+    "considerations": [
+      "Narrative sequence: a deck is an argument or a story, and the order of slides is the structure of the case: where it starts, how it builds, where it turns, how it ends. Section breaks and a recurring structure tell the audience where they are.",
+      "Distance: slides are seen from the back of a room, on a projector washed out by daylight, or as a small tile in a video call. Type size, line weight and contrast are chosen to survive that, not the designer’s monitor.",
+      "Density: a presented slide competes with the speaker for attention and carries little; a deck sent to be read alone carries the explanation itself. Deciding which it is comes first.",
+      "Slide hierarchy: each slide makes one point. A title written as the point (a sentence, not a topic) tells the audience what to see, and the rest of the slide is its evidence.",
+      "Data clarity: a chart on a slide is seen for seconds. It shows one comparison, highlights what matters, labels directly and states its point; full tables of numbers rarely survive projection.",
+      "Attention: audiences read faster than speakers talk, so text the speaker will say aloud splits attention. Builds and reveals can pace information with the talk.",
+      "System with variation: a recurring system (type, colour, grid, the place of titles) lets the audience concentrate on content, while compositions that change with each slide’s job (a single number, a full-bleed image, a chart, a quotation, a divider) keep slides from blurring together.",
+      "Production: 16:9 is the common format; fonts are embedded or present on the presenting machine; the deck exports to PDF for sending, where builds collapse into single pages."
+    ],
+    "evaluation": [
+      "Reading only the slide titles in order, is the argument there?",
+      "Does each slide make one point, visible within a few seconds?",
+      "Is everything legible from the back of a room and at video-call tile size?",
+      "Do charts show one comparison, with direct labels and a stated takeaway?",
+      "Do slides vary in composition by their job while sharing one system?",
+      "Is it clear whether the deck is for presenting or for reading, and is it designed for that?"
+    ],
+    "failure_modes": [
+      "Slides as documents: paragraphs of small text the speaker reads aloud.",
+      "One layout repeated for every slide, so the deck has no rhythm and nothing stands out.",
+      "Titles that name topics (“Market overview”) instead of stating points.",
+      "Charts pasted from spreadsheets with legends, gridlines and every series, unreadable at projection distance.",
+      "Decorative imagery and effects unrelated to the point."
+    ],
+    "related": [
+      "med.presentation.one-point",
+      "med.presentation.presented-or-read",
+      "med.presentation.sequence-argument"
+    ],
+    "tags": [
+      "presentation",
+      "slides",
+      "deck",
+      "pitch deck",
+      "keynote",
+      "powerpoint",
+      "storytelling",
+      "slide design",
+      "data",
+      "boring slides",
+      "text-heavy",
+      "talk"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.social",
+    "type": "medium",
+    "medium": "social",
+    "title": "Social: a post that stops the scroll at phone size and survives the platform",
+    "considerations": [
+      "Feed context: posts are seen on a phone, at a fraction of their pixel size, between unrelated posts, for a moment during scrolling. The first impression decides whether anyone looks further.",
+      "Platform interface: each platform crops previews and draws its own interface (names, captions, buttons, progress bars) over parts of the image, and changes these over time. Words and logos stay clear of covered and cropped areas, checked against the platform’s current behaviour.",
+      "Formats: square, portrait, vertical full-screen and landscape link previews are different shapes, and each needs its own composition rather than a crop of another.",
+      "Text on images: few words, large enough to read at feed size. The caption carries detail and context, and alt text describes the image for people who cannot see it.",
+      "Carousels are a sequence the viewer chooses to continue: the first page earns the swipe, each page carries one beat, the last resolves, and continuity ties the pages together.",
+      "Video and sound: many feeds play video muted until someone taps, and many people watch with the sound off, so on-screen text or captions carry the message; the first second decides whether anyone keeps watching.",
+      "Series and account: posts accumulate into a profile grid. A recognisable system across posts lets followers know the account before reading its name, while variety keeps the grid from looking automated.",
+      "Platform vernacular: each platform has its own visual culture, from polished brand imagery to phone-shot video and meme formats. Ignoring it can read as an advertisement to skip; imitating it badly reads as false. Where to sit is a judgement for each brief.",
+      "Compression and display: platforms recompress images, and they are shown on light and dark interfaces. Thin type, fine texture and subtle gradients degrade, and contrast that works on white can fail on black.",
+      "Volume: social work is produced often and quickly, so a reusable system of type, colour and framing that accepts varied content serves better than a single showpiece."
+    ],
+    "evaluation": [
+      "At actual feed size on a phone, does it read and stand out in about a second?",
+      "Are text and logos clear of the areas the platform covers or crops?",
+      "Is the image text short and large, with detail left to the caption and alt text written?",
+      "For a carousel, does page one earn the swipe, does each page give one thing, and does the sequence resolve?",
+      "Does it work without sound?",
+      "Is it recognisably from this account without repeating its previous posts?"
+    ],
+    "failure_modes": [
+      "A poster or flyer shrunk into a feed post, its text unreadable at phone size.",
+      "Text and logos placed under the platform’s overlays or cut by its crops.",
+      "A carousel whose pages are unrelated, or whose first page gives no reason to swipe.",
+      "The same layout repeated for every post until the account looks automated.",
+      "The default brand-announcement look that blends into every other company’s posts."
+    ],
+    "related": [
+      "med.social.carousel-one-story",
+      "med.social.feed-size",
+      "med.social.image-and-caption",
+      "med.motion.settle-final-frame"
+    ],
+    "tags": [
+      "social media",
+      "instagram",
+      "carousel",
+      "story",
+      "reel",
+      "linkedin",
+      "post",
+      "feed",
+      "scroll",
+      "thumbnail",
+      "engagement",
+      "tiktok",
+      "generic"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.signage",
+    "type": "medium",
+    "medium": "signage",
+    "title": "Signage: information for people on the move, in place and under pressure",
+    "considerations": [
+      "Readers: people reading signs are often moving, hurried, anxious, unfamiliar with the place, distracted, reading in a second language or with low vision. Signs are glanced at, not studied.",
+      "Legibility at distance: letter height follows from the furthest point at which the sign has to be read (standards and guidelines give rules of thumb, which differ, so the one that applies is checked), with open letterforms, clearly distinguished characters, generous spacing and strong luminance contrast.",
+      "Placement: at decision points, in sightlines, high enough to be seen over crowds, lit, and clear of doors, people and furniture. Signs set across the line of travel are seen earlier than signs flat on a wall.",
+      "Sequence: wayfinding is a chain of orientation (where am I), direction (which way), confirmation (still on the right path) and identification (arrived), with the same names at every step.",
+      "Consistency: one name per destination everywhere (signs, maps, printed letters, the destination itself), the same sign types in the same positions, and colour codes that keep one meaning across the whole system.",
+      "Pictograms: standard public information symbols (ISO 7001) work across languages where they are widely understood; invented or abstract symbols need words beside them.",
+      "Hierarchy on a sign: few destinations, grouped by direction, nearest or most used first, arrows placed consistently relative to their text.",
+      "Environment: lighting (glare, darkness, backlit or reflective materials), weather, durability, vandalism and the architecture’s own materials; emergency signs that still work in smoke or a power cut.",
+      "Accessibility: tactile and braille signs where required (rules vary by country), mounting heights that suit wheelchair users and children, contrast for low vision, plain language.",
+      "Regulation: safety signs follow international conventions of colour and shape (ISO 7010 registers standard safety signs) and road signs follow national rules; these meanings are not available for decoration."
+    ],
+    "evaluation": [
+      "Can a first-time visitor, at walking pace, find their way using only the signs?",
+      "Is each sign legible from where the decision has to be made, in the real light?",
+      "Are names, arrows, colours and positions consistent across the whole system?",
+      "Does each sign carry only what is needed at its point?",
+      "Are pictograms standard or accompanied by words?",
+      "Does it work for people with low vision, in wheelchairs or reading in a second language?"
+    ],
+    "failure_modes": [
+      "Signs too small for their viewing distance, or set in low-contrast, stylish but illegible type.",
+      "Too many destinations on one sign, so none can be found quickly.",
+      "Names that differ between signs, maps and the destination itself.",
+      "Signs placed after the decision point or hidden by architecture.",
+      "Brand decoration overwhelming the directional information.",
+      "Invented pictograms that people misread."
+    ],
+    "related": [
+      "med.signage.under-stress",
+      "med.signage.decision-points"
+    ],
+    "tags": [
+      "signage",
+      "wayfinding",
+      "signs",
+      "legibility",
+      "directions",
+      "public space",
+      "pictograms",
+      "accessibility",
+      "environmental graphics",
+      "hospital",
+      "airport",
+      "lost"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.data",
+    "type": "medium",
+    "medium": "data",
+    "title": "Data: graphics that let readers see and compare the numbers truthfully",
+    "considerations": [
+      "The question comes first: a chart answers a question (how has this changed, which is largest, how are these related, how is this distributed, where is it), and the right form follows from it.",
+      "Encoding: position along a common scale is judged most accurately, then position on unaligned scales, then length, direction and angle, then area, with volume, curvature and colour shading least accurate (Cleveland and McGill, 1984). The comparison that matters most goes on the most accurate channel.",
+      "Honesty: bars start at zero, areas are scaled by area, intervals are consistent, compared charts share scales, and 3D and dual axes are avoided without a strong reason; the visual size of an effect matches its size in the data.",
+      "Labelling: direct labels on lines and bars rather than distant legends, units stated, sources and dates given, and a title that can state what the chart shows.",
+      "Data-ink: marks that represent no data (heavy gridlines, frames, fills, 3D effects, ornament) compete with the data and are kept only when they help reading (Tufte, 1983).",
+      "Colour: a few distinguishable hues for categories, sequential scales for ordered values, diverging scales around a meaningful midpoint, a highlight colour reserved for the point, and palettes checked for colour-blind readers.",
+      "Density and audience: specialists read dense tables and small multiples well; a general audience needs one clear message per chart. Both are legitimate, and the audience decides.",
+      "Context of use: a report, a slide, a dashboard checked daily, a social post, an interactive explorer. Each sets the reading time, the size and whether readers can interact.",
+      "Uncertainty and gaps: ranges, error margins, projections and missing data are shown rather than smoothed away.",
+      "Truth of the data: designs show data as given. Invented or “illustrative” numbers presented as real mislead, and a chart with no data behind it is decoration pretending to be evidence.",
+      "Accessibility: a text alternative or the underlying table for screen-reader users, enough contrast for marks and labels, and meaning that does not depend on colour alone."
+    ],
+    "evaluation": [
+      "What is the one thing a reader should take away, and can they see it within seconds?",
+      "Does the chart type suit the comparison being made?",
+      "Are scales honest: bars from zero, areas proportional, intervals consistent, compared charts on shared scales?",
+      "Are labels direct and complete: units, source, date?",
+      "Is non-data ink minimal, or doing a job?",
+      "Does colour encode meaning consistently and stay readable for colour-blind readers?",
+      "Is every number real and sourced?"
+    ],
+    "failure_modes": [
+      "Charts used as decoration with no data, or with invented numbers.",
+      "Pie charts with many slices, 3D charts, dual axes and truncated bar scales that mislead.",
+      "Legends far from the data, forcing readers to match colours back and forth.",
+      "Rainbow colour scales for ordered data, or more categorical colours than anyone can tell apart.",
+      "Everything highlighted, so nothing is."
+    ],
+    "related": [
+      "med.data.show-the-data",
+      "med.data.encoding-by-comparison",
+      "med.data.honest-scales"
+    ],
+    "tags": [
+      "data visualisation",
+      "dataviz",
+      "chart",
+      "graph",
+      "infographic",
+      "dashboard",
+      "statistics",
+      "numbers",
+      "chartjunk",
+      "misleading",
+      "clarity",
+      "tufte"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Visual Display of Quantitative Information",
+          "author": "Edward R. Tufte",
+          "year": 1983
+        },
+        {
+          "title": "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods",
+          "author": "William S. Cleveland and Robert McGill",
+          "year": 1984,
+          "note": "Journal of the American Statistical Association"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.exhibition",
+    "type": "medium",
+    "medium": "exhibition",
+    "title": "Exhibition: a sequence through space, read standing and in passing",
+    "considerations": [
+      "Space as sequence: visitors move through rooms in an order, set or chosen, so the plan is the structure of the narrative. Thresholds, sightlines and focal objects pull them forward.",
+      "Layered text: titles readable across a room, introductions for each section, object labels, and deeper material (extended labels, guides, digital content) for the few who want more. Most visitors read selectively.",
+      "Reading conditions: visitors read standing, often in groups, at varying distances, while moving. Labels are short, set large with generous spacing and strong contrast, at heights that work for standing adults, children and wheelchair users.",
+      "Light: galleries showing light-sensitive works are kept dim for conservation. Text stays legible in low light, and glossy surfaces under spotlights produce glare.",
+      "Objects first: in object-based exhibitions, graphics frame and explain without competing. Wall colour, label position and graphic devices all change how the objects are seen.",
+      "Identity across scales: an exhibition’s graphic identity runs from the poster, banner and website to the entrance, the walls and the catalogue, applied at architectural scale.",
+      "Materials and production: vinyl lettering, printed panels, painted walls, projections and screens each have minimum sizes, durability and installation limits; touring exhibitions are taken down and rebuilt.",
+      "Languages and access: several languages on one panel need a clear typographic distinction between them; large-print guides, tactile elements, audio description and seating matter for long visits.",
+      "Fatigue: attention declines over a visit. Open, quiet zones, varied media and strong moments placed throughout help; putting everything important in the last room wastes it.",
+      "Interaction: hands-on exhibits, screens and touch tables need instructions that can be understood at a glance, an immediate response, and durable construction."
+    ],
+    "evaluation": [
+      "Walking the plan, is there a clear route and narrative, and do sightlines invite the next step?",
+      "Is each level of text legible at its intended distance, in the actual lighting?",
+      "Can a visitor who reads only titles and looks at objects follow the story?",
+      "Do graphics support the objects rather than compete with them?",
+      "Do labels work at accessible heights and in each language?",
+      "Does the identity carry from the poster to the walls to the catalogue?"
+    ],
+    "failure_modes": [
+      "Long, dense wall panels in small type that nobody reads standing.",
+      "Labels placed too low, too high or far from their objects.",
+      "Graphic treatments louder than the work on display.",
+      "Text illegible in conservation lighting or under glare.",
+      "A route with no clear sequence, so visitors miss whole sections."
+    ],
+    "related": [
+      "med.exhibition.layered-text",
+      "med.exhibition.route-through-space"
+    ],
+    "tags": [
+      "exhibition",
+      "museum",
+      "gallery",
+      "wall text",
+      "labels",
+      "wayfinding",
+      "environmental graphics",
+      "interpretation",
+      "visitors",
+      "panels",
+      "spatial design",
+      "show"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "medium.illustration",
+    "type": "medium",
+    "medium": "illustration",
+    "title": "Illustration: drawn images that carry an idea, a world and a voice",
+    "considerations": [
+      "Concept or depiction: editorial and campaign illustration usually interprets, offering a visual idea, a metaphor or a point of view on the subject; scientific, technical and instructional illustration aims instead at clarity and accuracy. Knowing which job it is comes first.",
+      "Level of abstraction: from faithful rendering to simplified forms to pure symbols. The right level depends on what the viewer needs to understand, how long they look, and the smallest size the image will be seen at.",
+      "Visual consistency: line weight, form-building, colour model, light, perspective, level of detail and the drawing of people stay consistent within a piece and across a set, so the images belong to one world.",
+      "Relationship with type: illustration and type share the space. Leaving room for the lettering, integrating it or drawing it decides whether the illustration is the image or a decoration beside it.",
+      "Scale range: a spot illustration a few centimetres wide, a full-bleed cover, a billboard, an animated loop. Detail and line weight survive the smallest use, or a simpler version is drawn for it.",
+      "Representation: drawing people involves choices about who is shown and how. Stereotype and caricature can harm, and specific, varied depiction is part of the craft.",
+      "Technique and trace: hand drawing, vector, collage, 3D and generated images each leave their own marks. Vector illustration drawn in SVG tends towards flat shapes and clean edges; grain, irregular line and texture are built deliberately when the idea needs them.",
+      "Sequence: comics, picture books and explainers need continuity of characters and settings, and pacing across frames or pages.",
+      "Voice and originality: illustration styles are often recognisable as one person’s. Imitating a living illustrator’s style closely raises ethical and legal concerns, and widely copied styles (such as flat figures with exaggerated limbs in tech marketing) read as generic."
+    ],
+    "evaluation": [
+      "Is there an idea that would be lost if the illustration were replaced by a literal stock image?",
+      "Is the visual logic (line, colour, light, perspective, figures) consistent within and across pieces?",
+      "Does it work at its smallest size?",
+      "Does it work with the type and layout it sits in?",
+      "Is its depiction of people specific and respectful?",
+      "Is it distinctive rather than a familiar generic style?"
+    ],
+    "failure_modes": [
+      "Literal illustration of the headline’s nouns (a lightbulb for ideas) that adds nothing.",
+      "Mixed styles and line weights within a set, so it reads as assembled from different sources.",
+      "Detail that clogs at small sizes.",
+      "The generic flat-figure style of tech marketing applied whatever the subject.",
+      "Close imitation of a known illustrator’s style."
+    ],
+    "related": [
+      "med.illustration.idea-not-literal",
+      "med.illustration.one-world",
+      "med.illustration.abstraction-level"
+    ],
+    "tags": [
+      "illustration",
+      "drawing",
+      "editorial illustration",
+      "spot illustration",
+      "icons",
+      "vector",
+      "picture book",
+      "style",
+      "metaphor",
+      "concept",
+      "generic",
+      "flat illustration",
+      "characters"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  }
+]

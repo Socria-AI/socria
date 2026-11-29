@@ -1,0 +1,1941 @@
+[
+  {
+    "id": "graph.language-is-a-system",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "A graphic language is a system of marks carrying one idea",
+    "principle": "A graphic language is the set of marks, forms and rules that lets very different pieces (a poster, a web page, a form, a van, a 16-pixel icon) be recognised as one voice saying one thing. A palette and a font pair belong to it, but they are its most easily shared part: two organisations with similar colours and the same typeface are told apart by everything else, such as the shapes they draw, how their lines behave, how things are cropped, framed, repeated and spaced, and what kind of image appears and how it is treated. A language has a vocabulary (the marks), a grammar (how marks combine with type, image and each other, and what is allowed to vary) and a reason (the idea the marks carry, usually drawn from what the organisation believes or does). A useful test is to cover the logo and the name: if the pieces are still recognisably related and still say something about the subject, there is a language; if they collapse into ordinary layouts in a brand colour, there is only a style sheet.",
+    "why": "Recognition and meaning build through repetition across many contact points, and most contact points are too small, brief or constrained to hold a logo prominently: a social crop, a ticket, a slide in a dark room, a sign seen from a moving car. A language carries the identity into those places. It also gives whoever designs the hundredth application something to work with; without one, each new piece starts from nothing, drifts toward the defaults of its medium, and the identity dissolves into templates.",
+    "useful_when": [
+      "Designing an identity, campaign or series that has to stay recognisable across media, formats and years.",
+      "A brief asks for something distinctive or ownable, and colour and typeface alone cannot deliver it because the category shares them.",
+      "An existing brand feels generic: everything is on-palette and on-font, yet nothing feels as if it belongs to this organisation.",
+      "Many people or tools will produce material for the same organisation and need a shared vocabulary rather than a set of finished layouts."
+    ],
+    "inappropriate_when": [
+      "A single piece with no family to belong to (a one-night gig poster, a personal invitation); inventing a system for it can over-engineer what should be one direct idea.",
+      "The organisation has to recede: a public form, a utility bill, wayfinding inside someone else's building, where a strong proprietary language would compete with clarity or with the host's identity.",
+      "The brief is to work within an existing, approved language; inventing new marks then breaks a system the client already owns."
+    ],
+    "examples": [
+      "A university press whose only constants are a narrow band of colour at the spine edge and a rule for where titles break; covers in very different styles still read as one list because the band and the breaks recur.",
+      "A festival identity built from one torn-paper edge: it splits the poster, crops the photographs on the website, frames the speaker slides and becomes the outline of the wristband, so the festival is recognisable with the logo covered.",
+      "The weak version of the same brief: a logo in the corner, the brand blue as background, the house typeface for headlines and stock photographs. It is consistent, and indistinguishable from the competitor's.",
+      "A market's vernacular language: hand-lettered numerals, a fixed set of painted arrow shapes and a two-colour rule, which together make every stall's price board part of one place."
+    ],
+    "media": {
+      "identity": "Write the language as parts and rules (the marks, how they are built, what varies, what never does) and show it working in unlike applications side by side; a logo sheet alone does not demonstrate a language.",
+      "web": "Carry the language into components and states rather than one hero banner: how sections are divided, how images are cropped, what a link, a divider or an empty state looks like. Define the marks once (SVG symbols, CSS custom properties) so every page draws them the same way.",
+      "poster": "A poster can carry the language at its loudest, the mark at full scale doing the composition's work; the test is whether the same mark still functions at the foot of an email.",
+      "social": "Square and vertical crops leave little room for a logo, so the language has to be recognisable from a fragment: part of a motif, a colour relation, a characteristic edge.",
+      "signage": "Signs strip a language to its most robust parts (a colour, a pictogram style, an arrow, a typeface); decide early which parts survive being read at distance and speed.",
+      "packaging": "A range is a language problem: the shared marks hold the family together on the shelf while a variable part (a colour, a pattern's density, a number) tells each product apart."
+    },
+    "failure_modes": [
+      "Taking a palette and a font pair for a language: everything is on-brand and nothing is recognisable.",
+      "A logo stamped on every surface standing in for a language; cover it and the pieces have nothing in common.",
+      "A vocabulary with no grammar: many marks and no rules for combining them, so each application improvises and the family drifts.",
+      "A language that only works on the launch poster and has no answer for a form, a table, a slide of text or a favicon."
+    ],
+    "exceptions": [
+      "Some identities are deliberately type-only or colour-only and succeed because that single parameter is used with complete consistency; there the typeface or colour has become the language rather than one part of a kit.",
+      "Organisations that host other voices (a gallery, a publisher, a platform) may want a deliberately thin language that frames others' work without competing with it."
+    ],
+    "related": [
+      "graph.fixed-and-free",
+      "graph.few-devices",
+      "graph.from-philosophy",
+      "graph.derived-from-mark",
+      "graph.motif-variation",
+      "graph.scaling"
+    ],
+    "tags": [
+      "graphic language",
+      "visual identity",
+      "brand system",
+      "visual system",
+      "generic",
+      "no personality",
+      "looks like everyone else",
+      "just a logo and colours",
+      "consistency",
+      "recognisable",
+      "distinctive"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.fixed-and-free",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Decide what never changes and what is free to move",
+    "principle": "A graphic language is a grammar as well as a vocabulary: it says which properties are constants (what makes the family recognisable) and which are variables (what lets each application answer its own content and format). Typical constants are a governing angle or proportion, a relation between line weights, a crop rule, a colour relationship or a typographic behaviour; typical variables are scale, position, which colour from a range, the image, the density of a pattern, the content of a frame. Too many constants make a template: every application looks the same and the system cannot answer formats its designer never imagined. Too few make no system: each designer improvises and the family drifts. The right balance depends on who will use the system and how often; an organisation with many producers usually needs firmer constants than a cultural institution with its own strong design team. Constants written as relationships with reasons, rather than as finished layouts or fixed positions, are what allow good applications nobody planned.",
+    "why": "Most identity systems fail at their edges, in the applications nobody designed in advance. A clear split between constants and variables lets the system generate fitting answers to new situations and keeps the identity recognisable without freezing design into templates.",
+    "useful_when": [
+      "Writing guidelines or a design system that other people, or a generator, will extend.",
+      "A language is producing monotonous applications (too fixed) or drifting ones (too free).",
+      "Planning a generative or modular system, where the constants and variables become its parameters."
+    ],
+    "inappropriate_when": [
+      "A single piece of work that will have no further applications.",
+      "A regulated context where every element is fixed by law or by a standard, leaving nothing to vary."
+    ],
+    "examples": [
+      "A museum system whose constants are one typeface, a 15° angle and a rule that images bleed off one edge; colour (taken from each exhibition's main work), scale and composition vary, so every exhibition looks different and all of them belong to the museum.",
+      "Experimental Jetset's identity for the Whitney Museum of American Art, built on a zigzag line (the “responsive W”) that stretches or compresses to fit each format: the line's behaviour is fixed, its proportions are free.",
+      "A rigid failure: guidelines that specify every layout exactly, so social posts, posters and reports all look like one template with the words changed."
+    ],
+    "media": {
+      "identity": "Write constants as relationships with reasons and show variables as ranges, including extremes and a format the guidelines did not anticipate.",
+      "web": "In a design system, constants become tokens and component rules, variables become props and content; resist encoding every page as a fixed template.",
+      "editorial": "A publication's constants (grid, type, folio, section system) are what let each issue vary its covers and features freely.",
+      "social": "The constants that survive small formats (a colour relation, a crop rule, a typographic behaviour) matter more than detailed layout rules.",
+      "packaging": "Constants hold the range together on the shelf; the variables distinguish one product from the next."
+    },
+    "failure_modes": [
+      "A template system: everything fixed, nothing able to respond to content.",
+      "No constants at all: everything free and nothing recognisable.",
+      "Constants placed on the wrong properties, fixing a position on the page instead of a relationship.",
+      "Rules without reasons, applied blindly in some places and ignored in others."
+    ],
+    "exceptions": [
+      "Some brands deliberately change everything except one constant (a name, a colour, a frame), and that minimal constant is the strategy.",
+      "A new language may need looser rules while it finds its character, firming up once its strongest applications are known."
+    ],
+    "related": [
+      "graph.language-is-a-system",
+      "graph.motif-variation",
+      "graph.generative-rules",
+      "graph.modular-elements",
+      "graph.few-devices",
+      "graph.from-philosophy"
+    ],
+    "tags": [
+      "brand guidelines",
+      "design system",
+      "consistency",
+      "flexibility",
+      "template",
+      "templated",
+      "rigid",
+      "inconsistent",
+      "constants and variables",
+      "repetitive",
+      "all looks the same"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.few-devices",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Few devices used with conviction",
+    "principle": "A language gets its voice from a small number of devices used with conviction, not from a large kit used a little. Each additional device (a pattern, a frame, a gradient, an icon style, a texture, a shape family, a second motif) dilutes the others and turns each piece into a sampler of possibilities. Generated design in particular accumulates devices: a soft blob here, a row of icons there, a gradient behind a card with a shadow, until the work is busy yet characterless. A useful discipline is to name the language's two or three devices and test every new element against them: does it belong to one of them, or is it a new device? If it is new, does it earn its place or replace something? Fewer devices also become more recognisable, because each is seen more often and in more roles. This holds for dense work too: a rich surface built from one device is coherent, while a sparse page carrying six devices looks unresolved.",
+    "why": "Recognition depends on repetition, and repetition depends on economy; a language with many devices is never repeated enough to be learnt. Fewer devices also force each one to be developed more deeply, varied in role, scale and crop, which is where a language gains its richness.",
+    "useful_when": [
+      "A design feels busy, cluttered or characterless despite having many elements.",
+      "Reviewing a language before it is extended; pruning now saves inconsistency later.",
+      "A brief asks for a bolder or more distinctive result; removing devices often helps more than adding them."
+    ],
+    "inappropriate_when": [
+      "The language deliberately takes collage, plurality or eclecticism as its idea (a festival of many voices, a zine culture), where variety is the point, though some constant usually still holds it together.",
+      "The content needs a range of functional devices (charts, icons, maps) that have to coexist; economy then applies within each kind rather than across them."
+    ],
+    "examples": [
+      "A literary festival whose whole language is a thick underline and a cropped photograph; across posters, the website and signage those two devices change scale and role, and the festival is recognisable at a glance.",
+      "The accumulating failure: a product page with a gradient opening, floating blobs, a dot pattern, glass cards, an icon row, a wave divider and a sparkle accent; seven devices and no voice.",
+      "A spice merchant's labels built entirely from one engraved line texture used at many scales, intricate yet coherent."
+    ],
+    "media": {
+      "web": "Audit a page for its distinct devices (backgrounds, dividers, card styles, icon styles, effects) and reduce them; a different effect on every section is one of the clearest signs of generated design.",
+      "identity": "Name the core devices in the guidelines and treat any addition as a decision that needs a reason.",
+      "presentation": "Decks gather devices slide by slide; holding to two or three makes the argument feel deliberate.",
+      "poster": "One device at full conviction (one cut, one line, one crop) often outperforms a poster combining several.",
+      "social": "Feeds reward a recognisable device repeated across posts; changing devices from post to post dilutes recognition."
+    },
+    "failure_modes": [
+      "Device accumulation: every section with its own effect.",
+      "Decorative extras (blobs, sparkles, waves) added because an area looked empty.",
+      "Devices used once and never again, so nothing becomes recognisable.",
+      "Pruning so hard that what remains has no character, mistaking economy for blandness."
+    ],
+    "exceptions": [
+      "Collage and eclectic languages can cohere through a consistent attitude or production method rather than a few devices.",
+      "Large systems can hold more devices when each is clearly assigned its own function and never borrowed for another."
+    ],
+    "related": [
+      "graph.language-is-a-system",
+      "graph.fixed-and-free",
+      "graph.motif-variation",
+      "graph.simplicity",
+      "graph.intricacy",
+      "graph.organic-form"
+    ],
+    "tags": [
+      "too busy",
+      "cluttered",
+      "too many effects",
+      "kitchen sink",
+      "no personality",
+      "generic",
+      "ai-looking",
+      "looks like ai",
+      "visual noise",
+      "restraint",
+      "economy",
+      "decorative"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "graph.symbol",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "A symbol condenses meaning; a picture only depicts",
+    "principle": "A graphic symbol is a mark that stands for something beyond what it shows. A drawing of a tree depicts a tree; a symbol built from a tree can stand for growth, lineage, a place or a family, and the same mark can mean different things in different settings. Symbols reach their meaning by resemblance (the mark looks like its object), by association (it shares a structural logic with its meaning, such as a cut, a join or an opening) or by convention (it means what it does because people have learnt it, as with letters, flags and the abstract marks of large organisations). Conventional symbols carry little meaning at launch and gather it through use, so they need consistent repetition and a context that teaches them; resemblance symbols communicate at once but are easily confused with competitors and with clip art. Strong symbols are usually simple enough to be remembered and redrawn from memory, specific enough to belong to one subject, and built on a structural idea (a crossing, an interruption, a shared edge) rather than a picture of the obvious object.",
+    "why": "Symbols are what survives at the smallest sizes and the shortest glances: a favicon, an app icon, a stamp, a sign. Knowing which route a symbol takes to its meaning tells the designer how much work its context has to do. An associative or conventional mark needs repetition and support from the rest of the language; a resemblance mark has to fight its own genericness. Mistaking a picture for a symbol produces logos that are illustrations, which fail when reduced and say nothing beyond the obvious.",
+    "useful_when": [
+      "Designing a logo mark, seal, emblem or recurring sign that has to hold meaning at very small sizes and in one colour.",
+      "A mark has to work across languages and cultures, where words cannot carry it.",
+      "Deciding whether a new mark should explain itself at once (resemblance) or be learnt over time (convention), given the exposure available to teach it."
+    ],
+    "inappropriate_when": [
+      "The job is to inform rather than identify: an instruction, a diagram or a data label is better served by an explicit drawing or by words than by a sign people have to decode.",
+      "There is no repetition or exposure to teach a conventional symbol; an abstract mark for a one-off event will never gather the meaning it was designed to carry.",
+      "The subject already has a symbol owned by a community, a state or a faith; inventing a rival, or borrowing that one, carries risks the designer may not understand."
+    ],
+    "examples": [
+      "A mark for a mediation service made of two lines that approach, run together for a short distance and continue in their own directions: an associative symbol of meeting without merging, which reduces to two strokes at favicon size.",
+      "The literal alternative for the same service, two speech bubbles or two hands shaking: instantly read, and shared with a thousand other organisations.",
+      "Isotype, developed in Vienna by Otto Neurath with Gerd Arntz and colleagues, drew pictograms that resemble their subjects closely enough to read across languages, yet were made to one consistent system so that they could be counted and compared.",
+      "Adinkra symbols of the Akan of Ghana and Côte d'Ivoire, where each sign is tied to a proverb or concept within a living tradition; their meaning is conventional and cultural, which is exactly why lifting them for their look misreads them."
+    ],
+    "media": {
+      "identity": "Test a symbol at 16 pixels, in one colour, reversed, embroidered and engraved before refining it; a symbol that needs its gradient or its fine detail to be understood is still a picture.",
+      "signage": "Public symbols (exits, toilets, hazards) are conventions people already know, and restyling them costs comprehension; put the identity into the frame, the colour and the typography around them.",
+      "web": "Draw the symbol once as an SVG symbol element and reuse it, so its geometry stays identical in the header, favicon and footer; supply a reduced version where full detail would fill in.",
+      "packaging": "On a shelf a symbol is read from a few metres in a glance; its silhouette matters more than its interior detail.",
+      "product": "Interface symbols are read in a fraction of a second and depend on convention; a novel symbol for a familiar action needs a label beside it."
+    },
+    "failure_modes": [
+      "A picture shrunk into a logo: detailed, literal, illegible when small and generic when large.",
+      "An abstract symbol launched without repetition or explanation, so it never gathers meaning and reads as random shapes.",
+      "A symbol taken from a culture or faith for its look, carrying meanings the client never intended.",
+      "Several symbols piled into one (a leaf in a drop in a circle) in the hope that more meanings add meaning; each cancels the others."
+    ],
+    "exceptions": [
+      "Some long-lived identities use a literal picture with such conviction and repetition that it now works as a convention; its literalness is no longer what people read.",
+      "Children's material, multilingual instructions and safety signs can rightly prefer immediate resemblance to associative cleverness."
+    ],
+    "related": [
+      "graph.abstract-metaphor",
+      "graph.icon-family",
+      "graph.negative-space",
+      "graph.cultural-reference",
+      "graph.scaling",
+      "graph.typographic-motif"
+    ],
+    "tags": [
+      "symbol",
+      "logo mark",
+      "emblem",
+      "too literal",
+      "looks like clip art",
+      "generic",
+      "abstract mark",
+      "just shapes",
+      "random shapes",
+      "semiotics",
+      "pictogram"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.motif-variation",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "A repeated motif stays alive by changing its role",
+    "principle": "A motif is a recurring mark (a shape, an edge, a line behaviour, a fragment of a letter) that ties a body of work together. Repeated identically at one scale and density it becomes wallpaper: the eye registers it once, then stops seeing it, and it reads as decoration applied after the design was done. A motif stays alive when its repetition varies along a few chosen dimensions while its identity holds: its scale (from a structure filling the whole field to a small detail), its crop (seen entire, or only an edge entering the frame), its density (one instance, a cluster, a field), its relation to content (framing a photograph, carrying a number, dividing a page, pointing at something) and its role in the composition (the subject of one piece, the ground of another, the punctuation of a third). It earns its place when it does work in each application, organising, framing, pointing, separating or counting, rather than filling space. Deciding which of its properties never change (its angle, its proportion, its line weight) is what lets everything else vary without the family dissolving.",
+    "why": "Repetition creates recognition, but the eye habituates to identical repeated stimuli and stops attending to them. Variation of role keeps attention and lets the motif carry meaning in each piece instead of serving as a watermark. It also keeps a system flexible: a motif that can be large or small, whole or cropped, single or many has an answer for formats its designer never saw.",
+    "useful_when": [
+      "A series, campaign or identity has a characteristic mark that has started to look applied rather than composed.",
+      "Applications range from very large (a banner, a wall) to very small (a badge, an avatar) and one motif has to serve both.",
+      "Someone calls a design busy, repetitive or wallpaper because the same pattern sits behind everything."
+    ],
+    "inappropriate_when": [
+      "The motif is a functional sign (a hazard stripe, a wayfinding arrow, a status colour) whose meaning depends on being identical every time.",
+      "The motif is so complex that varying it makes it unrecognisable; simplify it before varying it.",
+      "The mark is regulated (a certification seal, a legal symbol) and its form is fixed by someone else."
+    ],
+    "examples": [
+      "A theatre's quarter-circle: on the season poster it is the whole composition, a vast arc the title follows; on the programme it appears only as a curved crop at one edge; on tickets it is the shape of the perforation; on the website it frames the production photograph.",
+      "The same motif as wallpaper: small quarter-circles tiled at low opacity behind every piece, identical in size and spacing, noticed once and then invisible.",
+      "A data publication whose motif is a short diagonal stroke: it marks footnotes, divides sections, becomes the hatching in charts and, at large scale, the cover's only image."
+    ],
+    "media": {
+      "poster": "Let the motif carry the whole composition on at least one poster in a series; a motif only ever used small never becomes memorable.",
+      "web": "Give the motif jobs in the interface (section divider, image mask, list marker, loading state) rather than a decorative background layer; repeated identically down a scrolling page, a background motif becomes exactly the wallpaper this warns about.",
+      "motion": "Motion adds another dimension of variation, since a motif can assemble, travel, crop and resolve; one that loops identically for the whole film becomes a screensaver.",
+      "packaging": "Across a range, vary the motif's scale, crop or density per product while holding its form, so the family reads from a distance and each item is distinct up close.",
+      "editorial": "Use the motif structurally (openers, section markers, frames for quotations) and let some spreads go without it; absence is a variation too."
+    },
+    "failure_modes": [
+      "Wallpaper: the motif tiled identically at low opacity behind everything.",
+      "Over-variation: so many versions that nothing stays fixed and the motif stops being one thing.",
+      "The motif placed wherever there was space rather than where it does work, so it reads as filler.",
+      "Every application using the motif at the same middling size, so it never becomes a confident gesture or a precise detail."
+    ],
+    "exceptions": [
+      "Some traditions rightly use strict identical repetition (textile repeats, heraldic patterns, institutional papers), where sameness signals continuity and contrast comes from what sits on top.",
+      "A pattern meant as a surface material (a lining, wrapping paper, endpapers) can repeat identically because it is meant to recede."
+    ],
+    "related": [
+      "graph.structural-pattern",
+      "graph.fixed-and-free",
+      "graph.tessellation",
+      "graph.cropping-system",
+      "graph.few-devices",
+      "graph.language-is-a-system"
+    ],
+    "tags": [
+      "motif",
+      "repetition",
+      "wallpaper",
+      "repetitive",
+      "pattern overload",
+      "busy background",
+      "boring",
+      "variation",
+      "visual rhythm",
+      "brand pattern",
+      "random shapes"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.structural-pattern",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Patterns that organise rather than decorate",
+    "principle": "A structural pattern is repetition that does organising work: it divides a field, sets a rhythm, encodes information or shows how something is made. A decorative pattern is laid over a finished design to fill or enrich a surface. Both are legitimate, but they behave differently. Structural patterns come from the content or the construction (the columns of a timetable become vertical bands, a building's window grid becomes the page module, the intervals in a dataset become a stripe rhythm), so they change when the content changes and reward close reading. Decorative patterns are independent of content and could be swapped without loss, which is why they so often read as filler in generated work. When pattern is part of a language, ask what it measures, divides or shows. A pattern with an answer can be made larger, louder and more central than a decorative one without turning into noise, because the eye finds order and sense in it.",
+    "why": "People read repetition as structure: they look for the rule, count, compare and expect the pattern to mean something. A pattern that answers that expectation (each band a month, each dot a member) repays the attention it draws. One that does not can still please, but it competes with the content for attention and is the first thing a viewer calls busy or random.",
+    "useful_when": [
+      "The subject has an inherent rhythm or structure (a calendar, a score, a building, a map, a process, a dataset) that can be made visible.",
+      "A layout needs subdivision and the divisions could carry identity instead of defaulting to hairline rules and boxes.",
+      "Pattern is being considered for a surface and the question is whether it should be quiet texture or a carrier of meaning."
+    ],
+    "inappropriate_when": [
+      "A reading surface (long text, a form, a dense table) where any pattern behind or around the content competes with it.",
+      "The pattern would imply data that does not exist; stripes or dots that look like a chart invite people to read numbers into them.",
+      "The surface is meant to recede, such as a lining paper or a quiet ground behind photography; there a decorative texture is the honest choice."
+    ],
+    "examples": [
+      "A concert hall's season brochure whose stripes are the season itself: one stripe per concert, its width the length of the programme, its colour the ensemble; on the cover it is a striking abstract field, inside it becomes the index.",
+      "A housing charity's reports where the page grid is taken from the plan of a typical flat, its rooms becoming the modules that hold text and images and quietly visible as thin lines.",
+      "The decorative counterpart that fails: a generic dot grid behind every slide of a technology pitch, saying nothing about the company and making the charts harder to read."
+    ],
+    "media": {
+      "data": "In information graphics a pattern is a mark and will be read as data; use hatching, stripes or dot fields only where they encode something, and explain them in a key.",
+      "editorial": "A structural pattern can become the section system: a band, a count or a sequence that tells readers where they are in the publication.",
+      "web": "Build patterns with SVG pattern elements or CSS gradients whose period follows the layout's module, so pattern and grid stay in phase instead of drifting against each other at different widths.",
+      "exhibition": "A pattern taken from the collection or the building (catalogue numbers, the floor plan, the construction module) can organise walls, captions and routes at architectural scale.",
+      "packaging": "A pattern can encode variants (strength, flavour, size) as density or rhythm, readable on the shelf without extra labels."
+    },
+    "failure_modes": [
+      "Generic technology textures (dot grids, contour lines, circuit traces) laid behind content they have nothing to do with.",
+      "Pattern implying data: an arbitrary bar rhythm that people try to read as a chart.",
+      "Pattern and grid out of phase, so stripes or dots cut through text and images at random intervals.",
+      "A pattern so dense and contrasty that it overwhelms the information it was meant to organise."
+    ],
+    "exceptions": [
+      "Some subjects are decorative by nature (a textile house, a wallpaper maker, a festival of ornament), and there a richly decorative pattern is the content, not filler.",
+      "Ornamental patterns that look decorative to outsiders can be structurally meaningful within their own tradition."
+    ],
+    "related": [
+      "graph.motif-variation",
+      "graph.tessellation",
+      "graph.diagram-as-language",
+      "graph.modular-elements",
+      "graph.generative-rules"
+    ],
+    "tags": [
+      "pattern",
+      "structure",
+      "busy",
+      "decorative",
+      "filler",
+      "random shapes",
+      "background pattern",
+      "rhythm",
+      "grid",
+      "meaningful pattern",
+      "no reason"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.geometric-relationships",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Angles, ratios and construction lines held in common",
+    "principle": "Geometry becomes a language when the same relationships recur across marks: one angle repeated in every diagonal, one ratio governing the proportions of shapes and spaces, one radius or set of construction circles from which every curve is drawn. The repeated relationship is what the eye detects, often without being able to name it, and it is why unlike shapes can look related. Keeping the construction visible (leaving the guide circles, grid lines or bisected angles as fine lines beside or behind the finished marks) makes the system part of the message: the work is made deliberately, can be checked, and invites the viewer into its logic. Take the relationships from the subject where possible (the pitch of a roof, the gradient of a ramp, a ratio from a paper size or a musical interval, the geometry of a tool) rather than from a fashionable set of angles, and use few of them. One angle and one ratio held consistently read as a system; five read as accident.",
+    "why": "Perception groups elements that share orientation and proportion, so a constant angle or ratio makes separate elements read as one family and gives a composition order without a visible grid. Shown construction also carries meaning: precision, openness, method. Without shared relationships geometric marks are just shapes, and an assortment of circles, triangles and squares placed by eye reads as arbitrary.",
+    "useful_when": [
+      "A language is being built from simple geometric forms and has to avoid looking like an assortment of shapes.",
+      "The subject values precision, method, engineering, architecture, measurement or openness about process, and showing the working is part of the idea.",
+      "Several marks (a logo, icons, patterns, dividers) need one underlying logic so they can be extended later."
+    ],
+    "inappropriate_when": [
+      "The subject's character is gestural, improvised or hand-made, and visible construction would impose an engineering voice it does not have.",
+      "Construction lines would compete with dense content or blur at small sizes.",
+      "The geometry is chosen for its own appeal with no relation to the subject; a golden-ratio overlay drawn after the fact is decoration, not construction."
+    ],
+    "examples": [
+      "An engineering firm's language built on the 1:√2 ratio of ISO paper sizes: every rectangle, crop and module shares it, so a business card, a report page and a site hoarding are visibly one family of shapes.",
+      "An observatory's mark drawn from three construction circles whose fine outlines stay on the stationery and website as a quiet second figure, so the mark's derivation becomes its supporting graphic.",
+      "A sports club whose every diagonal follows the banking angle of its own track, from the slant of its numerals to the cut of its photographs.",
+      "Harry Beck's London Underground diagram, which restricts lines to horizontals, verticals and 45° diagonals; that constraint is a large part of why it reads as one coherent system."
+    ],
+    "media": {
+      "identity": "Document the governing angle, ratio and construction so others can extend the system; a construction drawing beside the mark is often more useful than more lockups.",
+      "poster": "One angle carried through type, image crops and shapes gives a poster coherence and direction without a visible grid; shown construction can become the poster's texture.",
+      "web": "Hold ratios and angles in CSS custom properties (aspect-ratio, rotation, clip-path angles) so every component uses the same values; drawn construction can be an SVG layer of thin strokes with vector-effect set to non-scaling-stroke.",
+      "signage": "Shared angles make arrows, pictograms and panel shapes cohere; check that visible construction does not reduce legibility at distance.",
+      "illustration": "A fixed set of angles and curve radii lets drawings by different hands read as one family."
+    },
+    "failure_modes": [
+      "Random geometry: circles, triangles and squares with no shared angle or proportion, the just-shapes look.",
+      "Construction overlays as decoration: golden spirals and guide circles drawn over a design that was never built from them.",
+      "So many governing relationships that none is perceptible.",
+      "Construction lines so heavy that they compete with the marks they produced."
+    ],
+    "exceptions": [
+      "Collage, hand-drawn and vernacular languages often cohere through material and gesture rather than geometry, and imposing a ratio would flatten them.",
+      "A deliberate break from the governing angle can be the point of emphasis, provided the rule is strong enough elsewhere for the break to read."
+    ],
+    "related": [
+      "graph.line-system",
+      "graph.generative-rules",
+      "graph.derived-from-mark",
+      "graph.icon-family",
+      "graph.from-philosophy"
+    ],
+    "tags": [
+      "geometry",
+      "construction lines",
+      "angles",
+      "proportion",
+      "ratio",
+      "just shapes",
+      "random shapes",
+      "arbitrary",
+      "precise",
+      "golden ratio",
+      "geometric system"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.organic-form",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Organic form grown from a process, not a blob",
+    "principle": "Organic forms (irregular, curved, grown, flowing) carry qualities that geometric ones do not: life, change, softness, the body, the hand, the uncontrolled. They convince when they come from a process the viewer can sense: growth (branching, accretion, spiralling), flow (water, wind, sediment, erosion), tension (a membrane stretched between points), the movement of a hand or a tool, or a natural structure studied closely (cell walls, bark, a seed head, a coastline). Forms made this way have internal logic: branches taper, flows have direction and speed, edges respond to their neighbours. Free-floating soft blobs placed to fill corners lack that logic, which is why they have become one of the most recognisable signs of generic generated design. Organic does not mean imprecise. An organic language still needs rules (a family of curvature, a growth rule, a consistent edge quality, a defined relation to type) or it decays into arbitrary shapes.",
+    "why": "Viewers read natural forms through their physics; growth and flow have recognisable signatures, and forms that break them look arbitrary. A form with a visible process carries an idea (growing, flowing, eroding, joining); a form without one carries only softness, and the soft blob is now so common in templates and interfaces that it reads as having no personality.",
+    "useful_when": [
+      "The subject concerns living systems, bodies, landscape, care, food, craft or change over time, where rigid geometry would misrepresent it.",
+      "A language needs warmth or movement and that quality can come from one specific process rather than from rounded corners.",
+      "Procedural drawing can grow forms from rules (branching, flow fields, accretion), so the organic quality can be systematic and varied."
+    ],
+    "inappropriate_when": [
+      "The idea is precision, measurement, order or engineering, and organic forms would contradict it.",
+      "The form would be a soft background blob or gradient shape added because a corner looked empty.",
+      "Quantities have to be compared accurately; organic shapes in charts distort them."
+    ],
+    "examples": [
+      "A river-restoration charity whose marks follow the braiding of a river, lines that split, rejoin and widen; in the annual report they carry the chapter structure, on the website they divide the sections, and their widths encode the projects' measured flows.",
+      "A bakery whose forms come from the cracks in a loaf's crust, used to crop photographs and as the pattern on its bags: irregular, yet recognisably from one oven.",
+      "The generic version: three soft pastel blobs drifting behind a headline, with no source, no direction and no relation to the words."
+    ],
+    "media": {
+      "illustration": "Agree the rules of organic drawing (how lines taper, how forms overlap, whether edges are smooth or broken) so a series reads as one hand.",
+      "web": "Draw organic forms as SVG paths from a rule (noise-displaced curves, branching), seeded so each page has its own instance while the family holds; avoid floating them as decorative layers the eye cannot connect to content.",
+      "motion": "Organic forms come alive through their process (growing, flowing, settling) rather than by drifting or bouncing; a slow growth into place convinces more than an idle wobble.",
+      "packaging": "On a shelf organic forms need strong silhouettes; detail that only reads up close disappears.",
+      "poster": "An organic form at full scale can carry the composition, with type following its contour or sitting in its clearings."
+    },
+    "failure_modes": [
+      "Blobs: soft shapes in corners and behind headlines, the generic look of generated design.",
+      "Organic forms with no rule, so a series looks like several unrelated doodles.",
+      "Wobbly lines meant to look hand-made whose randomness is uniform, reading as digital noise rather than a hand.",
+      "Organic graphics competing with photographs that already contain organic subjects."
+    ],
+    "exceptions": [
+      "Some movements (Art Nouveau, psychedelic posters, biomorphic modernism) made the flowing form itself the style; working knowingly within such a tradition can justify forms that are more stylistic than process-based.",
+      "A single soft form set deliberately against a rigid grid can work when its placement means something."
+    ],
+    "related": [
+      "graph.generative-rules",
+      "graph.material-forms",
+      "graph.line-system",
+      "graph.geometric-relationships",
+      "graph.few-devices"
+    ],
+    "tags": [
+      "organic",
+      "blobs",
+      "random shapes",
+      "soft shapes",
+      "fluid",
+      "natural forms",
+      "growth",
+      "flow",
+      "ai-looking",
+      "generic",
+      "hand-drawn",
+      "biomorphic"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "graph.line-system",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Line systems: weight, terminals and where lines meet",
+    "principle": "Where a language is built from lines (strokes in icons, rules on a page, routes on a map, outlines in illustration, the stroke of a monoline mark) the lines need their own grammar. That means a small set of weights in a deliberate relation (one weight, or a hairline and a heavy line far apart, rather than five similar ones), a consistent terminal (square, round, cut at an angle, tapered) and consistent junctions: how lines turn corners (mitred, rounded, bevelled), whether crossings pass over, interrupt or knot, and whether lines touch or stop short of each other with a gap. These small decisions are what make a line drawing feel engineered, friendly, technical, hand-made or calligraphic, and what make icons drawn months apart look like one family. Decide line weight relative to the type as well: a stroke that matches the stem weight of the text face sits with it, while a line much lighter or heavier becomes a separate voice that has to justify itself.",
+    "why": "Line endings and junctions are small but they recur wherever a line appears, so inconsistency multiplies: a set of icons with mixed round and square caps reads as collected rather than designed. Weight relations make hierarchy without colour, since hairlines recede and organise while heavy lines assert. Matching line weight to type weight is one of the quiet reasons a page looks resolved.",
+    "useful_when": [
+      "Drawing icon sets, maps, diagrams, outlined illustration or a monoline mark.",
+      "A layout uses rules and dividers and they could belong to the identity instead of defaulting to grey hairlines.",
+      "A language has to scale, and deciding whether line weights scale with a drawing or stay fixed is a core system decision."
+    ],
+    "inappropriate_when": [
+      "The language is built from filled shapes, photographs or texture, and an outline system would introduce a second, competing vocabulary.",
+      "Hand-drawn or calligraphic work whose expression lies in variation of weight and ending within each stroke; uniform caps would mechanise it.",
+      "Reproduction so small that hairlines vanish or fill in; the system then needs a heavier minimum weight rather than more rules."
+    ],
+    "examples": [
+      "A transit map in which every line has the same weight, round caps and rounded 45° corners, and interchanges are white rings outlined in black; the uniformity is why it reads as one network.",
+      "A museum's wayfinding where a single heavy line with square ends runs along the walls, turns corners with mitred joins and ends in a short perpendicular stub at each destination, its weight matched to the bold of the signage face.",
+      "Icons drawn by different people for one product, some with round caps and some square, one at a 1.5-pixel stroke among 2-pixel ones; each icon is competent and the set reads as borrowed.",
+      "A craft brewery whose drawings use one nib-like line that swells on curves and ends in a taper, carried into its rules and its hand-lettered numerals."
+    ],
+    "media": {
+      "web": "In SVG set stroke-linecap and stroke-linejoin once for the family, and use vector-effect set to non-scaling-stroke where weight should stay fixed as drawings scale; match CSS border widths for rules to the icon stroke.",
+      "signage": "Line weights have to hold at distance; set a minimum weight for the viewing distance and keep junctions simple enough to read in a glimpse.",
+      "data": "Reserve weight for meaning (the main series heavy, context lighter, gridlines lightest) and keep caps and joins the same across every chart.",
+      "illustration": "Decide whether one pen serves all sizes or weights scale with the drawing, and fix a terminal style; both are what make several illustrators' work read as one set.",
+      "identity": "A monoline mark's weight, terminals and joins are its character; specify how they adapt at small sizes (usually slightly heavier) rather than scaling them uniformly."
+    },
+    "failure_modes": [
+      "Mixed caps and joins across a set of icons or diagrams.",
+      "Five similar weights where two distinct ones would make the hierarchy visible.",
+      "Hairlines that disappear in print or on low-density screens.",
+      "Rules and outlines whose weight bears no relation to the type, so the page looks assembled from different kits."
+    ],
+    "exceptions": [
+      "Expressive systems sometimes vary terminals and weights on purpose (a brush-drawn language), moving consistency to another level such as the tool or the gesture.",
+      "Technical drawing conventions (dashed hidden lines, chain lines for centres) carry fixed meanings that override stylistic choice."
+    ],
+    "related": [
+      "graph.icon-family",
+      "graph.geometric-relationships",
+      "graph.directional-system",
+      "graph.illustration-system",
+      "graph.scaling"
+    ],
+    "tags": [
+      "line weight",
+      "stroke",
+      "terminals",
+      "line caps",
+      "line joins",
+      "icons look mismatched",
+      "inconsistent",
+      "outline",
+      "monoline",
+      "rules",
+      "hairline",
+      "line drawing"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.illustration-system",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "An illustration system shares rules, not one picture style",
+    "principle": "When illustration is part of a language, consistency comes from shared rules rather than from imitating one picture. The rules worth fixing are those that persist across subjects: viewpoint and projection (flat, isometric, perspective, overhead), how form is described (line, flat fill, tone, texture), the proportion and abstraction of figures, how much detail is drawn and where it stops, the roles colours play inside drawings, how a drawing meets the edge of its frame and the type beside it, and what drawings are allowed to depict (objects, scenes, processes, metaphors). Fixing these lets different illustrators, or one illustrator over years, make work that belongs together while subjects change completely. The system also has to say what illustration is for in this language (explanation, atmosphere, metaphor, humour), because that decides how literal and how detailed each drawing should be.",
+    "why": "Illustration varies more than any other part of a language: the subject changes every time, hands change, and small differences of viewpoint or line quality are obvious when pieces sit side by side. A style described only by example drifts or is copied superficially. Rules set at the right level hold the family without making every image the same.",
+    "useful_when": [
+      "An organisation will commission many illustrations over time, possibly from several illustrators.",
+      "Illustration carries explanation (products, processes, services) and has to stay clear and consistent across contexts.",
+      "A product or service needs pictures of things that cannot be photographed (data moving, policies, feelings, processes)."
+    ],
+    "inappropriate_when": [
+      "The point of commissioning is each illustrator's individual voice (a magazine's features, a poster series by guest artists), and a system would defeat it.",
+      "There is no real need for pictures and illustration is being added to fill space.",
+      "The rules would standardise people into one generic figure that strips individuality, especially where representation matters."
+    ],
+    "examples": [
+      "A health service's explainers drawn to one system: overhead viewpoint for spaces, flat fills without outlines, figures at a fixed head-to-body proportion and one accent colour reserved for whatever the reader acts on; drawings made years apart by different studios read as one voice.",
+      "The common failure: flat vector figures with oversized limbs and tiny heads, pastel fills and floating plants, now so widespread across software companies that they identify no one.",
+      "A cookery publisher whose line drawings always show hands at work, cut off at the wrist and drawn with one pen weight; the system is about action rather than style."
+    ],
+    "media": {
+      "illustration": "Write the rules as decisions (viewpoint, line, fill, figure proportion, level of detail, behaviour at the frame) and show one subject drawn within the rules and outside them; a brief of mood words alone produces drift.",
+      "web": "Prefer SVG illustrations whose colours come from CSS custom properties, so they follow themes and dark mode; keep a consistent relation to the layout (bleeding off one edge, held in a frame, standing on the baseline).",
+      "product": "Empty states, onboarding and error screens test an illustration system hardest: the same rules have to work small and in quiet moments.",
+      "editorial": "A regular column can keep a fixed system while features commission individual voices; the contrast between them becomes part of the publication's structure.",
+      "presentation": "Illustration in a deck works when each drawing explains one thing in one style; stock drawings from several sources break the argument visually."
+    },
+    "failure_modes": [
+      "The generic flat vector figure style, recognisable from countless software websites and carrying no identity.",
+      "Rules too loose (mood words only), so every commission drifts.",
+      "Rules too tight, so every illustration looks the same whatever its subject and the system becomes clip art of itself.",
+      "Viewpoint or projection changing from piece to piece, the most visible inconsistency of all."
+    ],
+    "exceptions": [
+      "A deliberately plural approach, many illustrators in their own voices, can itself be the language when the frame around them (format, type, colour placement) is held firmly.",
+      "In children's and educational publishing a single illustrator's hand can be the entire identity; the person is the system."
+    ],
+    "related": [
+      "graph.line-system",
+      "graph.icon-family",
+      "graph.abstract-metaphor",
+      "graph.fixed-and-free",
+      "graph.language-is-a-system"
+    ],
+    "tags": [
+      "illustration",
+      "illustration style",
+      "corporate illustration",
+      "flat vector people",
+      "generic",
+      "looks like clip art",
+      "inconsistent",
+      "drawing style",
+      "spot illustration",
+      "no personality",
+      "visual system"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.abstract-metaphor",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Abstract metaphor drawn from the concept, not from clip art",
+    "principle": "A visual metaphor carries an organisation's idea through form instead of depicting its literal subject. The weakest metaphors start from the first noun a brief suggests and draw that object: a lightbulb for ideas, a brain for intelligence, a globe for global, a rocket for growth, stars, sparkles or glowing nodes for anything involving AI. The stronger route reads the concept for its structure and finds forms that enact that structure. A company concerned with human judgement is not about brains. Judgement involves perspective (seeing from more than one position), relationships (weighing one thing against another), agency (a person choosing and acting) and exploration (moving through uncertainty), and each of those has abstract forms: shifted viewpoints and parallax, two forms held in a measured relation, one line departing from a set of parallels, a path that branches and is chosen. These are possibilities to develop, not answers to look up. The metaphor becomes a language when its structural idea runs through the mark, the crops, the dividers and the motion, so it is felt across the work rather than illustrated once. Ask whether the metaphor would fit a competitor equally well; if it would, it is still the category cliché.",
+    "why": "Literal emblems are the first idea everyone has, so the whole category shares them and they identify no one; they also reduce an organisation's real thinking to a stock sign. Abstract metaphors built from the concept's structure are specific, extend into a system and invite the viewer to understand how the organisation thinks. Generic AI imagery (glowing networks, sparkles, robot hands, brains made of circuits) has become a signal of undifferentiated technology branding.",
+    "useful_when": [
+      "The subject is abstract (judgement, trust, research, software, finance, policy, care) and has no photogenic object.",
+      "The obvious imagery for the category is saturated and the brief asks for something distinctive.",
+      "A language needs a generative idea that can take many forms, not one illustration."
+    ],
+    "inappropriate_when": [
+      "Instant literal recognition is the job (a pharmacy sign, a fire exit, an interface icon for search), and convention serves people better than invention.",
+      "The metaphor would be so private or oblique that the audience cannot reach it even with the words beside it.",
+      "The thing itself can simply be shown: a distinctive product or place is often stronger photographed or drawn than abstracted."
+    ],
+    "examples": [
+      "For a firm concerned with human judgement: a field of parallel lines in which one line bends to a new direction, carried from the mark (a single diverging stroke) into dividers, image crops that shift the horizon, and a website whose sections enter from slightly different angles.",
+      "The same brief done literally: a glowing brain, a lightbulb filled with circuits and sparkle stars around the logotype, interchangeable with every other AI company.",
+      "A mediation practice whose language is two forms that never touch but whose edges answer each other, so the space between them carries the meaning.",
+      "El Lissitzky's poster “Beat the Whites with the Red Wedge” (1919–20), in which a red wedge driving into a white circle turns a political argument into pure geometric action."
+    ],
+    "media": {
+      "identity": "Express the metaphor structurally in the mark (an interruption, a divergence, a relation between two forms), then let the same structure recur in supporting graphics so the idea is carried rather than repeated.",
+      "web": "The metaphor can live in layout and interaction: sections that shift perspective, a path that responds to scrolling, a hover that reveals another viewpoint. Avoid a decorative opening illustration with no echo anywhere else on the page.",
+      "poster": "A poster can stage the metaphor at full scale as its composition; one bold abstract gesture tied to the title is stronger than a collage of symbols.",
+      "motion": "Movement naturally carries metaphors of change, choice and perspective (a camera move that reveals another side, a line that takes one branch), and should resolve to a composed still.",
+      "presentation": "A metaphor can structure an argument from slide to slide; avoid stock icons of lightbulbs and targets on the slides about ideas."
+    },
+    "failure_modes": [
+      "Category clip art: lightbulbs, brains, rockets, globes, handshakes, sparkles, glowing networks.",
+      "Abstraction so remote that only its designer understands it.",
+      "A metaphor illustrated once in an opening image and absent from the rest of the language.",
+      "Several metaphors stacked in one mark so that none reads."
+    ],
+    "exceptions": [
+      "A cliché can be reclaimed when it is transformed decisively (cropped to an unfamiliar edge, built from type, shown at an absurd scale or in the wrong context), so the transformation itself is the idea.",
+      "Some audiences (very young children, emergencies, multilingual safety information) need literal symbols, and literalness is then correct."
+    ],
+    "related": [
+      "graph.symbol",
+      "graph.from-philosophy",
+      "graph.directional-system",
+      "graph.negative-space",
+      "graph.illustration-system",
+      "graph.few-devices"
+    ],
+    "tags": [
+      "visual metaphor",
+      "too literal",
+      "looks like clip art",
+      "cliche",
+      "ai-looking",
+      "lightbulb",
+      "brain icon",
+      "generic",
+      "concept",
+      "abstract",
+      "no personality",
+      "stock imagery"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.diagram-as-language",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Diagrams as graphic language when they explain something true",
+    "principle": "The grammar of diagrams (nodes and links, layers, flows, cycles, axes, sections, exploded views, maps) can become an organisation's graphic language and carry clarity, method and openness into every piece. It works when the diagrams explain something true about the organisation or its subject: how a process runs, how parts relate, what changes over time. The diagrammatic style then shows the organisation thinking, and its conventions (a characteristic connector, a way of drawing layers, an arrowhead, a labelling style) recur as identity. It fails when the look of a diagram is used without content: networks of dots and lines that connect nothing, flowcharts with no flow, charts without data. Those borrow the authority of explanation while explaining nothing, and readers who try to read them feel misled. A diagrammatic language needs a stable notation (what a line means, what a circle means, what a colour or a dash means) so that each diagram teaches the reader the next one.",
+    "why": "Diagrams are one of the few visual forms that carry identity and information at once; done honestly, every application also communicates. People read diagrams expecting meaning, so empty ones are worse than none. A consistent notation also accumulates: a reader who learns that a dashed line means proposed in one diagram reads every later one faster.",
+    "useful_when": [
+      "The organisation's value lies in method, systems, process or analysis (research, engineering, logistics, public services explaining how things work).",
+      "There are real processes, structures or data to show, and showing them helps people understand or trust the work.",
+      "A language has to scale into documentation, reports and interfaces where explanation is the main job."
+    ],
+    "inappropriate_when": [
+      "There is nothing true to diagram; decorative networks and invented charts misrepresent.",
+      "The subject is emotional, sensory or poetic and diagrammatic clarity would feel cold or reductive, unless that contrast is the idea.",
+      "The audience needs the information itself in its plainest form and an identity-led diagram style would impair reading (a dosage chart, a safety instruction)."
+    ],
+    "examples": [
+      "A logistics company whose mark is a simplified routing diagram: on each van it becomes the real route of that van's region, in reports it shows shipments, and on the website it maps the service steps, always in the same notation of round nodes and right-angled links.",
+      "A research lab's annual review in which every section opens with an exploded drawing of the year's main project, in one line weight and one projection, so the review reads as a technical publication.",
+      "The empty version: a cluster of connected dots behind a technology company's headline, implying a network that does not exist.",
+      "Harry Beck's London Underground diagram, whose notation (straight lines at fixed angles, ticked stations, ringed interchanges) became so identified with the network that it works as part of its identity."
+    ],
+    "media": {
+      "data": "Decide the notation first (what lines, nodes, colours and dashes mean) and keep it constant across every chart; Tufte's The Visual Display of Quantitative Information (1983) is the standard argument against marks that carry no data.",
+      "web": "Diagrams in SVG can be accessible and responsive: give them a title and description, keep labels as real text, and redraw a simplified version for narrow screens instead of shrinking a wide one.",
+      "presentation": "A diagrammatic language can carry an argument across slides by building one diagram step by step; avoid decorative network graphics on title slides.",
+      "exhibition": "Diagrams at wall scale let visitors trace a process physically, and the same notation can return in captions and the printed guide.",
+      "identity": "A diagrammatic mark can grow into real diagrams of the organisation's work, which keeps the identity honest and useful."
+    },
+    "failure_modes": [
+      "Fake diagrams: networks, nodes and charts with nothing behind them.",
+      "Inconsistent notation, where a dash or a colour means different things in different diagrams.",
+      "Diagrams so stylised for identity that they become hard to read.",
+      "Over-diagramming: every page explained with arrows and boxes until the material feels bureaucratic."
+    ],
+    "exceptions": [
+      "Artistic uses of diagrammatic form (speculative maps, poetic flowcharts) work when it is clear they are not data, through their title, context or evident impossibility.",
+      "Schematic simplification that distorts geography or scale, as in transit diagrams, is right when it serves the reader's task and is understood as a diagram rather than a map."
+    ],
+    "related": [
+      "graph.structural-pattern",
+      "graph.directional-system",
+      "graph.line-system",
+      "graph.icon-family",
+      "graph.from-philosophy"
+    ],
+    "tags": [
+      "diagram",
+      "infographic",
+      "flowchart",
+      "fake data",
+      "network graphic",
+      "decorative chart",
+      "chartjunk",
+      "information design",
+      "notation",
+      "explanatory",
+      "corporate"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.icon-family",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Icons as one family drawn on shared rules",
+    "principle": "An icon set is a family when every icon is drawn to the same rules: a common grid and safe area, a consistent optical size, one stroke weight (or one approach to fills), the same corner radius and terminals, a shared angle of view (front, three-quarter, plan), a consistent amount of detail and a consistent level of metaphor (all literal objects, or all simplified actions, not a mixture). The resemblance is what makes icons readable as a system: people learn the dialect and then read new icons faster. Icons also belong to the wider language, with their stroke related to the type's weight, their corners to the language's geometry and their metaphors to its tone. The aim is optical rather than numerical consistency, because identical measurements look unequal: circles are drawn slightly larger than squares and diagonals are adjusted. Draw the family for its smallest common size first, since detail that works at 48 pixels clogs at 16.",
+    "why": "Icons are small, numerous and often read out of the corner of the eye; inconsistency between them is noticed even when people cannot say why, and it makes an interface or sign system look assembled from parts. A coherent family lowers the cost of reading and becomes one of the most visible carriers of identity in products and wayfinding.",
+    "useful_when": [
+      "Designing pictograms for wayfinding, icons for an interface, or symbols for a report or map.",
+      "Extending an existing set, where new icons have to match the rules of the old ones.",
+      "Icons mixed from different sources have made a design look inconsistent or cheap."
+    ],
+    "inappropriate_when": [
+      "Words would be clearer: an icon for an abstract action (export settings, compliance) usually needs a label anyway.",
+      "The icons are decoration in a feature grid, three icons above three headings, carrying no information and making the page look templated.",
+      "An icon would replace an established convention people rely on, such as a standard hazard or accessibility symbol."
+    ],
+    "examples": [
+      "Otl Aicher's pictograms for the 1972 Munich Olympics, drawn on a grid of orthogonal and diagonal lines so that every sport's figure shares the same limb angles and proportions.",
+      "A banking app whose icons all use a 2-pixel stroke, round joins and the same corner radius as its buttons, so icons and controls read as one material.",
+      "A mismatched set: a filled envelope beside an outlined bell beside a three-dimensional shopping cart, each from a different library and each at a slightly different optical size.",
+      "A museum whose gallery symbols are built from fragments of its own logo's geometry, so the map, the signs and the brand share one hand."
+    ],
+    "media": {
+      "product": "Draw on one grid with a fixed stroke and keep icons as SVG using currentColor so they inherit text colour and states; test them at the sizes they actually appear, not the size they were drawn.",
+      "signage": "Pictograms read from a distance need simpler silhouettes and heavier forms than interface icons; keep public symbols recognisable and put identity into their framing.",
+      "web": "Use icons where they help people scan or act; a row of decorative icons over feature headings is one of the strongest signs of a template.",
+      "data": "Icons used as counting units need identical size and spacing so they can be counted; Isotype is the classic model of this use.",
+      "presentation": "One family across a deck, each icon standing for one kind of thing (a process step, a type of risk); mixed libraries look cheap at projection scale."
+    },
+    "failure_modes": [
+      "Mixed libraries: outlined and filled, rounded and sharp, flat and three-dimensional in one set.",
+      "Icons drawn large and scaled down until their details clog.",
+      "Icons standing in for unclear words, so people still need tooltips.",
+      "Decorative icon rows that look like every other template."
+    ],
+    "exceptions": [
+      "A hand-drawn icon set can vary deliberately as long as some constant (the tool, the line quality, the colour use) holds it together.",
+      "Interfaces often pair filled and outlined versions of the same icon to show state (selected and unselected); that variation is part of the system."
+    ],
+    "related": [
+      "graph.line-system",
+      "graph.symbol",
+      "graph.geometric-relationships",
+      "graph.scaling",
+      "graph.illustration-system"
+    ],
+    "tags": [
+      "icons",
+      "iconography",
+      "pictograms",
+      "icon set",
+      "inconsistent icons",
+      "mismatched",
+      "looks cheap",
+      "templated",
+      "icon grid",
+      "stroke weight",
+      "interface"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.framing-device",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "A recurring frame that holds unlike content",
+    "principle": "A framing device is a recurring container, edge or bracket that holds varied content and makes it belong: a characteristic window shape, a pair of corner marks, a band along one edge, a cut-out silhouette, a border left partly open, a typographic bracket. Frames are among the strongest elements of a language because they work regardless of what is inside; photographs, text, drawings and data can change completely while the frame carries the identity. A good frame has a reason tied to the idea (a viewfinder for an organisation about seeing, an open corner for one about access, a bracket for one about annotation) and a defined behaviour: how it scales, how it crops what it holds, how it meets the edge of the format, and whether content may break out of it. A frame also sets a relation between content and viewer (enclosing, presenting, isolating, cropping), so its form changes the meaning of what it holds even when that content stays the same.",
+    "why": "Frames give coherence to content the designer does not control: people's photographs, many authors' contributions, changing products. They also direct attention and declare importance, as a mount or a picture frame does. Repeated often, a frame with a distinct shape and behaviour becomes recognisable quickly; a generic frame such as a rounded rectangle contributes nothing.",
+    "useful_when": [
+      "The content is varied or outside the designer's control (submitted images, many contributors, changing product photography).",
+      "A language needs a strong device that works without the logo across very many applications.",
+      "An editorial or exhibition system has to present mixed material as one collection."
+    ],
+    "inappropriate_when": [
+      "The content should be immersive and unmediated, such as a full-bleed photograph whose power depends on having no border.",
+      "Every element on the page is already framed, so framing no longer distinguishes anything and the layout becomes a grid of boxes.",
+      "The frame's shape would cut faces, data or other content whose meaning depends on being whole."
+    ],
+    "examples": [
+      "A photography festival whose frame is an off-centre rectangle with one corner left open: on posters it crops the featured photograph, on the website it surrounds each artist's picture, and on banners the open corner points toward the venue entrance.",
+      "A legal publisher's heavy, tall bracket from its own typeface, enclosing key passages in print, framing quotations in its newsletter and forming its app icon.",
+      "The generic failure: every image placed in the same rounded rectangle with a drop shadow, framing without character."
+    ],
+    "media": {
+      "web": "Build the frame as a component (CSS clip-path, mask or inline SVG) with defined behaviour at different aspect ratios; a frame that only works at one ratio breaks across breakpoints.",
+      "editorial": "A frame can present different contributors' material as one publication; decide in advance when content may break the frame for emphasis.",
+      "social": "In a feed a distinctive frame is often the fastest recognition cue, seen before any logo or text is read.",
+      "exhibition": "Frames scale up into architecture (doorways, plinths, cut-outs in walls) and can tie the space to its printed and digital material.",
+      "packaging": "A window or frame shape on a pack can show the product and carry the identity at the same time."
+    },
+    "failure_modes": [
+      "Generic containers (rounded cards, drop-shadowed boxes) standing in for a framing idea.",
+      "Over-framing: everything boxed, producing the boxy look.",
+      "A frame that crops content badly, cutting faces or information.",
+      "A frame with no rules for scale and ratio, so it looks different in every application."
+    ],
+    "exceptions": [
+      "Some languages deliberately refuse frames, letting all content bleed, and find identity in type or colour instead.",
+      "Archives and museums may need neutral mounts and margins that respect the object rather than a branded frame."
+    ],
+    "related": [
+      "graph.cropping-system",
+      "graph.modular-elements",
+      "graph.derived-from-mark",
+      "graph.typographic-motif",
+      "graph.motif-variation"
+    ],
+    "tags": [
+      "frame",
+      "framing device",
+      "border",
+      "container",
+      "boxy",
+      "cards",
+      "generic",
+      "window",
+      "holding shape",
+      "brand device",
+      "consistency"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.cropping-system",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Cropping by rule so fragments still read as one family",
+    "principle": "A cropping system is a rule for how marks, letters and images are cut by the edge of the format or by a frame: entering from one side, cut at a fixed proportion, cropped until only an edge or a corner remains, or enlarged until they turn abstract. Cropping by rule turns a single mark into a large repertoire of fragments that still read as one family, because the cut is consistent even when what it shows changes. It also creates tension and movement, since a cropped form implies the rest of itself beyond the edge and pulls the eye outward, and it lets a mark work at a scale far larger than the format. The rule needs limits: how much of the form has to remain for it to be recognised, which parts may never be cut (a face, a key letter), and how the crop relates to the content placed in the space it leaves.",
+    "why": "Logos and motifs reproduced whole at every size become static and repetitive; cropped by rule they become flexible material while staying recognisable. Viewers complete partial forms they already know (closure), so a familiar mark can be cut heavily and still read, which makes cropping one of the most efficient ways to stretch a small vocabulary across many applications.",
+    "useful_when": [
+      "An identity needs large-scale graphics, backgrounds or covers made from its mark without repeating the whole logo.",
+      "Formats vary widely in proportion (banners, verticals, squares) and one composition cannot fit them all.",
+      "A language should feel energetic and larger than its frame."
+    ],
+    "inappropriate_when": [
+      "The mark is not yet known; heavy crops of an unfamiliar form read as random shapes because there is nothing for closure to complete.",
+      "The crop would remove the part that carries meaning, or leave an unintended shape or letter.",
+      "The full mark has to be legible (legal use, small sizes, its first introduction)."
+    ],
+    "examples": [
+      "An arts centre whose circular logo is always cut by the format's right edge, at a size that leaves between a third and a half visible; the cut circle becomes the poster composition, the website's section header and the side of a tote bag.",
+      "A publisher's covers on which the first letter of each title is enlarged and cropped until only its counter and one stroke remain: a different abstract shape on each book, always cut the same way.",
+      "A crop gone wrong: a logo cut so that its remaining fragment accidentally forms an unrelated letter or an unfortunate shape."
+    ],
+    "media": {
+      "poster": "A mark or letter cropped at large scale makes a strong composition; leave enough for recognition and place type in relation to the cut, not on top of it at random.",
+      "web": "Apply the rule with overflow, object-position or an SVG viewBox and recompute the crop at each breakpoint rather than letting the browser scale one crop.",
+      "social": "One crop rule yields a family of square, vertical and horizontal posts from a single mark, each composed for its format.",
+      "packaging": "Cropped marks can wrap around corners and edges, so a pack reads as part of a larger form.",
+      "motion": "The crop can move: a mark travels through the frame in successive partial views and completes itself only at the end."
+    },
+    "failure_modes": [
+      "Crops so heavy that the form is unrecognisable and reads as random shapes.",
+      "Inconsistent crops, a different amount and side on each piece, so no rule is perceived.",
+      "Crops that produce unintended shapes or letters.",
+      "Content such as faces or products cropped by the same rule as the mark, damaging the image."
+    ],
+    "exceptions": [
+      "Introductory pieces can show the whole mark to teach it before the cropping begins.",
+      "Some marks have parts that cannot be cut for legal or cultural reasons, and the system crops around them."
+    ],
+    "related": [
+      "graph.framing-device",
+      "graph.derived-from-mark",
+      "graph.typographic-motif",
+      "graph.motif-variation",
+      "graph.scaling"
+    ],
+    "tags": [
+      "cropping",
+      "crop",
+      "cropped logo",
+      "supergraphic",
+      "bleed",
+      "tension",
+      "closure",
+      "static",
+      "boring logo",
+      "fragment",
+      "random shapes"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.typographic-motif",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Letters, punctuation and numerals as the motif",
+    "principle": "Type can be the graphic language itself, not only its text: a distinctive part of a letterform (a counter, a terminal, a crossbar), a punctuation mark (a slash, a bracket, a colon, a full stop), a numeral, a glyph from a script that genuinely belongs to the organisation's context, or a typographic behaviour (a characteristic line break, a stacked setting, a letter that always turns). Typographic motifs tie the language directly to words and naming, travel into text-only places (email, documents, signs) and cost nothing to reproduce. They work best when the element has a reason (the slash of an organisation working between two disciplines, the bracket of one that annotates, the numeral of one whose identity is a date or an address) and when it is drawn or chosen within the face's own construction, so it reads as part of the type rather than an ornament stuck on.",
+    "why": "Typography is present in almost every application, so a typographic motif travels everywhere without effort and cannot be separated from the message. It suits organisations whose work is language, such as publishers, legal and academic bodies and media. Because type is so familiar, one small distinctive behaviour is noticed and remembered.",
+    "useful_when": [
+      "The organisation is defined by words, naming, writing or numbers.",
+      "Many applications are text-heavy (reports, interfaces, documents) and pictures cannot always appear.",
+      "The name or the chosen typeface has a distinctive feature that can be developed."
+    ],
+    "inappropriate_when": [
+      "The motif would harm reading: altered letters inside running text, or punctuation used in ways that change what sentences mean.",
+      "The glyph comes from a script or tradition the organisation has no connection with and is used for its exotic look.",
+      "The motif is so subtle (a slightly unusual comma) that nobody notices it at the sizes used."
+    ],
+    "examples": [
+      "A translation agency whose motif is the slash between two words: it divides headlines, separates the two languages on business cards, frames images and, at large scale, becomes the dividing line of its posters.",
+      "A small press using a bracket from its text face, enlarged until it frames the cover image and repeated small to mark annotations inside the books.",
+      "A city's anniversary identity built from the year's numerals in a stencil face, cropped and layered across banners, with the stencil bridges becoming the pattern."
+    ],
+    "media": {
+      "editorial": "A typographic motif can structure a publication, marking openings, captions and notes, and appearing enlarged on covers.",
+      "web": "Keep the motif as live text where possible (a styled character or a CSS pseudo-element) rather than an image, so it scales, selects and translates; keep it out of the reading flow of body copy.",
+      "signage": "A typographic motif can point or divide on signs, but it must not be mistaken for a real arrow or a character people need to read.",
+      "identity": "A motif taken from the wordmark (a letter's terminal, an unusual join) extends the logo into the system.",
+      "presentation": "A large glyph can mark the sections of a deck while the rest of the type stays quiet."
+    },
+    "failure_modes": [
+      "Altered letterforms inside text that impair reading.",
+      "A motif borrowed from another script or tradition without connection or understanding.",
+      "Overuse: the punctuation mark on every page and in every heading until it becomes a tic.",
+      "A motif drawn in a different idiom from the typeface it sits with, so it looks like clip art."
+    ],
+    "exceptions": [
+      "Experimental typography can disrupt reading on purpose when illegibility is part of the idea and the audience expects it.",
+      "A typographic motif can be redrawn as a custom mark, distinct from the face, when it acts as a symbol rather than a character."
+    ],
+    "related": [
+      "graph.cropping-system",
+      "graph.derived-from-mark",
+      "graph.framing-device",
+      "graph.symbol",
+      "graph.cultural-reference"
+    ],
+    "tags": [
+      "typographic motif",
+      "letterform",
+      "punctuation",
+      "numerals",
+      "type as image",
+      "glyph",
+      "wordmark",
+      "text-heavy",
+      "plain",
+      "no personality",
+      "typography"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.derived-from-mark",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Extending the mark's own construction into a language",
+    "principle": "A language can be derived from the logo's own construction instead of being added beside it: the mark's angle, its curve, its cut, its proportion, the space inside a letter, the way two of its parts meet. Enlarged, cropped, repeated or abstracted, these become large-scale graphics, patterns, dividers, frames and image masks that are recognisably the organisation's even where the logo is absent. The identity becomes coherent because every element shares the mark's construction, and the mark itself grows richer because people meet its parts in many contexts. It works in the other direction too: drawing a new mark with its extension in mind, as a form whose parts can live independently, produces a stronger system than drawing a self-contained logo and then searching for supporting graphics. The derived elements need rules of their own; a logo simply repeated as a pattern is not an extension but wallpaper.",
+    "why": "Supporting graphics invented separately from the logo often look like a second identity, while a logo placed on generic layouts has to carry the whole identity alone. Deriving the language from the mark spreads recognition across the system and gives designers a source for new elements that stays coherent.",
+    "useful_when": [
+      "An identity has a strong mark but everything around it looks generic.",
+      "Designing a new mark that will need a supporting system.",
+      "Applications are too small or constrained for the full logo yet still need to be recognised (social crops, merchandise, interface details)."
+    ],
+    "inappropriate_when": [
+      "The mark is weak or generic, with nothing distinctive to extend; extension multiplies its weakness.",
+      "The logo's integrity is protected, legally or culturally, and it may not be fragmented.",
+      "The organisation sits among many sub-brands, where elements derived from one mark would confuse the hierarchy."
+    ],
+    "examples": [
+      "A library whose mark is an open book drawn with a 12° spine angle; that angle becomes the slant of every divider, the cut of image crops and the tilt of the website's section edges.",
+      "A bank whose circular mark is cut by a horizontal bar: the bar alone becomes the system's underline, divider and loading indicator, and the half-circle becomes the frame for photographs.",
+      "The failure: the logo repeated in a diagonal grid as a background pattern on every application."
+    ],
+    "media": {
+      "identity": "Show how each supporting element derives from the mark, with construction drawings, so the system can be extended consistently.",
+      "web": "Derived shapes become interface elements (dividers, masks, focus states, loading indicators) defined once in SVG or CSS and reused everywhere.",
+      "motion": "A mark can assemble from its derived parts or come apart into them, which gives motion a logic that belongs to the identity.",
+      "packaging": "Derived graphics can wrap a pack at large scale while the full logo sits small and precise.",
+      "signage": "An angle or frame taken from the mark can shape panels and fixings, with the logo itself used sparingly."
+    },
+    "failure_modes": [
+      "Logo wallpaper: the logo repeated as a background pattern.",
+      "Supporting graphics unrelated to the mark, reading as a second identity.",
+      "Derived fragments so remote that nobody connects them to the mark.",
+      "Over-extension: every element derived from the mark until it feels oppressive."
+    ],
+    "exceptions": [
+      "Some identities deliberately set the logo against a contrasting supporting language, which works when the contrast is purposeful and itself consistent.",
+      "Endorsed or sub-brands can borrow derived elements from a parent while keeping marks of their own."
+    ],
+    "related": [
+      "graph.cropping-system",
+      "graph.geometric-relationships",
+      "graph.language-is-a-system",
+      "graph.framing-device",
+      "graph.typographic-motif",
+      "graph.scaling"
+    ],
+    "tags": [
+      "logo",
+      "supergraphic",
+      "brand elements",
+      "supporting graphics",
+      "logo pattern",
+      "logo everywhere",
+      "brand extension",
+      "identity system",
+      "wallpaper",
+      "recognition"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.modular-elements",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Modular elements without the boxy look",
+    "principle": "Modular visual elements are a set of shapes drawn on a shared module that combine into many configurations: a kit of quarter-circles, bars and squares, a family of interlocking blocks, pieces that assemble into letters or pictures. Modularity lets a language generate endless variations from few parts, align with a grid and adapt across formats. Its risk is boxiness: when every piece is a rectangle in the same grid, the result looks like a table of cards or a set of toy blocks, rigid and anonymous. Modules stay lively when the kit includes pieces that cut across the module (diagonals, curves, partial shapes), when scale varies from one module to the next, when modules overlap, crop or interlock instead of sitting politely in cells, and when some cells are left empty so the module is perceived rather than filled in. The module itself should come from the idea or the content (a unit from a building's façade, a block from a typeface's construction) rather than being a neutral square.",
+    "why": "Modular systems suit generation and teams because they make variation easy and keep alignment, but uniform grids of rectangles are also what every template and dashboard looks like, so an unexamined modular system quickly looks like no one in particular. Knowing where boxiness comes from (identical cells, no curves or diagonals, no overlap, no empty space) keeps the benefits of the system without its look.",
+    "useful_when": [
+      "A language has to generate many layouts or patterns from a few parts, by hand or in code.",
+      "The content is itself modular (a programme of events, a product range, a collection).",
+      "A system has to adapt to many aspect ratios while staying aligned."
+    ],
+    "inappropriate_when": [
+      "The content is continuous (a narrative, a flowing argument) and cutting it into equal modules fragments it.",
+      "The layout already feels boxy and modular blocks would reinforce the problem.",
+      "The idea is organic or gestural and a modular kit would contradict it."
+    ],
+    "examples": [
+      "A music festival's kit of six pieces (a square, a quarter-circle, a half-circle, a bar, a triangle and an empty cell) on one module, combined at different scales into posters, letters for the artists' names and stage backdrops; the curves and diagonals keep it from becoming a grid of boxes.",
+      "A city's open-data portal whose modules come from the city's street grid: blocks interlock and are cut by the one diagonal avenue, which becomes the recurring break.",
+      "The boxy failure: a website where every piece of content sits in an identical rounded card in a three-column grid."
+    ],
+    "media": {
+      "web": "CSS grid makes modular systems easy, which is also why they look generic; vary spans, let modules overlap through grid areas or negative margins, include non-rectangular pieces through clip-path or SVG, and leave cells empty on purpose.",
+      "poster": "A modular kit lets one poster series vary endlessly; change scale and density between posters and let pieces bleed off the edge.",
+      "identity": "Document the kit together with its combination rules, including the combinations that are not allowed; a kit without rules produces arbitrary arrangements.",
+      "exhibition": "Modules can become physical (panels, plinths, tiles) so a show can be reconfigured, but they need contrast of scale to avoid the look of a trade fair.",
+      "motion": "Modules can assemble, rearrange and transform over time, which is often where a modular system is most convincing."
+    },
+    "failure_modes": [
+      "The boxy look: identical rectangles in identical cells.",
+      "A kit without combination rules, producing arbitrary arrangements.",
+      "Every module at the same scale, which flattens hierarchy.",
+      "A neutral module unconnected to the idea, so the system looks like a template."
+    ],
+    "exceptions": [
+      "Some subjects suit a strict modular look (timetables, archives, certain architecture), and a grid of boxes can be the honest language.",
+      "Pixel and bitmap languages are modular by nature and draw their character from that constraint."
+    ],
+    "related": [
+      "graph.generative-rules",
+      "graph.structural-pattern",
+      "graph.tessellation",
+      "graph.framing-device",
+      "graph.fixed-and-free"
+    ],
+    "tags": [
+      "modular",
+      "boxy",
+      "cards",
+      "grid of boxes",
+      "templated",
+      "kit of parts",
+      "blocks",
+      "rigid",
+      "generic",
+      "just shapes",
+      "tiles"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.generative-rules",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Generative geometry: the rule is the identity",
+    "principle": "Generative and parametric languages define a rule that makes many marks instead of drawing each mark: a set of parameters (angle, count, spacing, curvature, seed) and a procedure that turns inputs into forms. The identity lies in the rule and its constraints rather than in any single output, so every application can have its own instance while all of them are recognisably related. Inputs can carry meaning (a person's name, a date, a location, a dataset, the content of a page), which makes each mark specific to its use, or they can be seeds that keep the family varied. A generative system is only as strong as its constraints. Unconstrained parameters produce noise; well-chosen limits (a fixed set of angles, a narrow range of densities, one kind of curve) produce a family. Design the rule so that its weakest outputs are still acceptable, and still choose among outputs by eye for the pieces that matter most.",
+    "why": "Generative rules let a language reach thousands of applications without repeating itself, and variation becomes meaningful when the inputs carry information. They are native to code-built design, where SVG and CSS draw forms from parameters directly. But unconstrained randomness is a hallmark of generic computational design: a rule that can produce anything produces nothing recognisable.",
+    "useful_when": [
+      "An identity needs many unique instances (each event, member, product or page) that still belong together.",
+      "The design is produced in code (SVG, CSS, canvas), where parameters can drive forms directly.",
+      "Data or content can feed the parameters, so that each output says something specific."
+    ],
+    "inappropriate_when": [
+      "The organisation needs one fixed, highly recognisable mark (a seal, a legal emblem, a mark used in safety contexts).",
+      "Variation would confuse people or imply differences that do not exist (wayfinding, regulated marks).",
+      "There is no idea behind the rule; randomness without a reason is decoration."
+    ],
+    "examples": [
+      "A lecture series whose posters each carry a fan of lines generated from the lecture title: each letter's position in the alphabet sets an angle, so every poster is unique and the series is recognisable at once.",
+      "Karl Gerstner's Designing Programmes (1964) argued for designing the programme, the rules from which solutions follow, rather than individual solutions; it remains a standard text for rule-based identity work.",
+      "Sol LeWitt's wall drawings, defined by written instructions that other people execute, are a well-known precedent for treating the rule as the work.",
+      "South Indian kolam, drawn daily in rice flour on thresholds, often around a grid of dots, shows rule-based pattern-making long predating computers; it is a living practice, not a style to lift.",
+      "The failure: noise fields and drifting particles generated without constraint, producing outputs that look like screensavers and could belong to anyone."
+    ],
+    "media": {
+      "web": "Generate marks in SVG from parameters at build or render time, seeded so a given page always receives the same instance; keep the number of paths modest for performance.",
+      "identity": "Show the rule, its parameters and a range of outputs including the extremes, and say which outputs may be used for primary applications.",
+      "poster": "A generative system can give every poster in a series its own instance, but each still has to be composed with its type; a generated pattern dropped behind text is not a design.",
+      "motion": "Parameters can be animated so the mark changes with time or data; let it settle on a composed final state.",
+      "data": "When the inputs are data, say what the parameters encode; otherwise readers invent meanings for the variation."
+    },
+    "failure_modes": [
+      "Unconstrained randomness: noise, particles and swirls with no recognisable family.",
+      "A rule whose outputs vary too little to notice, or so much that nothing is shared.",
+      "No curation, so weak outputs appear on the most important pieces.",
+      "A generated pattern placed behind content with no relation to the composition."
+    ],
+    "exceptions": [
+      "Some briefs welcome visible chance (a festival of improvised music, an experimental art space) where unpredictability is the idea, though even there the constraints define the family.",
+      "A fixed master mark can coexist with a generative secondary language; the generative part does not have to replace the logo."
+    ],
+    "related": [
+      "graph.modular-elements",
+      "graph.geometric-relationships",
+      "graph.fixed-and-free",
+      "graph.organic-form",
+      "graph.structural-pattern"
+    ],
+    "tags": [
+      "generative",
+      "parametric",
+      "procedural",
+      "code-generated",
+      "algorithmic",
+      "variable identity",
+      "random shapes",
+      "noise",
+      "screensaver",
+      "ai-looking",
+      "rules"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.material-forms",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Material forms: folding, stitching, printing, carving, weaving",
+    "principle": "Making processes leave characteristic forms, and those forms can become a graphic language. Folding produces creases, facets and light falling differently on each plane; stitching produces dashed paths, running and cross stitches, and seams joining two fields; printing produces registration offsets, overprinted colours, ink spread and halftone dots; carving produces the gouged, slightly irregular edges of woodcut and linocut; weaving produces the over-under grid of warp and weft and the stepped edges of curves on a loom. Used with understanding, these forms bring material, process and the hand into work that would otherwise be purely digital, and they can say something about the organisation's own making (a tailor's seams, a printer's registration, a bookbinder's folds). The aim is to translate the process's logic into the medium, not to fake its surface: a weaving language built from a real over-under grid has integrity on a screen, while a photograph of fabric pasted behind text does not.",
+    "why": "Material forms carry associations people know from experience (touch, craft, time, labour) that digital graphics otherwise lack. Grounded in a process's real logic they convince and can be systematised; imitated as a surface without that logic they look like a filter or a theme.",
+    "useful_when": [
+      "The organisation makes physical things, or its work involves a craft or process.",
+      "A digital-first language needs warmth, tactility or a sense of making.",
+      "The logic of a process (a fold grid, a stitch path, a weave structure) can generate a system."
+    ],
+    "inappropriate_when": [
+      "The process has no connection to the subject and is used as a nostalgic surface, such as fake letterpress for a software product.",
+      "The imitation would deceive about how something is made, such as a hand-made look on mass-produced goods.",
+      "The technique belongs to a particular community and carries cultural meaning that the work does not engage with (see the cultural reference heuristic)."
+    ],
+    "examples": [
+      "A paper mill's identity built on folds: every layout is divided along fold lines at the angles of real folding diagrams, each facet in its own light or shadow tone, and the website's sections tilt along the same creases.",
+      "A tailoring school whose dividing lines are running stitches, with seams joining photographs to fields of colour and a cross-stitch grid structuring its timetable.",
+      "Risograph misregistration and overprinting used by a community print workshop, true to how it prints, against the same effect as a digital filter on a bank's campaign, where it reads as a costume.",
+      "Anni Albers' On Weaving (1965) is a standard account of how a material's structure generates form, and a useful source when translating weaving logic into a graphic system."
+    ],
+    "media": {
+      "web": "Translate processes into code-native forms (SVG dashed strokes for stitching, multiply blending and slight offsets for overprinting, angled planes for folds) instead of heavy bitmap textures that slow the page and look pasted on.",
+      "packaging": "Packaging can use the real processes (embossing, debossing, die-cuts, stitching, folding), and the graphic language can echo them so print and structure agree.",
+      "book": "Books are folded, sewn and printed; a language that draws on those processes is honest to the object, from the folding of its sections to the sewing visible at the spine.",
+      "poster": "Print artefacts belong on a poster when it is actually printed that way or when the reference means something to the subject.",
+      "identity": "Document the process logic (fold angles, stitch length, weave grid) so the language can be extended consistently."
+    },
+    "failure_modes": [
+      "Surface textures (fabric, paper, letterpress) pasted on as a filter without the process's logic.",
+      "Nostalgic craft styling unconnected to the subject.",
+      "Imitation so literal that it tips into kitsch.",
+      "A particular community's craft techniques used as decoration."
+    ],
+    "exceptions": [
+      "A loose, atmospheric use of a process can be right when the subject is the process's own culture (a festival of print), where less systematic logic is needed.",
+      "Digital processes (pixels, scan lines, compression) are materials too and can be treated with the same respect for their logic."
+    ],
+    "related": [
+      "graph.organic-form",
+      "graph.cultural-reference",
+      "graph.generative-rules",
+      "graph.tessellation",
+      "graph.from-philosophy"
+    ],
+    "tags": [
+      "material",
+      "craft",
+      "folding",
+      "stitching",
+      "printing",
+      "weaving",
+      "carving",
+      "texture",
+      "tactile",
+      "fake texture",
+      "cold",
+      "too digital",
+      "hand-made"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.cultural-reference",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Cultural references used with understanding, not appropriation",
+    "principle": "Visual cultures carry meaning. Patterns, scripts, symbols, colours and forms that look decorative from outside often encode identity, status, belief, history or ownership within their communities. Drawing on them can enrich a graphic language when the reference is understood and the relationship is real: the organisation belongs to the culture or works with it, the reference has been researched (what it means, who may use it, in what contexts), it is credited or developed with people from that culture, and it is transformed with care rather than lifted. It becomes appropriation when forms are taken for an exotic look, stripped of meaning, used where they contradict their meaning (a sacred pattern on disposable packaging), or used for profit without the source community's involvement. Generic “ethnic” patterns that blend several cultures into one decorative surface flatten distinct traditions into a stereotype. Distinguish visual vocabularies that are broadly shared and open (a widely used geometric tradition, a type genre) from those that are owned, restricted or sacred.",
+    "why": "References from real visual cultures give a language depth and roots in place and history that generic modern forms lack; used carelessly they offend, misrepresent or exploit. Because a design-generating system can produce culturally coded forms effortlessly, using them has to be a deliberate decision grounded in the brief's real relationship to the culture.",
+    "useful_when": [
+      "The organisation comes from, works with or serves a specific culture, and the brief involves its visual heritage.",
+      "A place-based identity (a city, a region, a museum) can draw on the place's documented visual history.",
+      "There is time to research meaning, context and ownership, and ideally to involve people from the culture."
+    ],
+    "inappropriate_when": [
+      "The brief has no relationship to the culture and the reference is wanted for decoration or novelty.",
+      "The forms are sacred, restricted or tied to particular roles or families, or their meaning is unknown to the designer.",
+      "Several cultures' motifs would be blended into a generic global or tribal pattern."
+    ],
+    "examples": [
+      "A regional museum's identity developed with local weavers, taking a grid and colour logic from the area's documented textile tradition, credited in the guidelines and used with the community's consent.",
+      "Kente from Ghana, whose named patterns carry meanings within Asante and Ewe weaving traditions, printed as generic decoration on a product range with no connection to Ghana: a misuse that strips the source of its meaning.",
+      "A city's transport identity drawing on the historic tile patterns of the city's own buildings, simplified into a geometric system whose source is explained in its guidelines."
+    ],
+    "media": {
+      "identity": "Record the source, meaning and permissions of any cultural reference in the guidelines, together with the limits of its use.",
+      "packaging": "Packs travel and are thrown away; a sacred or significant form on disposable packaging can offend whatever the intent.",
+      "exhibition": "An exhibition about a culture should involve its people in design decisions, because the graphic language is part of the representation.",
+      "web": "Scripts and patterns from other cultures need correct rendering in digital work (fonts that support the script, proper shaping), never approximations drawn as decoration.",
+      "poster": "A poster for a cultural event can draw on that culture's graphic traditions when it is made with, or informed by, people from it."
+    },
+    "failure_modes": [
+      "Exotic decoration: forms used for their look without knowing what they mean.",
+      "Blended generic ethnic patterns that merge several traditions into one.",
+      "Sacred or significant forms placed in trivial or disposable contexts.",
+      "Fake scripts: letters drawn to resemble another writing system without meaning anything in it."
+    ],
+    "exceptions": [
+      "Widely shared traditions and long-adopted forms (a geometric grid, a type genre) are open to general use, though knowing their history still improves the work.",
+      "Designers from a culture may deliberately remix or subvert their own heritage, which is not appropriation."
+    ],
+    "related": [
+      "graph.material-forms",
+      "graph.symbol",
+      "graph.typographic-motif",
+      "graph.from-philosophy",
+      "graph.tessellation"
+    ],
+    "tags": [
+      "cultural reference",
+      "appropriation",
+      "heritage",
+      "traditional pattern",
+      "ethnic pattern",
+      "cultural sensitivity",
+      "exotic",
+      "respectful",
+      "local identity",
+      "place",
+      "too literal"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.negative-space",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Negative-space constructions: the form made by the gap",
+    "principle": "A negative-space construction makes the meaningful form out of the space between or around other forms: an arrow formed between two letters, a figure appearing in the gap between two profiles, a letter that exists only as the space bounded by blocks. Because perception switches between figure and ground, the moment a viewer discovers the hidden form is a small insight, and it makes the mark memorable. Negative space can also be a quieter structural principle: forms defined by what is cut away, compositions in which the empty shapes are as considered as the filled ones, or a language whose marks are always openings rather than objects. For any of this to work, the negative form has to be clear once seen, connected to the idea, and not dependent on gaps so fine that they close at small sizes or in poor reproduction.",
+    "why": "Figure-ground perception, studied in Gestalt psychology and illustrated by Edgar Rubin's vase that is also two faces, lets one form hold two readings; that packs two ideas into a single mark and gives the pleasure of discovery. As a structural habit, attention to negative space also removes the leftover, accidental gaps that make layouts look unresolved.",
+    "useful_when": [
+      "A mark has to hold two related ideas at once (an object and an action, a letter and a symbol).",
+      "A language should feel restrained and considered rather than decorated.",
+      "The idea concerns absence, openness, connection or what lies between things."
+    ],
+    "inappropriate_when": [
+      "The hidden form is so subtle that nobody sees it, or so obvious that it feels like a trick.",
+      "Very small reproduction, where the negative shapes fill in.",
+      "The trick is the only idea and has nothing to do with the subject: clever for its own sake."
+    ],
+    "examples": [
+      "The FedEx logotype, designed by Lindon Leader at Landor Associates (1994), with an arrow in the space between the E and the x, often cited because the arrow is unmistakable once seen and suits a delivery company.",
+      "A refugee support organisation whose mark is two blocks whose gap forms a doorway, extended into a language of openings: photographs seen through door-shaped gaps, text set in the spaces between blocks of colour.",
+      "A poster whose title letters are formed only by the gaps between stacked photographs, so image and type are the same thing."
+    ],
+    "media": {
+      "identity": "Test negative-space marks at their smallest sizes and in reversed and single-colour versions; gaps below a certain width close up.",
+      "poster": "At large scale the void itself can carry the image or the type.",
+      "web": "Treat the empty areas of a layout as deliberate shapes; masks and clip-paths can make negative forms that respond to content.",
+      "signage": "Negative shapes have to survive distance and lighting, so simplify them for signs.",
+      "packaging": "A die-cut window makes negative space literal, showing the product through a shaped opening."
+    },
+    "failure_modes": [
+      "A hidden form no one notices, or one that reads as a gimmick.",
+      "Gaps that close at small sizes.",
+      "Accidental negative shapes, unintended figures in the gaps, that undermine the mark.",
+      "Leftover space in a layout that is neither shaped nor intended."
+    ],
+    "exceptions": [
+      "Some negative-space marks are meant to be discovered slowly and reward long exposure rather than instant reading.",
+      "Many languages use negative space as calm ground rather than as a form, a legitimate quieter use."
+    ],
+    "related": [
+      "graph.symbol",
+      "graph.abstract-metaphor",
+      "graph.framing-device",
+      "graph.simplicity",
+      "graph.scaling"
+    ],
+    "tags": [
+      "negative space",
+      "figure-ground",
+      "hidden shape",
+      "clever logo",
+      "white space",
+      "empty",
+      "gimmick",
+      "gestalt",
+      "restraint",
+      "dual reading"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.tessellation",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Tessellations: tiles that cover the plane with an idea",
+    "principle": "A tessellation covers a surface with repeated tiles that fit without gaps or overlaps. Regular tessellations use one regular polygon (triangles, squares, hexagons); others combine several shapes or use irregular tiles that interlock, including figurative tiles that fit together as birds, fish or letters. In a graphic language a tessellation offers a surface that is complete and orderly yet can hold variation of colour, orientation and detail within each tile. It is strongest when the tile carries the idea (derived from the mark, the content or the subject's geometry), so the whole surface is made of meaningful units; its risk is wallpaper, an even field the eye stops reading. Variation can come from changing colour or tile at a rule-driven rate, from a tile that morphs gradually across the surface, from content interrupting the tiling, or from scale changing between applications. Tiling traditions such as Islamic geometric pattern, and M. C. Escher's interlocking figures, show the range from abstract to figurative, and each belongs to a context worth understanding before borrowing from it.",
+    "why": "Tessellation is one of the oldest systematic ways of covering a surface, and it satisfies the eye's search for order: complete coverage, consistent units and the pleasure of seeing how the pieces fit. It is easy to produce in code, which is also why generic tessellations (hexagon grids, triangle meshes) are common in technology design, where they rarely mean anything.",
+    "useful_when": [
+      "A language needs a surface pattern for large areas (walls, packaging, backgrounds) that can also carry meaning.",
+      "The subject involves fitting together, units, many making one, building or mathematics.",
+      "A mark can be developed into a tile that interlocks with copies of itself."
+    ],
+    "inappropriate_when": [
+      "The tessellation would be a generic hexagon or triangle mesh with no relation to the subject, used to look technical.",
+      "The surface has to recede behind content and a contrasty tessellation would compete with it.",
+      "The tiling tradition belongs to a specific religious or cultural context and would be used without understanding it."
+    ],
+    "examples": [
+      "A housing co-operative whose logo is a tile that interlocks with rotated copies of itself; walls, reports and the website are tessellations of that tile, and on the annual poster each tile is coloured by one member household.",
+      "A mathematics festival whose tiles morph across the poster from squares into its own letterforms, so the surface turns into the title.",
+      "A generic technology brochure with a pale hexagon grid behind every page, saying nothing.",
+      "M. C. Escher's tessellations, in which birds or fish interlock to fill the plane, show that figurative tiles can remain perfectly regular."
+    ],
+    "media": {
+      "web": "SVG pattern elements make tessellations efficient; align the tile to the layout's module and keep busy tilings away from text.",
+      "packaging": "Tessellations wrap around a pack seamlessly and can carry variants as colour changes within the tile.",
+      "exhibition": "At architectural scale tessellations can define floors and walls, and the tile's derivation can be explained in the space.",
+      "identity": "If the mark tessellates, the language gains a pattern for free; document the tile with its rotation and colour rules.",
+      "illustration": "Figurative tessellations demand careful drawing, because small distortions accumulate across the surface."
+    },
+    "failure_modes": [
+      "Generic hexagon or triangle meshes signalling technology.",
+      "Wallpaper: an even field the eye stops reading.",
+      "Busy tilings behind text that reduce legibility.",
+      "A cultural tiling tradition borrowed without understanding."
+    ],
+    "exceptions": [
+      "A quiet tessellation can rightly serve as neutral texture when the content carries the meaning elsewhere.",
+      "Restoration and heritage contexts call for faithful reproduction of traditional tilework rather than reinterpretation."
+    ],
+    "related": [
+      "graph.structural-pattern",
+      "graph.motif-variation",
+      "graph.modular-elements",
+      "graph.optical-pattern",
+      "graph.cultural-reference"
+    ],
+    "tags": [
+      "tessellation",
+      "tiling",
+      "pattern",
+      "hexagons",
+      "wallpaper",
+      "repetitive",
+      "geometric pattern",
+      "interlocking",
+      "busy background",
+      "generic tech"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.optical-pattern",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Optical patterns: vibration, moiré and the limits of the eye",
+    "principle": "Optical patterns exploit the mechanics of vision: high-contrast parallel lines that seem to vibrate, moiré interference where two line fields overlap, curving stripes that suggest depth, complementary colours of equal lightness that shimmer at their boundary, after-images and implied movement. In a graphic language they deliver energy, movement and a sense of perception itself, and they are native to vector drawing, where precise line fields cost nothing. They are strong materials with real costs. They tire the eye, can make nearby text hard to read, can cause discomfort for people with migraine or visual stress, and certain flashing or high-contrast striped patterns can provoke seizures in people with photosensitive epilepsy, particularly in motion. On screens, fine line patterns also interact with the pixel grid and with scaling, producing moiré the designer never intended. Use them where perception is the subject or where energy is wanted, keep them clear of reading text, limit how much of the field of view they fill, and be very careful with movement.",
+    "why": "Optical effects are immediate and memorable, which makes them tempting, but they act on the body as well as the mind. Knowing the physiological limits keeps their power without harming or excluding viewers, and knowing how screens render fine patterns avoids interference nobody designed.",
+    "useful_when": [
+      "The subject concerns perception, sound, music, movement, energy or illusion.",
+      "A poster or large surface needs immediate impact at a distance.",
+      "Line systems are already part of the language and their interference can be harnessed on purpose."
+    ],
+    "inappropriate_when": [
+      "Near or behind text people need to read, or in interfaces where people spend a long time.",
+      "Animated, flashing or fast-scrolling contexts without accessibility safeguards.",
+      "Health, public-service or accessibility-critical material, where visual stress would exclude people."
+    ],
+    "examples": [
+      "Bridget Riley's paintings of the early 1960s, such as Movement in Squares (1961), whose progressively narrowing checks appear to fold and move.",
+      "A techno festival poster where concentric line fields interfere to form the shape of the title, legible at a distance and vibrating up close, while the information sits on a solid band free of pattern.",
+      "A website with a full-screen animated stripe pattern behind its text, uncomfortable to look at and impossible to read."
+    ],
+    "media": {
+      "poster": "At poster scale optical patterns can be magnetic; keep essential information on calm areas and check the poster both from its intended distance and up close.",
+      "web": "Avoid animated or scroll-linked optical patterns and respect prefers-reduced-motion; draw line patterns coarse enough, or aligned to the pixel grid, to avoid screen moiré, and never put them behind body text.",
+      "motion": "Flashing and moving high-contrast stripes are a seizure risk; keep within WCAG's limit of three flashes in any one second and test before publishing.",
+      "identity": "If an optical pattern is part of the identity, define calm alternatives for text-heavy and small applications.",
+      "signage": "Optical patterns on signs or architectural surfaces can disorient people moving through a space; keep them away from wayfinding information and stairs."
+    },
+    "failure_modes": [
+      "Optical patterns behind text, making it unreadable.",
+      "Animated stripes or flashes that cause discomfort or risk seizures.",
+      "Unintended moiré from fine patterns on screens or in print screening.",
+      "Optical effects used as novelty with no connection to the subject."
+    ],
+    "exceptions": [
+      "Art and exhibition contexts may legitimately push optical intensity, with warnings and controlled exposure.",
+      "A very subtle optical effect (a slight shimmer at one colour boundary) can add life without harm."
+    ],
+    "related": [
+      "graph.line-system",
+      "graph.tessellation",
+      "graph.structural-pattern",
+      "graph.directional-system"
+    ],
+    "tags": [
+      "optical art",
+      "op art",
+      "moire",
+      "vibrating",
+      "dizzy",
+      "hurts my eyes",
+      "stripes",
+      "illusion",
+      "photosensitivity",
+      "accessibility",
+      "too busy",
+      "energy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.directional-system",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "Arrows, paths and pointers as a system that carries meaning",
+    "principle": "Directional elements (arrows, vectors, paths, chevrons, lines that lead) tell the eye where to go and imply motion, progress, sequence or cause. As part of a graphic language, a directional system defines a characteristic way of pointing (an arrowhead's angle and proportion, a line that turns only at fixed angles, a path that always leaves by one edge) and gives direction itself a meaning: forward in time, toward an action, into the building, from cause to effect. Direction is read almost before anything else, and that strength is why it fails when used carelessly: arrows pointing at nothing, upward arrows standing for generic growth, chevrons used purely as decoration, several directions competing on one surface. Arrows also have functional meanings in wayfinding and interfaces that a brand language must not contradict; a decorative arrow that looks navigational will send someone the wrong way.",
+    "why": "Direction organises reading order and attention more forcefully than almost any other graphic device; an arrow overrides the layout around it. It also carries narrative (movement, intention, progress). Used as identity, a directional system can carry meaning about what an organisation does; used as decoration, it misdirects.",
+    "useful_when": [
+      "Wayfinding, process explanations, sequences, timelines and journeys.",
+      "The organisation's idea involves movement, change, routes, flows or causes, and direction can carry it abstractly.",
+      "A complex surface needs a clear reading path."
+    ],
+    "inappropriate_when": [
+      "Decorative arrows would sit on surfaces where people navigate and could be mistaken for real directions.",
+      "The arrow is the business-graphics cliché of upward growth or forward progress.",
+      "A composition is meant to be still, contemplative or balanced, and strong vectors would disrupt it."
+    ],
+    "examples": [
+      "An airport whose arrow is the brand: a precise arrowhead drawn at the angle of the logo's diagonal, used only where it means direction, the identity carried by its exactness.",
+      "A climate research institute whose language is flow lines, curved vectors whose thickness encodes magnitude, drawn from real wind and ocean data and used across its reports, website and exhibitions.",
+      "A start-up deck with an upward arrow on every slide meaning growth, saying nothing."
+    ],
+    "media": {
+      "signage": "Arrows have one job on a sign; their form can carry identity but their meaning has to be unambiguous and consistent, and decorative arrows near signs are a hazard.",
+      "web": "Interface arrows already mean navigation (next, back, expand, external link); a brand arrow motif should never be confusable with those controls.",
+      "data": "In diagrams and charts arrows assert causation or flow; use them only where that is true and keep their style consistent.",
+      "motion": "Motion is itself directional; an animated path can lead the eye through a sequence, but movement in many directions at once breaks the reading.",
+      "poster": "A strong vector can organise a poster's reading order, from image to title to details, or off the edge toward the venue."
+    },
+    "failure_modes": [
+      "Arrows pointing at nothing, or used as decoration.",
+      "Generic upward growth arrows and forward chevrons.",
+      "Several competing directions on one surface.",
+      "Brand arrows near signs or controls, confused with real navigation."
+    ],
+    "exceptions": [
+      "Some movements and causes use the arrow as a pure symbol that has gathered meaning through history and use.",
+      "Deliberately contradictory arrows can be an artistic device where nobody is navigating."
+    ],
+    "related": [
+      "graph.line-system",
+      "graph.diagram-as-language",
+      "graph.abstract-metaphor",
+      "graph.optical-pattern"
+    ],
+    "tags": [
+      "arrows",
+      "direction",
+      "wayfinding",
+      "vectors",
+      "paths",
+      "movement",
+      "growth arrow",
+      "cliche",
+      "reading order",
+      "flow",
+      "navigation"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.from-philosophy",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "From what a company believes to rules for its marks",
+    "principle": "A graphic language developed from a company's philosophy starts from what the organisation believes, what it does and how it behaves, and translates those into formal decisions rather than into pictures. The translation runs through behaviour: a belief implies a way of acting, and the way of acting suggests a form. “We show our working” might become visible construction, annotation and layers left exposed; “we bring together people who disagree” might become forms that meet without merging, or tension held at a distance; “we work slowly and by hand” might become irregular edges, process marks, time visible in the surface; “we simplify complex systems” might become strict reduction with one revealing detail. The same belief can yield very different forms; the translation is a design decision, not a lookup. The forms do not need explaining to the audience, but they should feel consistent with how the organisation actually acts. Generic philosophies (innovation, excellence, passion) cannot generate a specific language and need pressing for the concrete behaviour behind them before design begins.",
+    "why": "A language derived from belief gives every later decision a test (does this form behave the way the company behaves?), so people who were not there at the start can extend it consistently. It also prevents a common identity failure: a language chosen for its look that contradicts the company's character, so the design says one thing and the organisation does another.",
+    "useful_when": [
+      "Starting an identity, rebrand or campaign where the organisation's values are stated or can be drawn out.",
+      "Choosing among several attractive directions, with the philosophy as the deciding criterion.",
+      "An existing language feels arbitrary and needs a rationale to guide its extension."
+    ],
+    "inappropriate_when": [
+      "The stated values are generic or aspirational with no concrete behaviour behind them; designing from them produces generic forms.",
+      "A single tactical piece (a sale, a schedule change) where the organisation's philosophy is not the message.",
+      "The audience needs the product or the information first, and an elaborate conceptual language would get in the way."
+    ],
+    "examples": [
+      "A co-operative bank whose belief is that its members own it: the language is built from a unit that only becomes a complete form when many units come together, with member numbers worked into the pattern.",
+      "An architecture practice that believes buildings should show how they stand up keeps construction lines and dimensions visible in every layout.",
+      "A research nonprofit committed to uncertainty shows ranges rather than single lines in its charts, and its motif is a soft-edged band rather than a hard line."
+    ],
+    "media": {
+      "identity": "Present each formal rule beside the belief it comes from, so the system's logic is legible to whoever extends it.",
+      "web": "A philosophy can shape interaction as well as appearance: an organisation that values openness might show sources, versions and how things were made directly in the interface.",
+      "presentation": "When presenting a language, show the chain from belief to behaviour to form; it makes the work reviewable and defensible.",
+      "motion": "How things move (decisively, gently, slowly, with friction) expresses character as directly as form does and can follow the philosophy just as closely.",
+      "exhibition": "A philosophy can shape how visitors move and discover, not only the graphics on the walls."
+    },
+    "failure_modes": [
+      "Illustrating values literally (handshakes for trust) instead of translating them into form.",
+      "Designing from generic values that cannot generate anything specific.",
+      "A language that contradicts the organisation's behaviour, such as playful forms for a company that is formal in every interaction.",
+      "Over-explaining: the philosophy printed everywhere as a manifesto instead of being felt in the forms."
+    ],
+    "exceptions": [
+      "Some organisations are better served by a language drawn from their product, place or history than from their stated philosophy, especially when those are more distinctive.",
+      "Sometimes the philosophy is best expressed by restraint: a deliberately plain language for an organisation that values directness."
+    ],
+    "related": [
+      "graph.abstract-metaphor",
+      "graph.language-is-a-system",
+      "graph.fixed-and-free",
+      "graph.simplicity",
+      "graph.intricacy",
+      "graph.geometric-relationships"
+    ],
+    "tags": [
+      "brand values",
+      "philosophy",
+      "concept",
+      "meaning",
+      "rationale",
+      "brand strategy",
+      "values to visuals",
+      "generic",
+      "no personality",
+      "corporate",
+      "identity"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "graph.simplicity",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "When reduction is the right language",
+    "principle": "A simple language (few marks, few rules, large areas of calm) is right when the idea is itself simple and strong, when the language has to work across extreme ranges of size and medium, when recognition has to be instant (a mark seen from a moving vehicle, an app icon among hundreds), or when the organisation's role is to recede and serve (public information, utilities, institutions that host other voices). Simplicity is not the absence of an idea. A simple language works when its few elements are specific and exact (a particular proportion, a distinctive cut, a precise colour relation), so that the reduction is recognisably its own. Reduction without a specific idea produces anonymous minimalism: a lowercase sans-serif, plenty of white space and one brand colour, describing nobody. The test of a simple language is whether its few decisions, seen alone, are distinctive.",
+    "why": "Simple forms are remembered, reproduced and recognised more reliably, survive small sizes and poor reproduction, and date more slowly because they carry fewer stylistic markers of their period. But simplicity is also the default of generic design, and without specificity a simple language contributes nothing to recognition.",
+    "useful_when": [
+      "The language has to work across extreme scales and media (favicon to building, embroidery to screen).",
+      "Instant recognition matters more than depth (transport, signage, retail, apps).",
+      "The organisation should recede behind content or other voices.",
+      "The idea is itself a single strong gesture."
+    ],
+    "inappropriate_when": [
+      "The subject is rich, layered or complex and reduction would misrepresent it (a festival of many traditions, an archive, an ecosystem).",
+      "The category is already crowded with minimal identities, so simplicity is the generic choice there.",
+      "Simplicity is chosen because it feels safe rather than because the idea asks for it."
+    ],
+    "examples": [
+      "A city's transit identity reduced to a coloured circle and a numeral system, recognisable across a street and on a phone alike, with all its character in the exact proportion of circle to numeral.",
+      "A gallery that shows other artists' work, with a single typographic setting and one thin rule, deliberately quiet so the art leads.",
+      "Anonymous minimalism: a start-up with a lowercase sans logotype, a gradient, white space and stock icons, simple and indistinguishable from dozens of others."
+    ],
+    "media": {
+      "identity": "Simple marks need exact construction, since tiny differences of proportion carry their whole identity; draw and test them carefully at every size.",
+      "signage": "Simplicity is often a functional necessity on signs; place the identity in precise decisions of colour, proportion and type.",
+      "web": "Simple languages easily look like templates; make sure some distinctive decision (type setting, layout rhythm, colour relation) is visible on every screen.",
+      "packaging": "On a busy shelf simple packaging can stand out; on a shelf that is already minimal it disappears.",
+      "poster": "A simple poster depends on one strong decision at full scale; timid simplicity reads as empty."
+    },
+    "failure_modes": [
+      "Anonymous minimalism: simple and generic.",
+      "Simplicity as safety, sanding a brief that needed noise down into good taste.",
+      "Simple forms drawn imprecisely, losing the exactness that made them distinctive.",
+      "A simple language with too little range for many applications, so everything repeats."
+    ],
+    "exceptions": [
+      "Some organisations need neutrality more than recognition, and a near-anonymous language is then a correct, deliberate choice.",
+      "A simple primary language can coexist with rich secondary material (photography, illustration) that carries the complexity."
+    ],
+    "related": [
+      "graph.intricacy",
+      "graph.scaling",
+      "graph.few-devices",
+      "graph.from-philosophy",
+      "graph.negative-space"
+    ],
+    "tags": [
+      "minimal",
+      "simple",
+      "too plain",
+      "empty",
+      "basic",
+      "generic",
+      "safe",
+      "boring",
+      "reduction",
+      "clean",
+      "minimalism",
+      "timeless"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.intricacy",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "When intricate development rewards looking",
+    "principle": "An intricate language (dense patterns, layered marks, detailed drawing, many related elements) is right when the audience will look closely and for a long time (a book held in the hands, a poster in a gallery, packaging examined at home, an exhibition), when the subject is itself complex or abundant (an ecosystem, a city, a musical tradition, an archive), or when richness is part of the value (craft, culture, celebration). Intricacy stays legible through a hierarchy of detail: a strong large-scale structure that reads from a distance, mid-scale forms that organise, and fine detail that rewards coming closer. Ideally the complexity comes from one rule or process applied many times, so the surface is rich but coherent rather than accumulated. Without that hierarchy or a generating logic, intricacy turns into noise and clutter.",
+    "why": "Detail rewards attention and conveys care, abundance and depth; it can make a design feel inexhaustible on repeated viewing. The eye handles great complexity when it is organised at several scales, as in natural forms, maps and traditional ornament. Generic design avoids intricacy because it is difficult, so a well-built intricate language is often highly distinctive.",
+    "useful_when": [
+      "Viewing is close and long: books, gallery posters, packaging, exhibitions, editorial features.",
+      "The subject is complex, abundant or ornamental by nature.",
+      "A language needs to feel crafted, generous or celebratory.",
+      "A procedural rule can generate rich detail coherently."
+    ],
+    "inappropriate_when": [
+      "Viewing is fast and distant (signage, traffic, app icons), where detail disappears or confuses.",
+      "Information has to be found quickly (forms, task interfaces, emergency information).",
+      "The detail has no structure or generating logic, so it would only add clutter."
+    ],
+    "examples": [
+      "A natural history museum's identity built from finely engraved drawings of its collection, each specimen's strong silhouette readable from afar and its hatching rewarding a closer look.",
+      "A record label whose sleeves come from one generative line rule producing dense, varied textures: each sleeve intricate, the family coherent.",
+      "The cluttered alternative: a conference poster layering patterns, icons, gradients and photographs with no hierarchy, reading as busy rather than rich."
+    ],
+    "media": {
+      "book": "Covers and endpapers can carry intricate detail because books are held and examined; spines and thumbnails need the strong large-scale form.",
+      "poster": "Build intricacy at three scales: a large form for distance, structure in the middle, fine detail for close viewing.",
+      "web": "Intricate SVG costs performance and can become illegible on small screens; keep the richest detail for large views and simplify for phones.",
+      "packaging": "Intricacy rewards examination at home, but the pack still needs a clear silhouette and hierarchy on the shelf.",
+      "exhibition": "Large walls can hold extraordinary detail that visitors explore on foot; keep key information at reading height in calm zones."
+    },
+    "failure_modes": [
+      "Clutter: accumulated detail without hierarchy or a generating logic.",
+      "Fine detail that disappears at the sizes actually used.",
+      "Intricacy that buries the content it should frame.",
+      "Heavy SVG detail that slows pages or fails to render."
+    ],
+    "exceptions": [
+      "Some maximalist traditions (certain psychedelic and noise cultures) deliberately avoid hierarchy in order to overwhelm, legitimately when audience and subject welcome it.",
+      "An intricate language can have simple versions for small and fast contexts."
+    ],
+    "related": [
+      "graph.simplicity",
+      "graph.generative-rules",
+      "graph.scaling",
+      "graph.from-philosophy",
+      "graph.structural-pattern",
+      "graph.few-devices"
+    ],
+    "tags": [
+      "intricate",
+      "detailed",
+      "rich",
+      "ornate",
+      "busy",
+      "cluttered",
+      "maximalist",
+      "too much",
+      "layered",
+      "craft",
+      "complexity",
+      "depth"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "graph.scaling",
+    "type": "heuristic",
+    "domain": "graphic-language",
+    "title": "A language that works from favicon to building",
+    "principle": "A graphic language has to work at every scale it will meet, from a 16-pixel favicon to the side of a building, and one drawing rarely does. Scaling well means defining the language at several levels: a core that survives everything (often a silhouette, a colour relation or a single geometric idea), a reduced version for small sizes with heavier strokes, fewer parts and wider gaps, and an expanded version for large scales where detail, construction and pattern can appear. Each level should be drawn for its size rather than mechanically scaled, because perception changes with size and viewing distance and line weights, spacing and detail need optical adjustment. The language should also anticipate media: embroidery, engraving, single-colour printing, screens of different densities, motion, physical signs seen at speed. Design the smallest and largest applications early; they reveal which parts of the language are essential and which are decoration.",
+    "why": "Most languages are designed at the size of a poster or a screen and fail at the extremes: their detail clogs when small, and their simplicity looks empty at architectural scale. Defining the levels deliberately keeps recognition consistent across the whole range and stops each application being solved ad hoc.",
+    "useful_when": [
+      "Designing an identity, icon or mark that will appear across digital, print, environmental and product applications.",
+      "Testing a language before approval; the small and large extremes expose its weaknesses.",
+      "Extending a system into a new scale (signage, merchandise, an app icon)."
+    ],
+    "inappropriate_when": [
+      "A single-scale piece (one poster, one page) that will never be reproduced at other sizes; scaled variants then add cost without benefit.",
+      "A language confined to one medium where extreme scales never occur."
+    ],
+    "examples": [
+      "A theatre whose logo is a detailed proscenium drawing at building scale, a simplified arch silhouette on the letterhead and two vertical bars as the favicon, all derived from the same geometry.",
+      "A failed favicon: a full horizontal logo shrunk to 16 pixels, an unreadable smear.",
+      "Lance Wyman's identity for the 1968 Mexico City Olympics, whose radiating parallel lines extended from printed matter to signage and the ground around the venues."
+    ],
+    "media": {
+      "identity": "Provide drawn versions for defined size ranges (small, standard, large) with optical adjustments, and show each in context.",
+      "web": "Supply a favicon and app icon drawn for their sizes (an SVG favicon with PNG fallbacks), not the logo scaled down, and check them against light and dark browser chrome.",
+      "signage": "At architectural scale, detail and construction can appear; check viewing distance and angle, and how the mark reads when only part of it is visible.",
+      "product": "App icons and interface marks have to read at tiny sizes and in system contexts (badges, notifications, dark mode).",
+      "social": "Avatars are cropped to circles and shown very small; test the language's core in that frame."
+    },
+    "failure_modes": [
+      "Mechanical scaling: one drawing used at every size.",
+      "Detail that clogs at small sizes.",
+      "Large applications that look empty because the language has no detail to add.",
+      "Missing levels, such as no favicon or embroidered version, discovered only in production."
+    ],
+    "exceptions": [
+      "A very simple mark may need no separate small version, though it usually still needs optical checks.",
+      "Some languages change character deliberately across scale, becoming more expressive the larger they get."
+    ],
+    "related": [
+      "graph.simplicity",
+      "graph.intricacy",
+      "graph.symbol",
+      "graph.icon-family",
+      "graph.language-is-a-system",
+      "graph.line-system"
+    ],
+    "tags": [
+      "scalability",
+      "favicon",
+      "responsive logo",
+      "small sizes",
+      "large format",
+      "app icon",
+      "unreadable when small",
+      "identity system",
+      "optical adjustment",
+      "environmental graphics"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  }
+]

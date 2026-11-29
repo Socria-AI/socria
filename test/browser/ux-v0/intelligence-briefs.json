@@ -1,0 +1,26 @@
+{
+ "about": "The briefs of the design-intelligence benchmark: the twenty of the diversity benchmark, written the way a person asks (not as art direction), and the Socria redesign. Each becomes a SocriaUX project exactly as discovery would hand it over (lib/ux-v0/design/start.ts), and the designer is asked its first request.",
+ "briefs": [
+  { "id": "b01", "mode": "graphic", "prompt": "A cover for the first issue of Plan & Section, an independent quarterly about architecture that pays attention to how buildings are actually used. This issue is about stairs." },
+  { "id": "b02", "mode": "graphic", "prompt": "A poster for 'Ink and Empire', an exhibition at a city museum about four hundred years of printed maps, sea charts and the people who made them. It should be richly detailed — people should want to stand in front of it." },
+  { "id": "b03", "mode": "graphic", "prompt": "Instagram post for PULSE/04, a night of modular synth and techno in a disused tram depot, Saturday 14 March, 22:00 till late." },
+  { "id": "b04", "mode": "graphic", "prompt": "A poster for Hartwell & Co, a family-owned bank founded in 1871, announcing that it has opened a new branch in the old market square. They want it to feel like they are still the same bank." },
+  { "id": "b05", "mode": "graphic", "prompt": "A campaign poster for SALT, an experimental fashion label, for their collection made from deadstock sailcloth. Make it strange." },
+  { "id": "b06", "mode": "graphic", "prompt": "A cover for 'How Rivers Work', an educational magazine for children aged 7 to 10." },
+  { "id": "b07", "mode": "graphic", "prompt": "A launch poster for Kestrel Systems, a company that makes flight-control software for agricultural drones. They are serious engineers and do not want to look like another AI startup." },
+  { "id": "b08", "mode": "graphic", "prompt": "A cover for The Lantern Review, an independent literary journal of short fiction and poetry. Issue 12, Spring." },
+  { "id": "b09", "mode": "graphic", "prompt": "A cover for Wayfarer, a travel magazine built around photography. This issue is about the Faroe Islands. We have no photographs yet, so leave a place for one." },
+  { "id": "b10", "mode": "logo", "prompt": "An identity for Vetiver Nocturne, a luxury fragrance about wet earth after night rain." },
+  { "id": "b11", "mode": "graphic", "prompt": "A cover for Ecotone, a contemporary scientific journal about the boundaries between ecosystems. Volume 9, issue 2." },
+  { "id": "b12", "mode": "graphic", "prompt": "A poster for Casa Tlali, a family restaurant in Oaxaca City cooking with heirloom corn from their own milpa. They want people to know it is theirs." },
+  { "id": "b13", "mode": "graphic", "prompt": "A public information poster telling people how to recognise the signs of heatstroke and what to do, for bus shelters during a heatwave." },
+  { "id": "b14", "mode": "graphic", "prompt": "A poster for the Northlight Film Festival, an independent film festival in a small coastal town in November." },
+  { "id": "b15", "mode": "graphic", "prompt": "A poster for the reopening of the Museum of the Ordinary, a contemporary museum about everyday objects." },
+  { "id": "b16", "mode": "graphic", "prompt": "An Instagram post launching Ridgeline, a trail-running shoe brand from a small mountain town." },
+  { "id": "b17", "mode": "graphic", "prompt": "A poster for The Linden House, a small hotel in a restored 1920s townhouse, announcing their winter season. Sophisticated, but warm." },
+  { "id": "b18", "mode": "graphic", "prompt": "A typographic poster with the single word LOUDER. Make the typography do everything." },
+  { "id": "b19", "mode": "logo", "prompt": "A minimal identity for Mercer Audit, an accounting firm. Keep it very simple." },
+  { "id": "b20", "mode": "graphic", "prompt": "An illustrated editorial page for a magazine feature about the night shift at a city's central post office, richly detailed." },
+  { "id": "s01", "mode": "logo", "prompt": "A redesign of the Socria brand. Socria is a human-first technology company: its products help people think, decide and learn for themselves, with AI that supports human judgement rather than replacing it. We want a green-led visual system that feels like serious technology, not another generic AI startup — thoughtful, warm, with real character and depth." }
+ ]
+}

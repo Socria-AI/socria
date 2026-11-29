@@ -1,0 +1,2595 @@
+[
+  {
+    "id": "colour.hue-saturation-lightness",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Hue, saturation and lightness are separate decisions",
+    "principle": "A colour is three decisions, not one. Lightness (value) decides whether something can be read, where it sits in depth and how the composition is structured. Saturation (chroma) decides how loudly it speaks and how much attention it pulls: a pure colour shouts, a greyed one murmurs. Hue decides the family: its associations, its temperature and its kinship with the other colours. Asking for “a blue” settles only the hue and leaves the two decisions that do most of the work to chance. A useful order is often lightness first (the value plan), then saturation (how much intensity the design can afford, and where), then hue, trying several hues at the same lightness and chroma; a hue fixed by the brief reverses the order but not the separation. Each axis can move while the others hold: different hues at one lightness read as a family of equals, one hue across many lightnesses reads as a single voice, and one hue at several chromas reads as a colour turned up and down.",
+    "why": "Most colour complaints (muddy, garish, dull, washed out, nothing stands out) are problems on one axis mistaken for a problem of hue. Muddiness is usually low chroma at middle lightness; garishness is high chroma everywhere at once; “nothing stands out” is lightness held too even. Swapping hues fixes none of them. Separating the axes turns vague dissatisfaction into a specific adjustment, and lets a colour keep its identity while it changes its job.",
+    "useful_when": [
+      "A palette feels wrong but no single colour is obviously to blame.",
+      "Several colours should read as a family: holding lightness and chroma while hue varies makes them siblings.",
+      "A fixed brand hue needs lighter, darker or quieter versions for text, tints, grounds and states that still read as itself.",
+      "Building tint and shade ramps for an interface or a chart, where the steps need to look evenly spaced."
+    ],
+    "inappropriate_when": [
+      "The colour is given by a real source (a team kit, a flag, a spot ink already specified) and the job is to accommodate it; tune its neighbours instead.",
+      "Raw, untuned colour is the point: fluorescent ink straight from the tin, primary paint, a deliberately crude palette.",
+      "Fast early sketching, where working with whole colours and analysing afterwards can be quicker."
+    ],
+    "examples": [
+      "A festival identity with six stage colours set at the same perceived lightness and similar chroma, so no stage looks more important and only hue tells them apart; one stage given a lighter yellow would immediately read as the headliner.",
+      "A poster that felt muddy with an olive ground and a brick-red title: both sat at middle lightness and low chroma. Darkening the ground and raising the red's chroma, without changing either hue, made it clear and rich.",
+      "An interface whose teal had to serve as button, link, focus ring and tint: a darker teal of the same hue carries text contrast, a pale low-chroma teal marks the selected row, and the full-chroma teal is kept for the one primary action."
+    ],
+    "media": {
+      "web": "CSS hsl() is not perceptually even: yellow and blue at the same HSL lightness look nowhere near equally light. oklch() separates lightness, chroma and hue as the eye sees them, so lightness and chroma can be held while hue rotates, or tints built by moving lightness alone; check that the chroma asked for exists at that lightness.",
+      "product": "Interface ramps (surfaces, borders, text, states) are lightness decisions first; a brand hue applied to every step at full chroma makes screens loud and states hard to tell apart.",
+      "data": "Sequential scales are lightness decisions first; categorical palettes are hue decisions at matched lightness and chroma, so no category looks more important by accident.",
+      "identity": "Specify a core hue with a planned range of lightness and chroma, not one swatch; systems that only have a full-strength colour end up improvising tints badly.",
+      "illustration": "A value study before colour is the same separation: once the lightness plan holds the picture, hue and saturation can be pushed without breaking it."
+    },
+    "failure_modes": [
+      "Choosing colours by hue name and getting clashing lightnesses and chromas that never feel related.",
+      "Treating HSL lightness as perceived lightness, so a “consistent” palette has a yellow that glares and a blue that sinks.",
+      "Raising chroma everywhere to make a design pop, which removes saturation contrast and makes it garish and flat at once.",
+      "Desaturating everything to look sophisticated, leaving a dull, muddy design with no intensity to spend where it is needed."
+    ],
+    "exceptions": [
+      "Some hues only exist at certain lightnesses: a high-chroma yellow is necessarily light and a high-chroma ultramarine necessarily dark. A dark saturated yellow is olive or brown, a different colour rather than a darker yellow.",
+      "Saturated colours look lighter than greys of the same measured lightness (the Helmholtz–Kohlrausch effect), so matched numbers are a starting point that the eye corrects."
+    ],
+    "related": [
+      "colour.value-structure",
+      "colour.relative-contrast",
+      "colour.monochromatic",
+      "colour.temperature",
+      "colour.material",
+      "colour.expressive-palette"
+    ],
+    "tags": [
+      "hue",
+      "saturation",
+      "lightness",
+      "chroma",
+      "value",
+      "oklch",
+      "hsl",
+      "colours look muddy",
+      "garish",
+      "dull",
+      "washed out",
+      "tints and shades",
+      "color palette"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.value-structure",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Value structure: a design that holds in greyscale",
+    "principle": "Beneath its hues, every design is a pattern of lights and darks, and that pattern does most of the structural work: it separates figure from ground, sets the reading order and decides what is seen from a distance. A design with a clear value structure survives conversion to greyscale: the title is still found first, groups still group, the image still reads. A design whose structure lives only in hue, such as a red word on a green field of the same lightness, collapses into an even grey, and it reads poorly in colour too for anyone who sees less hue: at a distance, in dim light, on a weak screen, in a photocopy or with a colour vision deficiency. Strong value structures usually have few groups (often three to five clear steps), put the greatest light–dark contrast at the point of greatest importance, and gather large areas into masses rather than scattering them. Arthur Wesley Dow brought the Japanese term notan into Western art teaching for this light–dark pattern. Colour is then laid onto the value plan, free to be bold or quiet because the structure does not depend on it.",
+    "why": "Value is the channel the eye resolves first and most finely; hue discrimination falls away faster with distance, low light, small size and colour vision deficiency. A design that only works in colour works for fewer people in fewer conditions. The greyscale test is also the quickest diagnostic for complaints such as flat, busy, muddy or “nothing stands out”, which usually show up as an even, undifferentiated grey.",
+    "useful_when": [
+      "Hierarchy is in doubt: convert to greyscale, squint or blur, and see what is found first.",
+      "Work seen at distance or speed: posters, signs, social posts at thumbnail size.",
+      "A palette chosen for its hues has stopped reading; restructuring lightness usually fixes it without touching the hues.",
+      "Work that may be photocopied, printed in one colour, projected weakly or viewed in sunlight."
+    ],
+    "inappropriate_when": [
+      "Equal-lightness colour is used deliberately to shimmer, dissolve edges or make a dreamlike surface; the greyscale collapse is then the intended effect, and essential information needs its contrast from somewhere else.",
+      "A single flat field sits behind type that already has strong contrast of its own, so the field's hue is free and the test adds nothing."
+    ],
+    "examples": [
+      "A theatre poster with a dark figure on a mid grey-green ground and the title in pale ochre: in greyscale the three values stay distinct and the title is the lightest thing on the sheet, so it is read first in colour and in a black-and-white newspaper reprint.",
+      "A dashboard whose red and green status chips share one lightness: in greyscale, and for a colour-blind operator, every chip is the same grey. A darker alert colour plus an icon restores the structure.",
+      "A gig flyer built first in black, one grey and white for the photocopier, then printed on coloured paper: the colour version is the same design, not a different one."
+    ],
+    "media": {
+      "poster": "Squint from across the room: the few large value masses are what a passer-by sees, and colour is what makes them stay.",
+      "signage": "Legibility depends on luminance contrast between legend and panel far more than on hue; hue-only distinctions vanish at night, in rain and for colour-blind travellers.",
+      "web": "Check pages in greyscale (filter: grayscale(1) on the root is enough) to see whether the order of attention survives; hover, focus and selected states need a lightness change, not only a hue change.",
+      "illustration": "Block in three or four value masses before colour; an image with a weak value pattern looks busy at any size and illegible as a thumbnail.",
+      "social": "Feeds are scanned small, often at low brightness; value contrast is what survives the shrink."
+    },
+    "failure_modes": [
+      "A saturated title at the same lightness as its ground: vivid on screen, gone in greyscale, at a distance and for many viewers.",
+      "Too many scattered value steps, so the eye finds no mass to start from.",
+      "Everything at middle value (mid-grey type, mid-tone images and grounds), producing the muddy, flat complaint.",
+      "Trying to fix a value problem by changing hues, which looks different but reads the same."
+    ],
+    "exceptions": [
+      "Op art and psychedelic posters use equal-value colour on purpose to make edges vibrate; their readability comes from scale and letterform instead.",
+      "Atmospheric illustration and photography sometimes work in a narrow high-key or low-key range, where the structure lives in small value differences that need careful reproduction."
+    ],
+    "related": [
+      "colour.hue-saturation-lightness",
+      "colour.hierarchy",
+      "colour.relative-contrast",
+      "colour.access.colour-blind",
+      "colour.vibration",
+      "colour.interaction"
+    ],
+    "tags": [
+      "value",
+      "greyscale",
+      "grayscale",
+      "light and dark",
+      "notan",
+      "tonal structure",
+      "squint test",
+      "flat",
+      "muddy",
+      "nothing stands out",
+      "busy",
+      "legibility at distance",
+      "contrast"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.temperature",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour temperature is relative and spatial",
+    "principle": "Warm and cool are relationships, not properties of hues. A red leaning towards orange is warmer than one leaning towards crimson; a grey reads cool beside cream and warm beside blue; a whole palette can be pushed warm or cool through its neutrals alone, without touching the accent. Itten counted the cold–warm contrast among his seven contrasts of colour, and it is one of the most spatial: in landscape and in much design, cooler, lighter and greyer colours read as further away (atmospheric perspective) and warmer, purer ones as nearer, though value and size can override it. Temperature also sets the register of a whole surface (close and papery, airy and wintry, lamp-lit, clinical), but what that register means comes from the subject and from the light the work is seen in. The commonest temperature mistake is not choosing the wrong temperature but mixing temperatures by accident: warm grey text on a cool grey ground, a cool white beside a warm paper. That reads as dirty or unconsidered rather than as contrast.",
+    "why": "Temperature is often what people mean when they call a design cold, sterile, clinical, cosy, sickly or dirty. It works mostly through the neutrals, which cover most of the area, so it changes the feel of a design more than the accent does. Controlled, it carries depth and mood without adding hues; uncontrolled, it makes neutrals look stained.",
+    "useful_when": [
+      "A design reads as cold, clinical, sickly or yellowed and no single colour is to blame: check the temperature of the greys and whites.",
+      "Depth or atmosphere is wanted from few hues: a warm foreground against cool distance, a lit interior against a cold exterior.",
+      "A palette needs internal contrast without more saturation: a warm and a cool version of related hues played against each other.",
+      "Matching across media and lighting, where paper whites, screen white points and room light all shift a palette's temperature."
+    ],
+    "inappropriate_when": [
+      "The colour is fixed and documented (a corporate colour, a flag) and should not drift for mood; keep it and adjust its neutrals.",
+      "Treating warm as friendly and cool as trustworthy or technical: temperature sets an atmosphere, but what the atmosphere means comes from the subject."
+    ],
+    "examples": [
+      "A jacket for a novel set in winter: one warm orange title on a field of cool blue-greys, which reads as a lit window in the cold because of the novel, not because of the hues alone.",
+      "Museum wayfinding whose first cool-grey panels looked like an intrusion beside warm limestone; a slightly warmer grey made the signs belong to the stone.",
+      "A report printed on warm uncoated stock, where the cool blue chosen on screen turned greyish-green; a slightly warmer, purer blue held its identity on the paper."
+    ],
+    "media": {
+      "product": "Interface greys are rarely neutral: tinting them towards the accent hue, or deliberately not, is a temperature choice, and mixing tinted and untinted greys in one interface reads as inconsistent.",
+      "book": "Paper colour sets temperature before any ink: cream and natural stocks warm every colour printed on them, blue-white stocks cool them.",
+      "exhibition": "Gallery lighting, warm or daylight-balanced, changes every printed panel; proof under the light the work will be seen in.",
+      "illustration": "Shadows a touch cooler than the lights (or warmer, in warm-lit scenes) model form and light without needing darker darks.",
+      "motion": "A temperature shift across a sequence can carry time of day, mood or a turning point without any change of layout."
+    },
+    "failure_modes": [
+      "Warm and cool greys mixed by accident across text, rules and grounds, so the neutrals look dirty.",
+      "A whole palette pushed warm until it looks yellowed and aged, or cool until it looks sterile: the too warm, too cold complaint.",
+      "Leaning on temperature for meaning (warm for welcome, cool for trust) and arriving at the same palette as every competitor."
+    ],
+    "exceptions": [
+      "Unresolved temperature on purpose, such as a cool acid green beside a warm brown, can be the point of an unexpected pairing; it reads as intent when everything else is controlled."
+    ],
+    "related": [
+      "colour.hue-saturation-lightness",
+      "colour.relative-contrast",
+      "colour.material",
+      "colour.dark-light-ground",
+      "colour.unexpected-combinations",
+      "colour.default.warm-off-white"
+    ],
+    "tags": [
+      "temperature",
+      "warm",
+      "cold",
+      "cool colours",
+      "warm grey",
+      "cool grey",
+      "sterile",
+      "clinical",
+      "cosy",
+      "neutrals",
+      "dirty",
+      "atmospheric perspective",
+      "color temperature"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.simultaneous-contrast",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Simultaneous contrast: neighbours change a colour",
+    "principle": "No colour is seen on its own. Each colour pushes its neighbours towards its opposite: a grey on a red ground looks faintly green and the same grey on green looks pinkish; a mid-tone looks darker on white and lighter on black; a colour surrounded by a stronger version of itself looks greyer, and surrounded by its complement looks more intense. Michel Eugène Chevreul described the effect in 1839 from his work on dyed yarns at the Gobelins tapestry works, and Josef Albers built Interaction of Color (1963) around exercises that make it unmistakable: one colour made to look like two by changing its grounds, two different colours made to look like one. The practical consequence is that colour can only be judged in place, at its real proportions, beside its real neighbours. A swatch chosen in isolation, a brand colour picked from a chip or a colour taken with an eyedropper says what the colour is, not what it will look like where it is put.",
+    "why": "Most “it looked different in the mockup” surprises are simultaneous contrast. It explains why a brand colour looks dull on one ground and loud on another, why grey type takes an unwanted tint beside a strong accent, and why five balanced chips make an unbalanced layout. Used deliberately it is also a tool: a neutral can be made to read as a colour, and a modest colour made to glow, without changing a single value.",
+    "useful_when": [
+      "A colour looks wrong in the layout though it matched the swatch: change its surroundings before changing it.",
+      "Making a restrained palette richer: a warm grey beside a cool blue reads as a colour in its own right.",
+      "Keeping a key colour looking the same on different grounds, which may mean specifying it slightly differently on each.",
+      "Choosing colours for text, rules and small marks, which the large areas around them affect most."
+    ],
+    "inappropriate_when": [
+      "Colour is specified for matching and reproduction (spot inks, paint, product finishes): appearance in context informs the choice, but the specification remains a measured value.",
+      "Accessibility compliance, where contrast is computed from measured values, not from appearance."
+    ],
+    "examples": [
+      "A grey caption on a poster dominated by vermilion read as slightly green; warming the grey a touch made it look neutral in place, though on its own it would look pinkish.",
+      "An identity orange that looked fiery on navy business cards and weak and brownish on cream letterhead; the system specified a slightly purer orange for light grounds so both read as the same orange.",
+      "One mid-blue used on a white wall and inside a black vitrine in the same exhibition, which visitors described as two different blues."
+    ],
+    "media": {
+      "identity": "Show core colours on every ground the system really uses; a colour that holds its identity on white, black, its own tint and a photograph is more robust than one that only works on white.",
+      "web": "Judge accents in place, in both light and dark themes, not in the token list; a colour that works on white may look neon on near-black.",
+      "data": "In heatmaps and choropleths a cell's apparent value is pulled by its neighbours; thin gaps or outlines between cells reduce the error.",
+      "illustration": "Painters use it to make greys sing: a neutral passage beside a saturated one takes on the complement, adding colour that was never mixed.",
+      "packaging": "A pack is seen beside other packs; a colour vivid alone can look dull among louder neighbours, and the reverse."
+    },
+    "failure_modes": [
+      "Every colour picked in isolation from a picker or swatch book, and surprise at the result in place.",
+      "Neutral type taking a sickly tint from a strong surrounding colour.",
+      "One specified value used on every ground, so it looks like several colours across a system."
+    ],
+    "exceptions": [
+      "Thin separations (a white keyline or a black outline between colours) weaken the effect; stained glass, comics and cloisonné hold many colours together partly this way."
+    ],
+    "related": [
+      "colour.interaction",
+      "colour.complementary",
+      "colour.relative-contrast",
+      "colour.system",
+      "colour.vibration",
+      "colour.restrained-palette"
+    ],
+    "tags": [
+      "simultaneous contrast",
+      "albers",
+      "interaction of color",
+      "chevreul",
+      "relative colour",
+      "context",
+      "colour looks different",
+      "looks wrong in place",
+      "colour perception",
+      "surround",
+      "grey looks green",
+      "color perception"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Interaction of Color",
+          "author": "Josef Albers",
+          "year": 1963
+        },
+        {
+          "title": "De la loi du contraste simultané des couleurs et de l'assortiment des objets colorés",
+          "author": "Michel Eugène Chevreul",
+          "year": 1839
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.interaction",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour interaction: optical mixture, transparency and vanishing edges",
+    "principle": "Besides pushing each other apart, colours combine in perception in ways a designer can build with. Small areas of different colours (dots, threads, stripes, halftone cells) mix optically at a distance into a colour that is not on the surface, livelier than a flat mix of the same hue: pointillist painting, woven cloth, process printing. Where two flat shapes overlap and the overlap is given a plausible in-between colour, the eye sees transparent layers rather than three shapes; Albers' exercises on transparency and the middle mixture show that the in-between colour decides which layer seems to lie on top. Two adjacent colours of equal lightness soften their shared edge until it can seem to vanish, fusing the shapes, while a strong lightness difference hardens it. And thin lines or fine patterns can pull a field towards their own colour rather than away from it (the spreading or Bezold effect, the reverse of simultaneous contrast). These interactions decide how a pattern, an overprint, a fine texture or a thin typeface will look once it is small, distant or layered.",
+    "why": "Designs constantly overlap, blend and texture colour (overprint effects, translucent layers, patterned fills, fine type on grounds), and the result is governed by these interactions, not by the swatches involved. Knowing them separates layering that reads as deliberate depth from layering that reads as smudging, and explains why a pattern turns into a different colour at thumbnail size.",
+    "useful_when": [
+      "Overlapping shapes or type should read as transparent layers, as in overprinted print or translucent screen elements.",
+      "Pattern, hatching or texture is used as colour, so the colour seen at a distance differs from the colours drawn.",
+      "Shapes should merge softly (equal lightness) or separate crisply (different lightness) without outlines.",
+      "Predicting how fine type or thin lines will tint the ground around them."
+    ],
+    "inappropriate_when": [
+      "Colours have to be decoded precisely (a chart, a legend, a map key), where optical mixtures blur categories and overlap colours can be mistaken for categories of their own.",
+      "Reproduction is uncertain: fine-pattern mixtures depend on screen scaling, print resolution and moiré."
+    ],
+    "examples": [
+      "A festival poster of two translucent shapes, magenta and cyan, overlapping in deep violet: because the violet is a plausible mix they read as two inks laid over each other, while an unrelated green in the overlap made them read as three pieces of paper.",
+      "A textile-inspired identity whose grey is a fine weave of red and green threads: a warm, shimmering neutral at reading distance, a check when enlarged.",
+      "A night cityscape in which a dark blue building and a dark purple sky share one lightness, so the skyline dissolves into haze."
+    ],
+    "media": {
+      "web": "mix-blend-mode multiply gives ink-like overprints and screen gives light-like additions, producing plausible overlap colours automatically; setting overlaps by hand gives control over which layer reads as on top.",
+      "poster": "Two overprinted inks make a third colour for free; planning that overlap is part of the design, not an accident of production.",
+      "illustration": "Hatching, stipple and halftone let a small palette produce in-between colours at a distance, as in comics printed with dot tints.",
+      "motion": "Fine patterns shimmer and moiré when scaled or moved; a mixture that works in a still frame can strobe in motion.",
+      "identity": "A mark built from overlapping translucent forms needs its overlap colour specified for each reproduction method; a one-colour version loses the transparency entirely."
+    },
+    "failure_modes": [
+      "Overlaps filled with arbitrary colours, so intended transparency reads as collage or as a mistake.",
+      "Fine patterns turning muddy, or into moiré, when scaled down or printed.",
+      "Equal-lightness colours placed where a crisp boundary is needed (a map border, a type edge), so the edge dissolves."
+    ],
+    "exceptions": [
+      "An impossible transparency, with an overlap lighter than both layers, can make a flat composition feel strange and luminous on purpose."
+    ],
+    "related": [
+      "colour.simultaneous-contrast",
+      "colour.value-structure",
+      "colour.print.spot",
+      "colour.print.risograph",
+      "colour.type-interaction",
+      "colour.vibration"
+    ],
+    "tags": [
+      "colour interaction",
+      "optical mixing",
+      "transparency",
+      "overprint",
+      "blend modes",
+      "multiply",
+      "halftone",
+      "pointillism",
+      "bezold effect",
+      "vanishing edges",
+      "pattern",
+      "layered colour",
+      "albers"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Interaction of Color",
+          "author": "Josef Albers",
+          "year": 1963
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.complementary",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Complementary colours: maximum hue contrast, handled by proportion",
+    "principle": "Complementary colours sit opposite each other on a colour circle. Side by side they intensify each other (a red looks redder beside green, a blue more electric beside orange), while mixed as paint or ink they cancel towards grey or brown, which is why a touch of the complement is the classic way to deepen or quieten a colour. Which colours count as complements depends on the model: the painter's red–yellow–blue circle pairs red with green and blue with orange; light and process printing pair red with cyan, green with magenta and blue with yellow; and the afterimage of a colour lands near its complement in light (stare at red and a cyan-tinged ghost follows). A complementary pair is the strongest hue contrast available, which is the reason to use it and the reason it needs handling. At equal lightness, equal saturation and equal area the two fight to a standstill and their shared edge vibrates. Strong complementary designs nearly always make the pair unequal on at least one axis (one dominant in area, one darker, or one greyed while the other stays pure), so that the pair has a leader.",
+    "why": "Complements are the quickest way to make something stand out and the quickest way to make a design look harsh, cheap or seasonal. Knowing why they intensify and when they fight lets a designer take the energy without the clash, and notice when a pairing is borrowing a stock association (red and green in December, orange and teal on film posters) rather than earning its effect.",
+    "useful_when": [
+      "One element has to be found instantly: a small complementary accent in a field dominated by its opposite.",
+      "A design needs high energy from just two hues.",
+      "Deepening shadows and neutrals: a little of the complement gives richer darks and greys than black does.",
+      "The subject already contains the pair (an orange buoy on a blue sea), so the contrast is found rather than imposed."
+    ],
+    "inappropriate_when": [
+      "Long reading, where text in one complement on the other strains the eye.",
+      "Calm, gradual or atmospheric work that the strongest hue contrast would break.",
+      "The pair carries a stock association that would take over the meaning, such as the red and green of Christmas in many countries, unless that is wanted."
+    ],
+    "examples": [
+      "A concert poster almost entirely in a deep, slightly greyed blue, with the performer's name in a small block of pure orange: found first from across the street, and read as a flare rather than a fight because it is small, bright and alone.",
+      "A packaging range where each flavour pairs a dominant colour with a sliver of its complement on the opening tab, so the complement marks the action rather than the identity.",
+      "An illustration whose shadows on an orange wall are mixed with blue instead of black: warm shadows that still read as shadow."
+    ],
+    "media": {
+      "poster": "Complements carry across a street, but give them unequal areas or values or the poster vibrates instead of communicating.",
+      "product": "A complementary accent suits one critical action or alert; spread over many components it makes an interface loud and unstable.",
+      "data": "Diverging scales often run between two complementary hues through a neutral midpoint, which needs to be clearly lighter or darker than both ends.",
+      "packaging": "Shelf presence comes from the difference against neighbouring packs; a complementary pack in an aisle full of them stands out less than its own contrast suggests.",
+      "illustration": "Warm light with cool shadow, or the reverse, models form convincingly through complementary temperature."
+    },
+    "failure_modes": [
+      "Equal areas of equal-lightness complements: a vibrating edge that looks harsh and amateur rather than energetic.",
+      "Type set in one complement on the other: illegible and tiring.",
+      "Unnoticed seasonal or genre clichés: red and green reads as Christmas, orange and teal as an action film."
+    ],
+    "exceptions": [
+      "Psychedelic posters, op art and some sport and club graphics use equal-value complements precisely for the vibration.",
+      "Muted complements (dusty pink against sage, brown against slate blue) keep the balance of the relationship without its aggression, and often complete a restrained palette."
+    ],
+    "related": [
+      "colour.split-complementary",
+      "colour.analogous",
+      "colour.vibration",
+      "colour.proportion",
+      "colour.simultaneous-contrast",
+      "colour.accent-distribution"
+    ],
+    "tags": [
+      "complementary colours",
+      "opposite colours",
+      "colour wheel",
+      "colour harmony",
+      "clash",
+      "harsh",
+      "pop",
+      "stand out",
+      "red and green",
+      "orange and blue",
+      "teal and orange",
+      "contrast of hue",
+      "complementary color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.analogous",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Analogous colours: harmony that needs contrast from elsewhere",
+    "principle": "Analogous colours are neighbours on the colour circle (yellow, yellow-orange and orange; blue, blue-green and green), and because they share a component they read as related without effort. That kinship is their strength: they make coherent atmospheres, the light of a particular hour or the range of a natural material, and they let colour fill large areas without competing. It is also their weakness. With little hue contrast, an analogous palette has to find its hierarchy in lightness and saturation; when those are held close too, the result is soft, monotonous or muddy. Analogous ranges come alive when they cross a temperature boundary (yellow through orange to magenta-red), when one end is pushed darker or purer than the other, or when one small accent from across the circle breaks the closed family.",
+    "why": "Analogous palettes are the commonest route to harmonious colour and the commonest route to forgettable colour. Seeing that their harmony comes from shared hue, and that their structure has to come from value and chroma, explains both outcomes and how to steer between them.",
+    "useful_when": [
+      "A design should feel like one atmosphere or light: dusk, a forest interior, sunburnt stone, deep water.",
+      "Large areas of colour have to coexist calmly, as in environments, exhibitions or long publications.",
+      "Photographs share a dominant hue range and the graphic colour should extend it rather than fight it.",
+      "A family of related but distinct colours is needed, such as volumes in a series or sub-brands."
+    ],
+    "inappropriate_when": [
+      "Items have to be told apart quickly and reliably (chart categories, transit lines), where neighbouring hues are easily confused, especially by colour-blind readers.",
+      "The work has to grab attention in a noisy setting and cannot rely on very strong value contrast."
+    ],
+    "examples": [
+      "An exhibition about a desert region with rooms in ochre, sienna and dusty red, each a step further round the circle and a step darker, so hue carries continuity and value carries progression.",
+      "A book series whose volumes take neighbouring blue-greens, reading as one family on the shelf while each spine stays distinct.",
+      "A gig poster in hot yellow, orange and magenta-red with the name in a near-black violet: the field burns, and the one dark, distant hue gives the eye a place to land."
+    ],
+    "media": {
+      "exhibition": "Room-to-room analogous progressions orient visitors and mark transitions without heavy signage; check them under the actual lighting.",
+      "book": "Series covers in analogous hues hold together on a shelf; vary value enough that neighbours stay distinguishable.",
+      "web": "Analogous palettes suit long reads and atmospheric sites; links and interactive states still need a clear lightness or saturation step from the text.",
+      "illustration": "An analogous range plus a tiny complementary note is a classic way to make light feel unified.",
+      "data": "Analogous ramps work for sequential data with a strong lightness progression, and poorly for categories."
+    },
+    "failure_modes": [
+      "Neighbouring hues at similar lightness and saturation: soft, sleepy, muddy, nothing stands out.",
+      "An analogous palette chosen because it is safe, reading as bland or default.",
+      "Neighbouring hues used to encode categories that need to be distinguished."
+    ],
+    "exceptions": [
+      "In atmospheric and fine-art work the near-monotony of a narrow range can be the point, carried by texture and small value shifts."
+    ],
+    "related": [
+      "colour.complementary",
+      "colour.split-complementary",
+      "colour.monochromatic",
+      "colour.value-structure",
+      "colour.temperature",
+      "colour.gradient"
+    ],
+    "tags": [
+      "analogous colours",
+      "neighbouring hues",
+      "colour harmony",
+      "harmonious",
+      "atmosphere",
+      "related colours",
+      "bland",
+      "muddy",
+      "monotonous",
+      "too safe",
+      "colour wheel",
+      "analogous color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.split-complementary",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Split-complementary colours: contrast without the head-on clash",
+    "principle": "A split-complementary relationship takes one hue and, instead of its direct opposite, uses the two hues either side of that opposite: a blue with a red-orange and a yellow-orange, a red with a yellow-green and a blue-green. The base still contrasts strongly with its partners, but the partners are related to each other, so the scheme has both tension and a small internal family. It usually feels less blunt than a direct complement and less closed than an analogous range. Like every wheel-based scheme it describes a relationship found in work that succeeds, not a recipe that guarantees success: the geometry says nothing about lightness, saturation or proportion, which decide whether it works. The common pattern in strong split-complementary designs is a dominant base hue with the two partners in smaller amounts and at different values, so that one partner leads and the other supports.",
+    "why": "Designers often want more nuance than a two-colour clash and more energy than a family of neighbours. The split-complementary relationship accounts for many palettes that feel vivid yet resolved, and explains why three colours of equal strength, placed by geometry alone, look busy.",
+    "useful_when": [
+      "A complementary pair feels too harsh or too familiar, and an offset partner would make it less predictable.",
+      "A dominant hue needs two subordinates with different jobs, one for emphasis and one for secondary information.",
+      "Analysing a palette that works, to know what to keep when adapting it."
+    ],
+    "inappropriate_when": [
+      "Three hues are more than the job needs: a small icon, a one-colour mark, a quiet text-led page.",
+      "The three hues would be used at equal area and strength, turning a relationship into a contest.",
+      "Used as a generator: hue angles picked mechanically, with whatever lightness and saturation fall out."
+    ],
+    "examples": [
+      "A food market poster in a dominant deep teal with produce drawn in coral and warm yellow: the two warm partners belong together and both stand against the teal; coral takes the market's name and yellow only small highlights.",
+      "A theatre season whose posters share a dark violet base and split their accents between yellow-orange and yellow-green in different proportions, so the season is recognisable and each show distinct.",
+      "An editorial chart where a blue base carries the main data, a red-orange marks the figure under discussion and a quieter yellow-orange labels the comparisons."
+    ],
+    "media": {
+      "poster": "Give the base hue the field and let the partners take the message and a secondary accent; three equal blocks read as a flag.",
+      "editorial": "The two partners make a natural primary and secondary emphasis for headlines and pull quotes against a base colour.",
+      "data": "Useful for highlighting one series against context, but test the two warm partners for colour-blind confusion; orange and yellow-green are often hard to tell apart.",
+      "illustration": "A dominant mood with two related accents often feels more natural in a scene than a single complementary hit."
+    },
+    "failure_modes": [
+      "Three hues at equal saturation, lightness and area: busy, garish, clownish.",
+      "A palette generator's geometry followed exactly with no value adjustment: harmonious in theory, random in practice.",
+      "The two partners so close in lightness that they merge into one muddy colour at a distance."
+    ],
+    "exceptions": [
+      "Flags, heraldry and sports kits use equal areas of strong colour by convention and carry meaning by use; proportion advice does not apply to them."
+    ],
+    "related": [
+      "colour.complementary",
+      "colour.analogous",
+      "colour.proportion",
+      "colour.accent-distribution",
+      "colour.hue-saturation-lightness",
+      "colour.expressive-palette"
+    ],
+    "tags": [
+      "split complementary",
+      "colour scheme",
+      "colour harmony",
+      "colour wheel",
+      "base and two accents",
+      "palette generator",
+      "vivid but balanced",
+      "busy",
+      "garish",
+      "clown colours",
+      "accent colours",
+      "color scheme"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.vibration",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Optical vibration: a weapon when chosen, a fault when not",
+    "principle": "Where two saturated colours of similar lightness meet (classically complements such as red and green, or near-opposites such as red and blue, orange and blue, magenta and green), the boundary seems to shimmer, flicker or float. Part of the effect is the eye failing to find a lightness edge to settle on; part is chromatic aberration in the eye, which focuses red and blue light at slightly different depths, so that red can seem to stand in front of blue (chromostereopsis). Albers devoted exercises to vibrating boundaries in Interaction of Color. Vibration is a physical sensation, and it is either a weapon or a fault depending on whether the design needs to be felt or read. As a weapon it delivers energy, heat, noise and disorientation: psychedelic concert posters, op art, club and rave graphics, some sport and protest work. As a fault it makes text tiring or illegible, makes interfaces feel unstable and turns charts into flicker.",
+    "why": "Vibration acts on the body more directly than any other colour effect, so it is the one that most needs to be a decision. Chosen, at the right scale, it gives a design a pulse nothing else can; arrived at by accident, usually by putting a brand colour on its opposite at equal lightness, it is the quickest way to look amateur and lose readers.",
+    "useful_when": [
+      "The subject is sensation, intensity, music, heat, noise or altered states, and some discomfort belongs to the message.",
+      "Large display lettering or pattern that is seen briefly and felt rather than read carefully.",
+      "Ornamental bands, borders or fields that frame calmer, high-contrast content."
+    ],
+    "inappropriate_when": [
+      "Body text, captions, forms, data labels and anything read for more than a moment.",
+      "Interfaces, where vibrating buttons and status colours make the screen feel unstable.",
+      "Motion that alternates or flickers saturated colours, which is uncomfortable for many and risky for photosensitive viewers.",
+      "Public information for audiences that include many people with low vision or migraine sensitivity."
+    ],
+    "examples": [
+      "Victor Moscoso, who had studied with Albers at Yale, used vibrating complementaries on San Francisco concert posters in the late 1960s: lettering in hot red on electric green at equal lightness swims, and the slow reading is part of the experience.",
+      "A club night identity with magenta and green stripes pulsing behind a white-on-black panel that carries every event detail, so the vibration frames and the information reads.",
+      "A charity page with blue links on a saturated orange field: the links vibrated and were hard to read, and a darker burnt orange, or moving the text onto white, removed the fault."
+    ],
+    "media": {
+      "poster": "Keep vibration for display lettering, pattern or the field, and give practical information a quiet zone with strong value contrast.",
+      "product": "No equal-lightness saturated pairs for text, links or controls; if vibration belongs to the identity, keep it in non-interactive decoration.",
+      "motion": "Vibrating pairs in movement can strobe; avoid rapid alternation of saturated colours, especially red, and stay well inside flash-safety limits.",
+      "illustration": "One vibrating passage in an otherwise calm picture draws the eye powerfully and can make an image throb with heat or noise.",
+      "social": "Vibration can stop a scroll, but thumbnails blur fine vibrating detail into mud; test at actual size."
+    },
+    "failure_modes": [
+      "A brand accent on its complement at equal lightness by accident: a red button on green, blue text on orange.",
+      "Vibration everywhere, leaving the eye nowhere to rest: exhausting rather than energetic.",
+      "Thin type in vibrating colours, which loses its letterforms entirely."
+    ],
+    "exceptions": [
+      "A thin black, white or neutral line between the two colours stops the vibration while keeping the hue contrast, which is how many flags and posters use clashing colours legibly."
+    ],
+    "related": [
+      "colour.complementary",
+      "colour.type-interaction",
+      "colour.value-structure",
+      "colour.interaction",
+      "colour.expressive-palette",
+      "colour.access.contrast"
+    ],
+    "tags": [
+      "vibration",
+      "vibrating colours",
+      "optical vibration",
+      "clash",
+      "psychedelic",
+      "op art",
+      "chromostereopsis",
+      "hard to read",
+      "eye strain",
+      "garish",
+      "red on blue",
+      "energy",
+      "flicker",
+      "color vibration"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Interaction of Color",
+          "author": "Josef Albers",
+          "year": 1963
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.relative-contrast",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Relative contrast: choosing the axis that carries the difference",
+    "principle": "Colours differ along several independent axes, and Johannes Itten's seven contrasts (of hue, light–dark, cold–warm, complementary, simultaneous, saturation and extension) are one way of naming them. Two colours can contrast strongly on one axis and hardly at all on another: a red and a green of equal lightness differ violently in hue but not in value; a navy and a pale blue differ in value but not in hue. Which axis carries the difference is a choice with consequences: value contrast reads at any distance; hue contrast adds energy and can vibrate; saturation contrast makes one pure colour glow among greyed ones; temperature contrast suggests space and light. Contrast is also always relative to its surroundings. A moderately saturated orange is the loudest thing in a grey field and invisible among fluorescents, and a contrast repeated everywhere stops registering as contrast. Effective designs usually keep most of the surface quiet on the axis they want to use for emphasis, so that one difference does the work.",
+    "why": "When everything contrasts, nothing does: a busy design with no focus usually has contrast spent on every axis at once. Treating contrast as several separate budgets lets a designer choose where to spend each (a quiet palette with one saturation contrast, a strong value structure with gentle hues), and explains why the same accent works in one layout and disappears in another.",
+    "useful_when": [
+      "A design is busy or has no focus because too many contrasts compete.",
+      "An accent will not stand out and more saturation has not helped: check whether its surroundings are already loud on the same axis.",
+      "Deciding which property carries emphasis in a system: lightness for legibility, saturation for alerts, hue for categories."
+    ],
+    "inappropriate_when": [
+      "Legibility of text and controls, which needs luminance contrast whatever else is happening; a strong hue or saturation contrast is no substitute.",
+      "Maximal work whose aim is total intensity (carnival, rave, some protest graphics), where many contrasts at once are the point and another device such as pattern, scale or outline organises them."
+    ],
+    "examples": [
+      "A grey, black and white annual report with one figure in a muted terracotta: in that company the terracotta is as loud as a siren, though on a fashion poster it would look timid.",
+      "A derby poster that relied on two team colours, a red and a blue of equal lightness, which vibrated and blurred from a distance; darkening the blue gave a value contrast that read cleanly, with the hue contrast as energy on top.",
+      "A ceramics catalogue of soft, greyed glazes in which the one piece in pure cobalt is found without any typographic emphasis: saturation contrast alone."
+    ],
+    "media": {
+      "product": "Give axes roles: lightness for text and structure, saturation for interactive and alert states, hue for categories. When every component is saturated, states and alerts lose their force.",
+      "data": "Highlighting works by keeping context low in saturation or contrast (greys, pale tints) and giving the focus series the only strong colour.",
+      "poster": "Decide which contrast reads from across the street (usually value) and which rewards a closer look (hue, temperature, saturation).",
+      "packaging": "The contrast that matters on a shelf is relative to neighbouring packs; a quiet pack in a loud aisle can be the most visible.",
+      "editorial": "On a restrained page a single coloured element (a folio, a drop cap, a rule) can carry navigation without any other emphasis."
+    },
+    "failure_modes": [
+      "Strong contrast on every axis everywhere: busy, loud, no focus.",
+      "An emphasis colour placed in a context already full of similar colour, so it never registers.",
+      "Hue contrast mistaken for legibility, giving vivid but unreadable type."
+    ],
+    "exceptions": [
+      "Maximal and festive design can carry many contrasts at once when a strict grid, a repeated pattern or a black outline holds every colour in place."
+    ],
+    "related": [
+      "colour.hierarchy",
+      "colour.accent-distribution",
+      "colour.proportion",
+      "colour.value-structure",
+      "colour.simultaneous-contrast",
+      "colour.restrained-palette"
+    ],
+    "tags": [
+      "contrast",
+      "relative contrast",
+      "itten",
+      "seven contrasts",
+      "contrast of saturation",
+      "no focus",
+      "nothing stands out",
+      "busy",
+      "loud",
+      "emphasis",
+      "accent not working",
+      "pop",
+      "color contrast"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Art of Color",
+          "author": "Johannes Itten",
+          "year": 1961
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.hierarchy",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour hierarchy: what is seen first",
+    "principle": "Colour ranks things. Among elements of similar size the eye goes first to whatever differs most from its surroundings in lightness and saturation, then to warmer and purer hues, and colour can overrule size and position: a small saturated red mark beats a large grey headline. A colour hierarchy orders these pulls so that they agree with the order in which the content should be read. It usually has very few levels (a dominant emphasis, a secondary one, and everything else in quiet neutrals or tints), and it works with typography rather than against it: a small caption in the loudest colour on the page wins the eye whatever its size says. Colour can also demote, and greying or tinting secondary information is as hierarchical an act as highlighting. Large areas of colour behave as grounds rather than signals, so a big saturated field sets the mood without being read first, while a small spot of the same colour on a neutral ground becomes a signal.",
+    "why": "The commonest colour-related hierarchy failure is colour pulling the eye where the content does not want it: a decorative shape louder than the headline, a logo louder than the message, a secondary button louder than the primary one. Treating colour as a ranking tool alongside size and weight gives a design a reading order that holds at a glance.",
+    "useful_when": [
+      "Dense content (reports, dashboards, menus, timetables) where colour can separate primary from secondary without more size steps.",
+      "A layout where the wrong element is seen first: find which element has the strongest colour contrast.",
+      "Interface states and calls to action, where one action should clearly lead."
+    ],
+    "inappropriate_when": [
+      "Deliberately flat hierarchy (an all-over pattern, a textile, a wall of equal names), where colour should spread attention evenly.",
+      "Typographic or spatial hierarchy already does the job, and colour emphasis on top would double the signal and add noise."
+    ],
+    "examples": [
+      "A station timetable where delays are set in the only saturated colour on the sheet and everything else is black and light grey, so the eye goes straight to what has changed.",
+      "A launch page whose decorative background blob was more saturated than the primary button, so visitors' eyes landed on the blob; muting the blob to a tint gave the button the strongest colour contrast on the screen.",
+      "A magazine contents page that colours only the page numbers, so the eye scans numbers and titles as two separate columns."
+    ],
+    "media": {
+      "product": "One saturated colour for the primary action, tinted or outlined secondary actions and neutrals for the rest is a common structure; what matters is that colour strength follows the importance of the action.",
+      "web": "Check that the strongest colour contrast on each screen belongs to the element the page exists for, not to decoration.",
+      "data": "Grey out context and give the series under discussion the only strong colour; coding every series equally removes the hierarchy the chart was made to show.",
+      "signage": "The most important information (exits, hazards, directions) gets the strongest contrast and the most distinctive colour; identity colour stays subordinate.",
+      "presentation": "One emphasis colour per slide, on the point being made, keeps an audience looking where the speaker is."
+    },
+    "failure_modes": [
+      "Decoration (shapes, gradients, illustrations) carrying more colour contrast than the content.",
+      "Colour hierarchy contradicting type hierarchy: a small colourful label outranking the headline.",
+      "Too many colour levels, so first, second and third cannot be told apart.",
+      "A brand colour applied to everything for consistency, so colour ranks nothing."
+    ],
+    "exceptions": [
+      "Expressive work sometimes inverts expectations (the headline quiet, a detail loud) to slow reading down; it works when the inversion is clearly deliberate."
+    ],
+    "related": [
+      "colour.relative-contrast",
+      "colour.accent-distribution",
+      "colour.proportion",
+      "colour.value-structure",
+      "colour.type-interaction",
+      "colour.system"
+    ],
+    "tags": [
+      "colour hierarchy",
+      "hierarchy",
+      "emphasis",
+      "focal point",
+      "what to look at first",
+      "wrong thing stands out",
+      "call to action",
+      "highlight",
+      "grey out",
+      "reading order",
+      "visual weight",
+      "color hierarchy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.accent-distribution",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Accent distribution: how much, where and how often",
+    "principle": "An accent works by scarcity, and three decisions govern it. How much: its force falls as its area grows, and past a certain share it stops being an accent and becomes a second dominant colour, so the design has two voices instead of a voice and an emphasis. Rules of thumb put that share near a tenth of the surface, but a light, intense hue reaches it sooner than a dark one. Where: an accent is a pointer, so it belongs on what has to be found (the action, the date, the figure under discussion, the one word) or on points the composition uses as anchors, such as a corner, an axis or the start of a reading path. How often: one occurrence makes a focal point, two make a line the eye travels between, and three or more begin a rhythm that can stitch distant parts of a page, or a set of pages, together. The accent also has to differ on the axis the rest of the design keeps quiet: a saturated accent among greys, a light one on a dark field, a warm one in a cool scheme.",
+    "why": "Accent use is one of the most visible differences between considered and default colour. Scattered accents read as decoration and weaken every emphasis; an accent spread over several roles stops meaning anything; an accent used once, in the right place, makes a restrained design feel decisive. Thinking in quantity, placement and frequency turns “add a pop of colour” into a decision.",
+    "useful_when": [
+      "A design has a dominant palette and needs one colour to point, mark or punctuate.",
+      "An accent is not working: check whether it is too large, too frequent, spread over unrelated roles, or competing on the same axis.",
+      "Pacing a long document or page with recurring accent moments that tie it together.",
+      "A system needs a recognisable constant that can live in small amounts on every piece."
+    ],
+    "inappropriate_when": [
+      "Many-colour palettes where no colour is scarce and emphasis comes from scale, shape or position.",
+      "The accent would carry meaning alone (an error, a required field) without a shape or word doing the same job.",
+      "One-ink or monochrome work whose character depends on not breaking the discipline."
+    ],
+    "examples": [
+      "A black-and-white festival programme with every start time in one vivid green: the green appears dozens of times, always on the same kind of information, so it reads as a finding system rather than decoration.",
+      "A poster where the accent red appears exactly twice, on the date at the top left and a small mark at the bottom right; the eye travels the diagonal between them and crosses the whole composition.",
+      "A product page that used its orange for links, icons, headings, a banner and the buy button, so nothing stood out; restricting it to the buy button and one small price tag made both the most visible things on the page."
+    ],
+    "media": {
+      "web": "Keep the strongest accent for the primary action and nothing decorative; if links need colour, give them a quieter version or an underline so they do not compete.",
+      "product": "An accent reserved for interactive elements teaches users what can be pressed; used on static decoration it erodes that lesson.",
+      "editorial": "A recurring accent on folios, section markers or rules paces a publication best when its role is constant from page to page.",
+      "identity": "A small accent present on everything (a corner mark, a rule, a dot) can be more recognisable than a colour that floods some pieces and is absent from others.",
+      "data": "An accent highlights the series or value the text discusses; on more than one or two marks it loses its meaning."
+    },
+    "failure_modes": [
+      "Confetti: small dabs of accent scattered evenly, leading the eye nowhere.",
+      "Accent creep: each new element gets the accent until it is a second ground colour.",
+      "One colour for several unrelated roles (link, error, decoration, brand), so its meaning is never learned.",
+      "An accent too close to its surroundings on every axis, so the pop never happens."
+    ],
+    "exceptions": [
+      "In pattern and decorative work an accent spread evenly as texture is the intended effect, and is judged as pattern rather than as emphasis."
+    ],
+    "related": [
+      "colour.proportion",
+      "colour.hierarchy",
+      "colour.relative-contrast",
+      "colour.restrained-palette",
+      "colour.system",
+      "colour.complementary"
+    ],
+    "tags": [
+      "accent colour",
+      "pop of colour",
+      "accent",
+      "highlight",
+      "emphasis",
+      "accent everywhere",
+      "scattered",
+      "rhythm",
+      "focal point",
+      "call to action",
+      "accent overuse",
+      "punctuation",
+      "accent color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.proportion",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Dominance and proportion: the same colours, different palettes",
+    "principle": "The same colours in different proportions are different palettes. Ninety parts deep green to ten of pink is a green design with a pink signal; the reverse is a pink design with a green note; half and half is a contest. Most resolved palettes have a clear dominant colour (often the ground, which counts as a colour even when it is white or black), one or two subordinates and accents, so the eye knows what the design is about before it sorts the details. Itten's contrast of extension adds that hues differ in visual weight: light, intense hues such as yellow hold their own in small areas, while darker hues such as violet need far more area to balance them. He derived area ratios from Goethe's estimates of the brightness of hues, so that yellow balances violet at about a third of its area. Proportion is therefore a decision of the same standing as the choice of hues, and in an identity or system it belongs in the specification: a palette given only as swatches leaves its most visible property undecided.",
+    "why": "Many palettes that should work fail in layout because nobody decided their proportions, so the colours arrive in equal amounts and compete. Others look different on every piece of a system because the ratio drifts. Deciding dominance first answers the questions people actually ask (why does this look busy, why does it not feel like us) more often than changing the colours does.",
+    "useful_when": [
+      "A palette looked good as swatches and looks busy or unbalanced in layout.",
+      "Specifying an identity or system: state which colour dominates, which supports and which accents, as well as their values.",
+      "Two strong colours have to coexist and one needs to lead.",
+      "Balancing very different hue weights, such as a small yellow against a large dark blue."
+    ],
+    "inappropriate_when": [
+      "Flags, heraldry, sports kits and other forms where equal or fixed areas carry meaning by long use.",
+      "Textiles and all-over patterns where colours are distributed evenly as texture.",
+      "Treating a ratio as a formula (the interior designer's 60–30–10 rule, Itten's areas) when value, saturation and placement all move the balance."
+    ],
+    "examples": [
+      "Two posters from the same orange and navy: one mostly navy with an orange title, dark and serious with a flare; one mostly orange with navy type, loud and warm. Audiences read them as different events.",
+      "Brand guidelines that showed five colours as equal swatches, so every agency used them equally and the brand looked like five brands; a revised guide showed white dominant, blue secondary and yellow as a small accent, and the pieces converged.",
+      "A tiled station where a narrow band of yellow holds its own against walls of deep blue; equal areas made the yellow overwhelm the space."
+    ],
+    "media": {
+      "identity": "Show colour in proportion (a stacked bar, sample pieces, a stated ratio) so the dominant colour is part of the specification.",
+      "web": "The ground dominates most screens and sets the palette's character more than the accent does; changing it changes the brand more than changing the accent.",
+      "poster": "Decide the dominant field first; from across the street, that field is the poster.",
+      "packaging": "Across a range, holding proportions while varying one colour per variant keeps the family recognisable.",
+      "signage": "Architectural colour covers large areas, so small shifts in proportion change the character of a whole space."
+    },
+    "failure_modes": [
+      "Equal areas of several strong colours: a stalemate with no leader, busy and indecisive.",
+      "A small amount of a heavy dark colour lost against a large light one, or a small light colour overwhelming everything.",
+      "Proportions drifting across a system, so pieces that share a palette look unrelated."
+    ],
+    "exceptions": [
+      "Confrontational designs sometimes split the field equally between two colours because the subject is opposition; the contest is the message."
+    ],
+    "related": [
+      "colour.accent-distribution",
+      "colour.hierarchy",
+      "colour.relative-contrast",
+      "colour.system",
+      "colour.complementary",
+      "colour.expressive-palette"
+    ],
+    "tags": [
+      "proportion",
+      "dominant colour",
+      "colour balance",
+      "contrast of extension",
+      "itten",
+      "60-30-10 rule",
+      "colour ratio",
+      "busy",
+      "unbalanced",
+      "overpowering colour",
+      "ground colour",
+      "color balance"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Art of Color",
+          "author": "Johannes Itten",
+          "year": 1961
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.restrained-palette",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Restrained palettes: confidence or timidity",
+    "principle": "A restrained palette (very few colours, or several held within a narrow range) makes every colour present carry more weight and hands the work of interest to composition, type, image and material. With conviction it reads as confidence: one red on black and white, a newspaper in a single spot colour, a book whose only colour is its cloth. Without conviction it reads as timidity: beige, greige and dusty pastels chosen because they cannot offend. The difference is rarely the number of colours; it is whether the remaining decisions are committed. Restraint needs a strong value structure, decisive proportions and at least one choice that would be missed if it changed. It is also relative to context: among loud competitors a black-and-white piece is the loud one, while among muted ones restraint disappears into the crowd.",
+    "why": "Restraint is often recommended as a shortcut to good taste, and generated design leans on it because muted palettes rarely look wrong. A palette that rarely looks wrong also rarely looks like anything. Knowing that restraint works by concentration (fewer colours, each doing more) rather than by avoidance helps to tell a disciplined palette from an evasive one.",
+    "useful_when": [
+      "The content (photographs, type, products, data) should carry the colour, and graphic colour would compete with it.",
+      "A system has to stay coherent across many pieces, makers and media, where fewer colours reproduce more consistently.",
+      "Production limits colour: one or two inks, one thread, a sign made in one material.",
+      "A loud context, where restraint stands out by contrast."
+    ],
+    "inappropriate_when": [
+      "The subject is abundance, celebration or a vernacular culture of colour, which restraint would misrepresent.",
+      "Information has to be colour-coded into many categories.",
+      "The category is already full of muted, tasteful work, so restraint reads as conformity rather than discipline."
+    ],
+    "examples": [
+      "A campaign poster series in black, white and one red, where the red is spent only on the one word the campaign wants remembered.",
+      "A museum catalogue printed in black and one deep green, with tints of the green for maps and captions, so the colour becomes the publication's voice.",
+      "A café identity generated in cream, taupe and muted sage, tasteful and invisible, that kept two colours but made one a saturated green taken from the café's own tiled counter: still restrained, now recognisable."
+    ],
+    "media": {
+      "editorial": "One spot colour across a publication gives it a voice; vary its tints and areas rather than adding colours.",
+      "identity": "Few colours hold better across suppliers and media, but the one that remains has to be specific enough to own; a generic grey-blue cannot carry an identity alone.",
+      "web": "Restrained sites depend on clear lightness steps and one interactive colour; without them they look unfinished rather than calm.",
+      "poster": "A one- or two-colour poster can be the most striking on a wall of full-colour ones, through scale, value and the saturation of its one colour.",
+      "book": "One- or two-colour covers often rely on material (cloth, foil, uncoated stock) for the richness that colour does not supply."
+    },
+    "failure_modes": [
+      "Beige on beige: low-chroma colours at similar lightness, reading as dull, safe or unfinished.",
+      "Restraint that removes the one colour that would have made the design specific.",
+      "A muted palette chosen because it is fashionable and matching the rest of the category: the too safe, looks-like-AI complaint.",
+      "No hierarchy: with too few contrasts, nothing is found first."
+    ],
+    "exceptions": [
+      "Some contexts ask for a quiet register (a public notice, a memorial programme), where colour steps back and specificity comes from typography and material."
+    ],
+    "related": [
+      "colour.expressive-palette",
+      "colour.monochromatic",
+      "colour.accent-distribution",
+      "colour.default.warm-off-white",
+      "colour.relative-contrast",
+      "colour.subject-derived"
+    ],
+    "tags": [
+      "restrained palette",
+      "limited palette",
+      "minimal colour",
+      "muted colours",
+      "understated",
+      "single colour",
+      "beige",
+      "greige",
+      "too safe",
+      "boring colours",
+      "tasteful",
+      "looks expensive",
+      "minimal color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.expressive-palette",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Expressive many-colour palettes need a holding structure",
+    "principle": "Palettes of many saturated colours work when something other than scarcity organises them. The holding structures are well known from the traditions that use them: a shared lightness or saturation that makes many hues one family; a ground, or a black or white line, that separates and frames each colour (stained-glass leading, the black outlines of Ndebele house painting, the keyline of comics); repetition and rhythm, so colours return in patterns instead of appearing at random; a clear proportion in which one or two colours lead; or a source with its own logic, such as a market, a printed textile, a painted street or a festival. With these, many colours read as abundance, celebration or intensity. Without them the same colours read as confetti (garish, childish, cheap) because every colour asks for equal attention. Expressiveness is not a lower register than restraint. It is a different discipline, and often the harder one.",
+    "why": "Generated and template design retreats to restrained palettes because many-colour work fails more visibly. But many subjects (music, festivals, markets, folk and vernacular traditions, protest, food) are misrepresented by beige restraint. Knowing what holds a many-colour palette together makes it possible to be bold without being chaotic.",
+    "useful_when": [
+      "The subject is plural, celebratory or abundant: a festival programme, a market, a city's street life, a music scene.",
+      "A tradition the design draws on is itself polychrome: painted signs, textiles, tiles, folk art.",
+      "A system needs many distinct codes (stages, lines, sections) that still look like one family.",
+      "The work has to hold its own in a visually loud environment."
+    ],
+    "inappropriate_when": [
+      "Dense information has to be read calmly and accurately, unless the colours encode categories with redundant cues.",
+      "The colours have no organising principle and are added because more colour feels fun.",
+      "A culture's colours are borrowed as decoration without understanding what they mean to the people they belong to."
+    ],
+    "examples": [
+      "Henri Matisse's late paper cut-outs set many saturated colours on white; the white separates each colour and large simple shapes keep the field calm.",
+      "A city festival identity with twelve colours of similar saturation and lightness, one per neighbourhood, always shown with a black wordmark: the black holds them together, so the system speaks with one voice in many accents.",
+      "A painted shopfront sign whose bright colours are divided by thin black outlines on a dark ground, so each stays distinct from across the road."
+    ],
+    "media": {
+      "poster": "Give the colours a structure (a grid, an outline, a repeated shape) and reserve one high-contrast zone for the information.",
+      "identity": "A multicolour identity works when the system says how colours combine (which grounds, which pairs, what proportions); ten swatches without rules produce chaos.",
+      "web": "Many colours can carry the identity in illustration and section grounds while text and controls stay on a stable, high-contrast base.",
+      "illustration": "Unify a polychrome image by holding saturation or lightness steady across hues, or by a dominant ground showing between the shapes.",
+      "packaging": "A many-colour range looks deliberate when a shared structure (layout, proportion, type) runs across it; random colour looks cheap.",
+      "exhibition": "Polychrome room sequences orient visitors, but text panels need one legible treatment across every colour."
+    },
+    "failure_modes": [
+      "Confetti: many colours at equal area and strength, scattered, with nothing to rest on.",
+      "Every colour at full saturation with no value structure: garish and flat.",
+      "Type lost among competing colours.",
+      "Polychrome used as shorthand for fun or diversity, reading as generic or patronising."
+    ],
+    "exceptions": [
+      "Some work courts chaos on purpose (punk flyers, noise-music posters, maximalist fashion), where disorder is the message; one element that reads clearly still helps."
+    ],
+    "related": [
+      "colour.restrained-palette",
+      "colour.proportion",
+      "colour.value-structure",
+      "colour.meaning.culture",
+      "colour.system",
+      "colour.unexpected-combinations",
+      "colour.vibration"
+    ],
+    "tags": [
+      "many colours",
+      "colourful",
+      "maximalist",
+      "vibrant",
+      "bold colour",
+      "polychrome",
+      "festival colours",
+      "bright",
+      "garish",
+      "childish",
+      "looks cheap",
+      "confetti",
+      "chaotic colour",
+      "colorful"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.monochromatic",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Monochromatic systems: one hue, many values",
+    "principle": "A monochromatic palette uses one hue across a range of lightness and saturation, from a near-white tint to a near-black shade, and takes its structure entirely from value. It gives strong unity and atmosphere, makes ownership of a single colour unmistakable, and can feel serene or claustrophobic depending on its range and subject. Two things make it work. First, a wide value range: a monochrome confined to the middle values goes flat, while one that reaches near-white and near-black has real hierarchy. Second, a living hue: tints and shades made only by adding white and black look chalky in the lights and dead in the darks, while letting the hue drift slightly as it lightens and darkens (blues deepening towards violet, lights warming or cooling) keeps the range alive, as pigment and ink ranges do naturally. Monochrome is also a production tradition, not only a style: cyanotype, one-ink printing, sepia toning and blueprints all produce it.",
+    "why": "Monochrome is one of the most reliable ways to make work cohesive and distinctive at once, and one of the easiest to make dull. The difference is almost always the value range and how the hue behaves at its extremes.",
+    "useful_when": [
+      "A single colour should be owned completely, as in an identity or a campaign.",
+      "Unity matters more than differentiation: a photo essay, an atmospheric site, a book, a room.",
+      "Production allows one ink, one dye or one material.",
+      "Mixed imagery has to become a set: duotoning or tinting photographs in one hue unifies disparate sources."
+    ],
+    "inappropriate_when": [
+      "Several categories have to be told apart by colour (charts, maps, status systems).",
+      "Interface states need distinct colours: errors and warnings in a monochrome interface need a second hue or they vanish.",
+      "The chosen hue cannot reach a dark enough value for legible text, as with pure yellows."
+    ],
+    "examples": [
+      "Anna Atkins' Photographs of British Algae: Cyanotype Impressions (1843), where the Prussian blue of the cyanotype process makes the whole book one hue, from deep ground to pale silhouette: the monochrome is the medium itself.",
+      "A jazz festival in one deep red, with photographs in tints of the red, grounds in the full red and type in a near-black red, so that from across a street the festival owns the colour.",
+      "An annual report whose charts were all tints of one blue: elegant until four categories had to be compared and the tints blurred together; a second hue for comparisons solved it."
+    ],
+    "media": {
+      "identity": "Specify the whole ramp, not just the core colour, including the darkest shade for text and the lightest tint for grounds.",
+      "web": "Build the ramp in a perceptual space (oklch) so the steps look even, allow a slight hue drift at the ends, and keep error and success states in a second hue with an icon or word.",
+      "book": "One-ink books with tints of a single colour are a long tradition; on uncoated stock the palest tints may vanish and the darkest fill in, so test the range on the paper.",
+      "editorial": "Duotone photographs in one ink plus black unify a feature; choose the ink for what the feature is about.",
+      "data": "Single-hue sequential scales suit one continuous variable and fail for categories."
+    },
+    "failure_modes": [
+      "Values clustered in the middle: flat, dull, low contrast.",
+      "Tints made by lowering opacity, which wash out and change with every ground.",
+      "Shades made by adding black, which deaden into murky darks.",
+      "Monotony: no variation in area, texture or value across a long piece."
+    ],
+    "exceptions": [
+      "Some single-colour work is deliberately unvaried, a field of one colour like Yves Klein's blue monochromes, where the colour itself is the subject."
+    ],
+    "related": [
+      "colour.hue-saturation-lightness",
+      "colour.value-structure",
+      "colour.restrained-palette",
+      "colour.print.spot",
+      "colour.system",
+      "colour.material"
+    ],
+    "tags": [
+      "monochrome",
+      "monochromatic",
+      "single colour",
+      "single hue",
+      "tints and shades",
+      "duotone",
+      "cyanotype",
+      "colour ramp",
+      "tonal",
+      "cohesive",
+      "flat",
+      "dull",
+      "monochromatic color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.material",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Material colour: paper, ink, metal, fabric and screen light",
+    "principle": "A colour specification is a number; a colour as seen is a material under light. The same nominal red is a different colour as ink absorbed into uncoated paper (darker, softer, slightly dull), as ink sitting on coated paper (brighter, cleaner), under a gloss varnish (deeper darks, more saturated), as dyed wool (soft, slightly uneven, shadowed by the weave), as silk (shifting with its sheen), as powder-coated metal or enamel, as backlit acrylic, and as screen light, which is emitted rather than reflected and can look brighter than any surface in the room. Metallic and pearlescent finishes have no single colour: they are a range that changes with angle and light, which is why a flat “gold” swatch looks like mustard. Designing colour well means designing for the material the work will end in: choosing colours it can carry, letting it contribute (the warmth of a paper, the glint of foil, the grain of cloth) and not promising effects that exist only on a screen.",
+    "why": "SocriaUX composes on screen, in HTML and CSS, but much of what it designs ends up as paper, fabric, metal, signs or packs. Screen colour is the most saturated and least material of all, so designs judged only on screen promise colours the real material cannot deliver and miss the qualities that make material colour beautiful. Even screen-only work has a material: emitted light, with its own behaviour.",
+    "useful_when": [
+      "The design will be produced physically: printed, woven, painted, fabricated, engraved, foil-blocked or embroidered.",
+      "The brief names a material, finish or production method, or the subject is itself a material (wood, clay, cloth, metal).",
+      "Simulating a physical material on screen, honestly rather than decoratively.",
+      "Screen-native work that should use what light can do (glow, translucency, luminous colour) instead of imitating paper by default."
+    ],
+    "inappropriate_when": [
+      "The output is unknown and the design has to survive many materials; specify robust colours and note where they will vary.",
+      "Pastiche: fake paper grain, foil sheen or fabric texture added to screen work with no reason in the subject."
+    ],
+    "examples": [
+      "A wine label in deep oxblood on textured uncoated stock: on screen the colour looked bright and cherry-like, on the paper it darkened and softened, so it was specified lighter and slightly purer to land where intended.",
+      "A book jacket whose only colour is copper foil on black uncoated board: as the book moves, the foil runs from pale peach to dark brown, a richness no flat colour can match.",
+      "A screen-only music visual where saturated cyan and magenta glow on black, using the display's emission rather than imitating ink; printed, it would need a different palette."
+    ],
+    "media": {
+      "packaging": "Substrate and finish (matte, gloss, soft-touch, foil, uncoated kraft) change every colour; proof on the real material, and lay opaque white under colours printed on kraft or clear film.",
+      "signage": "Exterior colour fades, fluorescents and many reds fastest; backlit panels differ by day and night; vinyl, painted metal and illuminated acrylic each have their own range.",
+      "book": "Paper choice is a colour decision: natural, cream, bright white and coloured stocks shift every ink printed on them.",
+      "identity": "Specify colour per material (print, screen, textile, paint, signage), matched by appearance rather than by identical numbers.",
+      "web": "Screen light can be more luminous than any surface; using it deliberately is honest, while faked paper textures are pastiche unless the subject calls for them.",
+      "illustration": "Illustration for print or textile should be coloured within the gamut and texture of the final material, not in screen-bright colour that will dull."
+    },
+    "failure_modes": [
+      "Screen-bright colours specified for uncoated paper or fabric, arriving dull and muddy.",
+      "Flat yellow-brown standing in for gold or bronze on screen, reading as cheap.",
+      "Decorative fake textures (paper grain, noise, foil gradients) with no reason in the subject.",
+      "Ignoring the substrate's own colour (kraft, coloured paper, raw linen) and getting unintended mixtures."
+    ],
+    "exceptions": [
+      "Some work deliberately crosses materials, such as fluorescent inks forcing screen-like colour onto paper, or archive textures in a digital edition of that archive, when the crossing is the idea."
+    ],
+    "related": [
+      "colour.screen-print",
+      "colour.print.letterpress",
+      "colour.print.spot",
+      "colour.default.dark-gold",
+      "colour.temperature",
+      "colour.subject-derived"
+    ],
+    "tags": [
+      "material colour",
+      "paper",
+      "ink",
+      "fabric",
+      "metal",
+      "foil",
+      "finish",
+      "substrate",
+      "uncoated",
+      "gloss",
+      "matte",
+      "screen light",
+      "gold looks cheap",
+      "physical"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.print.spot",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Two-colour and spot printing as a source of form",
+    "principle": "For most of printing's history colour was a short list of inks, each an expense: another plate, another pass, another mix. Two-colour printing (often black plus one colour) and spot colours (inks mixed to a specific colour rather than built from process dots) turned the limit into a language. With two inks a designer has the two solids, their tints as halftone screens, their overprint (a third colour where they cross) and the paper itself as a further tone, and the craft lies in planning that whole range: what overprints, what knocks out, where paper shows. Spot inks also reach what four-colour process cannot: fluorescents, metallics, opaque whites, very pure oranges, greens and blues, and exact brand colours that match from job to job. Duotones, photographs printed in two inks, give images a unified cast and a deeper tonal range than one ink. The aesthetic of these limits (flat colour, decisive overlaps, a palette you can count) stays useful when the limit is gone, because it makes every colour justify itself.",
+    "why": "Much admired graphic design (mid-century posters, book jackets, record sleeves, political and protest graphics, newspaper colour) was made within two or three inks, and its clarity comes from that economy. For SocriaUX the constraint is both a production reality, since many print jobs still use spot inks, and a discipline worth borrowing on screen. A two-colour look built from colours no two inks could make reads as pastiche.",
+    "useful_when": [
+      "The job will really be printed in spot colours: screen printing, letterpress, riso, offset with brand or special inks, merchandise.",
+      "A brief asks for the look of mid-century or vernacular print and the result should be credible rather than costume.",
+      "Exact colour matching across print runs, where a spot ink is more consistent than process.",
+      "A design benefits from a deliberately small palette with overprint colours built in."
+    ],
+    "inappropriate_when": [
+      "Full-colour photographic reproduction is central (catalogues, food photography), which needs process colour.",
+      "The two-colour look is applied as nostalgia, or with screen effects (glows, smooth gradients) the method could not make.",
+      "Run size and budget mean the job will be printed in process anyway; specify colours that process can match."
+    ],
+    "examples": [
+      "A book jacket in black and one orange: the title knocks out of an orange field, a photograph prints as a black-and-orange duotone and a black rule simply overprints the orange, giving five tones (orange, black, black over orange, orange tint, paper) from two inks.",
+      "A protest poster screen-printed in fluorescent pink and black on grey newsprint: the fluorescent ink glows in a way no process colour or screen preview can reproduce.",
+      "A company report using one metallic silver for section openers and black for everything else; the silver comes alive only as the page moves under light."
+    ],
+    "media": {
+      "poster": "Screen and offset spot printing invite flat shapes, planned overprints and paper as a colour; design the full set of tones the inks can make.",
+      "book": "Black-plus-one interiors are a long tradition in guides and textbooks; use the second colour for structure (headings, diagrams, notes), not decoration.",
+      "identity": "Brand spot colours keep print consistent, but every spot colour also needs process, screen and one-colour equivalents, and a design that depends on fluorescent or metallic ink needs an alternative for media that cannot carry it.",
+      "web": "To evoke two-ink print honestly: two inks plus paper, overlaps rendered with multiply blending, tints instead of new colours, and no smooth gradients unless they could be printed as halftone.",
+      "packaging": "Spot inks, and opaque white on clear or kraft materials, are standard in packaging and reach colours and finishes that process cannot."
+    },
+    "failure_modes": [
+      "A two-colour design that quietly uses a third and fourth colour, losing the discipline that made the look.",
+      "Overprints left to chance, giving muddy brown or black overlaps where a clean third colour was possible.",
+      "Screen-only effects in a design meant to evoke spot printing.",
+      "A brand spot colour specified with no process equivalent, so every other reproduction drifts."
+    ],
+    "exceptions": [
+      "Split-fountain or rainbow-roll printing blends two or more inks across the roller into a gradient; it is a traditional way to get a gradient from spot inks, and its unevenness is part of its character."
+    ],
+    "related": [
+      "colour.print.process",
+      "colour.print.risograph",
+      "colour.print.letterpress",
+      "colour.interaction",
+      "colour.restrained-palette",
+      "colour.material",
+      "colour.monochromatic"
+    ],
+    "tags": [
+      "two colour printing",
+      "spot colour",
+      "pantone",
+      "duotone",
+      "overprint",
+      "screen printing",
+      "limited palette",
+      "flat colour",
+      "fluorescent ink",
+      "metallic ink",
+      "mid-century",
+      "vintage print",
+      "spot color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.print.process",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Four-colour process: what CMYK can and cannot reach",
+    "principle": "Four-colour process builds colour from halftone dots of cyan, magenta, yellow and black, printed at different screen angles so that they form a rosette rather than a moiré. From four inks it reproduces photographs and a huge range of colours, which is why it dominates commercial printing, but its limits shape design. Its gamut misses many colours a screen can show (the brightest oranges, greens and blues, electric violets), which print duller. Its dots spread into the paper (dot gain), more on uncoated stock and newsprint than on coated, so images and tints print darker and muddier than on screen. Its total ink coverage is limited, so deep colours have to be built with care: a large area of black ink alone looks grey-brown and is usually supported by the other inks as a rich black. And because four plates never register perfectly, small type, thin lines and fine reversed details built from several inks blur or show coloured fringes, which is why small text is normally printed in a single ink, usually black.",
+    "why": "Screen-made designs fail in print at exactly these points: a vivid green turns olive, a fine light caption on a dark photograph fills in, a large black panel looks washed out, a delicate tint vanishes or blocks up. Knowing the limits lets a design be built for print from the start; knowing the character of the process (the dot, the rosette, slight variability) lets it be quoted honestly on screen.",
+    "useful_when": [
+      "Any design headed for commercial print: posters, magazines, books, packs, flyers.",
+      "Choosing screen colours for a print output: stay inside what process reproduces, or plan spot inks for what it cannot.",
+      "Setting small type, fine lines and reversed text over or out of multi-ink areas.",
+      "Quoting halftone, comic or magazine printing on screen, where the visible structure of the process is the reference."
+    ],
+    "inappropriate_when": [
+      "Screen-only work, where process limits do not apply and designing as if they did gives up what light can do.",
+      "Work printed by other methods (screen print, riso, letterpress, presses with extra inks), whose limits differ."
+    ],
+    "examples": [
+      "A festival poster built on a luminous screen green printed as a flat, olive-tinged green; the fix was either moving the green into the process gamut and adjusting its neighbours, or adding a spot green as a fifth ink.",
+      "A white six-point caption reversed out of a four-colour photograph fringed with colour and filled in; setting it larger and bolder, or in black on a light area, fixed it.",
+      "A large black field printed from black ink alone looked charcoal and blotchy; supporting it with cyan, magenta and yellow gave a deep rich black."
+    ],
+    "media": {
+      "editorial": "Coated magazine stock and newsprint have very different dot gain; the same photograph needs different preparation for each, and newsprint darkens everything.",
+      "poster": "Large posters are seen close enough for the rosette to show; check that fine type and thin rules are single-ink.",
+      "packaging": "Packs often combine process for images with spot inks for brand colours and effects; decide the process approximation of the brand colour rather than leaving it to the printer.",
+      "book": "Uncoated book papers absorb ink, soften images and widen dots; colour plates on coated paper and text on uncoated stock behave very differently.",
+      "web": "When a screen design will also be printed, check its key colours against a CMYK profile and pick screen values that have close print equivalents.",
+      "illustration": "Keep the darkest areas within ink limits and the brightest colours within gamut, or the printed image loses depth and punch."
+    },
+    "failure_modes": [
+      "Vivid RGB colours that print dull: bright greens, oranges, blues and violets.",
+      "Small or thin reversed type in multi-ink areas, filling in or fringing.",
+      "Large flat blacks in black ink only, printing grey and uneven.",
+      "Pale tints and gradients that vanish on uncoated stock, or darken and band through dot gain."
+    ],
+    "exceptions": [
+      "Expanded-gamut and digital presses add inks (orange, green, violet) and reach colours four-colour process cannot; check the actual press before ruling a colour out."
+    ],
+    "related": [
+      "colour.screen-print",
+      "colour.print.spot",
+      "colour.type-interaction",
+      "colour.material",
+      "colour.print.chromolithography",
+      "colour.gradient"
+    ],
+    "tags": [
+      "cmyk",
+      "four colour process",
+      "print colour",
+      "halftone",
+      "dot gain",
+      "rich black",
+      "registration",
+      "gamut",
+      "rgb to cmyk",
+      "dull print",
+      "muddy print",
+      "print looks different from screen",
+      "print color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.print.risograph",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Risograph colour: fixed drum inks, overprint and drift",
+    "principle": "The risograph, made by the Japanese company Riso Kagaku, is a stencil duplicator: each colour prints from its own drum of ink, usually one colour per pass, through a stencil master made from a greyscale separation. Its colour language follows from that. The palette is a fixed set of manufacturer inks, including bright, fluorescent and unusual colours that process printing cannot match, and designers choose from the list rather than mixing. The soy-based inks are semi-transparent, so overprinting two drums makes new colours, and a few inks layered in tints give a surprisingly wide palette. Each pass registers a little differently, so layers drift against each other by a millimetre or more; solids print with grain and slight unevenness; the ink stays soft and can smudge. Vivid flat colour, transparent overlaps, visible grain and misregistration made the risograph central to independent publishing, zines and small-run posters. Designing for it means designing in separations, one greyscale layer per ink, with overlaps planned and registration tolerance built in.",
+    "why": "The risograph is often requested as a look. Done honestly (real drum colours, multiply-like overlaps, tints from halftone, tolerance for drift) it carries the process's warmth and immediacy. Done as a filter over a full-colour design it becomes costume, and designs actually sent to a riso fail when they assume process colour, exact registration or fine detail in several inks.",
+    "useful_when": [
+      "The work will be printed on a risograph: zines, small-run posters, independent books, flyers, artists' prints.",
+      "A brief asks for a riso look and the design should behave as the process would.",
+      "A small budget wants a few vivid colours with overprint mixing instead of full-colour process."
+    ],
+    "inappropriate_when": [
+      "Precise colour matching, accurate photographic colour or fine registration is required.",
+      "The riso look would be fashionable paint on content with no connection to independent or handmade print.",
+      "Large solids have to be perfectly even; riso solids are grainy and can mottle."
+    ],
+    "examples": [
+      "A two-colour zine in fluorescent pink and blue: photographs are split into two halftone layers that mix into purples where they overlap, and the slight drift between layers gives the images a vibrating edge that becomes the publication's character.",
+      "A gig poster planned as three greyscale layers (yellow, red and teal) with all type in one ink, so misregistration can never split the words.",
+      "A screen design in riso style built from screen-palette gradients plus a grain overlay looked like a filter; rebuilt from two flat drum colours with halftone tints and multiply overlaps, it became credible."
+    ],
+    "media": {
+      "poster": "One greyscale layer per drum, small type in a single ink, overprints planned as extra colours, and a millimetre or more of drift allowed for.",
+      "book": "Riso books often print on uncoated stock where inks sit softly; very dense areas can set off onto the facing page.",
+      "web": "To quote riso on screen: real drum colours only, layers combined with multiply, small offsets between layers, halftone or grain from the separations, and type crisp in one ink.",
+      "illustration": "Riso rewards images conceived as layers of flat colour and texture, with gradients made from halftone or grain rather than smooth blends.",
+      "identity": "A riso-printed identity varies from piece to piece; the system has to welcome that variation rather than specify exact colour."
+    },
+    "failure_modes": [
+      "Riso as a filter: a full-colour design plus noise, in colours no drum could print.",
+      "Small type or thin lines built from two inks, split by misregistration.",
+      "Expecting even solids, perfect registration or exact matching between runs.",
+      "Too many overlapping layers, building dark, muddy areas that smudge."
+    ],
+    "exceptions": [
+      "Exaggerated misregistration is a legitimate expressive device in riso and screen print, as long as what has to be read sits in one ink."
+    ],
+    "related": [
+      "colour.print.spot",
+      "colour.interaction",
+      "colour.print.process",
+      "colour.material",
+      "colour.expressive-palette",
+      "colour.system"
+    ],
+    "tags": [
+      "risograph",
+      "riso",
+      "zine",
+      "fluorescent pink",
+      "overprint",
+      "misregistration",
+      "grain",
+      "indie print",
+      "drum colours",
+      "spot colour",
+      "printed texture",
+      "handmade feel",
+      "riso color"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.print.letterpress",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Letterpress ink on uncoated stock",
+    "principle": "Letterpress prints from raised type and blocks pressed into paper, usually with mixed spot inks and, today, mostly on soft uncoated stocks, often cotton. Its colour behaves accordingly. Ink sits on and sinks into the fibres, so colours print darker, softer and less saturated than on screen or on coated paper: a bright screen red arrives as a richer, slightly duller red. Solids rarely lie perfectly flat; they can show a speckled, salty texture where the paper resists the ink, and a slight squeeze of ink at the edges of letters. The impression adds a small shadow that makes colour feel embedded rather than applied. Inks are often transparent, so overprints mix, and the paper's own colour (cream, grey, natural white) is part of every colour printed on it. Deep impression into soft cotton is largely a modern taste; traditional printers aimed for a light kiss that barely marked the sheet. Historically, letterpress colour also meant wood-type posters printed in a few flat inks, sometimes blended by split fountain.",
+    "why": "Letterpress is often invoked for invitations, stationery, menus and posters, and its appeal is material: colour sitting in paper, with texture and depth. A screen design in bright digital colour with perfect flat fills will not look like it, and one sent to a letterpress printer with process colour, fine reversed detail or large flat solids will disappoint. Designing for it means slightly deeper, quieter colours, fewer of them, and letting paper and impression do the rest.",
+    "useful_when": [
+      "The design will be letterpress printed: stationery, invitations, cards, menus, covers, small posters.",
+      "Evoking letterpress or wood-type posters on screen credibly.",
+      "Choosing ink colours for uncoated stock generally, where absorption softens and darkens every colour."
+    ],
+    "inappropriate_when": [
+      "Fine photographic or full-colour imagery is needed.",
+      "Large, perfectly even solids are required by a precise brand standard.",
+      "The letterpress look would be a nostalgic surface on a subject with no connection to print or craft."
+    ],
+    "examples": [
+      "A wedding invitation in a deep, slightly greyed blue on thick cream cotton stock, specified lighter and brighter on screen than intended because the ink would darken and soften into the paper.",
+      "A wood-type gig poster in red and black on thin, cheap paper, its letters showing salt and uneven inking: the imperfection carries the energy of the originals.",
+      "A menu with a fine white serif reversed out of a solid panel, whose counters filled with ink and whose serifs vanished; printing the text directly, ink on paper, solved it."
+    ],
+    "media": {
+      "identity": "Letterpress stationery uses spot inks on uncoated stock; specify the brand colour's uncoated version and expect variation between runs.",
+      "poster": "Wood-type posters use few inks, big letters and paper as part of the palette; on screen, quote them with flat, slightly dulled colour, subtle texture and real overprint logic.",
+      "book": "Letterpress covers and colophons sit softly in the paper: quieter colour, but deeper.",
+      "packaging": "Letterpress labels and tags give products a material feel; choose colours for uncoated absorption, not screen brightness.",
+      "web": "To evoke letterpress: slightly deeper, less saturated colours, a paper ground with subtle texture and small variation in the ink; embossed shadows on every element turn it into parody."
+    },
+    "failure_modes": [
+      "Bright screen colours specified for letterpress, arriving darker and duller than expected.",
+      "Fine reversed type or thin lines in solids, which fill in.",
+      "Large flat solids expected to be perfectly even.",
+      "On screen, fake deep impression and heavy texture that make the design look like a template."
+    ],
+    "exceptions": [
+      "Opaque and metallic inks and photopolymer plates extend what letterpress can do; ask the printer before ruling an effect out."
+    ],
+    "related": [
+      "colour.material",
+      "colour.print.spot",
+      "colour.print.chromolithography",
+      "colour.screen-print",
+      "colour.type-interaction",
+      "colour.temperature"
+    ],
+    "tags": [
+      "letterpress",
+      "uncoated paper",
+      "cotton paper",
+      "wood type",
+      "ink absorption",
+      "impression",
+      "invitation",
+      "stationery",
+      "split fountain",
+      "spot colour",
+      "dull print",
+      "craft",
+      "texture"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.print.chromolithography",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Chromolithography: many flat stones before process colour",
+    "principle": "Before photographic process colour took over around the turn of the twentieth century, rich colour in large print runs came from chromolithography: a separate lithographic stone, or later a zinc plate, drawn by hand for each colour, with tints and modelling built from stipple, crayon grain or spatter, printed one after another in register. A single print might use many stones, each with a specially mixed ink, so the palette was chosen colour by colour rather than built from a few primaries: deep reds, ochres, olive greens, browns, golds and blacks laid in flat or stippled layers. Its products (circus and theatre posters, trade cards, labels, book illustrations) share a recognisable character: flat areas of saturated but earthy colour, gradations made of visible texture rather than smooth blends, dark key drawing and occasional misregistration. The artists' colour lithographs of the late nineteenth century, such as the posters of Jules Chéret and Henri de Toulouse-Lautrec, used the same method with fewer, bolder flat colours. The craft lay in separation: deciding which colours to mix and how to build every other colour from their overlaps.",
+    "why": "Requests for Victorian, Belle Époque, vintage label or old circus poster colour are requests for this palette and texture, and generated design often fakes it with sepia filters and smooth gradients the method never produced. The deeper lesson is useful beyond pastiche: a palette chosen as specific mixed colours, with gradation built from texture and overlap, has a richness that palettes built from a few digital primaries lack.",
+    "useful_when": [
+      "A brief evokes nineteenth- or early twentieth-century commercial print: labels, posters, packaging, trade cards.",
+      "Building rich, earthy many-colour illustration in which gradation comes from texture rather than smooth blends.",
+      "A heritage subject (a historic product, theatre, circus) whose own archive is chromolithographic."
+    ],
+    "inappropriate_when": [
+      "The vintage look would be costume on a contemporary subject with no historical connection.",
+      "Clean modern legibility is the priority; chromolithographic texture and dense colour compete with small type.",
+      "The period's racist, colonial or exoticising imagery would be revived along with its style; much trade-card and poster imagery of the time was demeaning and should not return."
+    ],
+    "examples": [
+      "A label for a revived historic product drawn as five flat layers (deep red, ochre, olive, a near-black brown and the cream paper) with stippled gradations in the lettering, quoting the product's own archived labels rather than a generic vintage style.",
+      "Toulouse-Lautrec's poster Moulin Rouge – La Goulue (1891), printed as a colour lithograph with flat areas of colour and strong dark silhouettes instead of modelled tones.",
+      "A theatre's history page that evokes chromolithography with flat, slightly misregistered colour layers and grain, avoiding the sepia overlay that would make it look like a photograph filter."
+    ],
+    "media": {
+      "poster": "Build from flat colour layers with textured gradation (stipple, grain, spatter) and a strong dark key; avoid smooth vector gradients.",
+      "packaging": "Heritage labels were often chromolithographed; revive them from the brand's own archive and its particular inks rather than a generic vintage palette.",
+      "illustration": "Separate the image into a limited set of specific mixed colours and build in-between colours from their overlaps and textures, as a chromolithographer would.",
+      "web": "Textured flat layers (SVG noise, stipple patterns) with slight offsets quote the method; sepia filters and drop shadows do not.",
+      "exhibition": "Large reproductions reveal the stipple and grain; graphic panels can echo that texture rather than inventing a period look."
+    },
+    "failure_modes": [
+      "Sepia overlays and aged-paper textures instead of the method's saturated flat colour.",
+      "Smooth gradients where the original would have stipple or grain.",
+      "Offensive period imagery revived along with the style.",
+      "Many colours with no dominant, producing mud rather than richness."
+    ],
+    "exceptions": [
+      "“Belle Époque poster” may mean the simpler artists' lithographs, with a few large flat colours, rather than the dense commercial chromolithograph; check which the brief means."
+    ],
+    "related": [
+      "colour.print.process",
+      "colour.print.letterpress",
+      "colour.print.spot",
+      "colour.expressive-palette",
+      "colour.material",
+      "colour.subject-derived"
+    ],
+    "tags": [
+      "chromolithography",
+      "lithography",
+      "vintage poster",
+      "victorian",
+      "belle epoque",
+      "circus poster",
+      "antique label",
+      "stipple",
+      "flat colour",
+      "texture",
+      "heritage",
+      "old-fashioned colours",
+      "vintage colors"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.screen-print",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Screen versus print: emitted and reflected colour",
+    "principle": "A screen makes colour by emitting light; paper makes colour by reflecting it, and that difference explains most of what changes between them. A screen's white is the brightest light in its frame and its colours can be purer than any printed surface; print's white is the paper, always duller and often warmer or greyer, and its colours are limited by inks and stock. The gamuts overlap only partly: screens show luminous greens, blues, oranges and violets that inks cannot match, while fluorescents, metallics and some cyans and yellows in print have no screen equivalent. Print darkens through dot gain, varies with paper and press, and depends on the light it is seen in; screens vary with brightness, calibration and surroundings, and wide-gamut displays show colours that standard ones cannot. Blacks differ too: a screen's black is light switched off, deep or greyish depending on the display; print black is ink, which needs help from other inks to look deep. Working across both means deciding which medium leads, choosing colours that survive the crossing, and matching by appearance, never by identical numbers.",
+    "why": "SocriaUX composes in a browser, so every design is first seen as emitted light. When the destination is paper, that first impression is systematically too bright, too saturated and too clean; when the destination is a screen, imitating paper's limits gives up the medium's strengths. Most colour disappointments in production come from forgetting which world a design will live in.",
+    "useful_when": [
+      "A design composed on screen will be printed, or a printed piece needs a screen version.",
+      "Identity colours have to match across print and screen.",
+      "Using wide-gamut screen colour that needs fallbacks for standard displays and for print.",
+      "Explaining why a print looks duller than the approved screen proof."
+    ],
+    "inappropriate_when": [
+      "The work lives in one medium only; design for that medium's strengths rather than for the crossing.",
+      "Projects that deliberately let the screen and print versions be different works."
+    ],
+    "examples": [
+      "A brand's electric blue looked vibrant on screen and flat in print; its guidelines now specify a screen value and a separate print ink chosen to look alike, not one converted number.",
+      "A poster designed on a bright white browser ground looked crisp; on natural uncoated stock it took on the paper's warmth and the dark type lost punch, so it was previewed on a warmer ground with slightly heavier type.",
+      "A site that specifies a vivid magenta in display-p3 with a slightly duller sRGB fallback, so wide-gamut screens get the full colour without breaking others."
+    ],
+    "media": {
+      "web": "CSS can specify wide-gamut colour (color(display-p3 …), oklch()) with sRGB fallbacks through @supports or @media (color-gamut: p3); pages people print need a print stylesheet that drops dark grounds and heavy saturated fills.",
+      "poster": "Preview print designs on a ground the colour of the actual paper and expect the result darker and duller; colours beyond process may need a spot ink.",
+      "identity": "Give each core colour separate print (process and spot) and screen values, matched by eye; one mechanically converted number will not hold.",
+      "presentation": "Projectors wash out colour and contrast, especially in lit rooms; subtle colour differences and dark grounds can vanish on the wall.",
+      "signage": "Illuminated and printed signs in one system need separate specifications; backlit colour reads purer than the same colour printed on a panel.",
+      "editorial": "Images prepared for screen often print too dark on uncoated paper because of dot gain; preparing print and web versions separately is standard practice."
+    },
+    "failure_modes": [
+      "Approving colour only on a bright screen and being surprised by dull print.",
+      "Converting RGB brand colours to CMYK automatically and accepting the result.",
+      "Paper-white grounds and print-like limits used for screen work out of habit, giving up luminous colour.",
+      "Subtle colour distinctions that disappear on uncalibrated screens, on projectors or in daylight."
+    ],
+    "exceptions": [
+      "Some work exploits the difference (a print piece in fluorescent ink no screen can show, a screen piece glowing beyond any print) and treats the versions as related but distinct."
+    ],
+    "related": [
+      "colour.material",
+      "colour.print.process",
+      "colour.print.spot",
+      "colour.dark-light-ground",
+      "colour.access.contrast",
+      "colour.system"
+    ],
+    "tags": [
+      "screen vs print",
+      "rgb",
+      "cmyk",
+      "gamut",
+      "display p3",
+      "paper white",
+      "dot gain",
+      "emission",
+      "reflection",
+      "colour matching",
+      "print looks dull",
+      "colour management",
+      "print proof",
+      "color matching"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.access.contrast",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Contrast ratios: a floor for legibility, not a measure of it",
+    "principle": "WCAG measures text legibility as a ratio between the relative luminance of text and its background: at least 4.5:1 for normal text and 3:1 for large text (about 24 px, or about 18.7 px bold) at level AA; 7:1 and 4.5:1 at level AAA; and 3:1 for the visible parts of controls and meaningful graphics. The thresholds exist because low vision, ageing eyes, cheap screens, glare and sunlight all take contrast away first. Three things follow for designers. The thresholds are a floor: body text at exactly 4.5:1 passes but often tires, and long reading usually benefits from more. The ratio measures luminance only, so it can misjudge some pairs (white on mid orange, light text on very dark grounds, intensely saturated colours), and it says nothing about weight, size, letterform or spacing, which affect legibility as much as colour does. And contrast has to be checked where it actually occurs: on the worst part of the photograph or gradient behind the text, in hover and focus states, and on every ground a component can sit on.",
+    "why": "Low-contrast text is among the commonest accessibility failures on the web and the easiest to avoid. It also overlaps with taste: pale grey text and pastel buttons look clean and fashionable while excluding many readers. Treating the ratio as a minimum rather than a target, and knowing what it misses, lets a design be both beautiful and readable.",
+    "useful_when": [
+      "Any design with text or interface controls on screen.",
+      "Choosing text colours on coloured, photographic or gradient grounds.",
+      "Brand colours have to serve as text or controls and may not reach the thresholds; a darker or lighter variant is usually needed for those roles.",
+      "Print and signage, where WCAG does not formally apply but legibility at distance and in poor light rests on the same luminance contrast."
+    ],
+    "inappropriate_when": [
+      "Purely decorative elements and logotypes, which WCAG exempts, though any important words in them still need to be legible somewhere.",
+      "Treating a passing ratio as proof of legibility: thin, small or tightly spaced type can pass and still be hard to read.",
+      "Large expressive display type in posters and art, where low contrast can be a choice as long as the essential information is legible elsewhere."
+    ],
+    "examples": [
+      "A product site with grey body text on white at about 3:1, chosen to look soft: readers with low vision and anyone outdoors struggled, and a darker grey well above 4.5:1 kept the softness and restored legibility.",
+      "A brand orange that failed as text on white, and with white text on it: the system kept the orange for large fills and icons and defined a deeper burnt orange for text and links.",
+      "A white headline over a photograph of sea and sky, legible over the dark water and lost where a cloud passed behind it; a scrim or a re-crop put the text over a consistently dark area."
+    ],
+    "media": {
+      "web": "Check text, links, focus rings, input borders and icons against their real grounds in every theme and state; respect prefers-contrast and forced-colors rather than overriding them.",
+      "product": "Placeholder text, disabled-looking controls that still convey information and subtle borders are where interfaces most often fail; give each a measured value.",
+      "data": "Labels, meaningful gridlines and data marks need 3:1 against their background; pale pastel series on white often fail.",
+      "signage": "Wayfinding legibility rests on strong luminance contrast between legend and panel under real lighting, including at night and in glare.",
+      "presentation": "Projection loses contrast; text that passes on a monitor can fail on a wall in a lit room.",
+      "social": "Text over images is read on phones in daylight at low brightness; aim well above the minimum."
+    },
+    "failure_modes": [
+      "Fashionably pale grey text that meets no threshold.",
+      "Text over photographs or gradients checked at one point and failing at another.",
+      "Brand colours forced into text roles they cannot meet.",
+      "Passing the ratio with type so thin or small that it stays hard to read."
+    ],
+    "exceptions": [
+      "WCAG exempts inactive controls, incidental text and logos; if a disabled state still has to be understood, give it a non-colour cue as well."
+    ],
+    "related": [
+      "colour.access.colour-blind",
+      "colour.type-interaction",
+      "colour.value-structure",
+      "colour.dark-light-ground",
+      "colour.screen-print",
+      "colour.vibration"
+    ],
+    "tags": [
+      "contrast ratio",
+      "wcag",
+      "wcag aa",
+      "accessibility",
+      "a11y",
+      "legibility",
+      "readable",
+      "text contrast",
+      "low contrast",
+      "grey text",
+      "hard to read",
+      "low vision",
+      "colour contrast",
+      "color contrast"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+          "author": "W3C",
+          "year": 2023,
+          "note": "the text contrast thresholds and the use-of-colour criterion date from WCAG 2.0 (2008); the non-text contrast criterion from WCAG 2.1 (2018)"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.access.colour-blind",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour-blind safety: never colour alone",
+    "principle": "Colour vision varies. Around one in twelve men and one in two hundred women of northern European ancestry have some form of red–green colour vision deficiency, with lower rates in many other populations; most often they confuse reds, greens, browns and oranges, or blues and purples, especially when the colours share a lightness. Far more people meet colour in conditions that degrade it: a phone in sunlight, a greyscale printer, a faded projector, a poor screen. WCAG asks that colour not be the only visual means of conveying information, and good practice goes further: pair every colour code with a second cue (a shape, an icon, a label, a pattern, a position, a weight, an underline) so the meaning survives when the colour does not. Choosing colours that differ in lightness as well as hue helps everyone, and simulating the common deficiencies catches most confusions. Redundancy usually improves the design for all readers: labelled lines are quicker to read than a legend, and status icons with colour are recognised faster than colour alone.",
+    "why": "Colour-only meaning fails silently: the designer sees the distinction and the affected reader sees nothing, with no sign that anything is missing. In interfaces that means missed errors and wrong actions; in charts, misread data; in maps and wayfinding, lost people. The fix is cheap and often makes the design clearer for everyone.",
+    "useful_when": [
+      "Status, validation and alerts in interfaces: errors, warnings, success.",
+      "Charts and maps with categorical colours, especially red–green or blue–purple pairs.",
+      "Wayfinding, transit lines and any system people navigate by colour.",
+      "Links in running text, which need an underline or another non-colour cue."
+    ],
+    "inappropriate_when": [
+      "Purely expressive colour where nothing has to be decoded: a mood, an atmosphere, a decorative field.",
+      "Redundancy piled up until it is clutter, with icon, label, pattern and colour all repeating one fact; one strong second cue is usually enough."
+    ],
+    "examples": [
+      "A form that turned invalid fields red, which changed nothing for a colour-blind user; an icon, a message under the field and a heavier border made the error visible to everyone.",
+      "A line chart of four series in red, green, orange and brown, indistinguishable for many readers; labelling each line at its end and varying lightness and dash pattern made the legend unnecessary.",
+      "A transit map that shows each line's letter or number at every station as well as its colour, so riders who cannot tell two greens apart still follow the right one."
+    ],
+    "media": {
+      "web": "Underline links in text, pair status colours with icons and words, and show focus with a shape change as well as a colour change.",
+      "product": "Status badges, toggles and validation states need an icon, a label or a shape change; a colour-only toggle is ambiguous to many users.",
+      "data": "Label series directly, vary lightness across categories, add shape or dash as a second channel, and avoid red–green as the only distinction; many published palettes are built to stay distinct under common deficiencies.",
+      "signage": "Colour-coded wayfinding needs names, numbers, letters or symbols beside every colour.",
+      "exhibition": "Colour-coded zones need names or symbols, and colours that differ in lightness so they can be told apart in dim gallery light.",
+      "presentation": "Projected colour is unreliable; any chart or diagram that relies on colour needs labels."
+    },
+    "failure_modes": [
+      "Red and green as the only difference between bad and good.",
+      "Legends with many similar hues that force colour matching between legend and chart.",
+      "Links distinguished from text by colour alone.",
+      "Colour-coded systems that collapse when printed in greyscale."
+    ],
+    "exceptions": [
+      "When colour is the content (a paint chart, a fabric swatch, a colour picker) it cannot be replaced, but every colour can still be named."
+    ],
+    "related": [
+      "colour.access.contrast",
+      "colour.value-structure",
+      "colour.system",
+      "colour.hierarchy",
+      "colour.meaning.context",
+      "colour.relative-contrast"
+    ],
+    "tags": [
+      "colour blind",
+      "color blind",
+      "colour vision deficiency",
+      "colour-blind safe",
+      "never colour alone",
+      "red green",
+      "redundant encoding",
+      "accessibility",
+      "a11y",
+      "status colours",
+      "chart colours",
+      "legend",
+      "icons and labels"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+          "author": "W3C",
+          "year": 2023,
+          "note": "the text contrast thresholds and the use-of-colour criterion date from WCAG 2.0 (2008); the non-text contrast criterion from WCAG 2.1 (2018)"
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.meaning.context",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour meaning comes from context and use",
+    "principle": "A colour carries no fixed meaning. The same red means stop on a road sign, danger on a valve, sale in a shop window, the Bolsheviks on a poster from the Russian Civil War, good fortune on a New Year envelope in China, the left in much of European politics and the Republican party on United States election maps since the 2000 election, and nothing much at all as a sofa. Meaning arises from context (what else is in the picture, the genre, the place, the words beside the colour), from culture (the conventions a community shares) and from use (repetition that teaches people a code, from traffic lights to a transit line to a publisher's spines). Penguin's early paperbacks made green mean crime fiction and orange general fiction simply by printing them that way for years; nothing in green suggests crime. Two consequences follow. Colour cannot be chosen from a dictionary of feelings, because the same colour means different things to the same viewer in different settings. And colour meaning can be built: a design that uses one colour consistently for one thing teaches its audience what that colour means within it.",
+    "why": "Colour-psychology shortcuts (blue for trust, green for nature, red for energy) are among the most persistent sources of generic design: they produce the same palette for every bank, every eco brand, every gym. Understanding that meaning is contextual frees a designer to choose colour for what it does in this particular work, and to build meanings deliberately, which is how distinctive identities come to own colours.",
+    "useful_when": [
+      "A brief asks colour to convey a feeling or value (trust, calm, energy, luxury): ask what the colour would mean here, beside these words, for this audience.",
+      "Building a colour code for a system, which will acquire its meaning through consistent use.",
+      "Checking whether an inherited meaning (a genre convention, a competitor's colour) helps or hinders the message."
+    ],
+    "inappropriate_when": [
+      "Standardised safety and regulatory codes (traffic signals, hazard and safety colours, electrical and medical conventions), where convention protects people and should not be reinvented for originality.",
+      "Strong local conventions the audience relies on, such as a club's colours or a party's colour in its own country, where ignoring them causes confusion or offence."
+    ],
+    "examples": [
+      "A theatre poster for a tragedy in saturated yellow: with the title and image, the yellow reads as harsh daylight and exposure, not cheerfulness.",
+      "A city bike scheme painted in a colour no other street furniture used; within a year residents named the bikes by the colour, and the colour meant the scheme.",
+      "El Lissitzky's Beat the Whites with the Red Wedge (1919–20), where red stands for the Bolsheviks and white for the opposing White armies: the meaning comes from the political moment, not from the hues."
+    ],
+    "media": {
+      "identity": "An identity does not inherit a colour's meaning; it creates one through consistent use, so choose a colour the organisation can own and use it the same way everywhere.",
+      "signage": "Safety colours carry meaning by regulation and long use; a wayfinding palette should not reuse them for unrelated purposes.",
+      "editorial": "A publication can teach readers a colour code (sections, series, spines) through consistency, as publishers' series long have.",
+      "packaging": "Category colour conventions are learned meanings: following them helps recognition, breaking them helps distinction, and the choice should be made knowingly.",
+      "data": "Conventional encodings (red for loss, blue for cold) help readers only where the audience shares them; state them in a legend or label."
+    },
+    "failure_modes": [
+      "Choosing colour from a colour-psychology chart and matching every competitor.",
+      "Assuming a colour's meaning is universal and creating unintended meanings for some audiences.",
+      "One colour used for several unrelated things in a system, so it never acquires a clear meaning.",
+      "Reinventing safety or regulatory colours for the sake of originality."
+    ],
+    "exceptions": [
+      "Some associations are so firmly shared within an audience and genre, such as red for warning on a hazard label, that working against them would be perverse."
+    ],
+    "related": [
+      "colour.meaning.culture",
+      "colour.meaning.cliches",
+      "colour.system",
+      "colour.subject-derived",
+      "colour.access.colour-blind",
+      "colour.hierarchy"
+    ],
+    "tags": [
+      "colour meaning",
+      "what colours mean",
+      "colour psychology",
+      "symbolism",
+      "context",
+      "convention",
+      "associations",
+      "learned meaning",
+      "colour code",
+      "meaning of red",
+      "brand colour",
+      "color meaning"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.meaning.culture",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour meanings are cultural, local and historical",
+    "principle": "Colour meanings belong to communities and periods, not to hues. White is a colour of mourning in many East and South Asian traditions and of weddings in the Western one; red is the colour of brides and good fortune across much of China and India; green is closely associated with Islam, is a national colour of Ireland, is the colour of money in the United States, and in the nineteenth century was the colour of arsenic pigments that poisoned wallpapers and dresses. Purple meant imperial power in Rome because Tyrian purple, extracted from sea snails, was enormously expensive, and it lost that scarcity after William Perkin's synthetic mauve of 1856 made purple cheap. Ultramarine, ground from lapis lazuli, cost more than gold and in Renaissance painting was often reserved for the robes of the Virgin. Meanings shift with materials, money, politics and fashion, and differ between neighbouring communities and generations. Designing for an audience means knowing its colour conventions, or asking, rather than applying a universal chart that does not exist.",
+    "why": "SocriaUX designs for audiences everywhere, and a palette that is neutral or happy in one culture can be mournful, political or offensive in another. Generic colour-meaning charts are nearly always written from one cultural position and presented as universal. Knowing that meanings are local and historical keeps designs from importing the wrong meaning, and opens a richer source of colour: the specific conventions and histories of the audience and the subject.",
+    "useful_when": [
+      "Designing for an audience in a culture other than the designer's own, or for several at once.",
+      "Ceremonial, religious, political or national contexts where colour carries strong conventional meaning.",
+      "Taking colour from history (a period, a pigment, a dye) whose meaning then differs from today's.",
+      "International identities and campaigns where one palette has to work in many places."
+    ],
+    "inappropriate_when": [
+      "As a lookup table: meanings vary within cultures, between generations and across regions, and a single entry such as “red means luck in China” flattens them; use them as prompts for research and conversation.",
+      "Exoticising: a culture's colours used as decoration to signal otherness rather than to serve that culture's own audience."
+    ],
+    "examples": [
+      "A funeral programme for a family whose traditions the designer did not share: rather than assuming black or white, the designer asked, and the family chose white with one line of the deceased's favourite blue.",
+      "An international charity campaign in red that read as urgent in some countries, celebratory in others and as a party colour in one, where it had to change.",
+      "A Lunar New Year campaign in red and gold because its audience celebrates with those colours: the meaning came from the audience's own festival, not from a claim that red means energy."
+    ],
+    "media": {
+      "identity": "Before an identity goes international, check what its colours mean in each market (politically, religiously, commercially) and whether a party or competitor already owns them.",
+      "data": "Directional colour conventions differ: in Chinese stock markets red marks a rise and green a fall, the reverse of Western practice; match the audience and label everything.",
+      "packaging": "Category colour conventions differ by market; a pack colour that signals one thing at home can signal another abroad.",
+      "signage": "Public signs in multicultural places rely on standardised safety colours and symbols rather than locally loaded colours.",
+      "editorial": "Coverage of a culture can take its colour from that culture's own conventions and materials, researched rather than assumed."
+    },
+    "failure_modes": [
+      "A universal colour-meaning chart applied to every audience.",
+      "Mourning, political or religious colours used carelessly in celebratory or commercial work.",
+      "A culture reduced to a set of swatches: the ‘Mexican’ palette, the ‘Indian’ palette."
+    ],
+    "exceptions": [
+      "Long-established global brands sometimes build a meaning strong enough to override local associations within their own context; that is earned by decades of use and does not transfer to new work."
+    ],
+    "related": [
+      "colour.meaning.context",
+      "colour.meaning.cliches",
+      "colour.subject-derived",
+      "colour.expressive-palette",
+      "colour.material"
+    ],
+    "tags": [
+      "cultural colour meaning",
+      "colour symbolism",
+      "culture",
+      "international",
+      "white mourning",
+      "red luck",
+      "colour history",
+      "tyrian purple",
+      "ultramarine",
+      "audience",
+      "localisation",
+      "meaning of colours",
+      "color symbolism"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.meaning.cliches",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour-psychology clichés: why blue does not mean trust",
+    "principle": "The familiar equations (blue means trust, green means nature, black means luxury, purple means technology, bright means playful) are not facts about colour but descriptions of past use, mostly from one market and one period, hardened into rules. Blue reads as trustworthy only because many banks and insurers chose it; the same blue is jeans, workwear, police uniforms, cold, melancholy and the Virgin's robe. Green is foliage, and also money, Ireland, Islam, poison, envy, surgical scrubs and the go signal. Black is evening dress, and also mourning, punk, cheap black plastic, the anarchist flag and judges' robes. Purple's link with technology is a recent fashion in software and AI marketing; before it, purple meant emperors, Lent, Victorian half-mourning and the suffragettes' purple, white and green. Bright colour is play in a toy shop and something else entirely in high-visibility workwear, on Luis Barragán's contemplative walls, on a protest banner or at a festival where saturated colour is simply normal. Applying the clichés produces work that is generic by construction, because every competitor consults the same table.",
+    "why": "These shortcuts are the main way generated and template design converges: asked for trustworthy it reaches for navy, for eco a leaf green, for premium black and gold, for tech a violet gradient, for fun the primaries. The result signals a category rather than a subject and is forgotten at once. Refusing the table forces the more useful question: what in this subject, place, audience and context should decide the colour?",
+    "useful_when": [
+      "A brief uses an adjective as a colour instruction: make it feel trustworthy, eco, premium, techy, fun.",
+      "A palette has been chosen and its only justification is a colour-psychology meaning.",
+      "A design looks like its competitors: check whether everyone consulted the same table."
+    ],
+    "inappropriate_when": [
+      "The audience's real conventions (a sport's team colours, a safety code, a party's colour, a festival's traditional colours) make a colour meaningful; that is meaning from use and context, and can be the right answer.",
+      "Refusing a colour only because it appears in a cliché: a blue can be exactly right for a bank when it is chosen for reasons specific to that bank."
+    ],
+    "examples": [
+      "An environmental charity's report that skipped leaf green for the rust, slate and pale lichen of the post-industrial river it was restoring, so the colour told the specific story of the place.",
+      "A software company identity built from the amber of the old terminal screens its founders first programmed on, instead of the violet gradient every competitor used.",
+      "A children's museum using natural wood and one strong blue, trusting the exhibits to provide the play rather than every wall shouting in primaries.",
+      "A fashion house's packaging in a pale, almost clinical blue-grey with no black and no gold, its expense carried by heavy board, exact type and restraint."
+    ],
+    "media": {
+      "identity": "Derive the palette from the organisation's own materials, history or place; a palette from a meaning chart will match competitors.",
+      "web": "Category defaults (navy for finance, leaf green for sustainability, violet for software) are what visitors have seen thousands of times; distinction starts by questioning them.",
+      "packaging": "Category colour codes can help shoppers find a product type; follow or break them for that reason, not for an imagined psychological effect.",
+      "presentation": "Decks on different topics look identical when colour follows each topic's cliché; take colour from the content instead (a site, a product, a dataset).",
+      "social": "Feeds are full of category-default colour; colour from the subject's own world is likelier to stop a scroll."
+    },
+    "failure_modes": [
+      "Navy for every financial brand, leaf green for every sustainable one, black and gold for every premium one, violet for every software one, primaries for everything aimed at children.",
+      "Justifying a palette with a colour-psychology meaning and stopping there.",
+      "Mistaking a cliché for a convention the audience relies on, or a real convention for a cliché."
+    ],
+    "exceptions": [
+      "Some briefs explicitly want category recognition, such as a store's own-label range that has to read as its category; following the code is then a stated, deliberate choice."
+    ],
+    "related": [
+      "colour.meaning.context",
+      "colour.meaning.culture",
+      "colour.subject-derived",
+      "colour.default.dark-gold",
+      "colour.default.tech-gradient",
+      "colour.default.warm-off-white",
+      "colour.unexpected-combinations"
+    ],
+    "tags": [
+      "colour psychology",
+      "blue trust",
+      "green nature",
+      "black luxury",
+      "purple tech",
+      "bright playful",
+      "trustworthy",
+      "cliche",
+      "generic",
+      "ai colours",
+      "boring colours",
+      "too safe",
+      "brand colours",
+      "color psychology"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.unexpected-combinations",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Unexpected colour combinations that work, and why",
+    "principle": "Combinations that break textbook harmony (brown with pale pink, olive with lilac, acid green with grey, red with pink, navy with black, mustard with violet, two almost-matching blues side by side) often feel fresher than correct palettes because they have not been seen a thousand times. They work when something other than wheel geometry holds them together, usually one of five things: a controlled value relationship, so the pair has clear structure even though the hues surprise; a shared quality, such as similar saturation, a common undertone or the same temperature, that makes strangers related; a decisive proportion, with one colour clearly leading; a source in the world (a bird, a uniform, a building, a fabric, an old photograph) whose logic the combination carries; or tension itself as the intended effect, an unease that suits the subject. The same pair fails when none of these is present: at equal area, equal saturation and similar lightness the colours simply fight, and the result reads as a mistake rather than a decision.",
+    "why": "Generated design converges on combinations that are statistically safe, and distinctive colour often lives just outside them. But unexpected is not a licence for random: unexplained novelty reads as error. Knowing what makes an odd combination hold lets a designer take risks that look deliberate, experimental rather than arbitrary.",
+    "useful_when": [
+      "The obvious palette for the subject is a cliché and a distinctive but credible alternative is needed.",
+      "A palette feels correct but lifeless: moving one colour off its expected partner can give it an edge.",
+      "The subject is itself odd, ironic, uneasy or contrary, and the colour should be too.",
+      "A source in the subject's world already holds an odd combination worth taking."
+    ],
+    "inappropriate_when": [
+      "Clarity and convention matter more than distinction: safety information, medical instructions, legal documents.",
+      "The odd pair has no structure (same value, same area, same strength) and would only look wrong.",
+      "Novelty pursued for its own sake across a system where consistency matters more."
+    ],
+    "examples": [
+      "A literary festival poster in chocolate brown and pale shell pink: the pink is far lighter than the brown, both lean warm, and the brown dominates by area, so the pair surprises without looking accidental.",
+      "A record sleeve pairing dull military olive with soft lilac, taken from an old photograph of a uniform beside a flowering shrub that appears on the back cover.",
+      "A ceramics studio identity in two almost-matching cobalts, one slightly greener, set side by side so that the near-miss reads like two glazes from different firings."
+    ],
+    "media": {
+      "poster": "An unexpected pair stops a passer-by; give it a clear value structure and a dominant colour so it reads as a decision from a distance.",
+      "identity": "An unusual pair is easier to own than an expected one, but test it across every application; what works on a poster may fail as a small icon.",
+      "web": "Odd pairings suit grounds, illustration and display type; interface text and controls still need conventional contrast.",
+      "editorial": "Take a feature's colour from an unexpected detail in its photography, so the colour connects to the story.",
+      "packaging": "In a crowded category an unexpected pair is the most direct route to distinction, provided it still says something about the product."
+    },
+    "failure_modes": [
+      "Two odd colours at equal area, saturation and lightness, reading as a mistake.",
+      "Novelty with no source and no structure, which feels arbitrary and dates quickly.",
+      "More and more unexpected colours added until the palette is chaos."
+    ],
+    "exceptions": [
+      "Deliberate ugliness, with combinations meant to repel, can suit parody, protest or subcultural work, where looking wrong is the point."
+    ],
+    "related": [
+      "colour.subject-derived",
+      "colour.proportion",
+      "colour.value-structure",
+      "colour.temperature",
+      "colour.meaning.cliches",
+      "colour.expressive-palette"
+    ],
+    "tags": [
+      "unexpected colours",
+      "unusual colour combinations",
+      "odd palette",
+      "distinctive",
+      "fresh",
+      "experimental",
+      "clash",
+      "brown and pink",
+      "boring colours",
+      "too safe",
+      "ai colours",
+      "interesting palette",
+      "colour risk",
+      "unusual color combinations"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.subject-derived",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour derived from the subject's world: places, materials, records",
+    "principle": "The most specific palettes are found rather than chosen: taken from the materials, places, records and objects that belong to the subject. A festival in a port city takes the colours of its painted boats and harbour lights; an exhibition about indigo takes the dye's own range from pale to near-black; a soil laboratory takes its palette from the Munsell soil colour charts its scientists use; an archive reissue takes the faded inks of its own ephemera; a club takes its kit colours exactly as they are, odd shades included. Found colour carries meaning without explanation, because it belongs. Finding it is selection, not averaging: sampling a photograph and averaging produces mud, while picking the one colour that makes the source recognisable (the particular orange of a life ring, the bruised purple of a local stone) and then tuning its lightness, saturation and proportion for the design produces a palette that is both specific and usable. The source can suggest structure too: which colour dominates, what is rare, what sits beside what.",
+    "why": "Palettes chosen from adjectives or colour-psychology tables converge on a few answers for every subject in a category; palettes taken from the subject's world differ because subjects differ. This is the most reliable antidote to generated sameness, and it gives each colour decision a reason that can be explained: “the green of your building's tiles” persuades where “green suggests growth” does not.",
+    "useful_when": [
+      "Any brief with a specific subject, place, collection, product or history.",
+      "A palette feels generic or matches every competitor in the category.",
+      "A system needs many colours with one coherent logic, and the source supplies both.",
+      "Colour choices have to be explained and defended to a client."
+    ],
+    "inappropriate_when": [
+      "Found colours fail functionally (too low in contrast, too close in hue) and would be used unadjusted.",
+      "The source is sacred or sensitive, and its colours should not be lifted into commercial use.",
+      "Literalism: reproducing a photograph's colours so exactly that the design becomes a picture of the subject rather than a design about it."
+    ],
+    "examples": [
+      "An exhibition on a seventeenth-century dye trade whose walls were the dyes themselves (indigo, madder red, weld yellow) in the ranges the dyers could achieve.",
+      "A transit authority's annual report that uses its own line colours for its sections, so readers already know the code.",
+      "A bakery that avoided generic beige by taking the dark crust brown, the blue stripe of its flour sacks and the red of its van's lettering: three colours no other bakery shares."
+    ],
+    "media": {
+      "identity": "Look for colour in the organisation's buildings, products, uniforms, archives and places before opening a palette tool.",
+      "exhibition": "The objects on show usually contain the palette; walls and graphics that echo them frame the objects instead of competing with them.",
+      "editorial": "Taking each feature's colour from its photography or subject gives a magazine a different palette in every issue but one logic.",
+      "packaging": "Ingredients, origin and materials often hold a palette that is both specific and honest.",
+      "web": "Sample from the subject's photography, then select and tune; never set a palette by averaging an image.",
+      "data": "Where data has a natural colour (land use, water, a network's line colours), using it reduces the need for a legend."
+    },
+    "failure_modes": [
+      "Averaging sampled colours into muddy mid-tones.",
+      "Found colours used without adjustment, making the design illegible.",
+      "A “found” colour that is really the category cliché: generic beige for anything handmade, leaf green for anything natural.",
+      "Literalism: the palette reproduces a photograph instead of distilling it."
+    ],
+    "exceptions": [
+      "Sometimes the subject's own colours are what the brief wants to escape (decades of the same brand colours), and the source becomes another part of its world, or a deliberate contrast."
+    ],
+    "related": [
+      "colour.unexpected-combinations",
+      "colour.meaning.cliches",
+      "colour.meaning.context",
+      "colour.system",
+      "colour.material",
+      "colour.default.warm-off-white"
+    ],
+    "tags": [
+      "subject-derived colour",
+      "colours of the place",
+      "local colour",
+      "inspired by",
+      "found colour",
+      "palette from photo",
+      "colour inspiration",
+      "authentic",
+      "materials",
+      "archive",
+      "distinctive palette",
+      "boring colours",
+      "ai colours",
+      "color inspiration"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.system",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour across a system of many pieces",
+    "principle": "Colour behaves differently when it has to work across dozens or hundreds of pieces: every issue of a publication, every poster, ticket, sign and post of a festival, every screen of a product. In a system, colour is defined less by its values than by its rules: which colours stay constant and which vary, what each colour is for, how much of each appears. Common structures include one constant colour on everything (recognition by repetition); a colour that rotates from piece to piece while everything else holds (variety inside a recognisable frame); a code in which colours mean sections, lines or categories (meaning by use, which works only if the code is stable, small and learnable); and a variable colour in a fixed relationship (each piece a different hue at the same lightness and saturation, so all read as siblings). Any of these can work. What fails is no rule at all, where each new piece adds a colour until the system dissolves, or a rule too tight for real content: a code with more categories than people can tell apart, or a palette with no colour for warnings.",
+    "why": "Most colour advice is about single compositions, but identities, publications, products, campaigns and wayfinding live as systems. A palette that is beautiful on one poster can fail across fifty through drift, proliferation or a code nobody can remember. Thinking in rules rather than swatches is what lets colour scale.",
+    "useful_when": [
+      "Designing identities, publication series, campaigns, wayfinding, product ranges and interfaces.",
+      "A system is growing and its colour is starting to drift or multiply.",
+      "Several makers (agencies, printers, developers) will apply the colour and need rules rather than examples.",
+      "Colour has to encode categories and stay learnable."
+    ],
+    "inappropriate_when": [
+      "A single piece that will never be extended, where system thinking adds overhead without benefit.",
+      "Systems built on deliberate variation, such as a festival that invites a different artist to colour each year, where the rule is the frame rather than the colour."
+    ],
+    "examples": [
+      "A poetry series whose covers each carry one different flat colour with identical typography: hundreds of titles, one recognisable series.",
+      "A music festival whose artist posters each take a different hue at the same lightness and saturation with the same black type, so the set reads as one voice in many colours.",
+      "A design system that started with one blue and a red, then gained a second blue for links, a teal for a campaign and an orange for a promotion; after two years nobody could say what any colour meant, and a rebuild gave each colour one role and retired the rest."
+    ],
+    "media": {
+      "identity": "Specify roles (ground, text, accent, code), proportions and combination rules, not only swatches; show what is not allowed as well as what is.",
+      "product": "Colour tokens named by role (surface, text, accent, warning) rather than by hue survive rebrands and themes; check each role in light and dark themes.",
+      "editorial": "A colour that rotates by issue or section inside a constant frame keeps a long-running publication fresh and recognisable.",
+      "signage": "Colour codes for zones or lines need to be few, distinguishable in all lighting and paired with names, numbers or symbols.",
+      "data": "Categorical colours should mean the same thing on every chart of a report or product; reassigning them chart by chart makes readers relearn the code.",
+      "packaging": "A range that varies one colour per product while holding the rest constant reads clearly on the shelf; a range where everything varies reads as unrelated products."
+    },
+    "failure_modes": [
+      "Colour proliferation: each new piece adds a colour until nothing means anything.",
+      "Codes with too many categories, or colours too similar, to learn or distinguish.",
+      "Values that differ across media and suppliers, so the same colour looks different everywhere.",
+      "No colours reserved for functional states, so errors and warnings borrow brand colours and confuse."
+    ],
+    "exceptions": [
+      "Some identities use generative colour that changes with data, season or input; the constant is then the rule that produces the colour rather than a fixed set."
+    ],
+    "related": [
+      "colour.proportion",
+      "colour.accent-distribution",
+      "colour.meaning.context",
+      "colour.access.colour-blind",
+      "colour.monochromatic",
+      "colour.screen-print"
+    ],
+    "tags": [
+      "colour system",
+      "design system",
+      "colour tokens",
+      "brand colours",
+      "consistency",
+      "colour coding",
+      "series",
+      "campaign",
+      "colour drift",
+      "colour proliferation",
+      "identity system",
+      "wayfinding colours",
+      "color system"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.type-interaction",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Colour and type: thin strokes, reversed text, coloured headlines",
+    "principle": "Type and colour change each other in ways that neither a contrast checker nor a type specimen predicts alone. Thin strokes carry little colour: a hairline serif or a light weight in a saturated colour looks paler and weaker than the swatch, and on a saturated ground of similar lightness it can vanish or vibrate. Light type on a dark ground looks bolder and slightly larger than the same type dark on light (the irradiation effect), so reversed text often wants a lighter weight, more tracking or more size to read evenly, while dark text on a pale ground can take finer weights. Coloured text loses perceived weight and contrast compared with black, so a coloured headline may need to be heavier than a black one to hold the same rank. Saturated red and blue type on each other's grounds are hard to focus, because the eye focuses the two at slightly different depths. And in print, small or thin type reversed out of multi-ink grounds fills in or fringes with colour. Choosing a colour for type is therefore also choosing a weight, a size and a spacing.",
+    "why": "Many colour problems are type problems in disguise: a delicate face chosen for elegance disappears on a coloured ground, reversed body text looks heavy and crowded, a coloured link is too light to read. Choosing colour and type together, rather than one after the other, is where much of a design's polish comes from.",
+    "useful_when": [
+      "Setting type in colour, on coloured grounds or reversed out of dark ones.",
+      "Using light or hairline faces with colour, or reversing text out of images and fills.",
+      "Dark mode, or alternating light and dark sections, where the same type looks different on each.",
+      "Print jobs with small or fine type over or out of colour."
+    ],
+    "inappropriate_when": [
+      "Large, heavy display type, where weight and size absorb most of these effects; the concerns grow as type gets smaller and thinner.",
+      "Black type on white, where the interactions are minimal and ordinary typographic judgement covers it."
+    ],
+    "examples": [
+      "A poster title in an elegant high-contrast serif, white on a saturated mid-red, whose hairlines blurred into the red at a distance; a sturdier cut, or a deeper red giving more value contrast, kept the elegance and restored the letters.",
+      "A site alternating white and near-black sections with the same body text, which looked heavier and tighter on the dark sections; a slightly lighter weight and a little more letter-spacing there made both read as one voice.",
+      "A blue headline on a red banner that seemed to shimmer and tired the eye; white type, or a deep wine-coloured banner, removed the effect."
+    ],
+    "media": {
+      "web": "Reversed text on dark grounds often reads better a step lighter, with slightly more letter-spacing and line height; variable fonts allow the adjustment per theme. Light weights in colour can fail contrast where the bold passes.",
+      "product": "Dark themes in interfaces need their own type settings, not just inverted colours: weight, letter-spacing and the brightness of text all shift.",
+      "poster": "Thin type in saturated colour vanishes at a distance; for coloured type choose sturdier weights or more value contrast with the ground.",
+      "editorial": "Coloured headlines and pull quotes need extra weight to hold the rank a black version would have; hairline faces in colour are fragile in print.",
+      "packaging": "Small legal and ingredient text reversed out of colour often fills in; set it dark on a light panel where possible.",
+      "motion": "Video compression subsamples colour, blurring the coloured edges of thin type; heavier weights and value contrast survive better."
+    },
+    "failure_modes": [
+      "Hairline or light type in saturated colour, vanishing or vibrating.",
+      "Reversed body text that looks heavy, crowded and glaring.",
+      "Coloured links and labels too light in weight to read.",
+      "Small text reversed out of four-colour or riso grounds, filling in or misregistering."
+    ],
+    "exceptions": [
+      "Some display work lets type dissolve into its ground on purpose, with equal-value colour on a field, to slow reading; the essential information then sits elsewhere."
+    ],
+    "related": [
+      "colour.vibration",
+      "colour.access.contrast",
+      "colour.dark-light-ground",
+      "colour.print.process",
+      "colour.hierarchy",
+      "colour.interaction"
+    ],
+    "tags": [
+      "type on colour",
+      "coloured text",
+      "reversed type",
+      "white text on black",
+      "thin type",
+      "hairline",
+      "legibility",
+      "hard to read",
+      "dark mode text",
+      "irradiation",
+      "text colour",
+      "font weight",
+      "colored text"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.gradient",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Gradients: developed atmosphere or default decoration",
+    "principle": "A gradient can be the most atmospheric device in colour or the most generic. A developed gradient describes something: the light of a particular hour, a lamp's falloff, depth in water, heat, distance, time passing across a sequence, or the honest output of a process (a split-fountain print, an airbrushed surface, a long photographic exposure). It is built with care: colour stops chosen from the subject; interpolation through a space that keeps the middle alive (blue to yellow mixed in plain RGB passes through a dull grey, while perceptual spaces such as OKLab keep the transition clear); subtle noise or dither against banding; and a planned relationship with any type set over it. A default gradient describes nothing: two fashionable hues blended diagonally across buttons, cards, backgrounds and headlines because the tool makes it easy. It reads as decoration, and increasingly as a tell of templated or generated design. The test is whether the gradient could be explained by something in the subject, or would look the same on any other project.",
+    "why": "Gradients became one of the commonest features of screen design, so by default they carry little information. Yet gradient as light, depth and atmosphere is one of colour's oldest expressive tools, from painted skies to colour-field painting. Separating the two lets a designer use gradients where they mean something and see when they are only filling space.",
+    "useful_when": [
+      "Light, atmosphere, depth, time or temperature belongs to the subject: dawn, deep water, heat, distance, a change over time.",
+      "Showing continuous data with a sequential colour scale, where the gradient carries information.",
+      "Using or quoting a process that makes gradients: split-fountain printing, airbrush, screen light, photographic blur.",
+      "Large grounds where a subtle shift in lightness or temperature adds depth without adding elements."
+    ],
+    "inappropriate_when": [
+      "As a default fill for buttons, cards and backgrounds with no reason in the subject.",
+      "Behind text whose contrast varies across the gradient, so part of it becomes illegible.",
+      "In print without testing: smooth gradients band, and pale ends vanish on uncoated stock."
+    ],
+    "examples": [
+      "An evening concert series poster whose ground runs from warm amber at the bottom to deep blue-violet at the top, the sky over the venue's lake at the hour the concerts begin; the type sits in the dark upper part, where its contrast is constant.",
+      "A mobile app with a purple-to-pink gradient on every card and button, which looked like a thousand others; flat colour everywhere and one gradient for the single moment of reward gave that moment meaning.",
+      "Exhibition graphics with soft-edged fields of close colour, in the manner of colour-field painting, whose edges blur slowly into a glow rather than a line."
+    ],
+    "media": {
+      "web": "CSS gradients can interpolate in perceptual spaces (linear-gradient(in oklch, …) or in oklab), avoiding grey, muddy midpoints between distant hues; add faint noise to large gradients against banding, and check text contrast at the worst point.",
+      "product": "In interfaces, gradients on every surface flatten hierarchy; one reserved for a single moment or state keeps its force.",
+      "poster": "Printed gradients as halftone or split fountain have texture; smooth digital gradients on uncoated paper can band or lose their pale end.",
+      "motion": "Animated gradients can carry time or mood; video compression bands them, so add grain.",
+      "data": "Sequential scales should change mainly in lightness so they read in order and survive greyscale; rainbow scales distort data and fail for colour-blind readers.",
+      "illustration": "Gradients built from texture (stipple, grain, hatching) feel material; smooth vector gradients feel digital, which suits only work meant to."
+    },
+    "failure_modes": [
+      "The fashionable two-hue diagonal gradient on every component: generic, AI-looking, dated.",
+      "Muddy grey midpoints from interpolating distant hues in plain RGB.",
+      "Visible banding in large, subtle gradients on screen and in video.",
+      "Gradient-filled headline text, which weakens letterforms and makes contrast unpredictable."
+    ],
+    "exceptions": [
+      "Genres such as synthwave and vaporwave use “default” gradients knowingly, as quotation; it works when the reference is deliberate and the audience recognises it."
+    ],
+    "related": [
+      "colour.default.tech-gradient",
+      "colour.analogous",
+      "colour.temperature",
+      "colour.print.spot",
+      "colour.dark-light-ground",
+      "colour.access.contrast"
+    ],
+    "tags": [
+      "gradient",
+      "mesh gradient",
+      "ombre",
+      "atmosphere",
+      "glow",
+      "colour fade",
+      "banding",
+      "muddy gradient",
+      "oklch",
+      "background gradient",
+      "generic",
+      "ai colours",
+      "dated",
+      "sky colours"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.dark-light-ground",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Dark grounds and light grounds: choices with consequences",
+    "principle": "Choosing a dark or a light ground changes far more than mood. On a dark ground, colours look more luminous and saturated (they behave like light), photographs gain depth as in a darkened gallery, and the work can feel intimate, nocturnal, cinematic or dramatic; but long text is harder for many readers, light type looks heavier and can halate, saturated colours can glow uncomfortably, and in print large dark areas consume ink, mark easily and need a rich black to look deep. On a light ground, colours behave like pigment on paper (they look darker and need more saturation to hold), long text reads easily, and the work can feel open or documentary; but a large bright screen glares in a dim room, and white can feel clinical or unfinished if nothing else gives it character. Neither has a fixed meaning: dark is not inherently luxurious or serious, and light is not inherently clean or friendly. The choice follows the content (how much reading, what kind of images), the conditions (where and when it is seen) and the medium.",
+    "why": "Dark grounds are often chosen as shorthand for premium or bold, and light ones for clean; both shortcuts ignore the practical consequences for reading, colour behaviour, imagery and production. A deliberate choice, with adjustments for its consequences (type weight, colour saturation, ink coverage), avoids designs that look striking as a thumbnail and tire their readers.",
+    "useful_when": [
+      "Starting any design: the ground is usually the largest colour area and sets how every other colour behaves.",
+      "Designing light and dark themes, which need different colour values, not inverted ones.",
+      "Showing photography, film or illuminated work, where a dark surround raises apparent contrast and depth.",
+      "Planning print with large solid areas, where ink coverage, drying and handling matter."
+    ],
+    "inappropriate_when": [
+      "The ground is given by the medium or material (an uncoated cream stock, a painted wall, an existing theme) and the work is to design within it.",
+      "Dark used as a default premium signal, or light as a default clean signal, without looking at the content."
+    ],
+    "examples": [
+      "A photographer's portfolio on near-black, where the images glow like prints on a lightbox, captions are a touch lighter in weight with more spacing to avoid glare, and interface colour is muted so it does not compete.",
+      "A long investigative article designed white on black for drama, which readers abandoned partway; the final version kept a dark opening for atmosphere and moved the reading onto a light ground.",
+      "A programme with full-bleed black pages on uncoated stock that showed fingerprints and filled in its small reversed type; a rich black on coated stock, or light text pages, solved both."
+    ],
+    "media": {
+      "web": "Respect prefers-color-scheme, and give dark themes their own palette: accents slightly lighter and less saturated, lighter surfaces for elevation rather than shadows, and no pure white on pure black for long reading.",
+      "product": "Dark interfaces suit use in dim conditions (media, night, studio tools); in bright offices and outdoors light themes often read better. Offer both where use varies.",
+      "editorial": "Dark spreads make strong openers and image pages; long text on dark grounds tends to tire readers.",
+      "signage": "Light legends on dark panels often read well at a distance and at night, more so when backlit.",
+      "exhibition": "Dark walls make objects and illuminated work glow but need careful light on text panels; light walls make reading easy and can flatten objects.",
+      "presentation": "Dark slides suit dim rooms and screens; light slides survive projection in lit rooms. Know the room."
+    },
+    "failure_modes": [
+      "A dark ground chosen as premium shorthand, with saturated accents that glow uncomfortably and body text that halates.",
+      "A light ground chosen as clean shorthand, with pale grey text and no character.",
+      "Light and dark themes made by inversion, so accents glare in dark mode and wash out in light mode.",
+      "Large reversed text areas in print that fill in, scuff or set off."
+    ],
+    "exceptions": [
+      "Cinema, games, night-time and nightlife contexts suit dark grounds because they are used in the dark; that is a decision from conditions, not from mood."
+    ],
+    "related": [
+      "colour.type-interaction",
+      "colour.screen-print",
+      "colour.default.dark-gold",
+      "colour.default.warm-off-white",
+      "colour.temperature",
+      "colour.access.contrast"
+    ],
+    "tags": [
+      "dark mode",
+      "dark background",
+      "light background",
+      "black background",
+      "white background",
+      "dark theme",
+      "light theme",
+      "reversed",
+      "glare",
+      "halation",
+      "premium",
+      "clean",
+      "readability",
+      "dark color scheme"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "colour.default.warm-off-white",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Generated default: warm off-white ground with a muted accent",
+    "principle": "One of the commonest palettes in generated and template design is a warm off-white or cream ground (unbleached paper, oat, linen) with soft charcoal text and one muted accent (terracotta, rust, clay, sage, ochre or dusty blue), often under a serif headline. It reads as tasteful, calm, considered, editorial or artisanal, and that is exactly why it became a default: it is the midpoint that offends no one, softer than white, less committed than a colour, with an accent too quiet to be wrong. Its spread across direct-to-consumer brands, wellness and lifestyle sites, portfolio templates and AI-generated pages means viewers now read it as a category rather than a choice (generic contemporary taste), and every subject dressed in it resembles every other. The palette is not bad in itself. It becomes a default when it is chosen for an adjective rather than derived from the subject, when the accent is muted because muting feels safe, and when no other decision in the design is specific enough to make it its own.",
+    "why": "This is the palette a model reaches for when asked for warmth, calm, craft or sophistication, so it is the one most likely to appear unasked in SocriaUX's work and to make distinct briefs converge on one familiar look. Knowing why it reads as a default (safety, the midpoint, adjective-driven choice, ubiquity) makes it possible to keep it where it is genuinely right and replace it where it is only the path of least resistance.",
+    "useful_when": [
+      "A design came out cream, charcoal and terracotta (or sage, or ochre) without anyone asking for it.",
+      "A brief uses words such as warm, calm, natural, handmade, editorial or timeless, and the palette is drifting to the default.",
+      "A client says the design looks like everyone else's, or looks like AI."
+    ],
+    "inappropriate_when": [
+      "The subject really is the material: a book printed on cream stock where the paper is the colour, or a ceramics studio whose clay is that terracotta; then take the specific colour of that paper or clay.",
+      "The client's established identity already uses such a palette; make it specific within the identity rather than replacing it.",
+      "Avoiding every warm light ground by reflex: the warning concerns the unconsidered combination, not cream as such."
+    ],
+    "examples": [
+      "A wellness app generated in oat, charcoal and sage that could have been any of a hundred; the redesign kept a light ground but made it a true cool white, and took one saturated green from the herb the founder's family grew, used at full strength.",
+      "A bookshop site that moved from cream and terracotta to the colours of its own shopfront (a bottle-green ground and the yellow of its gilded sign), specific to that shop and nowhere else.",
+      "A letterpress studio whose cream ground is a photograph of the cotton paper it prints on, with the inks of its current jobs as accents: the same family of colours, found rather than defaulted."
+    ],
+    "media": {
+      "web": "If a page is cream, charcoal and one muted accent, ask what in the subject produced it; a true white or a committed colour ground, an accent at full strength, or a palette from the subject's world usually breaks the default.",
+      "identity": "A cream-and-terracotta identity is hard to own because so many share it; if it is right, make one element unmistakably specific: an unusual accent, a particular paper, an exact found colour.",
+      "editorial": "Off-white grounds with serif type are a long editorial tradition; the default arises when they signal “editorial” on content that is not.",
+      "packaging": "Kraft, cream and muted earth tones signal natural so strongly in many categories that they no longer distinguish anything.",
+      "social": "In a feed, cream and muted accents merge with a mass of similar posts and rarely stop a scroll."
+    },
+    "failure_modes": [
+      "The palette chosen from the adjective warm or calm rather than from the subject.",
+      "An accent muted until it has no force, leaving no point of emphasis.",
+      "Charcoal on cream at lower contrast than black on white, with pale accents that fail contrast thresholds.",
+      "Its twin at the other end of the value scale, near-black with one acid-green or vermilion accent, used as the bold default in the same unconsidered way."
+    ],
+    "exceptions": [
+      "Period and archival work where aged paper is the authentic ground, as in reproductions of historical documents."
+    ],
+    "related": [
+      "colour.default.dark-gold",
+      "colour.default.tech-gradient",
+      "colour.subject-derived",
+      "colour.restrained-palette",
+      "colour.meaning.cliches",
+      "colour.dark-light-ground"
+    ],
+    "tags": [
+      "ai colours",
+      "looks like ai",
+      "cream background",
+      "off-white",
+      "beige",
+      "terracotta",
+      "sage",
+      "muted accent",
+      "default palette",
+      "convergence",
+      "too safe",
+      "generic",
+      "boring colours",
+      "tasteful"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.default.dark-gold",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Generated default: dark slate or green with gold for premium",
+    "principle": "Ask for premium, luxury or exclusive and generated design very often answers with a deep slate, navy, charcoal or bottle-green ground, a gold or brass accent (usually a flat ochre-khaki standing in for metal), thin serif capitals and generous letter-spacing. The combination is borrowed from real sources (spirits labels, private banks, hotel bars, cigar boxes, old institutions), but in generated work it arrives without any of them: no foil, no leather, no history, no particular place. That is why it reads as a default. It is luxury as a sign rather than an experience; the palette says “this wants to be expensive” instead of being so. On screen it has a further problem: gold is a material, not a colour, and real gilding is a play of highlights and shadows that moves with the light. A flat yellow-brown on dark slate reads as mustard on grey, which is why the look so often seems cheap exactly when it tries hardest not to. And because every premium brief gets it, it erases the difference between a watchmaker, a law firm and a restaurant.",
+    "why": "Premium is among the commonest words in briefs and the one most likely to trigger this palette automatically. Real expensiveness in design usually comes from specificity, craft and material (a precise typeface, heavy stock, real foil, restraint, one unusual colour chosen with care), not from a stock combination. Recognising the default lets a designer reach for what actually makes something feel valuable.",
+    "useful_when": [
+      "A brief says premium, luxury, exclusive, high-end or sophisticated and the palette is drifting to dark plus gold.",
+      "A design looks cheap despite, or because of, a dark gold-accented palette.",
+      "Designs for different clients have all come out dark and gold."
+    ],
+    "inappropriate_when": [
+      "The colours are documented and owned: a racing livery, a club's or college's heraldic colours, a national team's colours such as Australia's green and gold, a heritage label whose archive uses them.",
+      "Real metal will be produced (foil blocking, gilding, metallic ink) and the dark ground is chosen to make it sing.",
+      "The subject's own world holds these colours (a historic bank hall, a particular brass-and-green bar) and they are taken from it with their particulars."
+    ],
+    "examples": [
+      "A jeweller's identity generated in navy and flat gold looked like a hotel brochure; the redesign used a pale, slightly warm grey and one deep red taken from the velvet of the shop's display trays, and kept metal for real foil on the box.",
+      "A whisky label with true gold foil on deep green uncoated stock: the foil catches the light and the green stays soft, so the cliché is redeemed by real material.",
+      "A law firm's site in charcoal and gold, indistinguishable from its rivals; the firm's distinctive asset was its building's pale limestone and blue door, which became the palette."
+    ],
+    "media": {
+      "web": "Flat gold on screen reads as mustard or khaki; if metal matters, use photographs of real metal, or drop gold for a colour.",
+      "packaging": "Dark grounds with real foil, embossing or metallic ink are a genuine luxury technique; the default fails when foil becomes flat yellow ink.",
+      "identity": "A premium identity is better served by one unusual, specific decision (a distinctive colour, an exact typeface, an exceptional material) than by the stock code.",
+      "editorial": "Restraint, space and excellent photography convey value in print more reliably than a dark ground with gold rules.",
+      "signage": "Gold leaf and brass on dark paint are a long shopfront tradition; they work because the metal is real and catches the light."
+    },
+    "failure_modes": [
+      "Flat ochre standing in for gold, reading as cheap.",
+      "One dark-and-gold palette for every premium brief, erasing the differences between clients.",
+      "Thin gold type on dark grounds that fails contrast and vanishes at small sizes.",
+      "Every luxury sign at once (dark ground, gold, thin serif capitals, wide tracking), tipping into parody."
+    ],
+    "exceptions": [
+      "Knowing quotation, such as a speakeasy-themed event or a period drama, where the code is worn as costume and its theatricality acknowledged."
+    ],
+    "related": [
+      "colour.default.warm-off-white",
+      "colour.default.tech-gradient",
+      "colour.material",
+      "colour.meaning.cliches",
+      "colour.dark-light-ground",
+      "colour.subject-derived"
+    ],
+    "tags": [
+      "premium",
+      "luxury",
+      "looks expensive",
+      "looks cheap",
+      "gold",
+      "black and gold",
+      "navy and gold",
+      "dark green",
+      "high-end",
+      "sophisticated",
+      "default palette",
+      "convergence",
+      "ai colours",
+      "metallic"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "colour.default.tech-gradient",
+    "type": "heuristic",
+    "domain": "colour",
+    "title": "Generated default: the purple-to-blue gradient for tech",
+    "principle": "A violet-to-blue gradient, sometimes running on into pink or cyan, often glowing on a dark ground or opening a page on white, spread through software and app marketing in the 2010s and is now the default colour of AI and technology products. It reads as tech through repetition, not through any property of the hues: SaaS landing pages, fintech apps, crypto projects and AI tools adopted it one after another because it looked modern and plainly digital, screen-native and luminous, far from the colours of paper, wood or soil. By now it signals only the category, and the category is crowded, so the gradient makes products interchangeable: a viewer registers another software company before reading a word. It reads as a default for three reasons: it is chosen from an adjective (tech, futuristic, innovative) rather than from the product; it is the most frequent answer in recent design, so models and templates reproduce it; and it is applied as decoration (hero backgrounds, buttons, blurred blobs) rather than to describe anything. Neither purple nor gradients are the problem; their automatic pairing with the idea of technology is.",
+    "why": "Asked for anything about software, AI, data or the future, generated design reaches for this gradient more than for any other colour treatment, so it is the most direct route to SocriaUX's work looking like the rest of its category. A technology product's colour can come from what it does, who uses it or what it touches, and that is almost always more distinctive.",
+    "useful_when": [
+      "A brief mentions software, AI, apps, data, a startup or the future, and the palette is drifting to violet-blue gradients.",
+      "A design opens with a purple-blue gradient hero.",
+      "A client's product looks indistinguishable from its competitors' in screenshots."
+    ],
+    "inappropriate_when": [
+      "The colours come from the subject: a visualisation of an aurora or ultraviolet light, a synthwave or vaporwave project knowingly quoting 1980s neon, a product whose established identity uses them.",
+      "The client already owns a purple-blue identity through long use; make it specific (exact hues, proportions, how the gradient is built) rather than abandoning it.",
+      "Ruling out purple entirely: one specific violet chosen for reasons in the subject is not the default."
+    ],
+    "examples": [
+      "An AI note-taking tool generated with a violet-blue gradient hero, indistinguishable from its rivals; the redesign took the yellow of legal pads and the blue of ballpoint ink its users had worked with before, flat colours that named the product's job.",
+      "A climate-data platform that replaced its purple-blue gradient with the colour scales of its own temperature maps, so the identity became the data.",
+      "A synthwave album site with a violet-to-magenta gradient over a grid horizon: a deliberate quotation of a genre's 1980s-inspired imagery, recognised by its audience."
+    ],
+    "media": {
+      "web": "If the hero is a purple-blue gradient, ask what about the product produced it; flat colour, a palette from the product's world, or a gradient built from something real (a specific light, a data scale) distinguishes it.",
+      "product": "Gradient buttons and glowing violet surfaces make an app look like its category; one brand colour chosen for the product, used for actions, does more.",
+      "identity": "Technology identities are well served by colour from the product's use, users or history; luminous screen colour is still available, chosen for the product rather than for the category.",
+      "presentation": "Pitch decks in violet-blue gradients blend into every other deck in the category; colour from the product's own interface or users is remembered.",
+      "social": "Launch posts in the category gradient are scrolled past as advertising; specific colour and real product imagery hold attention.",
+      "motion": "Animated gradient blobs have become a generic loading-screen look; motion that shows what the product does is more distinctive."
+    },
+    "failure_modes": [
+      "Gradient hero, gradient buttons and glowing blobs, all violet to blue: indistinguishable from the category.",
+      "Purple chosen for innovation or AI because that is what AI products use.",
+      "Gradient-filled headlines that weaken letterforms and contrast.",
+      "Muddy midpoints and banding from gradients built without care."
+    ],
+    "exceptions": [
+      "Some products' users expect the category's visual language, as with a developer tool that wants to look at home among its peers; the choice is then deliberate, and specificity comes from other decisions."
+    ],
+    "related": [
+      "colour.gradient",
+      "colour.default.warm-off-white",
+      "colour.default.dark-gold",
+      "colour.meaning.cliches",
+      "colour.subject-derived",
+      "colour.unexpected-combinations"
+    ],
+    "tags": [
+      "purple gradient",
+      "tech colours",
+      "ai colours",
+      "looks like ai",
+      "violet",
+      "blue gradient",
+      "saas",
+      "startup look",
+      "futuristic",
+      "gradient hero",
+      "default palette",
+      "convergence",
+      "generic",
+      "boring colours"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  }
+]

@@ -11,6 +11,15 @@ import type { EarlierVersion } from './history';
 import { designSystem, focusFor, lookUser, reviewUser, writeUser, type CompanyTold } from './prompts';
 import { engineOf, readDesignNeed, type Engine } from './routing';
 import type { Effort } from '../../model-params';
+import type { DesignKnowledge } from '../knowledge/for-design';
+import type { ProblemInput } from '../knowledge/retrieve';
+import { briefSubject } from '../studio/discover';
+
+/**
+ * The knowledge for a call, given by the caller (the route and the benchmark pass lib/ux-v0/knowledge/for-design.ts
+ * knowledgeFor): this file is also read by the browser, which never holds the library.
+ */
+export type Know = (x: ProblemInput, signs: string[]) => DesignKnowledge | null;
 
 export type Tier = 'economy' | 'premium' | 'deep';
 
@@ -66,8 +75,15 @@ export const wordsOfHtml = (html: string) =>
     .slice(0, 400);
 
 export type ReadRequest =
-  | { ok: true; mode: 'write' | 'look' | 'review'; system: string; user: string; images: string[]; tier: Tier; why: string; effort: Effort; engine: Engine; reasons: string[] }
+  | { ok: true; mode: 'write' | 'look' | 'review'; system: string; user: string; images: string[]; tier: Tier; why: string; effort: Effort; engine: Engine; reasons: string[]; told?: DesignKnowledge['told'] }
   | { ok: false; error: string };
+
+/** What was retrieved and used before, as the browser keeps it: ids and names only, held to shape. */
+function readSeen(v: unknown): NonNullable<ProblemInput['seen']> {
+  const o = obj(v);
+  const ids = (x: unknown) => list(x, 24, 90).filter((s) => /^[a-z][a-z0-9.-]{2,89}$/.test(s));
+  return { precedents: ids(o.precedents), heuristics: ids(o.heuristics), faces: list(o.faces, 24, 60) };
+}
 
 /** The company as the browser sent it, held to its shape and size. */
 export function readCompany(v: unknown): CompanyTold | null {
@@ -100,7 +116,7 @@ function readEarlier(v: unknown): EarlierVersion[] {
 }
 
 /** The browser's request (the route's body) as the designer's call: instructions, message, pictures, tier. */
-export function readDesignRequest(body: unknown, picture: (v: unknown) => string | null): ReadRequest {
+export function readDesignRequest(body: unknown, picture: (v: unknown) => string | null, know?: Know): ReadRequest {
   const b = obj(body);
   const words = typeof b.words === 'string' ? b.words.trim().slice(0, 6000) : '';
   if (!words) return { ok: false, error: 'Say what to make or change.' };
@@ -117,6 +133,26 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     .filter((x: { id: string }) => /^[\w-]{1,40}$/.test(x.id));
 
   const company = readCompany(b.company);
+  // what the request is, for retrieval: the person's words, the brief, the kind and format, what was turned down and
+  // what must be used (kept faces, faces allowed beyond the brand), and what was told before (to vary from it)
+  const problem = (purpose: ProblemInput['purpose'], extra: Partial<ProblemInput> = {}): ProblemInput => ({
+    words,
+    // the subject alone: the brief's own instructions to the designer are not what the library is searched on
+    brief: briefSubject(state.memory.brief).slice(0, 4000),
+    kind: state.kind,
+    format: text(b.format, 40),
+    medium: formatOf(text(b.format, 40))?.medium,
+    rejected: state.memory.rejected.slice(0, 12),
+    system: !!system,
+    company: company ? [company.name, ...company.about.slice(0, 4), ...company.principles.slice(0, 4)].join('. ') : undefined,
+    content: briefSubject(state.memory.brief).slice(0, 2000),
+    required: [...(state.memory.pins?.faces ?? []), ...(state.memory.allowed?.faces ?? [])],
+    artboards: doc.artboards.length,
+    seen: readSeen(b.seen),
+    purpose,
+    ...extra,
+  });
+  const signs = list(b.signs, 8, 240);
 
   if (b.mode === 'look' || b.mode === 'review') {
     const ids = list(b.artboards, 3, 40);
@@ -127,9 +163,11 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     const engine = engineOf(b.engine);
     if (b.mode === 'review') {
       const need = readDesignNeed({ mode: 'review', words, artboards: doc.artboards.length, selected: false, shown: 0, engine });
-      return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets, others: doc.artboards.filter((a) => !boards.includes(a)).map((a) => a.name).slice(0, 24) }), images: pictures as string[], tier: need.tier, why: need.why.join('; '), effort: need.effort, engine, reasons: need.why };
+      const k = know?.(problem('review'), signs) ?? null;
+      return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets, others: doc.artboards.filter((a) => !boards.includes(a)).map((a) => a.name).slice(0, 24), judging: k?.judging }), images: pictures as string[], tier: need.tier, why: need.why.join('; '), effort: need.effort, engine, reasons: need.why };
     }
-    return { ok: true, mode: 'look', system: designSystem(), user: lookUser({ made: text(b.made, 400) || 'a change', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory }), images: pictures as string[], tier: 'economy', why: 'a look at the render', effort: 'low', engine, reasons: ['a look at the render'] };
+    const k = know?.(problem('look'), signs) ?? null;
+    return { ok: true, mode: 'look', system: designSystem(), user: lookUser({ made: text(b.made, 400) || 'a change', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, judging: k?.judging }), images: pictures as string[], tier: 'economy', why: 'a look at the render', effort: 'low', engine, reasons: ['a look at the render'] };
   }
 
   const s = obj(b.selection);
@@ -149,16 +187,20 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
   // designing from it is judgement about the whole, whatever the words
   const kindAsked = b.kind_of === 'remix' || b.kind_of === 'batch' || b.kind_of === 'branch' ? (b.kind_of as 'remix' | 'batch' | 'branch') : null;
   const need = readDesignNeed({ mode: 'write', words, artboards: doc.artboards.length, selected: !!selection, shown: shown.length + (pic ? 1 : 0), kind: kindAsked, formats: Math.max(0, Math.min(40, Math.round(Number(b.formats) || 0))), engine: engineOf(b.engine) });
+  // knowledge only where it can change the answer: an exact change to something named is left alone
+  const exact = need.tier === 'economy';
+  const k = know?.(problem('write', { selected: !!selection, exact }), signs) ?? null;
   return {
     ok: true,
     mode: 'write',
     system: designSystem(),
-    user: writeUser({ words, taste: list(b.taste, 16, 300), references: list(b.references, 6, 600), material: list(b.material, 6, 7000), selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
+    user: writeUser({ words, taste: list(b.taste, 16, 300), references: list(b.references, 6, 600), material: list(b.material, 6, 7000), knowledge: k?.lines, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
     images: [...(pic ? [pic] : []), ...shown.map((x: { src: string }) => x.src)],
     tier: need.tier,
     why: need.why.join('; '),
     effort: need.effort,
     engine: need.engine,
     reasons: need.why,
+    ...(k ? { told: k.told } : {}),
   };
 }

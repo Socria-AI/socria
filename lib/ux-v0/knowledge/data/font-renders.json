@@ -1,0 +1,1330 @@
+{
+ "checked": "2026-11-29",
+ "how": "Chromium, fonts.googleapis.com, document.fonts + width against the generic fallback",
+ "faces": {
+  "Instrument Serif": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 506,
+   "b": 623
+  },
+  "Fraunces": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 693,
+   "b": 623
+  },
+  "Playfair Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 670,
+   "b": 623
+  },
+  "DM Serif Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 662,
+   "b": 623
+  },
+  "Cormorant Garamond": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 593,
+   "b": 623
+  },
+  "Libre Baskerville": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 789,
+   "b": 623
+  },
+  "Lora": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 701,
+   "b": 623
+  },
+  "Newsreader": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 670,
+   "b": 623
+  },
+  "Source Serif 4": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 631,
+   "b": 623
+  },
+  "EB Garamond": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 602,
+   "b": 623
+  },
+  "Bodoni Moda": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 690,
+   "b": 623
+  },
+  "Young Serif": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 750,
+   "b": 623
+  },
+  "Old Standard TT": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 668,
+   "b": 623
+  },
+  "Spectral": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 676,
+   "b": 623
+  },
+  "IBM Plex Serif": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 722,
+   "b": 623
+  },
+  "Gloock": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 689,
+   "b": 623
+  },
+  "Crimson Pro": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 607,
+   "b": 623
+  },
+  "Literata": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 709,
+   "b": 623
+  },
+  "Libre Caslon Text": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 718,
+   "b": 623
+  },
+  "Cinzel": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 811,
+   "b": 623
+  },
+  "Marcellus": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 688,
+   "b": 623
+  },
+  "Prata": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 732,
+   "b": 623
+  },
+  "Italiana": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 616,
+   "b": 623
+  },
+  "Abril Fatface": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 699,
+   "b": 623
+  },
+  "Roboto Slab": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 708,
+   "b": 623
+  },
+  "Zilla Slab": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 658,
+   "b": 623
+  },
+  "Alfa Slab One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 811,
+   "b": 623
+  },
+  "Inter": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 658,
+   "b": 670
+  },
+  "DM Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 630,
+   "b": 670
+  },
+  "Manrope": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 688,
+   "b": 670
+  },
+  "Space Grotesk": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 725,
+   "b": 670
+  },
+  "Work Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 726,
+   "b": 670
+  },
+  "Plus Jakarta Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 718,
+   "b": 670
+  },
+  "IBM Plex Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 684,
+   "b": 670
+  },
+  "Outfit": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 668,
+   "b": 670
+  },
+  "Sora": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 772,
+   "b": 670
+  },
+  "Archivo": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 671,
+   "b": 670
+  },
+  "Public Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 702,
+   "b": 670
+  },
+  "Karla": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 688,
+   "b": 670
+  },
+  "Syne": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 653,
+   "b": 670
+  },
+  "Bricolage Grotesque": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 668,
+   "b": 670
+  },
+  "Geist": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 687,
+   "b": 670
+  },
+  "Instrument Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 694,
+   "b": 670
+  },
+  "Hanken Grotesk": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 675,
+   "b": 670
+  },
+  "Familjen Grotesk": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 644,
+   "b": 670
+  },
+  "Unbounded": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 906,
+   "b": 670
+  },
+  "Anton": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 592,
+   "b": 670
+  },
+  "Big Shoulders Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 429,
+   "b": 670
+  },
+  "Schibsted Grotesk": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 690,
+   "b": 670
+  },
+  "Red Hat Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 666,
+   "b": 670
+  },
+  "Epilogue": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 721,
+   "b": 670
+  },
+  "Chivo": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 724,
+   "b": 670
+  },
+  "Darker Grotesque": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 540,
+   "b": 670
+  },
+  "Rubik": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 813,
+   "b": 797
+  },
+  "Urbanist": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 647,
+   "b": 670
+  },
+  "Onest": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 696,
+   "b": 670
+  },
+  "Figtree": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 684,
+   "b": 670
+  },
+  "Oswald": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 547,
+   "b": 670
+  },
+  "Barlow Condensed": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 503,
+   "b": 670
+  },
+  "Bebas Neue": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 501,
+   "b": 670
+  },
+  "Archivo Black": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 829,
+   "b": 670
+  },
+  "Dela Gothic One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1001,
+   "b": 838
+  },
+  "Orbitron": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 837,
+   "b": 670
+  },
+  "Michroma": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 994,
+   "b": 670
+  },
+  "Syncopate": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1049,
+   "b": 670
+  },
+  "Chakra Petch": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 915,
+   "b": 930
+  },
+  "IBM Plex Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 835,
+   "b": 838
+  },
+  "JetBrains Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 835,
+   "b": 838
+  },
+  "Space Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 852,
+   "b": 838
+  },
+  "Geist Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 835,
+   "b": 838
+  },
+  "DM Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 835,
+   "b": 838
+  },
+  "Martian Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 974,
+   "b": 838
+  },
+  "Fragment Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 860,
+   "b": 838
+  },
+  "Rubik Mono One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1122,
+   "b": 861
+  },
+  "Anybody": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 720,
+   "b": 670
+  },
+  "Roboto Flex": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 586,
+   "b": 670
+  },
+  "Recursive": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 746,
+   "b": 670
+  },
+  "Federant": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 676,
+   "b": 623
+  },
+  "Elsie": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 667,
+   "b": 623
+  },
+  "Cormorant Unicase": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 679,
+   "b": 623
+  },
+  "Metamorphous": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 819,
+   "b": 623
+  },
+  "Limelight": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 795,
+   "b": 623
+  },
+  "Poiret One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 647,
+   "b": 670
+  },
+  "Federo": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 618,
+   "b": 670
+  },
+  "Josefin Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 681,
+   "b": 670
+  },
+  "Jost": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 646,
+   "b": 670
+  },
+  "Shrikhand": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 808,
+   "b": 623
+  },
+  "Fascinate": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 790,
+   "b": 670
+  },
+  "Monoton": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 936,
+   "b": 670
+  },
+  "Righteous": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 698,
+   "b": 670
+  },
+  "Gravitas One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1070,
+   "b": 623
+  },
+  "Rye": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 793,
+   "b": 623
+  },
+  "Sancreek": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 694,
+   "b": 623
+  },
+  "Holtwood One SC": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1032,
+   "b": 623
+  },
+  "Ultra": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 945,
+   "b": 623
+  },
+  "Bevan": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 844,
+   "b": 623
+  },
+  "UnifrakturMaguntia": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 589,
+   "b": 623
+  },
+  "Uncial Antiqua": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 856,
+   "b": 623
+  },
+  "Fondamento": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 668,
+   "b": 623
+  },
+  "Bangers": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 548,
+   "b": 670
+  },
+  "Luckiest Guy": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 743,
+   "b": 670
+  },
+  "Comic Neue": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 639,
+   "b": 670
+  },
+  "Lobster": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 583,
+   "b": 623
+  },
+  "Pacifico": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 635,
+   "b": 623
+  },
+  "Special Elite": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 778,
+   "b": 838
+  },
+  "Courier Prime": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 835,
+   "b": 838
+  },
+  "Permanent Marker": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 735,
+   "b": 670
+  },
+  "Rock Salt": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 951,
+   "b": 670
+  },
+  "Caveat Brush": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 531,
+   "b": 670
+  },
+  "Amatic SC": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 471,
+   "b": 751
+  },
+  "Rubik Distressed": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 876,
+   "b": 751
+  },
+  "Rubik Wet Paint": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 876,
+   "b": 751
+  },
+  "Rubik Glitch": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 876,
+   "b": 751
+  },
+  "Black Ops One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 810,
+   "b": 670
+  },
+  "Saira Stencil One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 716,
+   "b": 670
+  },
+  "Big Shoulders Stencil Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 428,
+   "b": 670
+  },
+  "Audiowide": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 846,
+   "b": 670
+  },
+  "Krona One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 987,
+   "b": 670
+  },
+  "Rajdhani": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 648,
+   "b": 728
+  },
+  "Share Tech Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 752,
+   "b": 838
+  },
+  "Major Mono Display": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1030,
+   "b": 838
+  },
+  "Tektur": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 736,
+   "b": 670
+  },
+  "Exo 2": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 679,
+   "b": 670
+  },
+  "Russo One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 759,
+   "b": 670
+  },
+  "Staatliches": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 547,
+   "b": 670
+  },
+  "Notable": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1027,
+   "b": 670
+  },
+  "Bungee": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 919,
+   "b": 670
+  },
+  "Bungee Shade": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1058,
+   "b": 670
+  },
+  "VT323": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 557,
+   "b": 838
+  },
+  "Press Start 2P": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 1392,
+   "b": 838
+  },
+  "Silkscreen": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 960,
+   "b": 670
+  },
+  "Nunito": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 690,
+   "b": 670
+  },
+  "Quicksand": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 687,
+   "b": 670
+  },
+  "Fredoka": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 755,
+   "b": 751
+  },
+  "Hind": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 693,
+   "b": 728
+  },
+  "Rozha One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 741,
+   "b": 686
+  },
+  "Teko": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 501,
+   "b": 728
+  },
+  "Sarpanch": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 912,
+   "b": 728
+  },
+  "Kalam": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 724,
+   "b": 728
+  },
+  "Khand": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 581,
+   "b": 728
+  },
+  "Yeseva One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 757,
+   "b": 623
+  },
+  "Fjalla One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 579,
+   "b": 670
+  },
+  "Playfair Display SC": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 789,
+   "b": 623
+  },
+  "Shippori Mincho": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 863,
+   "b": 797
+  },
+  "IM Fell English": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 629,
+   "b": 623
+  },
+  "IM Fell Double Pica": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 608,
+   "b": 623
+  },
+  "Sorts Mill Goudy": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 649,
+   "b": 623
+  },
+  "Cardo": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 794,
+   "b": 692
+  },
+  "Alegreya": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 619,
+   "b": 623
+  },
+  "Goudy Bookletter 1911": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 589,
+   "b": 623
+  },
+  "Linden Hill": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 579,
+   "b": 623
+  },
+  "Baskervville": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 659,
+   "b": 623
+  },
+  "Libre Bodoni": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 692,
+   "b": 623
+  },
+  "Besley": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 749,
+   "b": 623
+  },
+  "Brygada 1918": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 706,
+   "b": 623
+  },
+  "Fanwood Text": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 599,
+   "b": 623
+  },
+  "Rokkitt": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 629,
+   "b": 623
+  },
+  "Bitter": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 703,
+   "b": 623
+  },
+  "Josefin Slab": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 634,
+   "b": 623
+  },
+  "Libre Franklin": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 710,
+   "b": 670
+  },
+  "League Gothic": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 394,
+   "b": 670
+  },
+  "Encode Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 660,
+   "b": 670
+  },
+  "Saira": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 696,
+   "b": 670
+  },
+  "Fira Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 672,
+   "b": 670
+  },
+  "Source Sans 3": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 627,
+   "b": 670
+  },
+  "Alegreya Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 583,
+   "b": 670
+  },
+  "PT Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 653,
+   "b": 670
+  },
+  "League Spartan": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 622,
+   "b": 670
+  },
+  "Barlow": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 638,
+   "b": 670
+  },
+  "Pinyon Script": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 567,
+   "b": 623
+  },
+  "Grenze Gotisch": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 536,
+   "b": 623
+  },
+  "Pirata One": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 510,
+   "b": 623
+  },
+  "Cutive Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 843,
+   "b": 838
+  },
+  "Azeret Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 905,
+   "b": 838
+  },
+  "Xanh Mono": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 696,
+   "b": 838
+  },
+  "Amiri": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 688,
+   "b": 755
+  },
+  "Reem Kufi": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 739,
+   "b": 797
+  },
+  "Aref Ruqaa": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 685,
+   "b": 755
+  },
+  "Markazi Text": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 600,
+   "b": 755
+  },
+  "Tiro Devanagari Hindi": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 745,
+   "b": 686
+  },
+  "Martel": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 803,
+   "b": 686
+  },
+  "Zen Kaku Gothic New": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 812,
+   "b": 838
+  },
+  "Zen Old Mincho": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 822,
+   "b": 797
+  },
+  "Noto Serif SC": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 780,
+   "b": 695
+  },
+  "Ma Shan Zheng": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 574,
+   "b": 695
+  },
+  "Nanum Myeongjo": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 826,
+   "b": 803
+  },
+  "Black Han Sans": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 897,
+   "b": 846
+  },
+  "Sarabun": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 900,
+   "b": 930
+  },
+  "Frank Ruhl Libre": {
+   "ok": true,
+   "loaded": true,
+   "differs": true,
+   "a": 712,
+   "b": 692
+  }
+ },
+ "failed": []
+}

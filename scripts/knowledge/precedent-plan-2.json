@@ -1,0 +1,23 @@
+{
+ "about": "Second pass, aimed at the gaps the first audit showed (regions with nothing or almost nothing, sparse work, marks and systems). Same rules: open-access items only, rights read at the source.",
+ "searches": [
+  { "source": "met", "q": "adinkra cloth", "as": "symbol system", "region": "africa", "limit": 3 },
+  { "source": "met", "q": "kente", "as": "pattern", "region": "africa", "limit": 2 },
+  { "source": "met", "q": "Ethiopian manuscript", "as": "book", "region": "africa", "limit": 3 },
+  { "source": "aic", "q": "African textile", "as": "pattern", "region": "africa", "limit": 3 },
+  { "source": "met", "q": "batik", "as": "pattern", "region": "southeast-asia", "limit": 3 },
+  { "source": "met", "q": "Burmese manuscript", "as": "book", "region": "southeast-asia", "limit": 2 },
+  { "source": "met", "q": "Thai manuscript", "as": "book", "region": "southeast-asia", "limit": 2 },
+  { "source": "aic", "q": "Indonesian textile", "as": "pattern", "region": "southeast-asia", "limit": 2 },
+  { "source": "met", "q": "Jain manuscript", "as": "book", "region": "south-asia", "limit": 3 },
+  { "source": "met", "q": "Indian block printed textile", "as": "pattern", "region": "south-asia", "limit": 2 },
+  { "source": "met", "q": "crest design book", "as": "mark", "region": "east-asia", "limit": 4 },
+  { "source": "met", "q": "katagami stencil", "as": "pattern", "region": "east-asia", "limit": 3 },
+  { "source": "aic", "q": "Japanese ink painting", "as": "print", "region": "east-asia", "limit": 3 },
+  { "source": "met", "q": "Peruvian textile", "as": "pattern", "region": "latin-america", "limit": 2 },
+  { "source": "met", "q": "Ottoman calligraphy", "as": "calligraphy", "region": "middle-east", "limit": 2 },
+  { "source": "loc", "q": "Mexican poster", "as": "poster", "region": "latin-america", "limit": 3 },
+  { "source": "aic", "q": "trademark", "as": "mark", "region": "global", "limit": 3 },
+  { "source": "met", "q": "alphabet", "as": "lettering", "region": "global", "limit": 3 }
+ ]
+}

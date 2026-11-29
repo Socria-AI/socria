@@ -24,6 +24,7 @@ import { LANGUAGES } from './direction';
 import { SIGNATURES } from './plan';
 import { MOOD_CATEGORIES, PALETTE_ROLES, VERDICTS, type CallKind } from './types';
 import { PLAN_SCHEMA } from './studio/discover-model';
+import { EXPLORE_SCHEMA } from './design/explore';
 
 type Schema = Record<string, unknown>;
 
@@ -136,6 +137,8 @@ const SCHEMAS: Partial<Record<CallKind, Schema>> = {
   // lib/ux-v0/studio/discover-model.ts: the next turn of creative discovery — one question (with an aid when seeing
   // helps) or "make it", and the brief in the person's words
   'studio-questions': PLAN_SCHEMA,
+  // lib/ux-v0/design/explore.ts: questions on a rendered design, answers turned into art direction
+  'design-explore': EXPLORE_SCHEMA,
 };
 
 /** The structured format for a kind of call, or undefined when it answers in plain JSON (see above). */

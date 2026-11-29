@@ -18,6 +18,7 @@ import { MAX_TOKENS } from '@/lib/ux-v0/model';
 import { bad, imageDataUrl, projectIdOf, readBodyPrinted } from '@/lib/ux-v0/route-kit';
 import { admit, refuse, runStage } from '@/lib/ux-v0/stage-server';
 import { readDesignRequest } from '@/lib/ux-v0/design/request';
+import { knowledgeFor } from '@/lib/ux-v0/knowledge/for-design';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,8 @@ export const POST = withMeter(async function POST(req: NextRequest) {
   if (!a.ok) return a.res;
   const { body, print } = await readBodyPrinted(req, 4_000_000);
   if (!body) return refuse(req, bad('The request is needed.'));
-  const r = readDesignRequest(body, (v) => imageDataUrl(v, 900_000));
+  // the knowledge for this call is retrieved here, on the server (lib/ux-v0/knowledge): the library never leaves it
+  const r = readDesignRequest(body, (v) => imageDataUrl(v, 900_000), knowledgeFor);
   if (!r.ok) return refuse(req, bad(r.error));
   const ctx = { userId: a.userId, orgId: a.orgId, projectId: projectIdOf(body.projectId), fingerprint: print };
   const look = r.mode === 'look';
@@ -56,6 +58,6 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       cacheScope: 'design',
       plainText: true,
     },
-    finish: (asked) => ({ body: { text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: asked.tier ?? r.tier, effort: asked.effort, engine: r.engine, why: r.reasons } }),
+    finish: (asked) => ({ body: { text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: asked.tier ?? r.tier, effort: asked.effort, engine: r.engine, why: r.reasons, ...(r.told ? { told: r.told } : {}) } }),
   });
 });

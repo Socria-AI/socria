@@ -13,6 +13,17 @@
 import { FONTS, GRAPHIC_FONTS, knownFont } from '../fonts';
 import { AID_KINDS, MAX_ASKED, MAX_OPEN, choiceWords, moduleId, normalizeCreativeBrief, normalizeModule, BRIEF_FIELDS, type AidKind, type BriefField, type BriefModule, type CreativeBrief } from './brief';
 import type { StudioMode } from './schema';
+import { MOTIF_KINDS, STUDY_ROLES, TEXTURE_KINDS, normalizeRefCards, type RefCard } from './modules';
+
+/** What the knowledge library offers this brief (set on the server by the route, never taken from the browser). */
+export interface DiscoveryKnowledge {
+  /** short notes from the library on what this brief raises */
+  notes: string[];
+  /** works from the library the creative director may show, by id */
+  refs: (Omit<RefCard, 'shows'> & { lesson: string })[];
+  /** faces worth showing for this brief, from across the library's traditions */
+  faces: { name: string; tradition: string; voice: string }[];
+}
 
 export type CreativeMode = 'graphic' | 'logo' | 'board' | 'website';
 export const CREATIVE_MODES: readonly CreativeMode[] = ['graphic', 'logo', 'board', 'website'];
@@ -71,6 +82,10 @@ export interface SpaceContext {
   sites: string[];
   /** what the latest change picked from an aid (kept, whatever the model says about it) */
   justPicked: PickKind[];
+  /** faces used in this person's recent work, to vary from (lib/ux-v0/design/seen.ts) */
+  recentFaces: string[];
+  /** set by the route from the knowledge library */
+  knowledge?: DiscoveryKnowledge;
 }
 
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f]+/g, ' ').trim().slice(0, n) : '');
@@ -106,6 +121,7 @@ export function normalizeSpaceContext(v: unknown): SpaceContext | null {
     pictures: strings(r.pictures, 8, 80),
     sites: strings(r.sites, 4, 300),
     justPicked: (Array.isArray(r.justPicked) ? r.justPicked : []).filter((k: unknown): k is PickKind => (PICK_KINDS as readonly unknown[]).includes(k)),
+    recentFaces: strings(r.recentFaces, 12, 60),
   };
 }
 
@@ -116,17 +132,12 @@ let instructions: string | null = null;
 /** The same for every brief (cacheable). */
 export function discoverSystem(): string {
   if (instructions) return instructions;
-  // every face a graphic can use, by kind and then alphabetically (no face first by habit); a website can load only
-  // the ones not marked "not for websites"
+  // every face a graphic can use, by kind and then alphabetically (no face first by habit), names only: what suits this
+  // brief comes with the brief (FACES WORTH SHOWING), so no face carries a standing description that makes it
+  // everyone's first choice; a website can load only the ones not marked [not web]
   const site = new Set(FONTS.map((f) => f.name));
   const faces = (['serif', 'sans', 'mono'] as const)
-    .map((k) =>
-      [...GRAPHIC_FONTS]
-        .filter((f) => f.kind === k)
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((f) => `${f.name} (${f.kind}${f.displayOnly ? ', display only' : ''}${site.has(f.name) ? '' : ', not for websites'}; ${f.note})`)
-        .join('; ')
-    )
+    .map((k) => `${k}: ${[...GRAPHIC_FONTS].filter((f) => f.kind === k).sort((a, b) => a.name.localeCompare(b.name)).map((f) => `${f.name}${f.displayOnly ? ' [display]' : ''}${site.has(f.name) ? '' : ' [not web]'}`).join(', ')}`)
     .join('\n');
   instructions = [
     'You are the creative director at SocriaUX, a design studio. Someone has described a piece of design they want — a poster, a social post, a cover, a logo, a set of campaign pieces, a web page. SocriaUX shows them a spatial creative brief: their idea at the top, what is understood so far beside it, and a few considerations placed in it — each a question written for this work, sometimes with something to look at. You decide what that brief holds. Each time they change something — their idea, an answer, a pick, a skip, a line edited in place, a note in their own words — you see the brief as it stands and return it updated, the way an excellent human creative director would: understand what they are imagining, notice what is already clear, raise only what would genuinely change the work, help them find what they cannot easily put into words, and recognise when enough is known. A good first draft is often worth more than another question.',
@@ -148,12 +159,18 @@ export function discoverSystem(): string {
     'When someone is unsure of the style or the feel, help them find it first — that is the interesting part. Facts the work needs (a name, the pieces of a campaign) can wait until the taste is clearer.',
     'Read every change in context. If they hate minimalism, nothing minimal comes back. If they trust your judgement, raise nothing more. If they change their mind, the latest holds: update the brief, move the old preference to avoid, rewrite the superseded answer, keep every unrelated decision. A long story or an analogy is rich material: take its meaning. An answer that says something other than what was asked (the pieces of a campaign given when you asked about its voice) still settles that consideration: put what it says where it belongs in the brief, decide the asked point yourself from everything they said, and rewrite that answer in answers only if leaving it would mislead (\"Pieces: a few posters and Instagram posts — voice left to SocriaUX\"). \"Not sure\", \"idk\" or \"whatever\" is the same as a skip. A skipped consideration is settled by you: never raise it again. If the person brought pictures, they are attached: use what you actually see; never pretend to see what is not there.',
     '',
-    '# Visual considerations (optional, rare)',
-    'Many people cannot describe what they want in design terms, but recognise it when they see it. When seeing differences would help more than reading about them, make a consideration visual. When they say they do not know or cannot put it into words — which colours, what style, what lettering — or describe the atmosphere with a word that pictures settle better than sentences (dreamy, premium, chaotic, warm), that is exactly when to show: palettes for colour, type for lettering, moods for a style or a feeling — rather than asking them to describe what they just said they cannot:',
-    '- palettes: when colour is a meaningful open choice for this work. Three or four palettes designed for this brief (never generic), each 3–5 colours as #rrggbb: ground first, then an ink that reads on it at 4.5:1 or better, then an accent, then support colours; a short name and a note on how the colours relate.',
-    '- type: when lettering carries much of the personality (a logo, a type-led poster) and it is open. Three pairings from the FONT LIBRARY only: a display face and a body face that sets text, each a distinct personality that suits this work (compare character, scale, weight, how expressive), with a short name and a note on how it feels. "sample" is the work’s own name or a word from what they said.',
-    '- moods: when the atmosphere is open and words alone will not get there. Three or four genuinely different readings of THIS brief: each a short name, a note saying what it would look and feel like, 3–4 colours (ground, readable ink, accent, support) and a display face from the library. "sample" as for type.',
-    'Never make a consideration visual for something already said or chosen (they named colours, so no palettes), never a kind already shown (SHOWN lists them), never in a design system for colours or lettering (it decides them). Most considerations are not visual. What they pick tells the designer about their taste, never the layout.',
+    '# How each consideration is answered (you choose the interface)',
+    'You decide not only what to ask but how it is best answered. Each consideration names one primitive and fills it; SocriaUX draws it and checks everything you fill. Choose the lightest one that settles the question: a simple question needs three bubbles; an open feeling may need pictures; lettering that carries the identity needs real specimens. Never use every kind; never stack identical cards — give each consideration its "size" (s, m, l: the room it needs; a specimen or references want l, a slider s) and let the lead take the most room. Many people cannot describe what they want in design terms but recognise it when they see it: when they say they do not know, or use a word pictures settle better than sentences (expensive, timeless, weird, warm, "not like every startup"), show — never ask them to describe what they just said they cannot. They can always answer in their own words, pick and add words ("this one, but heavier"), ask for others, skip, or hand the decision to you.',
+    '- text: an open question; "placeholder" is a plausible answer in their voice.',
+    '- choice: two to four materially different readings of what they said, as short answers ("options"); multi: two to six qualities they may combine (as many picked as fit).',
+    '- slider: one creative dimension that is genuinely open, between two plain poles ("low", "high": "quiet and spare" ↔ "rich and detailed", "of its time" ↔ "timeless") with "value" where you would start. Never a dimension already settled.',
+    '- palettes: three or four palettes designed for this brief (never generic), each 3–5 colours as #rrggbb: ground first, then an ink that reads on it at 4.5:1 or better, then an accent, then support; a short name and a note on how the colours relate. swatches: three to eight single colours ("swatches": hex and a plain name) when the question is which colours belong, not which palette.',
+    '- type: three options from the FONT LIBRARY, each a different way the letters could carry this work — one face worked hard (display and body the same face, set apart by weight, width, case and size), two faces with real roles, or three when a caption or numerals face has a job — with weight, tracking (em) and width (for faces with a width axis) where they matter, and a name and note on how it reads. Never three versions of a refined serif beside a geometric sans. Start from FACES WORTH SHOWING, reach across traditions, and use a face that generated design reaches for by habit, or one in RECENT FACES, only when this brief needs it. "sample" is the work’s own name or a word from what they said.',
+    '- moods: three or four genuinely different readings of the atmosphere: each a name, a note on what it would look and feel like, 3–4 colours (ground, readable ink, accent, support) and a display face from the library.',
+    '- references: one to four works from REFERENCES YOU MAY SHOW (by id only, never invented), each with "shows": the one characteristic it demonstrates for this brief, in plain words ("how the small type holds the big letters in place"). They mark which aspect they like; a reference is learnt from, never copied.',
+    '- studies: two to four original composition studies of this sheet — each 2–10 boxes with a role (title, text, image, mark, detail, field, line) placed in percent of the sheet (x, y, w, h) and an angle (r, degrees), a name and a note on the spatial idea. Each must differ in how the space is used (weight at an edge, a diagonal, a central field, type as the structure…), never one layout moved about; never a stock arrangement.',
+    '- motifs: two to four graphic-language directions drawn from a motif (lines, arcs, concentric, grid, dots, waves, rays, contour, stripes, crosshatch, tessellation, scatter) with a density (0–1) and an angle, each named for what it could mean for this subject. textures: two to four surfaces (grain, paper, halftone, misregister, hatch, stipple, linen, smooth) with a strength (0–1).',
+    'Visual primitives are for what is genuinely open: never for what they already said or chose (they named colours: no palettes), never palettes, type or moods again once SHOWN (unless they ask for others for that consideration: then return it with the same id and new options), never colours or lettering inside a design system (it decides them). What they pick is their decision: exact faces and colours they pick are used exactly; a mood, a reference or a study is their taste, never a layout.',
     '',
     '# The brief',
     'Return the whole brief, updated, in the person’s own words wherever possible. Do not reduce nuance to tags — "quiet, like a library at closing time, but with one loud thing in it" stays as words. Fields listed under THEY SET THESE THEMSELVES are theirs: copy them exactly.',
@@ -165,7 +182,7 @@ export function discoverSystem(): string {
     '',
     `# FONT LIBRARY (exact names)\n${faces}`,
     '',
-    'Answer in the required JSON shape: every field present; null where a field does not apply (options for non-choice kinds, placeholder for non-text kinds, sample/palettes/faces/moods except what a visual kind uses).',
+    'Answer in the required JSON shape: every field present; null where a field does not apply (options except for choice and multi; placeholder except for text; low/high/value except for slider; and each primitive\'s own list except for its kind).',
   ].join('\n');
   return instructions;
 }
@@ -206,6 +223,10 @@ export function discoverUser(c: SpaceContext): string {
     `SHOWN: ${c.shown.length ? c.shown.join(', ') : 'none'}`,
     ...(c.pictures.length ? [`PICTURES THEY BROUGHT: ${c.pictures.join(', ')} (attached when they can be)`] : []),
     ...(c.sites.length ? ['SITES THEY POINTED TO, AS READ:', ...c.sites.map((x) => `- ${x}`)] : []),
+    ...(c.knowledge?.notes.length ? ['WHAT THE DESIGN LIBRARY SAYS THIS BRIEF RAISES (for you: to ask better, never to use its words with them):', ...c.knowledge.notes.map((x) => `- ${x}`)] : []),
+    ...(c.knowledge?.faces.length ? [`FACES WORTH SHOWING FOR THIS BRIEF (from across the library): ${c.knowledge.faces.map((f) => `${f.name} (${f.tradition}; ${f.voice})`).join('; ')}`] : []),
+    ...(c.recentFaces.length ? [`RECENT FACES (used in this person's recent work — vary from them unless this brief needs them): ${c.recentFaces.join(', ')}`] : []),
+    ...(c.knowledge?.refs.length ? ['REFERENCES YOU MAY SHOW (real works from open collections; show by id only):', ...c.knowledge.refs.map((r) => `- [${r.id}] “${r.title}”${r.creator ? `, ${r.creator}` : ''}${r.date ? `, ${r.date}` : ''} (${r.institution}) — teaches: ${r.lesson}`)] : []),
   ]
     .filter(Boolean)
     .join('\n');
@@ -213,15 +234,43 @@ export function discoverUser(c: SpaceContext): string {
 
 // ── the model: the shape of its answer ──
 
-type Schema = Record<string, unknown>;
-const object = (properties: Record<string, Schema>): Schema => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
-const nullable = (x: Schema): Schema => ({ anyOf: [x, { type: 'null' }] });
-const enumOf = (values: readonly string[]): Schema => ({ type: 'string', enum: [...values] });
-const str = (n: number): Schema => ({ type: 'string', maxLength: n });
-const strs = (n: number, len: number): Schema => ({ type: 'array', maxItems: n, items: str(len) });
+export type Schema = Record<string, unknown>;
+export const object = (properties: Record<string, Schema>): Schema => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
+export const nullable = (x: Schema): Schema => ({ anyOf: [x, { type: 'null' }] });
+export const enumOf = (values: readonly string[]): Schema => ({ type: 'string', enum: [...values] });
+export const str = (n: number): Schema => ({ type: 'string', maxLength: n });
+export const strs = (n: number, len: number): Schema => ({ type: 'array', maxItems: n, items: str(len) });
 const hexS: Schema = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' };
 const FACE = enumOf(GRAPHIC_FONTS.map((f) => f.name));
+/** The primitives the creative director may use while a brief is shaped (details and compare need a design). */
+export const DISCOVERY_KINDS = ['text', 'choice', 'multi', 'slider', 'palettes', 'swatches', 'type', 'moods', 'references', 'studies', 'motifs', 'textures'] as const;
 const TEXT_FACE = enumOf(GRAPHIC_FONTS.filter((f) => !f.displayOnly).map((f) => f.name));
+
+/** One consideration as the model writes it: the primitive and its data (kinds: which primitives are allowed; extra: more fields). */
+export const moduleItemSchema = (kinds: readonly string[], extra: Record<string, Schema> = {}): Schema =>
+  object({
+      id: str(40),
+      topic: str(40),
+      question: str(240),
+      kind: enumOf(kinds),
+      lead: { type: 'boolean' },
+      size: enumOf(['s', 'm', 'l']),
+      options: nullable(strs(6, 60)),
+      placeholder: nullable(str(120)),
+      sample: nullable(str(40)),
+      low: nullable(str(40)),
+      high: nullable(str(40)),
+      value: nullable({ type: 'integer' }),
+      palettes: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), colours: { type: 'array', maxItems: 5, items: hexS } }) }),
+      swatches: nullable({ type: 'array', maxItems: 8, items: object({ hex: hexS, name: str(30) }) }),
+      faces: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), display: FACE, body: TEXT_FACE, caption: nullable(FACE), weight: nullable({ type: 'integer' }), tracking: nullable({ type: 'number' }), width: nullable({ type: 'integer' }), upper: { type: 'boolean' } }) }),
+      moods: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(180), colours: { type: 'array', maxItems: 4, items: hexS }, display: FACE }) }),
+      refs: nullable({ type: 'array', maxItems: 4, items: object({ id: str(90), shows: str(160) }) }),
+      studies: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), boxes: { type: 'array', maxItems: 10, items: object({ role: enumOf(STUDY_ROLES), x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, r: { type: 'number' } }) } }) }),
+      motifs: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), motif: enumOf(MOTIF_KINDS), density: { type: 'number' }, angle: { type: 'number' } }) }),
+      textures: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), kind: enumOf(TEXTURE_KINDS), strength: { type: 'number' } }) }),
+      ...extra,
+    });
 
 export const PLAN_SCHEMA: Schema = object({
   note: str(200),
@@ -230,19 +279,7 @@ export const PLAN_SCHEMA: Schema = object({
   modules: {
     type: 'array',
     maxItems: MAX_OPEN,
-    items: object({
-      id: str(40),
-      topic: str(40),
-      question: str(240),
-      kind: enumOf(['text', 'choice', 'palettes', 'type', 'moods']),
-      lead: { type: 'boolean' },
-      options: nullable(strs(4, 60)),
-      placeholder: nullable(str(120)),
-      sample: nullable(str(40)),
-      palettes: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), colours: { type: 'array', maxItems: 5, items: hexS } }) }),
-      faces: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(160), display: FACE, body: TEXT_FACE, weight: nullable({ type: 'integer' }), upper: { type: 'boolean' } }) }),
-      moods: nullable({ type: 'array', maxItems: 4, items: object({ name: str(40), note: str(180), colours: { type: 'array', maxItems: 4, items: hexS }, display: FACE }) }),
-    }),
+    items: moduleItemSchema(DISCOVERY_KINDS),
   },
   answers: { type: 'array', maxItems: 6, items: object({ id: str(40), text: str(300) }) },
   retire: strs(6, 40),
@@ -286,6 +323,7 @@ export function normalizePlan(v: unknown, c: SpaceContext): Plan | null {
   for (const f of c.own) if (prevBrief) brief[f] = prevBrief[f];
   const mode = (CREATIVE_MODES as readonly string[]).includes(r.mode) ? (r.mode as CreativeMode) : null;
 
+  const offered = new Map((c.knowledge?.refs ?? []).map(({ lesson: _lesson, ...card }) => [card.id, card]));
   const settled = c.modules.filter((m) => m.status !== 'open');
   const settledIds = new Set(settled.map((m) => m.id));
   const settledTopics = new Set(settled.map((m) => m.topic.trim().toLowerCase()).filter(Boolean));
@@ -300,7 +338,10 @@ export function normalizePlan(v: unknown, c: SpaceContext): Plan | null {
     const visual = q.kind === 'palettes' || q.kind === 'type' || q.kind === 'moods';
     const m = normalizeModule({
       ...q,
-      options: q.kind === 'choice' ? q.options : visual ? (q.kind === 'palettes' ? q.palettes : q.kind === 'type' ? q.faces : q.moods) : null,
+      options: q.kind === 'choice' || q.kind === 'multi' ? q.options : visual ? (q.kind === 'palettes' ? q.palettes : q.kind === 'type' ? q.faces : q.moods) : null,
+      slider: q.kind === 'slider' ? { low: q.low, high: q.high, value: q.value } : undefined,
+      // a reference is shown only when the library offered it for this brief: the card is the library's, the reading is the director's
+      refs: q.kind === 'references' ? normalizeRefCards(q.refs, offered) : undefined,
       status: 'open',
       answer: null,
     });
@@ -359,5 +400,10 @@ export function revivePlan(v: unknown, c: SpaceContext): Plan | null {
     }),
     brief: { ...b, clear: (['palette', 'type', 'mood'] as const).filter((k) => !!c.brief?.chosen[k] && !b.chosen[k]) },
   };
-  return normalizePlan(raw, c);
+  const cards = (Array.isArray(r.modules) ? r.modules : []).flatMap((m: any) => (Array.isArray(m?.refs) ? m.refs : []));
+  const known = { notes: [], faces: [], refs: cards.map((x: any) => ({ ...x, lesson: x?.shows ?? '' })) };
+  return normalizePlan(
+    { ...raw, modules: raw.modules.map((m: any) => ({ ...m, low: m?.slider?.low ?? null, high: m?.slider?.high ?? null, value: m?.slider?.value ?? null, refs: Array.isArray(m?.refs) ? m.refs.map((x: any) => ({ id: x?.id, shows: x?.shows })) : null })) },
+    { ...c, knowledge: c.knowledge ?? known }
+  );
 }

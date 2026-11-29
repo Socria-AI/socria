@@ -1,0 +1,700 @@
+[
+  {
+    "id": "ad.coordinated-decisions",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Coordinate every decision to one intent",
+    "principle": "Art direction coordinates decisions that are often made separately: the concept, the message, who it is for, the typography, the imagery, the composition, the colour, the graphic language, the materiality, the emotional impact it should have, how consistent it is across pieces, how distinctive it is and how well it is executed. Each decision changes what the others mean. A condensed grotesque reads as urgent beside documentary photographs and as fashionable beside soft-focus portraits; a saturated red reads as alarm in a dense information layout and as celebration in a sparse one. Directing means making these choices answer to one intent so that they reinforce each other, and noticing when a choice that is good on its own pulls the whole somewhere else. A useful test is to explain each choice by the intent rather than by its own merits: “the photographs are cropped tight because the idea is closeness” is direction; “the photographs are nice” is selection.",
+    "why": "Hurried and generated design often makes each choice competently and in isolation: a fashionable face, a pleasant palette, a tidy grid. The result looks finished and says nothing in particular, because the parts pull in different directions or in none. Audiences read the whole before the parts, so incoherence is felt as vagueness or cheapness even when no single element is wrong. Coordination also makes later decisions easier: once the intent is clear, most choices answer themselves, and the remaining ones become real decisions rather than guesses.",
+    "useful_when": [
+      "Starting any piece where several kinds of decision (type, image, colour, layout, material) are still open.",
+      "A design feels competent but anonymous, and no single element can be blamed.",
+      "Reviewing a direction before execution, to check that its parts tell one story.",
+      "Extending work into new formats, where it is easy to keep the surface and lose the reasoning."
+    ],
+    "inappropriate_when": [
+      "The task is a narrow production change inside an approved system, where the coordination has already been done and reopening it would be scope creep.",
+      "The brief deliberately asks for collision (a collage, a zine, a protest poster built from found material); the coordinating intent is then the clash itself, and the test is whether the clash is chosen, not whether the parts agree.",
+      "Speed matters more than coherence, as in a quick internal notice, where a plain, clear execution beats a half-coordinated one."
+    ],
+    "examples": [
+      "A direction for a seed merchant: the planting data is set as a dense table in a narrow face, the botanical drawings share the line weight of the type's strokes, colour is limited to two inks as if printed on a packet press, and the paper is the uncoated stock such packets use. Each choice is ordinary alone; together they make one object.",
+      "A failing version of the same brief: a fashionable display serif chosen because it is elegant, lifestyle photographs of smiling gardeners, a technology-company blue and rounded cards. Nothing is wrong in isolation, and nothing says seeds.",
+      "A techno night where the decision to make the type vibrate (stretched, repeated, slightly misregistered) also decides the colour (two clashing inks that make the misregistration visible), the composition (type occupying the whole sheet) and the copy (short, repeated, in capitals)."
+    ],
+    "media": {
+      "poster": "One sheet, read in seconds: the coordinating intent has to be visible at a distance, so type, image and colour make one gesture rather than three competing ones.",
+      "identity": "The mark, the type, the colour logic and the imagery rules are judged together across applications; a mark that is good alone can fight the typographic voice chosen for it.",
+      "web": "Coordination extends to behaviour: motion, interaction states and the voice of the interface copy belong to the same intent as the visual choices.",
+      "packaging": "Materiality is part of the direction: substrate, print process, finish and the shelf around the pack change what colour and type mean.",
+      "editorial": "Image selection, cropping, typographic voice and pacing across spreads answer to the publication's idea, not only to each story's mood."
+    },
+    "failure_modes": [
+      "Choosing each element from a different reference, so the piece reads as a collage of tastes rather than a point of view.",
+      "Coordinating only on the surface (matching colours everywhere) while the type, imagery and voice say different things.",
+      "Treating execution as separate from direction: a strong idea carried out with default spacing and careless crops stops reading as intended.",
+      "Over-coordinating until every element echoes one motif, which becomes a themed costume rather than a direction."
+    ],
+    "exceptions": [
+      "Deliberate dissonance, where one element is chosen to contradict the rest (a tender photograph under a brutal headline), is coordination of a higher order: the contradiction is the message, and it is planned."
+    ],
+    "related": ["ad.one-sentence-idea", "ad.personality-carrier", "ad.system-coherence", "ad.subject-visual-culture"],
+    "tags": ["art direction", "coherence", "concept", "looks generic", "no personality", "doesn't hang together", "disjointed", "mismatched", "something is off", "visual language", "consistency", "materiality"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.one-sentence-idea",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Find the idea you can say in one sentence",
+    "principle": "Before choosing a face or a colour, find the idea: one sentence that relates this subject to a form, and that someone else could design from. “Bold, modern and friendly” is not an idea; it is a list of hopes that fits any brief. “A bakery identity built from the marks its tools leave in dough” is an idea: it says what the imagery is, suggests a texture, implies a palette and excludes most of what bakeries usually look like. A good sentence predicts decisions (type, image and composition can be derived from it), excludes options (it says what not to do), belongs to this subject (it would make no sense for a competitor) and can be carried by the medium at hand. The idea can be quiet: “the annual report reads like a well-kept ledger” is as much an idea as a visual pun. It does not need to be clever; it needs to be generative.",
+    "why": "Without an idea, choices are made one at a time by habit, and habit converges on the same few looks. An idea gives every later decision a question to answer: does this serve the sentence? It makes the work explainable to the person who asked for it, and it makes revision possible, because a change can be judged against the idea rather than against taste. When a design feels empty despite good execution, the missing piece is usually the idea, not more decoration.",
+    "useful_when": [
+      "The brief is open and could go in many directions; the idea narrows them to one worth executing.",
+      "Several directions are proposed and need to differ in kind, not only in colour.",
+      "A design is competent but forgettable, and adding elements has not helped.",
+      "A direction has to be explained to someone who will judge it."
+    ],
+    "inappropriate_when": [
+      "The work is pure information delivery (a timetable, a form, a dosage label), where clarity is the whole idea and a conceptual layer would get in the way.",
+      "An established identity already supplies the idea, and the job is to extend it faithfully rather than to add a second concept.",
+      "The idea would need an explanation the audience will never receive, such as a pun only the designer understands."
+    ],
+    "examples": [
+      "A municipal swimming pool's season poster built on “the pool seen from above”: the lane lines become the grid, the timetable runs along the lanes, and the blue is the particular tiled blue of the pool's own floor.",
+      "An architecture practice's identity built on “everything is drawn at 1:50”: the logo, the type sizes and the image crops relate by the ratios of architectural drawing scales, so the system feels measured without saying so.",
+      "A weak version: “clean, premium and approachable” for a dental clinic. It produces the same white page with a soft serif and a pale accent that most clinics already have, because the sentence contains no clinic.",
+      "A quiet idea: a literary journal's covers carry only the first sentence of the lead story, set as if it were the title; nothing else appears, and the series is recognisable by that behaviour alone."
+    ],
+    "media": {
+      "poster": "The idea has to be legible in the first second from across a room; if it needs to be read closely to be understood, it is not carrying the poster.",
+      "identity": "The sentence becomes the logic that generates the mark and the system: if it cannot produce a business card, a sign and a social post, it is a campaign idea, not an identity idea.",
+      "editorial": "A publication's idea governs pacing and treatment across issues; each feature can have its own smaller idea inside it.",
+      "presentation": "The idea is the argument of the deck; visual decisions follow from what each slide has to prove.",
+      "social": "The idea has to survive a small square and a fast thumb: one image or one line that holds the whole thought.",
+      "packaging": "The idea has to work at shelf distance and in the hand; a sentence that only reveals itself on close reading fails on the shelf."
+    },
+    "failure_modes": [
+      "Writing a mood list (bold, warm, modern) and calling it an idea.",
+      "Choosing an idea for its cleverness, so the work becomes a visual pun the audience has to decode.",
+      "Losing the idea in execution: it appears in the opening image and the rest of the piece reverts to defaults.",
+      "An idea that belongs to the designer's interests rather than to the subject.",
+      "Stopping at the first idea, which is often the one anyone would have (a lightbulb for innovation)."
+    ],
+    "exceptions": [
+      "Large systems sometimes need a structural principle rather than an image, such as “every element is set from one measure”; such a sentence counts as an idea if it still predicts and excludes decisions."
+    ],
+    "related": ["ad.coordinated-decisions", "ad.subject-visual-culture", "ad.distinctive-not-arbitrary", "ad.when-to-stop"],
+    "tags": ["concept", "big idea", "core idea", "no concept", "boring", "forgettable", "looks generic", "no personality", "creative direction", "brief", "what's the idea"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.subject-visual-culture",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Start from the subject's visual culture, not from a look",
+    "principle": "Every subject already has a visual culture: the documents, tools, signs, packaging, uniforms, buildings, printed ephemera and habits of the people who live with it. A sailing club has tide tables, signal flags and race numbers; a tea importer has stencilled chests, grading cards and tasting notes; a surveyor has field books and contour lines. Starting there, rather than from a style (“make it Swiss”, “something minimal”), gives the design material that belongs to its subject and to no other. The work is then a set of choices about that material: what to borrow directly, what to intensify, what to abstract and what to invert. The look is the result of those choices, not their starting point. The visual culture also shows what the audience already knows how to read, which tells a designer which conventions are worth keeping.",
+    "why": "Starting from a look produces work that could belong to any subject, and generated design starts from a look by default, so the same few combinations appear across unrelated briefs. Starting from the subject's world supplies specificity: details, textures, structures and vocabularies that a stranger recognises as right without being able to say why. It also protects against the empty premium or empty playful look, because the material carries meaning before any styling is added.",
+    "useful_when": [
+      "A brief names a subject with a strong material world (a trade, a place, a sport, a craft, a scientific field).",
+      "Work is coming out tasteful but interchangeable between subjects.",
+      "The faces, colours or images that come to mind first are the ones that come to mind for most briefs.",
+      "A structure is needed: the subject's own documents (a timetable, a ledger, a map, a menu) often suggest one."
+    ],
+    "inappropriate_when": [
+      "The brief's purpose is to move away from the category's visual culture, such as repositioning a brand trapped by its sector's clichés; the culture is then mapped in order to avoid it.",
+      "The subject's visual culture is itself alienating to the audience (clinical imagery for a stigmatised condition, the codes of an institution the audience distrusts).",
+      "The visual culture belongs to a community the work does not represent, and borrowing it would be appropriation rather than reference."
+    ],
+    "examples": [
+      "A climbing gym's identity built from the colour-coded holds and taped route grades on its walls: type set as if on strips of tape, a colour system that follows the grade colours, posters that read like route cards.",
+      "A tea importer's packaging that takes the stencilled lettering and grading marks of shipping chests but sets them with precise modern spacing, so the reference reads as inheritance rather than costume.",
+      "A failing version: a jazz festival given a smoky dark ground, a saxophone silhouette and a script face. These are the culture's clichés, not its material; the record sleeves, set lists and club flyers of the music itself offer far more specific structures."
+    ],
+    "media": {
+      "identity": "Look for the marks the subject already makes (stamps, tags, labels, signs) and the structures it already uses; an identity drawn from them feels found rather than imposed.",
+      "packaging": "The category's existing shelf is part of the visual culture: know it in order to decide what to share with it and where to stand apart.",
+      "poster": "Ephemera from the subject's world (tickets, programmes, notices) suggest compositions and typographic behaviours that a poster can intensify.",
+      "web": "The subject's real documents and tools (catalogues, schedules, menus, specifications) can shape a page's structure, not only its decoration.",
+      "exhibition": "The objects on show have a visual culture of their own; graphics that borrow from their period or their making can frame them without competing."
+    },
+    "failure_modes": [
+      "Taking the most obvious emblem (a chef's hat, a globe, a lightbulb) instead of the subject's working material.",
+      "Costume: wearing the vernacular's surface without its logic, such as fake distressing on a new brand with no history.",
+      "Researching the subject and then designing from a style anyway, so the research shows only in the copy.",
+      "Borrowing sacred or community-specific forms as decoration."
+    ],
+    "exceptions": [
+      "Some subjects have a thin or generic visual culture (a new software category); the culture of the people who use it, the problem it solves or an analogy can then serve as the source instead."
+    ],
+    "related": ["ad.one-sentence-idea", "ad.genre-recognition", "ad.history-as-principle", "ad.distinctive-not-arbitrary"],
+    "tags": ["subject", "research", "vernacular", "context", "authentic", "looks generic", "looks like ai", "same as everything", "cliché", "specific", "material culture", "inspiration"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.personality-carrier",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Decide what carries the personality and what stays quiet",
+    "principle": "In most strong work, one or two elements carry the personality and the rest are deliberately understated so the voice can be heard. The carrier might be the typography, the image, the colour, the composition, the material, the copy or a single graphic device. Pick it for reasons: the element closest to the idea, the one the subject actually owns (a photographer's pictures, a type foundry's letters, a chocolatier's material), and the one the medium shows first and keeps visible at its smallest size. Supporting elements are not careless; they are precise and quiet, chosen so that they do not argue. When every element is expressive, each cancels the others and the result reads as noise or indecision; when nothing is expressive, the work has no voice. Expressive density is a different matter: a maximal piece can be loud everywhere if one rule (a palette, a rhythm, a repeated mark) binds the noise into one voice.",
+    "why": "Attention and memory are limited: a viewer remembers one distinctive thing about a piece, sometimes two. Deciding which thing that is, instead of leaving it to chance, makes the work recognisable and lets the rest do its job of informing. It also prevents a common failure of generated design, an effect or flourish applied to every element so that nothing in particular stands out, which reads as busy and cheap at once.",
+    "useful_when": [
+      "A design feels busy or loud without being memorable.",
+      "A design feels flat and voiceless, and it is unclear where character should go.",
+      "Two strong elements (a bold image and a bold headline) compete for the same role.",
+      "A system needs some elements to stay stable while others vary from piece to piece."
+    ],
+    "inappropriate_when": [
+      "The idea is profusion itself (a festival of many voices, a collage, a carnival), where several carriers in tension are the point; look for the shared rule instead of a single carrier.",
+      "Purely functional pieces (a form, a timetable), where no element should carry personality beyond clarity and care."
+    ],
+    "examples": [
+      "A gallery identity whose typography is entirely neutral, with the personality in one behaviour: each artist's name is set at a size proportional to the floor area their work occupies.",
+      "A coffee roaster's bag where the illustration is wild and hand-made while the type is a plain, well-spaced sans at small size; the plainness lets the drawing be the brand.",
+      "A failing version: a conference page whose headline animates its weight, whose photographs are duotoned in neon, whose background carries grain and whose buttons glow. Each would be a voice; together they are static."
+    ],
+    "media": {
+      "identity": "Decide which asset is the signature (the mark, a colour, a typographic behaviour, an image style) and which assets stay quiet so the signature survives every application.",
+      "poster": "One dominant gesture usually reads from a distance; secondary information is set to be found, not to compete.",
+      "web": "Interface text and controls usually stay understated so that the carrier (imagery, large type, colour) can speak without hurting use.",
+      "packaging": "On a crowded shelf, one carrier recognisable at distance does more than several small expressive details.",
+      "motion": "Let one thing move expressively and the rest arrive plainly; several elements performing at once reads as a showreel."
+    },
+    "failure_modes": [
+      "Giving every element an effect, a texture or an unusual treatment.",
+      "Choosing a carrier the medium cannot sustain, such as a fine illustration as the signature of an identity that has to work as a favicon or on a moving vehicle.",
+      "Making supporting elements careless rather than quiet: understated is still precise.",
+      "Splitting the voice between two equal carriers so that neither wins."
+    ],
+    "exceptions": [
+      "Two carriers can work when they are in deliberate dialogue (a classical serif against raw photography), as long as each has a clear role and they do not do the same job."
+    ],
+    "related": ["ad.coordinated-decisions", "ad.appropriate-detail", "ad.weird-but-professional", "ad.distinctive-not-arbitrary"],
+    "tags": ["personality", "voice", "too busy", "too much going on", "flat", "no personality", "boring", "loud", "restraint", "focal point", "signature", "hierarchy of expression"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.appropriate-detail",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Set the level of detail by distance, time and promise",
+    "principle": "How much detail a piece carries is a decision of the direction, not a by-product of effort. Three things set it. Distance and size: detail that cannot be seen at the real viewing distance or reproduction size is noise or wasted work, while detail that appears only up close rewards people who come near. Time: a viewer passing at speed takes in one shape; a reader with a book takes in every texture. Promise: some subjects make a claim that detail has to prove (precision instruments, scientific atlases, craft, abundance, archives), and others make a claim that detail would undermine (urgency, calm, a single message). Detail can be layered: a coarse level that reads at a glance and a fine level that rewards closer attention, as long as the fine level does not blur the coarse one. The question is not “more or less” but which level, seen when, and by whom.",
+    "why": "Underdetailed work looks unfinished or cheap when the subject promises care; overdetailed work becomes illegible at its real size or buries the message. Generated design often produces a uniform middle level of detail everywhere, which is too much for a sign and too little for a book cover meant to be studied. Deciding the level early also settles production choices such as line weights, minimum type sizes and image resolution.",
+    "useful_when": [
+      "Choosing how intricate illustrations, textures, ornaments or typographic refinements should be.",
+      "A design looks thin for a subject that promises richness or craft.",
+      "A design reads as cluttered at its actual viewing size.",
+      "Adapting work between a large format and a small one."
+    ],
+    "inappropriate_when": [
+      "The level of detail is fixed by an existing system or a regulated format, so the decision is not open.",
+      "Exploratory sketches whose purpose is to compare ideas, where detail would mislead the judgement."
+    ],
+    "examples": [
+      "A station wayfinding sign: one arrow, one destination, strong contrast, nothing finer than can be read at walking pace from fifteen metres; the identity's fine detail lives on the printed maps instead.",
+      "A natural history museum's catalogue cover with an engraving-like illustration of dense hatching, because the subject promises close looking, while the title keeps a clear, coarse shape that still reads across a shop.",
+      "A failing version: a festival poster with hairline ornaments and tiny secondary text, designed on a large screen at full zoom; printed at A2 and seen on the street, the ornaments vanish and the poster reads as empty."
+    ],
+    "media": {
+      "poster": "Two levels: a coarse shape that reads at distance and in a photograph of the street, and a fine level that rewards the person who stops.",
+      "signage": "Detail is governed by viewing distance and time; fine detail usually moves to printed or digital companions.",
+      "book": "A book is held close for a long time, so typographic and material detail is seen and rewarded, and carelessness is seen too.",
+      "social": "Seen small and fast in a feed, fine detail is lost; the coarse level carries everything and the fine level is for the person who taps in.",
+      "packaging": "Shelf distance asks for a coarse level; in the hand, the fine level (texture, small print, finishing) carries the promise of quality.",
+      "identity": "A mark is tested at its smallest use; detail that disappears or clogs at favicon or embroidery size needs a simplified version or a different drawing."
+    },
+    "failure_modes": [
+      "Uniform medium detail everywhere, too much for distance and too little for close reading.",
+      "Judging detail at screen zoom rather than at real size.",
+      "Adding detail to compensate for a missing idea.",
+      "Removing detail the subject needs as evidence, such as a craft brand with no visible craft."
+    ],
+    "exceptions": [
+      "Some work deliberately hides fine detail where few will look (inside a pack, in a colophon, in a hover state) as a reward for attention; this is fine when the coarse level is already complete."
+    ],
+    "related": ["ad.personality-carrier", "ad.when-to-stop", "ad.coordinated-decisions"],
+    "tags": ["detail", "intricate", "too plain", "too basic", "cluttered", "too busy", "viewing distance", "scale", "fine detail", "richness", "craft", "level of finish"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.convention-choice",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Keep the conventions that work; question the ones that are habit",
+    "principle": "Conventions are not all the same kind of thing. Functional conventions help people use the work: reading order, wayfinding arrows, where a navigation menu sits, aligned numerals in a table, legal marks and required information. Semantic conventions tell people what kind of thing they are looking at: a concert poster, a pharmacy, a scientific paper. Habitual conventions are followed because everyone follows them: a centred stack of headline, subhead and button, three equal feature columns, a picture above a title above a strip of details, the logo in a poster's top corner. Keep functional conventions unless the gain from breaking one is large and its cost is understood. Treat semantic conventions as a deliberate decision. Habitual conventions are where most of the room for invention lies. Departures are a budget: each costs the audience some effort to read, so spend them where the idea needs them and keep the rest familiar.",
+    "why": "Breaking every convention makes work unreadable; keeping every convention makes it invisible. Most generic design comes not from following functional conventions but from following habitual ones by default. Separating the kinds lets a designer invent where invention is cheap for the audience and stay conventional where convention is doing real work, which is how unusual work stays usable.",
+    "useful_when": [
+      "Deciding where to be inventive in a piece that also has to function (a website, a programme, a form, a sign).",
+      "A design feels like a template and it is unclear which parts can safely change.",
+      "An experimental direction is becoming hard to use and its departures need to be prioritised."
+    ],
+    "inappropriate_when": [
+      "Safety-critical and regulated information (medicine labels, emergency signs, financial disclosures), where conventions are requirements, not options.",
+      "Work whose explicit purpose is to fit invisibly into an existing set, such as a new page in an established site or an item in a series."
+    ],
+    "examples": [
+      "An art school prospectus that breaks the habitual order of sections, opening with student work and ending with the institution's history, while keeping a very clear index and page numbering, so the departure costs navigation nothing.",
+      "A music venue's site that sets its listings as one long, dense typographic list instead of image cards: a habitual convention broken, while the date, price and ticket link sit exactly where people expect them in each row.",
+      "A failing version: a portfolio site with navigation hidden behind an unlabelled corner gesture, sideways scrolling and links with no visible state; three functional conventions broken for novelty, none of them for the idea."
+    ],
+    "media": {
+      "web": "Interaction conventions (how links look, where navigation sits, how forms behave) are functional; visual layout conventions are mostly habitual and open.",
+      "product": "Platform and interaction conventions carry real usability; invention usually belongs in content, voice and visual identity rather than in how controls behave.",
+      "poster": "Few functional conventions bind a poster beyond the legibility of its essential information; the habitual layouts are the main place to invent.",
+      "editorial": "Reading conventions (column flow, captions near their images, page numbers) are functional; the hierarchy of a spread and the treatment of openers are open.",
+      "signage": "Wayfinding conventions are close to universal and are relied on by people under stress; departures belong to the identity layer, not to the directions themselves."
+    },
+    "failure_modes": [
+      "Breaking functional conventions for originality and making the work harder to use.",
+      "Keeping every habitual convention and calling the result professional.",
+      "Spending the departure budget on many small novelties instead of one that serves the idea."
+    ],
+    "exceptions": [
+      "Art and experimental work sometimes breaks functional conventions on purpose (a poster that has to be turned to be read, a book read from the back); this is legitimate when the difficulty is part of the experience and the audience has reason to make the effort."
+    ],
+    "related": ["ad.genre-recognition", "ad.distinctive-not-arbitrary", "ad.weird-but-professional"],
+    "tags": ["conventions", "template", "looks like a template", "too safe", "predictable", "usability", "familiar", "break the rules", "expectations", "standard layout"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.genre-recognition",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "When a bank should look like a bank",
+    "principle": "Sometimes the audience needs to know at a glance what kind of thing they are looking at, and being recognisable as the genre is part of the job. This matters most where trust, risk or urgency is involved: money, medicine, law, public safety, government services. Genre signals are rarely a palette or a face; they are behaviours such as calm and consistent hierarchy, visible regulatory information, precise figures, sober imagery, plain naming and evidence of stability. A useful approach is to split the work: keep the genre signals in the parts that carry risk (figures, forms, terms, instructions) and put the departure in the parts that carry character (imagery, voice, colour, the identity's graphic device). Leaving the genre altogether is right when the proposition is to challenge the category, when the context already classifies the work (a pharmacy's own shelves), or when the category's sameness is the very problem the brief names.",
+    "why": "A design that cannot be classified quickly makes people uneasy, and uneasy people do not hand over money, take a medicine or follow an instruction. Yet a category where everyone looks alike is one where no one is remembered. Treating genre as a dial rather than a switch lets a design earn trust where it is needed and spend distinctiveness where it is affordable.",
+    "useful_when": [
+      "Briefs for financial, legal, medical, insurance, utility or public-sector organisations.",
+      "A client asks for something less conventional, but the audience has to trust it with something important.",
+      "A distinctive direction is criticised for not looking like its category, and the question is whether that is a defect."
+    ],
+    "inappropriate_when": [
+      "Entertainment, culture or fashion, where recognisability comes from context and novelty is part of the value.",
+      "The brief explicitly aims to break the category's codes because the audience distrusts the category as it is.",
+      "Internal or experimental work where no trust is at stake."
+    ],
+    "examples": [
+      "A credit union's app where balances, transactions and transfers follow the most familiar banking patterns exactly, while the identity uses warm, hand-drawn illustration and an unexpected colour: trust sits where money moves, character everywhere else.",
+      "A pharmacy brand with expressive shelf graphics and a playful mark, while the dosage information on every pack is set with strict, calm, highly legible typography that is deliberately clinical.",
+      "A failing version: a pension provider's site with fashion-campaign photography, cryptic one-word headlines and fees information hidden three clicks deep; it looks distinctive and reads as evasive."
+    ],
+    "media": {
+      "web": "In a service site, genre signals are mostly behaviours: an obvious route to account access, visible contact and regulatory information, precise figures and an unhurried hierarchy.",
+      "product": "Where money, health or personal data is at stake, interaction patterns people already trust weigh more than visual novelty.",
+      "packaging": "On the shelf, genre recognition decides whether a product is considered at all; distinctiveness works inside the category's readable frame or deliberately outside it.",
+      "identity": "An identity can be unexpected as long as its applications in high-trust moments (statements, contracts, signs) stay sober and precise.",
+      "signage": "Public service and safety signs depend almost entirely on genre recognition; departures are limited to the identity layer around them."
+    },
+    "failure_modes": [
+      "Reading “look like a bank” as a colour or a face, and producing the category's average.",
+      "Breaking genre signals in exactly the places where trust is decided (fees, figures, consent).",
+      "Giving every client in a sector the same signals regardless of their audience and proposition."
+    ],
+    "exceptions": [
+      "Challenger brands sometimes succeed by refusing the genre's look outright; this works when the product's behaviour backs the visual promise and the trust-carrying details stay meticulous."
+    ],
+    "related": ["ad.convention-choice", "ad.subject-visual-culture", "ad.less-corporate"],
+    "tags": ["genre", "category", "trust", "credible", "too corporate", "too playful", "serious", "finance", "healthcare", "conventions", "looks untrustworthy", "category codes"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.distinctive-not-arbitrary",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Be distinctive for a reason the subject supplies",
+    "principle": "Distinctiveness is worth having only when it is earned. Two tests separate earned distinctiveness from arbitrariness. The swap test: put a competitor's name on the design; if it still fits, it is generic. The attachment test: ask whether the distinctive move could be attached to any other subject; if it could (a random rotation, a fashionable effect, a colour chosen only to be odd), it is decoration, not distinctiveness. Earned distinctiveness comes from the idea and the subject's material, recurs consistently enough to be recognised, and survives being explained (“the grid follows the lane widths of the pool”). It is often small and owned, such as a particular crop, a colour in an unusual proportion or a typographic behaviour, rather than maximal. Strangeness without a reason is easy to produce; strangeness with a reason is rare and memorable.",
+    "why": "Generated design swings between two failures: the generic look that fits every subject and the forced novelty that is unusual for its own sake. Both fail the swap and attachment tests. Audiences sense arbitrariness as gimmick and genericness as indifference. Distinctiveness that comes from the subject feels inevitable once seen, which makes it memorable and defensible when the work is questioned.",
+    "useful_when": [
+      "A brief asks for something distinctive, bold, different or ownable.",
+      "A direction has a striking move and it is unclear whether the move serves the work.",
+      "Several directions for the same brief are being compared."
+    ],
+    "inappropriate_when": [
+      "The work is meant to recede (a functional document, a utility interface, a supporting piece in a larger campaign), and distinctiveness belongs elsewhere in the system.",
+      "The person wants the familiar for a stated reason, such as fitting an existing set or a regulated format."
+    ],
+    "examples": [
+      "A cartographic society's identity where every line of display type follows a slight curve traced from a contour on the society's founding map: unusual, recurring, and explained by the subject.",
+      "A failing version: a law firm's brochure with type rotated at random angles to look dynamic; the move could belong to any subject and makes the firm look unsure.",
+      "A small, owned move: an oyster farm's identity uses one colour, the grey-green of the estuary at low tide, across most of every surface, and nothing else about it is unusual; it is recognisable on every piece."
+    ],
+    "media": {
+      "identity": "Distinctiveness has to be repeatable across all applications by people other than its designer; a move that works only once is a campaign gesture.",
+      "poster": "A poster can afford a bigger one-off move, as long as it is tied to the event's own material.",
+      "web": "Distinctiveness can live in structure, type and imagery while interaction stays familiar; distinctiveness in controls is paid for in usability.",
+      "packaging": "Distinctiveness has to survive shelf distance and the category's crowd and still read as this product's own.",
+      "social": "A recurring distinctive behaviour (a crop, a colour proportion, a typographic gesture) builds recognition across a feed more than a single striking post."
+    },
+    "failure_modes": [
+      "Novelty without connection to the subject: effects, rotations, distortions or colours chosen only to be unusual.",
+      "Distinctiveness so heavy that it obstructs reading or use.",
+      "A distinctive move used once and then dropped, so it never becomes recognisable.",
+      "Confusing distinctive with loud; a quiet, specific move is often more distinctive than a loud generic one."
+    ],
+    "exceptions": [
+      "In pure play (a one-night party flyer, an experimental zine), arbitrariness can be the aesthetic; the test is then whether it is total and confident rather than timid."
+    ],
+    "related": ["ad.one-sentence-idea", "ad.subject-visual-culture", "ad.personality-carrier", "ad.convention-choice", "ad.system-coherence"],
+    "tags": ["distinctive", "unique", "ownable", "different", "stand out", "gimmicky", "random", "arbitrary", "looks generic", "looks like ai", "too safe", "swap test", "memorable"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.system-coherence",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Hold a system together with rules, not repeated layouts",
+    "principle": "A set of pieces (an identity's applications, a campaign, an exhibition, a book series, a carousel) holds together through shared rules rather than identical layouts. Decide the constants: the type families and how they behave, the colour logic (which colour does what, in what proportion), the graphic device and the rules of its use, the image treatment, the voice. Then decide the variables, what each piece is free to change (composition, scale, which colour leads, which image), so that each piece can be composed for its own format and place. Recompose rather than resize: a poster scaled into a story format is a poster that does not fit a story. Karl Gerstner's Designing Programmes (1964) argued for designing the rules that generate solutions rather than each solution, and the same thinking applies to any set of pieces. The test of a system is whether someone else could make a new piece that belongs, from the rules alone.",
+    "why": "Systems fail in two opposite ways. Too rigid, and every piece is the same layout stretched to fit, which wastes each format's strengths and becomes monotonous. Too loose, and the pieces stop looking related, so the audience never accumulates recognition. Clear constants and variables let pieces differ where their contexts differ and agree where the identity lives, and let other people extend the system without its designer.",
+    "useful_when": [
+      "Several pieces are designed together (a campaign, a set of formats, a series).",
+      "An identity is extended into new applications.",
+      "A set of pieces looks either monotonous or unrelated.",
+      "Guidance is being written that other people will use to make new pieces."
+    ],
+    "inappropriate_when": [
+      "A one-off piece with no siblings, where system thinking adds constraint without benefit.",
+      "A deliberately varied series whose point is that each piece differs (posters by different artists), where the binding rule may be no more than a format or a name."
+    ],
+    "examples": [
+      "A theatre season whose constants are one condensed face set very large, a two-colour rule (one colour per production, always paired with black) and photographs cropped to the actors' hands; posters, programmes and web banners each compose these freely for their format.",
+      "A failing version: a campaign where the A1 poster is shrunk into a square post and a vertical story with bands above and below; the headline is unreadable on phones and the crop loses the image's subject.",
+      "A museum where wayfinding and exhibition graphics share a modular grid derived from the building's column spacing, while each exhibition chooses its own display face within that grid."
+    ],
+    "media": {
+      "identity": "The constants are what the identity is: few, clear and robust at small sizes and in one colour; the variables give each application room.",
+      "social": "Across a feed or a carousel, recurring constants (a colour proportion, a typographic behaviour, a crop) build recognition while each post makes one point.",
+      "exhibition": "Graphics across rooms share a grid and a type system, while each section may vary colour or scale to mark its theme.",
+      "book": "A series holds through a fixed structure (format, placement logic, type) with images or colours that vary per title.",
+      "presentation": "Slides share type, colour roles and spacing rules while each is composed for its one point rather than poured into a single layout.",
+      "signage": "A family of sign types shares rules for type, arrows, colour and mounting, so a visitor learns the system once."
+    },
+    "failure_modes": [
+      "Resizing one layout to every format instead of recomposing it.",
+      "Constants that cannot survive small sizes, one-colour printing or other people's hands.",
+      "So many constants that every piece looks the same, or so few that the pieces look unrelated.",
+      "Rules that live only in the designer's head, so the system breaks with the next person."
+    ],
+    "exceptions": [
+      "A deliberately chaotic identity can be coherent if its rule is a process (every piece generated by the same procedure) rather than a look."
+    ],
+    "related": ["ad.coordinated-decisions", "ad.distinctive-not-arbitrary", "ad.personality-carrier"],
+    "tags": ["system", "consistency", "campaign", "brand system", "coherence", "doesn't feel like a family", "inconsistent", "monotonous", "same layout", "resize", "formats", "guidelines"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.casual-words-as-readings",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Read casual words as effects with several possible causes",
+    "principle": "Words like “expensive”, “clean”, “bold”, “fresh” or “premium” describe an effect on a viewer, not a style. Each can be produced by quite different causes, and the readings often contradict each other. Translate such a word by listing its possible readings, checking them against everything else known (the subject, the audience, the references the person liked and disliked, what they asked to avoid), and choosing one, or offering two that clearly differ, while saying which reading was taken. Never go straight from the word to a stock look. “Expensive”, for instance, can mean evidence of care (exact spacing, considered crops, nothing left at a default), room as luxury (few elements, generous space, slow pacing), abundance as luxury (richness, ornament, saturated colour, many layers), confidence (one large statement that does not explain itself), or rarity and lineage (signs of time, craft and origin). Room and abundance are opposites, and both are legitimate readings of the same word.",
+    "why": "A default mapping (premium means minimal, expensive means black and gold, fresh means green) produces the category's average and ignores that luxury, care and quality look different across cultures, markets and subjects. Listing readings turns a vague request into a decision the person can recognise and correct. Saying which reading was taken also makes feedback easier: “not that kind of expensive” is a useful answer that a single unexplained execution never invites.",
+    "useful_when": [
+      "A request or brief is phrased in evaluative words: expensive, premium, clean, modern, fresh, bold, elegant, professional.",
+      "Feedback says the work looks cheap or not premium enough.",
+      "Several directions are proposed and should differ by reading rather than by colour."
+    ],
+    "inappropriate_when": [
+      "The person has already said what they mean (named references, explicit constraints), so the reading is settled.",
+      "An existing brand system already defines how the quality in question looks for this organisation."
+    ],
+    "examples": [
+      "“Looks cheap” traced to its usual causes: stretched or artificially emboldened type, low-resolution images, edges that almost align, too many effects, default spacing, stock imagery. None of these is fixed by a darker palette; each is fixed by care.",
+      "“Expensive” for a perfumer read as abundance: a dense, saturated, layered composition with ornament taken from the bottle's engraving, set with exact spacing. “Expensive” for an architect read as room: one photograph, a wide margin, a single line of text. Each is right for its subject.",
+      "“Clean” clarified with one question: fewer elements, or the same elements in better order? A cluttered page often needs alignment and grouping, not deletion.",
+      "“Bold” read three ways for one sports brand: bold scale (a single huge word), bold colour (a saturated field), bold attitude (copy and imagery that take a position while the layout stays plain)."
+    ],
+    "media": {
+      "packaging": "Perceived value on the shelf comes from material, finish and precision as much as from graphics, and what reads as premium changes with the category and the market.",
+      "web": "Perceived quality comes largely from detail: consistent spacing, image quality, typographic refinement, and the quality of motion and states.",
+      "identity": "The chosen reading of an evaluative word becomes part of the identity's tone; write it down so the next designer does not reinterpret it.",
+      "poster": "Evaluative words about posters are usually about impact; find out whether “bold” or “striking” means scale, colour, attitude or strangeness before choosing.",
+      "social": "In a feed, quality is judged in a fraction of a second, so care in crop, type size and image quality carries most of the expensive effect."
+    },
+    "failure_modes": [
+      "Mapping a word to a stock look (premium to black and gold, fresh to green, modern to a geometric sans).",
+      "Picking a reading silently, so the person cannot tell whether a mismatch lies in the reading or in the execution.",
+      "Offering several directions that are one reading in different colours.",
+      "Treating “looks cheap” as a style problem when it is an execution problem."
+    ],
+    "exceptions": [
+      "When the word comes with a strong reference (“expensive like the old hotel menus”), the reference narrows the reading; follow it rather than generating alternatives."
+    ],
+    "related": ["ad.reading-timeless", "ad.less-corporate", "ad.weird-but-professional", "ad.appropriate-detail"],
+    "tags": ["expensive", "premium", "luxury", "high-end", "looks cheap", "classy", "elegant", "clean", "bold", "fresh", "vague brief", "interpretation", "adjectives"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.reading-timeless",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Treat “timeless” as a decision about how the work will age",
+    "principle": "Nothing is made outside its time; every design eventually becomes datable. A request for something “timeless” is really a request about how the work should age, and it has several readings. It can mean avoiding the tells of this moment: the fashionable effects, faces and palettes that will date it to a year. It can mean building on structure rather than effects: proportion, a strong grid, well-drawn type and a clear hierarchy age more slowly than textures and treatments. It can mean anchoring the work in the subject's durable facts (its material, place, process), which do not go out of fashion because they were never in it. Or it can mean deliberately joining a long-lived tradition, which will remain recognisably of that tradition but not of this year. The choice matters, because the last reading can slide into pastiche and the first, done timidly, produces blandness: a “classic” look that is only the absence of decisions.",
+    "why": "Read literally, “timeless” pushes design toward safe, characterless averages, and those date too: they date as the bland style of their decade. Read as a set of strategies, it gives specific guidance about which decisions should be durable (structure, the identity's core, its relation to the subject) and which can follow the moment (campaign imagery, seasonal colour). It also lets the person choose how much of the present they want to show.",
+    "useful_when": [
+      "A client asks for something timeless, classic, evergreen or that will not date.",
+      "Designing identities, signs, books or anything expected to last for years.",
+      "Deciding which parts of a system should stay stable and which may follow fashion."
+    ],
+    "inappropriate_when": [
+      "The work is meant to be of its moment (a season's campaign, a one-night event, a trend-led product), where dating quickly is acceptable or even the point.",
+      "The brief deliberately references a period's look, so timelessness is not the aim."
+    ],
+    "examples": [
+      "A city's street-name signs built on legibility, proportion and the city's own historic lettering cut in stone: they will look like the city rather than like the year they were made.",
+      "A failing version: an identity made timeless by setting the name in a neutral sans in grey, with no mark and no colour logic; within a few years it reads as the generic style of its period and has nothing else to stand on.",
+      "A bookshop identity split on purpose: the wordmark and shelf signs rest on durable structure and the shop's own hand lettering, while seasonal posters are free to follow the current moment."
+    ],
+    "media": {
+      "identity": "The core assets (mark, primary type, colour logic) carry the timeless reading; campaign layers can belong to their moment without dating the identity.",
+      "signage": "Signs often stay in place for decades; structure, legibility and material quality age far better than fashionable treatments.",
+      "book": "A book's typography is read for years; settings based on long-tested reading conventions age more slowly than display effects.",
+      "packaging": "A long-running product can keep its durable assets (shape, colour, mark) stable while its secondary graphics are refreshed."
+    },
+    "failure_modes": [
+      "Reading timeless as bland: removing decisions until nothing is left to date or to remember.",
+      "Reading timeless as a period costume (a vintage pastiche), which dates as soon as the revival fades.",
+      "Relying on this year's popular faces and effects while calling the result classic."
+    ],
+    "exceptions": [
+      "Some work lasts by being entirely of its moment and becoming that moment's reference; this cannot be designed on purpose, but it means datable work is not necessarily short-lived."
+    ],
+    "related": ["ad.casual-words-as-readings", "ad.history-as-principle", "ad.system-coherence"],
+    "tags": ["timeless", "classic", "won't date", "dated", "trendy", "evergreen", "long-lasting", "future-proof", "fashionable", "old-fashioned", "durability"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.less-corporate",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Read “less corporate” as a symptom to diagnose",
+    "principle": "“Less corporate” (or “too corporate”, “soulless”, “feels like a bank”) describes a symptom, not a target style. It usually names one or more of these causes: anonymity (the work could belong to any company), distance (the voice speaks from above, in abstractions), uniformity (every element regular, aligned and evenly spaced, with nothing human or irregular), over-polish (smooth, flawless and bloodless), hedging (nothing is said with conviction), or stock imagery (people who are plainly not the organisation's people). Each cause has its own remedy: specificity of subject and material for anonymity, a direct and concrete voice for distance, a controlled irregularity or a human mark for uniformity, evidence of making for over-polish, a clear point of view for hedging, real and specific pictures for stock. Diagnose before changing anything: answered with rounded corners, a playful script and pastel colours, the request usually keeps the anonymity and adds a costume.",
+    "why": "“Corporate” is mostly shorthand for not human, not specific, not sincere. Answering it with a style change (friendlier colours, a hand-drawn font) treats the surface and leaves the cause. Diagnosing the cause gives targeted changes that keep what the organisation needs in order to stay credible, which matters because most people who ask for “less corporate” still need to be trusted.",
+    "useful_when": [
+      "A client says the work feels too corporate, stiff, cold, soulless or faceless.",
+      "An organisation wants to seem more human without losing credibility.",
+      "A design is technically polished but nobody feels anything about it."
+    ],
+    "inappropriate_when": [
+      "The audience needs institutional reassurance more than warmth (a regulator, an emergency service), where some corporate qualities are doing real work.",
+      "The organisation's actual culture is formal, and a casual look would misrepresent it."
+    ],
+    "examples": [
+      "A logistics company's site made less corporate without a change of style: handshake stock photographs replaced by pictures of its own depots and drivers, abstract headlines replaced by the concrete facts the company supplied about its routes, and one typographic voice taken from the lettering on its own vehicles.",
+      "A failing version: the same site given a rounded typeface, pastel blobs and emoji; it looks informal and still says nothing about the company.",
+      "A consultancy's report made less distant by writing in the first person, putting the authors' names and portraits on the opener, and letting the charts carry the analysts' handwritten annotations."
+    ],
+    "media": {
+      "web": "Voice and imagery carry most of the corporate effect on a site; changing them often does more than changing layout or colour.",
+      "identity": "A human element can live in one asset (a drawn mark, a voice, a photographic approach) while the rest stays precise and credible.",
+      "presentation": "Decks feel corporate through abstraction and uniform layouts; specific evidence, real pictures and slides composed for their point read as people talking.",
+      "social": "Corporate tone on social channels comes from polish and distance; a specific person, place or process reads as human without lowering standards.",
+      "editorial": "An organisation's publications feel less corporate when bylines, real voices, specific photographs and a point of view are visible."
+    },
+    "failure_modes": [
+      "Adding a playful surface (rounded type, pastels, illustrated blobs) while keeping the anonymous content.",
+      "Removing the qualities that build trust (clear information, consistency) along with the stiffness.",
+      "Treating informality as the opposite of corporate, when the more useful opposite is specificity."
+    ],
+    "exceptions": [
+      "Sometimes the request really is stylistic (the organisation still looks like its more formal previous owner), and a change of visual register is the right answer; the diagnosis still decides which register."
+    ],
+    "related": ["ad.casual-words-as-readings", "ad.genre-recognition", "ad.subject-visual-culture", "ad.weird-but-professional"],
+    "tags": ["too corporate", "less corporate", "soulless", "cold", "stiff", "sterile", "faceless", "human", "friendlier", "warmer", "generic", "stock photos", "approachable"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.weird-but-professional",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Resolve paired opposites by territory, not by averaging",
+    "principle": "Briefs often ask for two qualities that seem to pull apart: “weird but professional”, “playful but serious”, “bold but elegant”, “raw but premium”. Averaging them (a little weird, a little professional) gives a lukewarm middle that is neither. The usual resolution is to give each quality its own territory. By layer: strangeness in the idea, imagery or copy; professionalism in execution, information handling and consistency. By element: one carrier is strange, the rest are calm and exact. By moment: the first encounter surprises, while the working parts (forms, prices, contact details) are utterly dependable. Each word has several readings too: weird can mean unexpected subject matter, an unfamiliar composition, an odd typeface, strange colour, a surreal image or an unconventional voice; professional can mean precise execution, clear information, consistency or credible detail. Name the readings, then give each a territory where it can be fully itself.",
+    "why": "People who ask for paired opposites usually want both qualities at full strength, not half of each: they want to be memorable and trusted. Territories achieve this, because precise execution makes strangeness read as intended rather than amateurish, and strangeness in the right place makes precision read as character rather than blandness. Averaging is common in generated work because it is the safest answer to an ambiguous request.",
+    "useful_when": [
+      "A brief contains two qualities that seem contradictory.",
+      "An experimental direction is rejected as unprofessional, or a professional one as boring.",
+      "Feedback swings between “too much” and “too safe” on successive rounds."
+    ],
+    "inappropriate_when": [
+      "One of the two qualities is a requirement that governs everything (legal, safety or accessibility needs); it is then a floor under every territory rather than a territory of its own.",
+      "The person really does want a blend (a gentle, slightly unusual tone throughout), which they can confirm when asked."
+    ],
+    "examples": [
+      "A tax adviser who wanted “weird but professional”: surreal photographic still lifes of receipts and paperwork arranged like sculpture, paired with immaculate typography, plain-spoken headings and an entirely conventional fee table.",
+      "A failing version of the same brief: slightly rotated text boxes, a mildly quirky face and a muted palette; nothing is strange enough to remember and nothing is precise enough to trust.",
+      "A children's science museum that asked for “playful but serious”: colour and illustration are wildly playful, while every exhibit label follows a strict, legible typographic system with real scientific content."
+    ],
+    "media": {
+      "web": "Surprise can live in the opening, the imagery and the voice, while navigation, forms and key information behave conventionally and precisely.",
+      "identity": "The mark or the imagery can carry the unexpected quality while typography, spacing and application rules carry the professional one.",
+      "poster": "A poster can be strange throughout as long as the essential information is set with complete clarity where the viewer will find it.",
+      "presentation": "Unexpected imagery or framing can open sections while data and argument slides stay exact and plain.",
+      "packaging": "An unusual form or illustration on the front can sit with meticulous, regulation-grade information on the back."
+    },
+    "failure_modes": [
+      "Averaging both qualities into a timid middle.",
+      "Putting the strangeness where dependability is needed (prices, navigation, instructions).",
+      "Executing the strange part carelessly, so it reads as a mistake rather than a choice."
+    ],
+    "exceptions": [
+      "Some subjects carry both qualities in a single gesture (an oddly precise image, a meticulous absurdity); such a gesture can do both jobs and needs no territories."
+    ],
+    "related": ["ad.personality-carrier", "ad.casual-words-as-readings", "ad.less-corporate", "ad.convention-choice"],
+    "tags": ["weird but professional", "quirky", "edgy", "playful but serious", "bold but elegant", "contradictory brief", "balance", "unexpected", "credible", "too safe", "too much", "tension"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "ad.reference-relationship",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Take the relationship from a reference, not its layout",
+    "principle": "A reference is useful for what it does, not for what it looks like. To learn from one, name the relationship that makes it work: the ratio between a very large numeral and very small text; a photograph cropped so its subject seems bigger than the frame; a colour used for one meaning only; a single typeface doing every job through weight alone; the tension between a dense column and an empty field. Then rebuild that relationship with this subject's material, in this format, for this audience. The reference's layout, subject, images and exact palette stay behind. Two checks help. Imagine the reference's content poured into the new design: if it would look like a re-skin of the reference, too much was taken. And try to describe what was taken without mentioning the reference's surface: if that is impossible, what was taken is a surface.",
+    "why": "Copying a reference reproduces someone else's answer to someone else's brief, and it is easy to recognise, especially by people who know the reference. It rarely works either, because the reference's layout was shaped by its own content. Extracting relationships gives knowledge that transfers, a principle that can produce many designs, which is what references are for. It also leaves the original maker's specific execution where it belongs.",
+    "useful_when": [
+      "A person supplies references or a mood board with the request.",
+      "A direction is built from admired work or precedents.",
+      "A design is starting to resemble a known piece too closely."
+    ],
+    "inappropriate_when": [
+      "The reference is the person's own brand or a system the work has to match, where reproducing its specifics is the job.",
+      "The task is a deliberate homage or parody that names its source, where resemblance is the point and is acknowledged."
+    ],
+    "examples": [
+      "A reference poster with an enormous date and a tiny title. The relationship taken: the most practical piece of information becomes the image. The new poster, for a lecture series, makes the room number its monumental element.",
+      "A reference magazine spread with one image bleeding off three edges beside a narrow text column. The relationship taken: one immersive element against one disciplined one. The new page sets a full-width sound waveform against a narrow, dense column of liner notes.",
+      "A failing version: a reference site's opening layout, typeface, colours and photographic style reproduced with the new company's name; it looks like the reference, works worse and says nothing about the new subject."
+    ],
+    "media": {
+      "poster": "Take scale relationships, colour logic or the role of type against image from poster references, and recompose them for the new event's own information.",
+      "web": "Take pacing, structural ideas or interaction feel from site references; a copied layout carries the shape of its original content, not yours.",
+      "identity": "Take the logic of a reference identity (how its system generates variety, what it keeps constant), never its marks or recognisable devices.",
+      "editorial": "Take rhythm, the relationship of image to text or a typographic behaviour, and rebuild them for this publication's content and voice.",
+      "illustration": "Take a way of seeing (a viewpoint, an economy of line, a use of colour) rather than a recognisable style that belongs to a living illustrator."
+    },
+    "failure_modes": [
+      "Taking the layout and swapping the content.",
+      "Taking several references' surfaces at once, so the result is a patchwork of borrowed looks.",
+      "Imitating a living designer's or illustrator's signature style closely enough to be mistaken for their work.",
+      "Using the reference's subject imagery when the brief's subject is different."
+    ],
+    "exceptions": [
+      "Long-established forms (the structure of a timetable, the arrangement of a classical title page) belong to everyone; using them is convention, not copying."
+    ],
+    "related": ["ad.history-as-principle", "ad.distinctive-not-arbitrary", "ad.coordinated-decisions"],
+    "tags": ["references", "mood board", "inspiration", "copying", "like this", "rip-off", "derivative", "homage", "precedent", "originality", "influence"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.history-as-principle",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Borrow a movement's reasons, not its surface",
+    "principle": "Historical movements developed their forms for reasons: technology, purpose, belief and social circumstance, and the forms carry those reasons only in their own context. Borrowing the reasons gives work informed by history without imitating it; borrowing the surface gives pastiche. Tschichold's Die neue Typographie (1928) argued for asymmetric arrangement as the functional typography of a modern, machine-printed age; Müller-Brockmann's Grid Systems in Graphic Design (1981) presented the grid as the expression of an ordered, objective approach to communication. A designer can take the principle (function decides arrangement; a grid as an argument for neutrality) and apply it to a contemporary subject in a contemporary form, without red-and-black diagonals or a grotesque on a white field. Before using a historical influence, ask what problem the movement was solving, whether this brief has a similar problem, and what form that solution would take with today's material and audience.",
+    "why": "Historical surfaces are recognisable and easy to apply, so they become costumes: the work looks like an exhibition about a movement rather than an answer to its brief. Pastiche also flattens movements into looks, ignoring their politics and contexts, and it dates as fast as the revival that made it fashionable. Principles transfer across time; surfaces mostly do not, unless the period itself is the subject.",
+    "useful_when": [
+      "A brief or a person names a movement, an era or a historical style.",
+      "A direction draws on a historical tradition for authority or character.",
+      "Work is drifting toward a period look without a reason."
+    ],
+    "inappropriate_when": [
+      "The period is the subject (an exhibition about the movement, a reissue, a revival brand with real lineage), where faithful quotation is the respectful choice and is framed as quotation.",
+      "Deliberate parody or homage, clearly signalled as such."
+    ],
+    "examples": [
+      "A climate research institute takes from Constructivism the principle of type and image locked into one dynamic structure that urges action, and builds it from its own data plots and a contemporary sans, with no red, no black and no diagonal bars.",
+      "A failing version: a café menu set in a Swiss-style grotesque on a red field with a tilted photograph, because Swiss is classic; the original purpose of that tradition's grids (ordered, objective, often multilingual information) has nothing to do with a café.",
+      "A heritage type foundry's anniversary book that reproduces its old specimen pages faithfully, period ornament included, because the history is the content; the new essays around them are set plainly so the reproductions read as quotation."
+    ],
+    "media": {
+      "poster": "Poster history is full of strong surfaces; take compositional principles (scale contrast, type as image, limited inks) more readily than period styling.",
+      "editorial": "Editorial traditions offer principles of pacing, grid and hierarchy that transfer well; ornament and period faces suit content that invites them.",
+      "identity": "An identity that borrows a period look ties the brand to that period's associations; borrowing the period's logic leaves the identity free to age.",
+      "book": "Book typography inherits long-tested conventions, and using them is not pastiche; reproducing a period's decorative surface is a separate, deliberate choice.",
+      "exhibition": "When an exhibition is about a period, its forms can be quoted openly and framed by contemporary graphics that make the quotation clear."
+    },
+    "failure_modes": [
+      "Applying a movement's signature colours and shapes to an unrelated subject.",
+      "Ignoring the politics and context of the borrowed movement, including forms tied to particular ideologies or communities.",
+      "Mixing several periods' surfaces without a reason, producing a costume party.",
+      "Citing a movement to justify a look chosen for other reasons."
+    ],
+    "exceptions": [
+      "Some forms have become general vocabulary (sans-serif type, grids, asymmetric layout) and no longer read as references to their origin; using them is not pastiche."
+    ],
+    "related": ["ad.reference-relationship", "ad.subject-visual-culture", "ad.reading-timeless"],
+    "tags": ["history", "historical", "retro", "vintage", "pastiche", "swiss style", "bauhaus", "constructivism", "art deco", "period style", "dated", "homage", "influence"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "ad.when-to-stop",
+    "type": "heuristic",
+    "domain": "art-direction",
+    "title": "Stop adding when the idea is clear; keep refining until it is exact",
+    "principle": "Two kinds of work go into a design, and they stop at different times. Adding (new elements, new ideas, new treatments) stops when the idea reads clearly at the intended distance and time, and every further addition repeats something already said or competes with it. Refining (spacing, alignment, optical adjustments, crops, line breaks, the consistency of small parts) continues until nothing is left at a default and every remaining irregularity is chosen. Signs that adding should stop: removing an element costs nothing; a new element needs a reason invented for it; changes no longer change what the piece says; the remaining doubts concern taste rather than communication. Signs that refining is not finished: edges that almost align, uneven spacing between similar elements, awkward breaks, images cropped by convenience. Stopping too early leaves work underdeveloped; adding for too long buries the idea.",
+    "why": "Most weak work fails at one of these two moments. Additive overwork comes from worry that the piece is not enough: more texture, another badge, a second accent colour, until the idea is lost. Premature stopping comes from mistaking a clear idea for a finished piece, which leaves defaults and near-misses that make the work look careless. Separating the two kinds of work tells a designer, and a correction pass, which kind of change is still worth making.",
+    "useful_when": [
+      "A design keeps growing with each round and getting worse.",
+      "A piece is conceptually right but still looks unfinished.",
+      "Deciding whether another round of revision is worthwhile."
+    ],
+    "inappropriate_when": [
+      "Early exploration, where adding and discarding freely is the point and refinement is premature.",
+      "Work whose aesthetic is accumulation (a scrapbook, a collage, a dense archive page), where adding continues as long as the binding rule holds."
+    ],
+    "examples": [
+      "A book cover where the subtitle box, the author photograph and a decorative rule are removed one at a time, each removal making the title stronger, and the remaining time goes on the title's letterspacing and exact position.",
+      "A festival poster stopped too early: the idea (the line-up set as a weather forecast) is clear, but the columns are a few pixels out of line, the dates are drawn in a fallback face and the sponsor strip is cramped, so the unfinished refinement undermines the idea.",
+      "A landing page that gained a third testimonial strip, a second call to action and an animated background over successive rounds; each made it busier and none made it clearer, a sign that adding should have stopped two rounds earlier."
+    ],
+    "media": {
+      "poster": "Check at real size and distance: when the poster reads in one glance and nothing would be missed if removed, stop adding and refine.",
+      "identity": "An identity stops adding when its constants are enough to make every application; further devices dilute recognition.",
+      "web": "Pages accumulate sections and widgets across rounds; ask what each adds to the visitor's decision, and refine the rest.",
+      "presentation": "A slide has enough when it makes its one point; further elements usually begin a second point that deserves its own slide.",
+      "editorial": "Refinement is where editorial quality shows: rag, breaks, captions, consistent spacing and image crops."
+    },
+    "failure_modes": [
+      "Adding elements to compensate for a weak idea.",
+      "Stopping at a clear concept with default spacing and near-miss alignments still in place.",
+      "Refining endlessly instead of making a decision about the idea.",
+      "Treating every round of feedback as a request to add."
+    ],
+    "exceptions": [
+      "Deadlines sometimes force a stop before refinement is complete; then refine the parts seen first and largest, where carelessness is most visible."
+    ],
+    "related": ["ad.appropriate-detail", "ad.one-sentence-idea", "ad.personality-carrier"],
+    "tags": ["when to stop", "overdesigned", "too much", "unfinished", "polish", "refinement", "less is more", "cluttered", "overworked", "finishing", "details", "done"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  }
+]

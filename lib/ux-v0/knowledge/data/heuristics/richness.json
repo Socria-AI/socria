@@ -1,0 +1,1421 @@
+[
+  {
+    "id": "rich.simplicity-vs-underdevelopment",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Simple versus underdeveloped",
+    "principle": "Simplicity is a developed idea reduced to few, highly worked elements; underdevelopment is stopping before an idea exists, and which one a design is depends on its brief. A simple design has absorbed many decisions about proportion, interval, edge and relationship, so removing or swapping any element loses the idea. An underdeveloped design shares the surface (few elements, plenty of space) but its elements are the first ones to hand, at default sizes and in default relationships, and almost any of them could be exchanged for another brief's without loss. A design is underdeveloped for its brief when it carries less than the brief asks: fewer readings than its audience will look for, less specificity than its subject offers, less finish than its setting and competition demand. Two elements can complete a platform sign and leave a festival identity underdeveloped. Common signs: every element in the same relationship; only large rectangular regions; a palette and a font pair standing in for a graphic language; decoration unrelated to the concept; an excessively literal subject; a sketch rather than a finished execution.",
+    "why": "Generated design tends to stop at underdevelopment and call it simplicity, because the two share a surface: a large headline, a few rectangles, flat colour and generous space. Telling them apart needs a test that does not depend on counting elements. The substitution test does: in simple work nothing can be removed or exchanged without losing the idea; in underdeveloped work almost anything can. Naming the difference also protects work that is genuinely simple from being enriched into clutter.",
+    "useful_when": [
+      "a sparse design has to be judged: protect it as simple or develop it further",
+      "a brief asks for simple, clean or minimal work and the risk is delivering something unfinished instead",
+      "someone says the work feels basic, plain, generic or too simple but cannot say why",
+      "deciding whether the next iteration should add, refine or remove"
+    ],
+    "inappropriate_when": [
+      "the design is already dense; then the questions are complexity versus clutter and sophistication versus excess",
+      "the brief deliberately asks for a raw, provisional or work-in-progress look, which is judged by other standards",
+      "a purely functional notice only has to be read at once (a closure notice on a door), where bare can be fully developed"
+    ],
+    "examples": [
+      "A gallery poster with one cropped photograph and a single line of small type: the crop cuts the figure at a point that makes the image uneasy, the small type makes the picture feel larger, and the gap between them is tuned to the sheet's proportion. Remove either element or move the type and the tension goes. Simple.",
+      "A conference poster with a large centred title, a date beneath it and a flat colour ground. Replace the title with any other conference's and nothing else needs to change, because no element carries anything specific to this event. Underdeveloped, however clean it looks.",
+      "A company mark that is one letter in a stock bold face inside a circle: underdeveloped for a firm that has to be told apart in a crowded market. An equally reduced mark whose letter has been redrawn with a particular cut, echoed in the system's patterns and labels, is simple.",
+      "A landing page with a headline, a paragraph and a button: complete for a waiting-list page with one action, underdeveloped for a museum exhibition page whose visitors look for dates, works, images, access and context."
+    ],
+    "media": {
+      "poster": "A simple poster passes the substitution test at viewing distance and still has something precise at arm's length; an underdeveloped one offers nothing beyond its headline at any distance.",
+      "identity": "Simplicity in a mark comes from reducing a specific drawing; underdevelopment shows as a stock letterform or a generic geometric shape that would serve any company.",
+      "web": "A sparse page is simple when its few parts are tuned (measure, spacing, states, interaction details) and underdeveloped when the parts are defaults and the visitor's real questions go unanswered.",
+      "packaging": "On a shelf, underdevelopment reads as generic own-label; a simple pack still carries one specific, recognisable gesture and finished small print.",
+      "editorial": "A simple spread has one clear idea at full scale and finished micro-typography; an underdeveloped one is text poured into a grid with a picture dropped in."
+    },
+    "failure_modes": [
+      "calling the first unworked arrangement minimal or clean and letting the label justify it",
+      "reducing a developed design so far that the one element tying it to its subject is lost",
+      "curing underdevelopment with unrelated ornament, which adds decoration instead of development",
+      "judging by element count, so that ordered density reads as excess and an unconsidered bare layout reads as refined"
+    ],
+    "exceptions": [
+      "Some briefs want bareness as a statement, such as a protest placard or an emergency notice, where immediacy is itself the development.",
+      "Very short-lived formats (an internal slide, a quick social reply) may not justify development beyond clarity."
+    ],
+    "related": [
+      "rich.restraint-vs-emptiness",
+      "rich.finished-not-sketched",
+      "rich.varied-relationships",
+      "rich.beyond-large-rectangles",
+      "rich.graphic-language-beyond-palette",
+      "rich.detail-serves-the-concept",
+      "rich.beyond-the-literal-subject",
+      "rich.quality-words-not-a-style",
+      "rich.calm-still-developed"
+    ],
+    "tags": ["basic", "plain", "too simple", "unfinished", "underdeveloped", "needs more detail", "less basic", "more developed", "generic", "minimal", "simple", "simplicity", "reduction"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.restraint-vs-emptiness",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Restraint versus empty space",
+    "principle": "Restraint holds back with every remaining element highly worked and the space shaped; emptiness is space left over, with nothing held back and nothing finished. Signs of restraint: the empty area has a proportion and a direction, pressing against an element, leading the eye or framing; the few elements are each refined (exact spacing, a precise detail in the type, a deliberate edge, one material carried well); the holding back is consistent across the piece, so it reads as a voice. Signs of emptiness: elements float at default positions, centred or evenly spaced, so the space between them has no shape; the space could grow or shrink without changing anything; the same space would appear on any subject; nothing rewards a closer look. Restraint is a degree of control, not a style: a restrained design can be warm, ornamental or dark, as long as what it withholds is visible as a choice.",
+    "why": "Empty space is never neutral. In restrained work it acts as a material: it gives weight to what it surrounds and sets a tempo. Space that is only left over reads as absence, and viewers read absence as lack of effort, content or confidence. Generated work produces empty space by default, because blank areas avoid decisions; seeing the difference lets space be used rather than left.",
+    "useful_when": [
+      "a design has a lot of space and the question is whether that space is working",
+      "a brief asks for quiet, understatement or luxury and the design risks becoming vacant",
+      "feedback says the work feels empty, cold, lifeless or unfinished, or alternatively asks for it to be less busy"
+    ],
+    "inappropriate_when": [
+      "the design is dense by intention (a timetable, a programme, a front page) and space is rightly scarce",
+      "the content itself is thin, and shaping space around it would hide a problem in the brief or the content"
+    ],
+    "examples": [
+      "A book cover with a small title placed low and to one side of a large uncoated field of colour: the field's proportion pushes the eye down to the title, the title's letterspacing has been tuned, and a tiny publisher's mark answers it from the opposite corner. The space works: restraint.",
+      "A website opening with a centred headline and the same tall band of blank space above and below it on every page: a margin of habit, with no shape and nothing specific in it. Emptiness.",
+      "A perfume label with one line of type, a hairline rule and a blind deboss: three elements, each finished to a high degree. The restraint is in the quantity, not in the care.",
+      "A charity report that leaves half of every spread blank for elegance while squeezing its content into small type: the space has been taken from the reader, not given to the content."
+    ],
+    "media": {
+      "poster": "Restrained posters often set a small element against a large shaped field; check that the field's proportion and the element's position create tension rather than float.",
+      "book": "Generous margins are restraint when they are proportioned to the text block and serve handling and reading; they become emptiness when they are merely large.",
+      "web": "Space on screens changes with the viewport; restraint needs the relationships of space to hold across sizes instead of collapsing into equal padding.",
+      "identity": "A restrained identity carries few elements across many applications with exacting consistency; an empty one has little in it, and every application looks unfinished.",
+      "packaging": "Restrained packs stand out on a crowded shelf by contrast; empty ones look unprinted or own-label."
+    },
+    "failure_modes": [
+      "equal padding around every element, so that space is uniform rather than shaped",
+      "using restraint as a reason to stop refining the few elements that remain",
+      "treating restraint as one style (a white ground and a small sans serif) instead of a degree of control any style can have",
+      "making space by shrinking text below comfortable reading size"
+    ],
+    "exceptions": [
+      "Some settings supply the richness themselves, such as a restrained sign in an ornate historic interior or a quiet label on a tactile material; the surroundings or the substrate complete the design."
+    ],
+    "related": [
+      "rich.simplicity-vs-underdevelopment",
+      "rich.calm-still-developed",
+      "rich.detail-at-every-distance",
+      "rich.sophistication-vs-excess",
+      "rich.quality-words-not-a-style",
+      "rich.finished-not-sketched"
+    ],
+    "tags": ["empty", "cold", "too simple", "whitespace", "negative space", "restraint", "restrained", "emptiness", "minimal", "understated", "quiet", "lifeless", "needs more detail"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.complexity-vs-clutter",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Complexity versus clutter",
+    "principle": "Complexity is many elements held in visible relationships (groups, levels, one rule per kind); clutter is many elements with none, each asking for attention alone. What separates them is order, not quantity. Signs of complexity: the structure can be described in a sentence; squinting reveals a few large masses rather than a speckle; elements of the same kind look alike and sit on shared edges; dense areas are balanced by quieter ones; there is a place to start and a path to follow. Signs of clutter: no two elements share an edge, a size or a treatment; several things compete to be first; each part brings its own colour, typeface or effect; decoration fills gaps because the gaps felt empty; removing almost any element improves the whole. The remedy for clutter is rarely deleting content the audience needs: it is grouping, aligning, ranking and giving each kind of element one treatment.",
+    "why": "People accept and even enjoy large amounts of information when its organisation is visible, as timetables, maps, encyclopaedias and dense posters show; they reject it when they have to do the organising themselves. Diagnosing order rather than counting elements keeps dense briefs from being stripped of what their audience needs, and keeps sparse designs from being cluttered in the name of richness.",
+    "useful_when": [
+      "a dense design has to be judged, or a brief with a lot of content could be shown richly",
+      "feedback says the work is busy, cluttered, messy, overwhelming or too much",
+      "adding richness to a basic design and needing to know where it tips over"
+    ],
+    "inappropriate_when": [
+      "the design is sparse, where emptiness and underdevelopment are the risks rather than clutter",
+      "visible disorder is the concept (a protest collage, a noise-music flyer), though what matters usually still stays legible"
+    ],
+    "examples": [
+      "A festival line-up poster with sixty names: names in four sizes tied to billing, grouped by day, the days separated by a change of weight and a thin rule, everything hung from a few shared edges. Dense and legible: complexity.",
+      "A product page with eight badges, four accent colours, three typefaces, a gradient, icons in different styles and a carousel. Each part is reasonable alone; together nothing ranks above anything else. Clutter.",
+      "A transit map with dozens of lines and hundreds of stations, where every line keeps one colour and one angle system and every station follows one symbol rule: complex, and readable because each element obeys the system.",
+      "A chart buried under heavy gridlines, shading and decorative pictures, the decoration that Tufte's The Visual Display of Quantitative Information (1983) calls chartjunk; clearing it away exposes the information's own complexity."
+    ],
+    "media": {
+      "poster": "Dense posters stay readable with one dominant mass and a clear entry point; check by reducing the poster to a thumbnail and looking for a few masses rather than a speckle.",
+      "data": "Keep the apparatus lighter than the data: gridlines, frames and labels recede, and every repeated mark is encoded the same way.",
+      "web": "Complex pages rely on consistent components and alignment; clutter appears when each section brings its own style, spacing or interaction.",
+      "product": "Dense dashboards and tools stay usable when panels share one alignment, one type scale and one way of showing status, so density reads as capability rather than noise.",
+      "editorial": "A dense page holds together through a strict typographic hierarchy and column structure; clutter shows as competing type styles and boxed items scattered across the grid.",
+      "packaging": "Shelf clutter comes from many claims at equal weight; ranking them restores one message while keeping the information."
+    },
+    "failure_modes": [
+      "deleting content the audience needs because density itself was mistaken for the problem",
+      "adding one more device (a box, a shadow, a colour) to organise clutter, which only adds to it",
+      "ranking everything first, with large type, bright colour and icons on every item, so emphasis cancels out",
+      "aligning everything while weights, colours and effects still compete"
+    ],
+    "exceptions": [
+      "Vernacular disorder (a wall of fly-posters, a market's handwritten signs) can be reproduced as a deliberate texture when that context is the subject."
+    ],
+    "related": [
+      "rich.detail-serves-the-concept",
+      "rich.sophistication-vs-excess",
+      "rich.information-structures",
+      "rich.secondary-rhythm",
+      "rich.varied-relationships",
+      "rich.simplicity-vs-underdevelopment",
+      "rich.working-hairlines"
+    ],
+    "tags": ["busy", "cluttered", "messy", "too much", "overwhelming", "complex", "complexity", "clutter", "density", "dense", "hierarchy", "grouping", "chartjunk"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.sophistication-vs-excess",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Sophistication versus excess",
+    "principle": "Sophistication is many effects governed by one idea at measured strengths; excess is more techniques than the idea can carry, each used once at full strength. A sophisticated design usually works a small repertoire in many ways (one texture, one kind of line, one cropping habit, applied with variation) and tunes each effect so that some are barely noticed. An excessive one samples techniques: a gradient here, a glow there, a rotated element, a texture, a drop shadow, an outline, an animation. Signs of sophistication: the effects reinforce one idea; removing one weakens the whole; intensities vary, so some details are only found later; craft shows in transitions and edges. Signs of excess: the effects can be listed and do not share a source; effects stack on the same element; the idea is harder to read than it would be without them; every surface is treated, leaving no rest. Sophistication is not the opposite of richness: a maximal, ornamental design is sophisticated when its abundance is governed.",
+    "why": "Richness is valuable while it still reads as intention. When effects outnumber the ideas behind them, viewers stop reading a design and start seeing techniques, which is how excess looks cheap even when every technique is well executed. Separating abundance from excess lets a design be lavish without losing control, and keeps ornamental briefs from being stripped for the sake of an imagined good taste.",
+    "useful_when": [
+      "adding effects, texture or ornament and checking that the design still reads as one idea",
+      "a brief asks for maximal, opulent, lavish, decorative or expressive work",
+      "feedback says the work is over the top, gaudy, tacky, too much or trying too hard"
+    ],
+    "inappropriate_when": [
+      "the design is underdeveloped, where the risk is too little and this question encourages more removal",
+      "deliberate excess is the brief (a parody, camp, a knowingly overloaded club flyer), where the measure is control within it"
+    ],
+    "examples": [
+      "A spirits label with engraved-style illustration, a guilloche border, two type styles, gold foil and a tiny printed batch note: dense, yet the engraving, the guilloche and the border share one line-weight logic, and the foil touches only the name. Sophisticated abundance.",
+      "A launch page with a mesh gradient, frosted glass panels, a glowing outline on the heading, floating 3D shapes, a particle background and animated counters: six effects from six ideas, none of them about the product. Excess.",
+      "An editorial spread where a halftone photograph is overprinted with a second colour, the caption is set in that colour, and a fine rule in it links the picture to a margin note: three uses of one move, so the many elements read as one decision."
+    ],
+    "media": {
+      "poster": "Let one technique carry the poster and vary it; posters that try a different effect in each area read as samplers.",
+      "packaging": "Finishes (foil, emboss, varnish) compound quickly; sophisticated packs usually concentrate them on one element and let the rest carry ink alone.",
+      "web": "Motion, blur, gradients and shadows cost a line of CSS each, which invites excess; give each a role (state, depth, focus) and remove those without one.",
+      "identity": "A rich identity holds many expressions together through a small set of rules; excess shows when each application invents a new effect.",
+      "motion": "Sophisticated motion keeps one language of easing and timing; excess shows as every element arriving with its own flourish."
+    },
+    "failure_modes": [
+      "stacking effects on one element (outline, shadow, gradient, glow) until its form is lost",
+      "reading every ornamental design as excessive and stripping it, when its abundance was governed and was the point",
+      "full intensity everywhere, so nothing is left to find on a second look",
+      "mixing effects from different eras or processes with no reason that connects them"
+    ],
+    "exceptions": [
+      "Collage and bricolage combine incompatible sources on purpose; the governing idea is the combination, which still needs controlled decisions about scale, edge and colour."
+    ],
+    "related": [
+      "rich.complexity-vs-clutter",
+      "rich.detail-serves-the-concept",
+      "rich.surface-texture-material",
+      "rich.print-process-logic",
+      "rich.quality-words-not-a-style",
+      "rich.restraint-vs-emptiness"
+    ],
+    "tags": ["too much", "over the top", "gaudy", "tacky", "trying too hard", "busy", "excess", "excessive", "maximal", "ornate", "sophisticated", "effects", "lavish"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.varied-relationships",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Varied relationships between elements, including layering",
+    "principle": "Developed work chooses how each element relates to the next (touching, overlapping, nesting, interleaving); underdeveloped work keeps every element in one separated relationship. In an underdeveloped layout each element sits in its own region with the same gap and alignment, never touching, overlapping or crossing anything, so the design reads as a list. A developed design chooses relationships for meaning: overlap binds two things that belong together, separation keeps apart what should not mix, nesting shows that one thing contains another, a shared baseline across a gap links distant parts, an element crossing a boundary connects two regions, and interleaving, where an element passes in front of one plane and behind another, creates a space the viewer can enter. Layering is the richest family: type over image, translucent planes, colours that mix where they overlap, knockouts that let a lower layer show through an upper one. Each layer needs a distinct role, and legibility has to survive every overlap.",
+    "why": "Relationships carry meaning before any element is read: what touches belongs together, what overlaps interacts, what is enclosed is part of something. When all relationships are identical, the design says nothing about how its parts connect. Layering in particular gives a flat sheet depth and lets one element comment on another, which is why work with decisive overlaps and interleaving reads as more considered than work where everything keeps its distance.",
+    "useful_when": [
+      "a layout is a stack of separate parts with equal gaps and feels flat, boxy or templated",
+      "two pieces of content belong together (a word and an image, a date and a place) but sit apart",
+      "a brief asks for depth, collage, layering or a more editorial, art-directed feel"
+    ],
+    "inappropriate_when": [
+      "people complete tasks (forms, checkout, wayfinding) and predictable separation prevents errors",
+      "small text, data labels or anything read precisely at small size would sit on top of other layers",
+      "overlaps would scramble the reading order for screen readers or screen magnification"
+    ],
+    "examples": [
+      "A circus poster where the title runs across the photograph so the acrobat's raised hand passes in front of one letter while the rest of the word sits over the acrobat: interleaving puts the title inside the scene.",
+      "A gallery guide where each room number sits inside the drawn plan of its room, instead of in a separate key, so place and number are read together.",
+      "A two-colour print where a blue circle and a red rectangle overlap and the overlap prints as a dark third colour: the relationship makes a new element.",
+      "A product page stacking feature after feature, each in its own card with equal gaps; reworked so the product image breaks out of its panel into the next section and a specification line runs across both, binding them."
+    ],
+    "media": {
+      "poster": "Overlap and interleaving give posters depth at distance; where words cross an image, place them over its quieter areas.",
+      "editorial": "Captions nested into pictures, pull quotes crossing column lines and images bleeding across the gutter build relationships between text and image.",
+      "web": "Overlap with CSS grid (items placed in shared cells), negative margins, z-index and clip-path; keep the source order logical for reading and keyboard use.",
+      "identity": "Marks whose parts overlap, interlock or nest usually read as more specific than parts placed side by side.",
+      "illustration": "Overlap is the primary depth cue in flat illustration; planes that only sit side by side read as diagrams.",
+      "product": "In interfaces, layering belongs to clear roles (a sheet over content, a focused layer above a dimmed one) rather than to decoration."
+    },
+    "failure_modes": [
+      "overlaps of a few pixels, which read as mistakes rather than decisions",
+      "layering everything, so nothing is clearly in front and depth turns into noise",
+      "text over busy parts of an image, where it can no longer be read",
+      "overlap used as ornament without meaning, such as a shape tucked behind every heading"
+    ],
+    "exceptions": [
+      "Strictly modular systems (a catalogue grid, an inventory) may rightly keep one relationship; their richness comes from what sits inside the modules."
+    ],
+    "related": [
+      "rich.beyond-large-rectangles",
+      "rich.atmospheric-depth",
+      "rich.print-process-logic",
+      "rich.complexity-vs-clutter",
+      "rich.expressive-cropping",
+      "rich.storytelling-across-sheet",
+      "rich.simplicity-vs-underdevelopment"
+    ],
+    "tags": ["flat", "boxy", "basic", "everything looks the same", "template", "layering", "layered", "overlap", "interleaving", "depth", "relationships", "collage", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.beyond-large-rectangles",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Beyond the large rectangle: forms from the subject",
+    "principle": "A layout of large rectangles (bands, cards, boxes, colour blocks) has divided its space but drawn nothing; development begins when forms come from the subject, not the container. Rectangles come free with the medium: screens, pages and CSS boxes are rectangular, so a grid of full-width bands, equal cards and coloured panels is the zero state of layout, a rigid division of the format rather than a composition. Forms with their own shape come from elsewhere: the silhouette of a cut-out image, a shape derived from the subject, a diagonal or curve crossing the regions, type used as a form, an irregular mask, a line travelling from one area to another, small forms inside the large ones. The rectangle can stay as the underlying grid or module, but the content does not have to be identical to its boxes. A useful question for each region: if its box were invisible, would anything inside still have a shape?",
+    "why": "Box layouts read instantly as templates, because interface kits, slide templates and site builders are made of them. Large rectangular regions also make every part the same kind of thing, a panel, which removes hierarchy and character. Forms with their own shape carry information about the subject, create movement across boundaries and give the eye something to read besides edges.",
+    "useful_when": [
+      "a design reads as boxy, blocky or like a template, a slide or a dashboard when it is meant to be a poster or a page",
+      "every section is a band or a card, distinguished only by its fill colour",
+      "the aim is a less basic, more drawn or more crafted result"
+    ],
+    "inappropriate_when": [
+      "users rely on predictable panels (interfaces, dashboards) or the box is the information itself (tables)",
+      "the rectangle is the idea itself (a modular grid poster), developed through proportion, colour and interval",
+      "production fixes the forms, such as die lines, formats or advertising slots"
+    ],
+    "examples": [
+      "A food market poster made of three stacked colour bands with text in each; reworked so the produce appears as cut-out silhouettes overlapping the band edges, the band boundaries follow a hand-cut wavy line, and the opening hours sit on a ticket-shaped form. The bands remain; the forms now belong to a market.",
+      "A climbing gym website whose section edges follow the profile of a climbing wall, with route grades set in small hold-shaped tags: forms from the subject replace generic panels.",
+      "A studio's case-study page where each project image is cut to a shape taken from the project (the outline of a building's plan, the silhouette of a bottle) while all of them sit on a strict grid, so the system stays coherent.",
+      "A grid poster of rectangles that is not underdeveloped: the proportions follow one ratio, the intervals are rhythmic and the rectangles overlap in transparent inks, so the rectangle has been developed rather than defaulted to."
+    ],
+    "media": {
+      "web": "Break regions with clip-path, SVG section edges, images that extend past their columns and elements placed across section boundaries, while keeping a rectangular grid underneath for responsiveness.",
+      "poster": "Large type cropped by the edge, cut-out images and diagonal or curved structures release a poster from stacked bands.",
+      "presentation": "Slides default to a title over a box; one drawn form, a diagram or a full-bleed image with an integrated label avoids the template.",
+      "packaging": "A pack is already a box; graphics that wrap across panels, follow the structure or use windows and die-cuts work against it rather than repeating it.",
+      "social": "Square and vertical formats amplify boxiness; one shape crossing the frame or a crop breaking the edge reads as composed rather than templated.",
+      "product": "Keep panels where they help orientation, and let content (images, charts, illustrations) carry shapes of its own inside them."
+    },
+    "failure_modes": [
+      "swapping rectangles for rounded rectangles or pills, which changes the corners but not the idea",
+      "decorative blobs or circles behind the boxes, which add shapes without relationships",
+      "forms so irregular that the grid and the reading order are lost",
+      "non-rectangular forms with no connection to the subject, which read as styling"
+    ],
+    "exceptions": [
+      "A deliberately plain box structure can be the right statement for a brief about honesty, systems or raw information, provided its proportions and details are worked with care."
+    ],
+    "related": [
+      "rich.varied-relationships",
+      "rich.graphic-language-beyond-palette",
+      "rich.detail-serves-the-concept",
+      "rich.expressive-cropping",
+      "rich.intricate-geometry",
+      "rich.simplicity-vs-underdevelopment"
+    ],
+    "tags": ["boxy", "blocky", "basic", "template", "flat", "rectangle", "rectangles", "cards", "grid", "container", "colour blocks", "looks like ai", "shape", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.graphic-language-beyond-palette",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "A palette and a type pair are not a graphic language",
+    "principle": "A palette and a type pair are materials, not a graphic language, which is a repertoire of distinctive moves (marks, image treatment, labelling) with rules for combining them. A language includes how lines are drawn and how heavy they are, how images are cropped and treated, how type meets image, which shapes recur and where they come from, how information is labelled and pointed to, and how the system varies across formats while staying recognisable. When only colours and fonts distinguish a design, swapping them makes it someone else's, and everything structural has been borrowed from defaults. Developing a language means inventing a few specific moves that belong to the subject (images cut along a line taken from the mark, a pattern built from the product's dimensions, a labelling style drawn from the client's archive) and applying them with variation across applications: closer to a programme in the sense of Gerstner's Designing Programmes (1964), rules that generate many solutions, than to a single layout.",
+    "why": "Colours and font pairs are the cheapest decisions to make and the easiest to imitate, so on their own they rarely make work distinctive. People recognise a system by how it behaves across many pieces, which is why a recognisable voice or character comes from repeated, distinctive moves. A language also makes development easier: each new piece is generated from the rules rather than started from nothing.",
+    "useful_when": [
+      "designing an identity, a campaign, a poster series or a multi-page site that has to cohere",
+      "a design is called generic, safe or without personality although its colours and fonts are fine",
+      "a brief supplies brand colours and fonts and the work has to go further than applying them"
+    ],
+    "inappropriate_when": [
+      "an existing system already supplies the language, and new moves would break its consistency",
+      "interfaces are built on a deliberately neutral component system, where character lives in content, tone and a few signature details",
+      "attention is very brief (a single social reply, a status page) and colour and type are proportionate"
+    ],
+    "examples": [
+      "A city library identity applied as colours and a font on every piece; reworked so every piece carries an index tab cut into its edge, call-number labels that locate the content, and images cropped to the proportions of a catalogue card. The palette is unchanged; the language now belongs to a library.",
+      "A coffee roaster whose packs differ only by colour, developed with line drawings of each farm's terrain that follow one drawing rule (a single stroke weight, contour lines at a fixed interval), reused as texture, as map and as pattern on cups.",
+      "A music festival where every act's poster is generated from shared rules: names set on a curve that follows the stage plan, the date fixed in relation to the curve, a halftone of the artist in the festival's two inks."
+    ],
+    "media": {
+      "identity": "Name the moves: drawing rules, image treatment, layout behaviour, labelling, pattern and motion. Colour and type are two entries among them.",
+      "web": "Beyond colour and type tokens, define how images, dividers, links, labels, empty states and transitions behave; these give a site its character more than its palette does.",
+      "poster": "In a series, keep the language constant and vary the content; the shared move, not the shared colour, makes posters read as one campaign.",
+      "packaging": "A range becomes legible through a structural move repeated across variants (where the name sits against an illustration rule), not through colour coding alone.",
+      "motion": "A motion language specifies how elements enter, transform and leave, with its own timing and easing, so motion carries the identity too."
+    },
+    "failure_modes": [
+      "a style guide that lists colours and fonts and calls itself an identity",
+      "inventing many moves at once, so that none repeats often enough to be recognised",
+      "borrowing a recognisable designer's or movement's language wholesale instead of deriving one",
+      "applying the language identically everywhere, which turns a system into a template"
+    ],
+    "exceptions": [
+      "Some identities are typographic only; their language lives inside the type (a cut, a spacing rule, a way of breaking lines), which is still more than a font choice."
+    ],
+    "related": [
+      "rich.detail-serves-the-concept",
+      "rich.simplicity-vs-underdevelopment",
+      "rich.beyond-large-rectangles",
+      "rich.secondary-rhythm",
+      "rich.supporting-apparatus",
+      "rich.intricate-geometry"
+    ],
+    "tags": ["generic", "no personality", "safe", "basic", "could be anyone", "looks like ai", "graphic language", "visual language", "identity", "system", "programme", "palette", "distinctive", "more developed"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.detail-serves-the-concept",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Complexity that serves the concept, not scattered decoration",
+    "principle": "Detail earns its place through relationships: to the concept, so it tells more about the subject, and to other details, so it forms a family rather than scattered decoration. Complexity is justified by what it does for the objective. A detail related to the concept can be traced to the subject's materials, processes, history, data, place or use, so a closer look teaches something. Details related to each other share a rule (one stroke weight, one scale ratio, one direction, one way of pointing), are placed by a structure rather than wherever space was left, and connect to what they describe. Scattered decoration fails both tests: dots, blobs, sparkles, generic geometric shapes, gradient orbs and stock icons that could belong to any brief, placed to fill gaps. Ask of every detail where it came from and what it is next to; when the answer to both is nowhere in particular, it is decoration rather than development.",
+    "why": "Viewers read detail as evidence. Detail drawn from the subject rewards attention with meaning and makes the work feel made for its purpose; detail without a source tells the viewer that someone wanted the work to look busy. Internal relationships matter as much as the source, because unrelated details, however well chosen, read as clutter. Decoration unrelated to the concept is one of the clearest signs that a design is underdeveloped while trying to look finished.",
+    "useful_when": [
+      "adding detail to a basic design and deciding what to add",
+      "ornament, pattern, icons or background shapes need checking for whether they belong",
+      "a brief wants something richer or less plain and the risk is generic decoration"
+    ],
+    "inappropriate_when": [
+      "ornament is the brief itself (a wrapping paper, a textile), where internal coherence is the main test",
+      "any detail would distract from a task, such as an emergency instruction or a payment step"
+    ],
+    "examples": [
+      "A botanical garden poster whose background is a scatter of generic leaf icons and dots; reworked so the fine pattern is drawn from the venation of the garden's signature plant, with the event information placed where the veins converge. The density is the same; now every line belongs.",
+      "A bank's annual report decorated with floating abstract spheres, developed instead with fine charts and diagrammatic rules from the year's actual figures, the cover pattern built from the monthly data.",
+      "A harbour restaurant menu that uses knot diagrams from a sailing manual as section marks, each knot drawn at the menu's hairline weight and numbered like a manual's figures, connecting the details to each other and to the harbour.",
+      "A conference site with sparkles and gradient blobs behind every heading: none relates to the speakers, the programme or the venue, and removing them changes nothing. Decoration."
+    ],
+    "media": {
+      "poster": "Background pattern and ornament can come from the subject and follow one drawing rule; from afar it reads as texture, up close as content.",
+      "identity": "Secondary graphics carry an identity only when they are derived from its core idea; stock motifs dilute it.",
+      "web": "Icons, illustrations and background graphics added to fill sections are the commonest unrelated decoration; give each a role (navigation, explanation, identity) or remove it.",
+      "packaging": "Ornament on packs can be drawn from the product's origin, ingredients or process; borrowed flourishes read as category clichés.",
+      "editorial": "Ornaments, dingbats and section marks work best when drawn from the publication's subject or typographic system, not scattered as spot decoration."
+    },
+    "failure_modes": [
+      "adding decorative shapes because the design looks empty, without asking where they come from",
+      "sourcing details from the concept but placing them at random, so they read as confetti",
+      "drawing each family of detail in a different style, which breaks the connection between them",
+      "making concept-derived detail so literal that it illustrates the obvious"
+    ],
+    "exceptions": [
+      "Some print and book traditions value ornament as ornament (decorative borders, fleurons); ornament then relates to the tradition rather than to the subject, a legitimate source when the tradition belongs to the brief."
+    ],
+    "related": [
+      "rich.complexity-vs-clutter",
+      "rich.graphic-language-beyond-palette",
+      "rich.beyond-the-literal-subject",
+      "rich.sophistication-vs-excess",
+      "rich.information-structures",
+      "rich.intricate-geometry",
+      "rich.simplicity-vs-underdevelopment"
+    ],
+    "tags": ["decoration", "ornament", "random shapes", "blobs", "busy", "generic", "makes no sense", "needs more detail", "concept", "meaning", "complexity", "detail", "more developed"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.beyond-the-literal-subject",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Moving past the literal subject",
+    "principle": "The first image a subject suggests depicts its category, not this case; developed work finds a second-order idea (a part, a process, a consequence, a material) to show instead. A coffee cup for a café, a guitar for a concert, a lightbulb for an idea and a handshake for a partnership are the images everyone else has thought of, and they describe the category rather than this client or event. A second-order idea can be a part standing for the whole (the crema's pattern rather than the cup), a process (beans drying in rows), a consequence (the ring a cup leaves on a newspaper), a material (burlap weave), a piece of data (the altitude of each farm), a transformation of the type itself, or a tension between two things. The literal subject can stay present, but as a particular object seen in a particular way, chosen because it tells something only this subject has.",
+    "why": "Literal images confirm what viewers already know, so they give no reason to look longer; a second-order idea asks them to make a connection, which is when a design is remembered. Literal depiction also pulls every design in a category towards the same picture, making work generic and interchangeable with its competitors.",
+    "useful_when": [
+      "the concept is the subject shown plainly and the design feels obvious, generic or clip-art-like",
+      "a poster, cover, campaign or identity has to stand out among others on the same subject",
+      "feedback says boring, predictable, stock or too on the nose"
+    ],
+    "inappropriate_when": [
+      "recognising the literal object is the function: wayfinding, safety pictograms, instructions, product listings",
+      "shoppers need to see the product itself, as on much packaging and in online shops",
+      "the audience has no time to decode an indirect idea, as with roadside signs and urgent notices"
+    ],
+    "examples": [
+      "A jazz festival poster that shows a saxophone; developed into one where the line-up runs along a sound wave drawn from a recording of the opening act, so the music is present without the instrument.",
+      "A dental clinic identity built on a tooth icon, reworked around the arch of a bite seen from above, simplified to a curve that also frames text across the clinic's materials.",
+      "A novel about a lighthouse keeper: instead of a lighthouse at sunset, the cover is printed as a logbook page with the beam's sweep shown as a single arc of varnish across the dated entries.",
+      "A recycling campaign that avoids green arrows in a loop and shows the same bottle at decreasing scales across the poster, the last one barely visible."
+    ],
+    "media": {
+      "poster": "Posters reward indirect ideas because people pass them repeatedly; the second look is where the idea lands.",
+      "identity": "Literal marks (the product drawn as an icon) age fast and limit a company; marks from a process, place or principle extend further.",
+      "editorial": "Covers and openers can illustrate an angle on the story rather than its subject, with the headline anchoring what the image leaves open.",
+      "packaging": "Show the product where shoppers need it, and let the graphic language carry an idea about origin or use instead of repeating the product picture.",
+      "illustration": "Editorial illustration earns its place through the conceptual turn; a literal illustration of the headline adds nothing to the text."
+    },
+    "failure_modes": [
+      "pursuing cleverness until the subject can no longer be identified at all",
+      "replacing a literal cliché with a conceptual one (the lightbulb with the puzzle piece)",
+      "treating the literal as wrong in every case and hiding information people need",
+      "keeping the literal image and adding abstract decoration around it, which keeps the cliché and adds noise"
+    ],
+    "exceptions": [
+      "The literal can itself be the idea when it is executed unexpectedly: an extreme crop, an unusual material, a strange scale or an encyclopaedic thoroughness."
+    ],
+    "related": [
+      "rich.detail-serves-the-concept",
+      "rich.expressive-cropping",
+      "rich.unexpected-scale",
+      "rich.storytelling-across-sheet",
+      "rich.simplicity-vs-underdevelopment",
+      "rich.detailed-illustration"
+    ],
+    "tags": ["literal", "obvious", "predictable", "boring", "cliche", "on the nose", "generic", "stock", "clip art", "concept", "metaphor", "idea", "too simple"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.finished-not-sketched",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "A finished execution, not a sketch of one",
+    "principle": "A sketch shows an idea could work; a finished execution has decided every edge, size, space, crop and small element, and holds up at its real size and in its real context. Signs of a sketch: elements almost aligned; sizes at round defaults; type at default tracking and leading, with widows, awkward breaks, straight quotes and hyphens for dashes; images dropped in as rectangles without crop or tone; flat fills where the idea implies a surface; nothing designed at the smallest scale; supporting information missing or placeholder-like. Signs of finish: every element has a decided size, position and treatment; small text is as considered as large; edges and joins are resolved, aligning exactly or differing clearly; the design has been checked at real size and on its real surface; secondary details (credits, captions, small print, interaction states) are present and styled as part of the system.",
+    "why": "Viewers rarely name finish, but they feel it: unresolved details read as carelessness and lower trust in what is said. Generated design often stops at the sketch, because the big decisions are made and look complete in a small preview. Most of what separates professional from basic work happens after the idea is right, in refinement that is invisible change by change and obvious in total.",
+    "useful_when": [
+      "the idea is right but the work still looks rough, cheap, unfinished or amateur",
+      "preparing a design for delivery, print or launch",
+      "feedback says not polished, feels like a draft or something is off, without naming it"
+    ],
+    "inappropriate_when": [
+      "exploring early concepts, where sketches should stay quick and finish wastes effort on ideas that may go",
+      "the concept is a raw or provisional look, which still needs care within its rawness"
+    ],
+    "examples": [
+      "A poster with a good headline, image and details, but the heavy headline is at default letterspacing, the venue line almost aligns with the image edge, and the sponsor logos sit in a grey box. Finishing tightens the headline, aligns the venue line exactly, crops the image so a contour leads into the type, and sets the logos at one optical height on the ground.",
+      "A web section with the right layout but no hover or focus states, default link colours, straight quotes, proportional numerals that make a table's columns wobble, and no footer. Each fix is small; together they make it look built.",
+      "An identity sketch with a good mark whose clear space, minimum size, small-size drawing and behaviour on dark grounds have not yet been worked out."
+    ],
+    "media": {
+      "poster": "Check at real size and as a thumbnail; finish includes small-type legibility at printed size and an exact relationship between the sheet's edge and the nearest elements.",
+      "web": "Finish includes interaction and focus states, empty and error states, behaviour at awkward widths, and real copy instead of placeholder.",
+      "book": "Finish lives in running heads, folios, widows and orphans, hyphenation and the treatment of notes and captions.",
+      "identity": "A finished identity has its mark redrawn for small sizes, rules for spacing and colour, and tested applications; a sketch has only the mark.",
+      "packaging": "Finish includes regulatory text set with the same care as the front, symbols and barcodes placed within the system, and checked dielines.",
+      "product": "Finished interfaces handle loading, empty, error and long-content states, and keep spacing and type consistent across every screen."
+    },
+    "failure_modes": [
+      "polishing a weak idea instead of fixing it, since finish cannot rescue a missing concept",
+      "taking finish to mean added effects (shadows, gloss, gradients) when it mostly means resolving and aligning",
+      "finishing the opening area and leaving the rest at sketch level",
+      "over-refining exploratory work, which slows the search for the right idea"
+    ],
+    "exceptions": [
+      "A deliberately sketchy look (live-drawn event graphics, storyboard-style frames) still needs finished decisions about scale, spacing and reproduction; the marks can be rough while the design is resolved."
+    ],
+    "related": [
+      "rich.simplicity-vs-underdevelopment",
+      "rich.detail-at-every-distance",
+      "rich.supporting-apparatus",
+      "rich.working-hairlines",
+      "rich.quality-words-not-a-style",
+      "rich.imperfection-and-hand"
+    ],
+    "tags": ["unfinished", "rough", "draft", "amateur", "not polished", "looks cheap", "needs more detail", "sketch", "finish", "finished", "refinement", "polish", "craft"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.calm-still-developed",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Calm briefs still need developed detail",
+    "principle": "When the brief needs calm, richness is wrong but development is not: calm work moves its detail into quiet registers such as spacing, typography, tone and finish. Richness harms people who are anxious, tired, grieving, in pain or doing a serious task under pressure, and it competes with settings that already overwhelm: an admission form, a bereavement service, a meditation app, a legal notice or an evacuation plan suffers under layered, textured, intricate work. Calm is still not the absence of development. Its detail lives in registers that do not compete for attention: precise spacing that makes reading effortless; typographic care (suitable figures, true punctuation, considered line breaks); small tonal steps instead of contrasts; one quiet material or texture; a predictable structure; considered edges; supporting information that anticipates questions. The aim is lower intensity, not lower care: effortless for the person using it, visibly considered to anyone who looks closely.",
+    "why": "Asked for calm, designers often deliver emptiness, which reads as cold or neglected, or keep the richness and overload people who cannot take it in. Treating calm as a register of development rather than a lack of it protects vulnerable audiences and keeps the work from feeling careless. People in difficult moments are especially alert to signs of care, and especially hurt by their absence.",
+    "useful_when": [
+      "the brief serves people under stress, in grief or illness, or doing high-stakes tasks",
+      "words such as calm, quiet, gentle, soothing, reassuring or not overwhelming appear in the brief",
+      "the setting is already visually loud and the design has to be a point of rest"
+    ],
+    "inappropriate_when": [
+      "the brief wants excitement, celebration, density or spectacle, where calm underdelivers",
+      "a strong, urgent signal is needed (a hazard warning), which calls for contrast and force rather than calm"
+    ],
+    "examples": [
+      "A hospice website: a soft ground with a barely perceptible paper texture, generous text with careful line lengths, photographs of the actual garden and rooms instead of stock imagery, one serene line drawing repeated small beside each section heading, and contact details always in reach. Quiet throughout, finished in every detail.",
+      "A meditation app whose screens are nearly empty, but whose single breathing shape has a fine, slightly irregular edge and moves with a carefully timed ease; the detail lives in the edge and the motion.",
+      "A legal notice redesigned from a wall of capitals into numbered clauses with hanging indents, small capitals for defined terms and a short plain summary: less visual noise, more developed structure.",
+      "A spa price list in a single colour with a fine rule under each heading, prices in tabular figures aligned on one column, and a blind deboss of the mark: almost nothing on it, all of it worked."
+    ],
+    "media": {
+      "web": "Develop calm through spacing, measured motion, clear focus states and plain copy; honour prefers-reduced-motion and avoid autoplay and parallax.",
+      "product": "Calm apps keep structure predictable and feedback gentle, with detail in microcopy, transitions and states rather than in decoration.",
+      "editorial": "Calm reading pages put their detail into micro-typography, measure and margins rather than into graphic devices.",
+      "signage": "In stressful places (hospitals, airports) calm signage is consistent, predictable and unhurried; any richness belongs to the building, not to the signs.",
+      "packaging": "Calm packs for health or care products use restraint on the front and fully considered information panels; the care shows in hierarchy and finish.",
+      "identity": "A calm identity can still own a rich system of quiet elements (tones, a texture, a drawing style) used at low intensity."
+    },
+    "failure_modes": [
+      "equating calm with blankness and stopping development",
+      "pastel colours and rounded shapes standing in for calm while structure and copy are neglected",
+      "subtle textures or tints that lower text contrast, harming the people calm was meant to serve",
+      "calm so uniform that important actions or warnings disappear"
+    ],
+    "exceptions": [
+      "Some calm settings welcome contemplative richness, such as an intricate pattern in a quiet room that invites slow looking; intensity, not quantity, is the measure."
+    ],
+    "related": [
+      "rich.restraint-vs-emptiness",
+      "rich.simplicity-vs-underdevelopment",
+      "rich.detail-at-every-distance",
+      "rich.surface-texture-material",
+      "rich.quality-words-not-a-style",
+      "rich.finished-not-sketched"
+    ],
+    "tags": ["calm", "quiet", "gentle", "soothing", "reassuring", "too busy", "overwhelming", "empty", "cold", "restraint", "care", "accessibility", "developed"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.quality-words-not-a-style",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Quality words describe craft and audience, not a style",
+    "principle": "Professional, premium, sophisticated, modern, clean and polished describe how well a thing is made and who it has to convince, not a minimal style. Professional means meeting the standards its audience expects of the field; premium means signalling value to people who pay for value, in the language they recognise as valuable; sophisticated means many decisions controlled with intelligence; modern means current for its audience and context; clean means organised and free of noise, which dense work can be; polished means finished to the last detail. A premium brief for a spice importer may be best served by dense botanical drawings and intricate labels if that is what its buyers read as care; a professional brief for a law firm may need distinctive typographic detail more than an empty white page. Each word turns into questions: who has to be convinced, what will they examine, what evidence of care do they recognise, and what do competitors already do?",
+    "why": "The commonest route to generic design is reading quality words as a style: a large headline, a lot of white space, a neutral sans serif and a single accent. That reading flattens every brief into one look and confuses the absence of mistakes with the presence of quality. Treating the words as statements about craft and audience produces work that is specific to its context and still meets the standard the client was asking for.",
+    "useful_when": [
+      "a brief or feedback says professional, premium, sophisticated, modern, clean, sleek, polished or high-end",
+      "a design was made minimal only because the brief asked for professional or premium",
+      "vague direction from a client has to be turned into design decisions"
+    ],
+    "inappropriate_when": [
+      "the brief asks for minimalism as a style, with references, and the work should be an excellent example of it",
+      "the audience genuinely reads restraint as the sign of value in that context, so restraint is right for that reason"
+    ],
+    "examples": [
+      "Asked for a premium site for a spice importer, the design uses dense botanical drawings, a labelling system based on shipping manifests and deep ink colours, all set with precise typography: premium as craft and provenance rather than as white space.",
+      "Asked for a modern regional newspaper, the design reads modern as legible on phones, fast and current in tone, which leads to a sharp hierarchy and clear navigation, not to removing the paper's distinctive masthead.",
+      "Asked for a clean train timetable app, the design keeps every departure on screen in a dense, consistently aligned display with clear states; clean means organised, not fewer departures.",
+      "Asked for a professional site for an architecture practice whose clients study drawings, the design shows plans and sections at legible scale with fine dimension lines and annotations, finished to the standard of the practice's own drawings."
+    ],
+    "media": {
+      "web": "Professional on the web is mostly performance, accessibility, consistency and finished states, none of which a style supplies by itself.",
+      "packaging": "Signals of value differ by category, market and culture: heavy stock and embossing in some, dense craft labels in others, stark restraint elsewhere. Study what that buyer recognises.",
+      "identity": "A sophisticated identity is judged by how intelligently it behaves across applications, not by how little it contains.",
+      "presentation": "A professional deck has a clear argument and accurate, well-labelled charts; sparse slides with vague statements are not more professional.",
+      "editorial": "A polished publication shows care in its smallest typographic details, captions and credits, whatever its style."
+    },
+    "failure_modes": [
+      "turning premium, modern or professional into a white page with a large headline and a neutral sans serif",
+      "removing a client's distinctive features (heritage marks, ornament, colour) because they seemed not clean",
+      "assuming the client's taste from the word without checking references, audience or competitors",
+      "treating clean as few elements rather than as clear organisation of all the elements needed"
+    ],
+    "exceptions": [
+      "References outweigh words: a client who says modern and shows ornate references means something other than minimalism."
+    ],
+    "related": [
+      "rich.simplicity-vs-underdevelopment",
+      "rich.sophistication-vs-excess",
+      "rich.finished-not-sketched",
+      "rich.restraint-vs-emptiness",
+      "rich.calm-still-developed",
+      "rich.graphic-language-beyond-palette"
+    ],
+    "tags": ["professional", "premium", "sophisticated", "modern", "clean", "polished", "sleek", "elegant", "high end", "luxury", "expensive", "minimal", "generic", "quality"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.detail-at-every-distance",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Detail for every viewing distance",
+    "principle": "A design is seen from several distances and each can carry its own layer: masses from afar, structure at arm's length, fine detail up close that rewards a longer look. From far away a design is a silhouette and a few masses; at reading or screen distance it is structure, hierarchy and the main text; up close it can offer small marks, labels, ticks and notches, textures, the way a line ends or two lines join, the spacing of letters, the treatment of figures and punctuation. Underdeveloped work exists only at the first distance: it reads instantly and has nothing more to give. Tufte's Envisioning Information (1990) describes the same idea for information design as micro/macro readings, a design legible as a whole and in its particulars. In type, the closest distance is micro-typography, the letters, words, lines and spaces between them that Hochuli's Detail in Typography (1987) studies: spacing of capitals and small text, true quotation marks and dashes, numerals suited to their setting, considered line breaks.",
+    "why": "Viewing distance changes what a design has to do: posters are passed at distance and then studied, pages are scanned and then read, packs are glimpsed on a shelf and then handled. Detail at the closest distance is what makes work feel made by someone who cared, and its absence is what makes generated work feel hollow even when its overall composition is sound.",
+    "useful_when": [
+      "a design reads well at a glance but feels hollow, plain or basic on a closer look",
+      "people examine the work after first noticing it, as with posters, packaging, covers and editorial pages",
+      "fine detail has to be added without disturbing the overall composition"
+    ],
+    "inappropriate_when": [
+      "the design is seen at one distance for a moment (a motorway sign, a three-second story)",
+      "small screens or low-resolution output would turn fine detail into noise",
+      "detail on interface controls would slow recognition"
+    ],
+    "examples": [
+      "A concert poster whose huge numerals read from across the street; at arm's length a grid of performers' names; up close each name followed by a tiny note of the instrument and a small mark for the night they play. Three distances, three layers of content.",
+      "A wine label: from the shelf, a bold cropped letterform; in the hand, the producer and vintage; up close, a fine-line map of the vineyard rows with the parcel picked shaded a slightly different tone.",
+      "A website opening whose headline works at a glance, with a caption in small capitals, dates in tabular figures and a fine rule linking it to the image it describes: the closer look is repaid.",
+      "An annual report cover with one large figure; inside its strokes, at very small size, the twelve monthly values that add up to it."
+    ],
+    "media": {
+      "poster": "Plan three layers: one dominant form for distance, hierarchy and main information for the approach, fine marks, small text and texture for close reading. Check each at real size.",
+      "packaging": "Shelf, hand and close inspection each need content; fine illustration and well-set small print reward people who have already picked the pack up.",
+      "web": "The close distance on screens is zoom and dwell: captions, metadata, hover detail and typographic refinements such as font-variant-numeric for tables and real punctuation.",
+      "book": "Covers work from shelf to hand; interiors carry their closest detail in micro-typography, folios and running heads.",
+      "signage": "Directional signs usually have one effective distance; put fine detail into panels read at rest, such as maps and directories.",
+      "data": "Overview and detail in one view: the shape of the data visible at once, individual values legible on approach."
+    },
+    "failure_modes": [
+      "detail too small to read or print, which looks like dirt rather than richness",
+      "fine detail spread at equal density everywhere, becoming a uniform grey with nothing to discover",
+      "close-range detail that contradicts or competes with the main message",
+      "neglected micro-typography (straight quotes, hyphens for dashes, default tracking on capitals), so the closest look shows the least care"
+    ],
+    "exceptions": [
+      "Formats built for immediacy (protest placards, emergency notices) rightly exist at one distance."
+    ],
+    "related": [
+      "rich.finished-not-sketched",
+      "rich.supporting-apparatus",
+      "rich.information-structures",
+      "rich.working-hairlines",
+      "rich.restraint-vs-emptiness",
+      "rich.secondary-rhythm",
+      "rich.calm-still-developed"
+    ],
+    "tags": ["needs more detail", "plain", "basic", "hollow", "fine detail", "details", "viewing distance", "micro-typography", "micro macro", "close up", "legibility", "discovery", "more developed"],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        { "title": "Detail in Typography", "author": "Jost Hochuli", "year": 1987, "note": "micro-typography: letters, words, lines and the spaces between them" },
+        { "title": "Envisioning Information", "author": "Edward R. Tufte", "year": 1990, "note": "micro/macro readings" }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.supporting-apparatus",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Supporting apparatus: captions, labels, folios and notes",
+    "principle": "Finished work carries a supporting apparatus (captions, labels, folios, credits, notes, annotation) set small, consistently and truthfully as a second and third level of reading. The apparatus identifies, locates, explains and credits: folios and running heads, captions and credits, labels and keys, indexes and cross-references, dates, edition or issue numbers, small print, a maker's mark. Editorial annotation is its richest form: a second voice commenting on specific points, tied to them by position, leader lines, keys or reference numbers, as in margin notes, footnotes, callouts and dimensioned drawings. Set the apparatus as one family on its own grid of positions, so it reads as a system rather than as stray text. Every item in it has to be true and useful. Apparatus invented to look authentic (serial numbers, coordinates and version labels that refer to nothing, a figure number on a decorative shape, numbered sections with nothing to number) performs finish without providing it.",
+    "why": "Apparatus is what makes a design feel like an edition rather than a mockup: it answers the questions people have after the headline (when, where, who, which, how many) and anchors the work in a real context. Generated design usually omits it or fakes it. Real annotation also invites a slower reading, which gives even a simple composition depth.",
+    "useful_when": [
+      "a design looks like a mockup or a template and has to feel real, finished or published",
+      "readers navigate and want context, as in editorial, book, exhibition and information work",
+      "a poster, pack or identity has real secondary information to carry (venues, credits, contents, dates)"
+    ],
+    "inappropriate_when": [
+      "the piece is seen only at a glance and at distance, where small text cannot be read",
+      "extra labels would add load to a task in an interface",
+      "there is no real information to show, since invented apparatus misleads and reads as a style"
+    ],
+    "examples": [
+      "An exhibition poster where, beside the main image, a small caption gives the work's title, date, medium and lender in two weights of one small size, with a reference number that matches the gallery guide: one small block that makes the exhibition real.",
+      "A product launch page built around an exploded drawing of the product, with fine leader lines to labels for each component and a short note under each: the annotation becomes the main visual interest.",
+      "A magazine feature with margin notes in a second colour beside the column, keyed with superscript numbers, carrying sources and asides.",
+      "A landing page with 01, 02 and 03 over its sections and a coordinate in one corner, none of which refers to anything; removing them and adding real dates, credits and captions makes it more finished, not less."
+    ],
+    "media": {
+      "editorial": "Folios, running heads, captions, credits, pull quotes and notes form one apparatus; design them as a family with fixed positions.",
+      "book": "Contents, folios, notes, index and colophon are the reader's navigation and the book's credibility, and deserve the same care as the text.",
+      "exhibition": "Object labels, room numbers and keyed guides connect objects to information; consistent placement makes a show navigable.",
+      "poster": "Small print (venue, times, tickets, credits, sponsors, printer) completes a poster and gives it a secondary level of hierarchy.",
+      "web": "Dates, authors, captions, image credits and footers are web apparatus; style them deliberately rather than leaving browser defaults.",
+      "packaging": "Ingredients, batch codes, origin notes and small marks set within the same system as the front make a pack feel produced, not mocked up."
+    },
+    "failure_modes": [
+      "fabricated apparatus: numbers, coordinates, codes or volume labels that refer to nothing",
+      "numbered sections as decoration, a widely recognised generated look",
+      "apparatus set large enough to compete with the primary information",
+      "each piece of apparatus in a different style or position, so it reads as clutter"
+    ],
+    "exceptions": [
+      "Fiction is the exception: a poster for an imaginary company or a game interface can carry invented apparatus, consistent within its world, because the fiction is the brief."
+    ],
+    "related": [
+      "rich.detail-at-every-distance",
+      "rich.finished-not-sketched",
+      "rich.information-structures",
+      "rich.working-hairlines",
+      "rich.secondary-rhythm",
+      "rich.graphic-language-beyond-palette"
+    ],
+    "tags": ["unfinished", "looks like a mockup", "needs more detail", "captions", "labels", "folios", "annotation", "annotations", "footnotes", "marginalia", "callouts", "small print", "apparatus", "editorial"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.surface-texture-material",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Surface, texture and material",
+    "principle": "A flat fill reads as no material; texture at a scale below the forms, with one consistent material logic and a reason in the subject, turns colour into a surface. Texture works beneath the main forms: grain, paper fibre, fine noise, a line screen, hatching, stipple, a weave, the slight unevenness of an inked area. It changes how colour reads, from light on a screen to pigment on something, and adds a layer that is felt before it is noticed. Material effects go further, suggesting paper, card, cloth, metal, glass, stone or ink. Three conditions keep them convincing. Scale: texture stays clearly smaller and quieter than the forms it lives on. Consistency: one light direction, one material logic, one grain size across the piece. Reason: the material comes from the subject, the process or the medium, and on screen it stays honest about being a representation, paper grain that refers to print rather than pretending a screen is paper. Text needs a clean, even ground; texture belongs to grounds, images and large forms.",
+    "why": "Flat colour blocks are among the clearest signs of generated design, because flat fills are the zero state of digital colour. A considered surface adds tactility, warmth or atmosphere and connects the work to physical making. Textures are also trivially easy to apply as filters, which is why they turn into cliché just as fast; the reason and the scale separate a surface from an effect.",
+    "useful_when": [
+      "a design feels flat, sterile, plasticky or too digital and the brief allows warmth or touch",
+      "the subject has a material side (making, food, print, cloth, building, landscape)",
+      "large colour areas need life without more forms"
+    ],
+    "inappropriate_when": [
+      "the work is a data-dense interface, a form or long text, where texture lowers contrast and adds noise",
+      "an identity rests on pure flat colour, or colour has to stay exact (colour coding, maps)",
+      "small screens or heavy compression would turn fine texture into artefacts and banding"
+    ],
+    "examples": [
+      "A flour mill's identity whose colour is never a flat fill: it carries a faint dust-like stipple, denser along the lower edge of each panel as if settled, while the type sits on clean areas.",
+      "A climate report whose section openers carry a fine contour-line texture traced from the region's topography at very low contrast: tone from across the room, maps up close.",
+      "An interface for a music label where paper grain appears only in empty states and loading screens, keeping every data area clean.",
+      "A fashion lookbook that photographs fabric swatches at macro scale as grounds, with type in a solid colour that holds against the weave."
+    ],
+    "media": {
+      "web": "Use SVG noise (feTurbulence with feColorMatrix) or a small tiled image at low opacity on grounds and images; keep text areas clean, and test for banding on ordinary screens and in dark mode.",
+      "packaging": "Real stock, uncoated paper, embossing and varnish supply texture physically; printed imitations of them on smooth stock usually read as fake.",
+      "poster": "Large posters can carry one texture visible from afar (a halftone, a wood grain) and a finer one up close; avoid uniform noise over everything.",
+      "identity": "Define texture as part of the system (which surfaces carry it, at what scale, how it reproduces) or it will be applied inconsistently.",
+      "illustration": "Grain in fills, rough edges and brush marks follow one tool's logic per image."
+    },
+    "failure_modes": [
+      "a global grain or noise filter over everything, text included, as a style rather than a surface",
+      "texture at the same scale as the main forms, competing with them",
+      "imitation materials on screen (glossy plastic buttons, brushed metal) that date quickly and look cheap",
+      "several textures from different materials in one piece with no reason connecting them"
+    ],
+    "exceptions": [
+      "A deliberately flat graphic language, where pure flat colour is the identity's principle, is right without texture; its development comes from form, scale and colour relationships."
+    ],
+    "related": [
+      "rich.print-process-logic",
+      "rich.atmospheric-depth",
+      "rich.imperfection-and-hand",
+      "rich.sophistication-vs-excess",
+      "rich.calm-still-developed",
+      "rich.detail-at-every-distance"
+    ],
+    "tags": ["flat", "sterile", "too digital", "plasticky", "flat colour", "texture", "textured", "grain", "noise", "paper", "material", "surface", "tactile", "warmth"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.print-process-logic",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Print processes borrowed for their logic, not their look",
+    "principle": "Print traces (overprint, registration, misregistration, halftone, embossing) are worth borrowing for their logic, applied as the process applies them rather than as a filter. Transparent inks laid over each other mix into a third colour where they overlap; separate colour passes are aligned with registration marks and shift when they misregister; halftone builds tone from dots that vary in size on a regular screen, each ink's screen set at a different angle to avoid moiré; embossing raises the paper and debossing presses it, while foil and varnish change how light falls on it. On screen these traces become a vocabulary of relationships: overprint makes new colours from overlaps, misregistration shows that a design is built in layers, halftone turns tone into a pattern whose scale can carry meaning. Following the logic means overlaps darken, an offset moves whole colour layers together rather than each element at random, dots sit on a screen, and a simulated emboss obeys one light and stays subtle. In print, specify the real process instead of printing a picture of it.",
+    "why": "Print traces are evidence of making, and many audiences read them as craft. Used as a filter they become a nostalgic surface with no relationship to the design. Following the process keeps the effect coherent and puts it to work: overprint to show relationship, halftone to unify mixed images, misregistration for energy.",
+    "useful_when": [
+      "limited inks allow overlaps to create additional colours, as in two- or three-colour work",
+      "mixed or poor photographs need one common treatment",
+      "the subject or audience has a real connection to print culture (publishing, zines, gig posters, archives, printmaking)",
+      "a design needs energy and a made feel without illustration"
+    ],
+    "inappropriate_when": [
+      "the print look has no connection to the subject and would read as costume (most product interfaces)",
+      "small text and fine detail would sit in offset or screened layers and lose legibility",
+      "brand colours have to stay exact, since overprint changes colour wherever shapes overlap"
+    ],
+    "examples": [
+      "A two-colour gig poster in fluorescent pink and blue where every overlap prints deep purple: the band names in pink overprint a blue photograph, so the third colour appears only where name and image meet.",
+      "An archive exhibition identity that converts every historical photograph to a coarse halftone in one ink, so images from different decades and qualities read as one set, the dot size chosen to resolve into a picture at viewing distance.",
+      "A zine-like festival site whose second colour layer sits offset by the same small distance from the black layer across the whole page, as if from one misaligned pass.",
+      "A certificate that specifies a real blind emboss of the seal instead of a printed bevel and drop shadow imitating one."
+    ],
+    "media": {
+      "web": "mix-blend-mode: multiply on overlapping layers approximates overprint; halftones can be built from SVG patterns or repeating radial gradients masked by an image; keep text out of offset layers.",
+      "poster": "Screen print and risograph traces suit posters; plan inks, overlaps and offsets, and keep the key information in the most stable layer.",
+      "packaging": "Specify real finishes (foil, emboss, spot varnish) on the elements that matter; flat printed imitations of them look cheap.",
+      "editorial": "A second colour overprinted on halftone images gives a publication a recognisable system with few inks.",
+      "motion": "Misregistration and halftone can move (layers sliding into register, dots growing with a beat) when the movement follows the process."
+    },
+    "failure_modes": [
+      "a riso or retro-print filter over everything without a concept",
+      "misregistration applied per element at random angles and distances, which reads as glitch rather than print",
+      "screens fine enough to make moiré on displays, or coarse enough to destroy the image",
+      "printed imitations of emboss, foil or letterpress (bevels, gold gradients) on flat print",
+      "registration and crop marks as decoration on digital work, where they refer to nothing"
+    ],
+    "exceptions": [
+      "Work about printing itself (a print studio's identity, a type specimen) can show registration marks and colour bars, because the process's apparatus is then the subject."
+    ],
+    "related": [
+      "rich.surface-texture-material",
+      "rich.varied-relationships",
+      "rich.imperfection-and-hand",
+      "rich.sophistication-vs-excess",
+      "rich.optical-effects"
+    ],
+    "tags": ["flat", "too digital", "print effects", "overprint", "registration", "misregistration", "halftone", "risograph", "riso", "screen print", "emboss", "embossing", "foil", "retro"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.working-hairlines",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Hairlines and fine rules that do a job",
+    "principle": "Fine rules add precision when each has a job (separate, connect, measure, lead the eye) within a small system of weights; rules around every part turn into clutter. A system means a few weights with distinct roles (a hairline for subdivision, a heavier line for major breaks, a thick-and-thin pair for a title or masthead), consistent lengths and endings, and a clear relationship to grid and type: rules on baselines, rules that end exactly where their text ends. Dotted leaders carry the eye across tables and indexes; dimension and leader lines tie labels to what they describe; a single long line can carry a whole composition's structure. Because a line makes alignment visible, every rule raises the standard of the layout around it. Hairlines go wrong when they box every section, underline every heading and divide every item, often with numbered sections: a widely recognised generated look in which lines replace thinking about space.",
+    "why": "Lines separate more visibly than space and more lightly than shapes. With a job they give a refined, precise texture that reads as editorial or technical craft; by default they cut a design into cells and flatten it. Knowing what each rule is for is what keeps the precision from becoming a grid of boxes.",
+    "useful_when": [
+      "information-rich layouts (timetables, menus, indexes, data) need structure without heavy shapes",
+      "the work needs precision, a technical or editorial register, or finer close-range detail",
+      "labels have to be tied to what they describe in diagrams, maps or product drawings"
+    ],
+    "inappropriate_when": [
+      "space alone already separates the groups, so rules would only repeat it as noise",
+      "reproduction is coarse (newsprint, embroidery, distant signage) and fine lines would break or vanish",
+      "the language is soft, organic or bold and hairlines would feel brittle"
+    ],
+    "examples": [
+      "A restaurant menu with a fine dotted leader from each dish to its price, one heavier rule between courses, and nothing else: two weights, two jobs.",
+      "A seed catalogue cover with fine dimension lines measuring each seed shown, labelled in small type with its real size, so the rules carry information and texture together.",
+      "A financial table where only the header and the total carry rules and the body uses space instead, letting the figures breathe.",
+      "A landing page with a hairline above and below every section, an underline under every heading and a box around every item; removing all but two structural rules clears it and gives those two meaning."
+    ],
+    "media": {
+      "web": "Thin lines render unpredictably: a half-pixel line can vanish or blur on standard screens. Prefer 1 CSS px or SVG with vector-effect: non-scaling-stroke, and check at several zoom levels and on dark grounds.",
+      "editorial": "Two or three weights aligned to the baseline grid structure dense pages; use space first and rules where space is not enough.",
+      "data": "Gridlines and axes are apparatus: lighter than the data, fewer than the defaults, dropped where labels or space suffice.",
+      "poster": "A single long rule can organise a poster and give it scale; at distance a rule needs enough weight to survive.",
+      "book": "Thick-and-thin rules, rules under running heads and footnote separators are traditional book details; keep them consistent across the volume."
+    },
+    "failure_modes": [
+      "hairline boxes around every section, heading and item, often with numbered sections",
+      "lines too fine for the output: printers commonly ask for no less than about a quarter of a point, and screens drop half pixels",
+      "rules that stop short of or overshoot the text or column they belong to",
+      "many weights and styles of rule without roles"
+    ],
+    "exceptions": [
+      "Technical drawing and cartography legitimately use many lines (contours, dimensions, grids) because each one encodes information."
+    ],
+    "related": [
+      "rich.information-structures",
+      "rich.supporting-apparatus",
+      "rich.detail-at-every-distance",
+      "rich.finished-not-sketched",
+      "rich.secondary-rhythm",
+      "rich.complexity-vs-clutter"
+    ],
+    "tags": ["hairline", "hairlines", "rules", "fine lines", "line", "leaders", "dividers", "precision", "editorial", "technical", "boxy", "cluttered", "too plain", "needs more detail"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.expressive-cropping",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Expressive cropping",
+    "principle": "The crop decides what a picture is about: a decisive crop enlarges, implies what lies beyond the frame and creates tension, where a safe centred crop dissolves all three. A tight crop removes context and enlarges a detail, which can make an ordinary subject strange, intimate or monumental; a form cut by the edge of the format implies that it continues, so the format feels larger than it is; an off-balance crop sets up tension that a centred one resolves too early. Crops apply to type and shapes as well as photographs: letters cut by the edge of a poster, a circle shown only as an arc, a word continuing over a fold. Crop at a point that means something, through the middle of a face rather than just inside its outline, at the edge of a gesture, so the remaining part still identifies the whole. The crop also makes the shapes of the remaining space and the angles at which forms enter the frame, which are compositional material in themselves.",
+    "why": "Generated layouts usually place whole objects in the middle of their frames with even margins; that safe crop removes tension, scale and point of view. A considered crop is one of the cheapest ways to add drama and specificity, and because it works with existing images it develops a design without adding a single element.",
+    "useful_when": [
+      "images or forms feel static, small or generic inside their frames",
+      "a poster, cover or opening needs scale and impact from a limited image",
+      "a detail of the subject is more interesting than the whole"
+    ],
+    "inappropriate_when": [
+      "people need to see the whole object or scene truthfully (product, catalogue, documentary images)",
+      "a crop could disrespect or misrepresent people, such as cutting the faces of people in vulnerable situations or removing context from news images",
+      "type has to stay fully legible, such as a name that would be misread when cut"
+    ],
+    "examples": [
+      "A dance festival poster that crops a dancer so only the arched back and one hand enter from the top edge, the rest implied beyond the sheet; the title sits in the large shape of space the body leaves.",
+      "A typographic poster where the event's name is so large that only the top two-thirds of the letters fit above the bottom edge; still legible, because the tops of letters carry most of their identity.",
+      "A cookbook chapter opener that crops a plate so tightly that the glaze of one ingredient fills the page, with the recipe title set into the shadow at its edge.",
+      "An annual report cover cropping a building to the single corner where two materials meet, paired with a caption that names the building."
+    ],
+    "media": {
+      "poster": "Crops at the format's edge make posters feel larger; check that the cropped subject is still recognisable from distance.",
+      "web": "Responsive crops change with the viewport: use object-fit with object-position, or art-directed sources in a picture element, so the crop keeps its point at every size.",
+      "editorial": "Crops across the gutter, to the bleed and into the margin move a reader through a publication; vary the scale of crops between spreads.",
+      "identity": "A cropped fragment of the mark or pattern can carry the identity at small sizes and in motion.",
+      "social": "Square and vertical crops of one image change its meaning; crop each format deliberately instead of centring."
+    },
+    "failure_modes": [
+      "cropping just inside the subject's edges, which looks accidental rather than decided",
+      "cutting people at awkward points such as joints, unless that tension is the aim",
+      "cutting away the part that identifies the subject",
+      "the same tight dramatic crop on every image, which turns a strong move into a monotone"
+    ],
+    "exceptions": [
+      "Scientific, archival and catalogue images rightly show the whole object with neutral margins; their crop is part of their credibility."
+    ],
+    "related": [
+      "rich.unexpected-scale",
+      "rich.varied-relationships",
+      "rich.beyond-the-literal-subject",
+      "rich.storytelling-across-sheet",
+      "rich.beyond-large-rectangles"
+    ],
+    "tags": ["crop", "cropping", "static", "boring", "too safe", "more dynamic", "photography", "framing", "scale", "tension", "bleed", "edge", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.intricate-geometry",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Intricate geometry from a generating rule",
+    "principle": "Ordered intricacy usually comes from a simple rule applied many times, and the rule is where the concept enters: a ratio, a count or a module taken from the subject. A circle divided into equal parts and joined by a fixed step, a tile rotated by a rule across a grid, a line offset again and again at a fixed interval, a module whose proportions follow one ratio, a curve copied with gradual variation: each produces complexity that stays explainable. Guilloche patterns on banknotes and certificates, star patterns built with compass and straightedge, contour drawings, knotwork and tessellations share this structure, rich at a glance and reducible to a rule. Taking the ratio from the subject's dimensions, the number of divisions from its data or the module from its mark ties the intricacy to the brief. The geometry can be texture, frame, mark or main image, and it can vary systematically between applications while staying recognisable. SVG suits it: draw once, then repeat with transforms, patterns and symbols.",
+    "why": "Generated graphics lean on a few primitive shapes placed by eye. Geometry from a rule produces complexity viewers perceive as ordered and intentional, and it holds attention because the rule is sensed before it is understood. Because the rule is explicit, the pattern can scale, animate and vary across a system without losing coherence.",
+    "useful_when": [
+      "a design needs richness or ornament that stays orderly",
+      "an identity or system needs patterns, frames or a variable mark",
+      "the subject has an inherent structure (mathematics, architecture, music, growth, security, craft)"
+    ],
+    "inappropriate_when": [
+      "a pattern with religious or specific cultural meaning would be borrowed as surface decoration",
+      "fine geometry would be reproduced at sizes or resolutions where it breaks into moiré, aliasing or grey blur",
+      "the brief needs warmth and human touch and pure geometry would feel mechanical, unless the hand is brought in"
+    ],
+    "examples": [
+      "A mathematics festival identity whose pattern divides a circle by the year's prime numbers and joins the points at a fixed step: a different star for each edition from one construction.",
+      "A certificate for a payments company with a guilloche border generated from a curve traced through the company's initials, drawn in a fine line at the print resolution.",
+      "An architecture school poster built from a tile cut from the school's floor plan, rotated by a simple rule across the sheet so corridors join into a maze, with the event information in the maze's open centre.",
+      "A tea range whose labels are framed by a tessellation whose module is the leaf's outline, coloured by origin."
+    ],
+    "media": {
+      "web": "Build geometry in SVG with symbol and use, pattern fills and transforms, or generate it with a short script; check rendering and performance at small sizes.",
+      "identity": "A generating rule can produce a family of marks or patterns; document the rule so the system can extend.",
+      "packaging": "Intricate frames and patterns suit labels and wrappers; check line weights against the printing method's minimum and the substrate.",
+      "poster": "A dense geometric field can carry a poster when the information sits in a deliberate interruption of the pattern.",
+      "motion": "Rules animate well: steps changing, rotations accumulating, a pattern growing from one module."
+    },
+    "failure_modes": [
+      "geometry as wallpaper unrelated to the concept, adding intricacy without meaning",
+      "lines too fine for the output, producing moiré on screens or filling in on press",
+      "culturally significant patterns borrowed as decoration",
+      "several rules layered at once, producing noise instead of a sensed order"
+    ],
+    "exceptions": [
+      "Pure ornamental geometry is legitimate in textile, wrapping and surface pattern, where the rule itself is the pleasure."
+    ],
+    "related": [
+      "rich.detail-serves-the-concept",
+      "rich.graphic-language-beyond-palette",
+      "rich.optical-effects",
+      "rich.secondary-rhythm",
+      "rich.beyond-large-rectangles"
+    ],
+    "tags": ["geometry", "geometric", "pattern", "intricate", "ornament", "construction", "guilloche", "tessellation", "generative", "svg", "basic", "needs more detail", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.secondary-rhythm",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Secondary rhythms beneath the main structure",
+    "principle": "Under the main structure, a quieter rhythm at a different interval (small repeated marks, ticks, labels, tones) gives a static layout life without adding new ideas. The columns, sections and large forms set the primary rhythm. A secondary rhythm runs beneath at its own interval: a regular sequence of numbers or ticks, a row of thumbnails, the cadence of labels down a margin, alternating tones, a visible baseline grid, repeated small images between texture and content. When its interval differs from the primary one, the two interact like rhythm and counter-rhythm in music; when it falls in step, it only doubles the structure. The secondary rhythm stays quieter in size, weight or contrast, and is drawn from the same system (same marks, same units), so the eye perceives one structure with two tempos.",
+    "why": "Designs made of large blocks have one rhythm, which reads as static. A second, finer rhythm makes the surface move a little, guides scanning and suggests an order beyond the visible grid. It is also a way to add richness that stays ordered, because a rhythm is a rule rather than a scattering.",
+    "useful_when": [
+      "a layout is well structured but static, dull or blocky",
+      "long pages, books and series need continuity and pace",
+      "the information has its own cadence (time, sequence, measurement, numbering)"
+    ],
+    "inappropriate_when": [
+      "a small piece has too few elements to carry two rhythms, so the second becomes noise",
+      "repeated small marks in an interface could be mistaken for controls or content",
+      "a calm brief would feel any perceptible beat as activity, unless it is very quiet"
+    ],
+    "examples": [
+      "A long history page where a fine timeline of year ticks runs down the margin at a constant interval while the sections vary in length: the ticks keep time, the sections tell the story.",
+      "A lecture-series poster with the schedule in four large blocks and a row of tiny ticks along the top edge, one per week of term, the lecture weeks filled in.",
+      "A magazine whose outer margin carries a small marker that steps down once per section, so the closed magazine shows a stepped pattern along its fore-edge that doubles as a thumb index.",
+      "A fabric shop's website whose section bands are crossed by a continuous stitched dash line at a different interval, running through the page across band boundaries."
+    ],
+    "media": {
+      "editorial": "Folios, section markers, thumb tabs and repeated small images set rhythms across pages; vary the primary layout while the secondary rhythm stays steady.",
+      "web": "A secondary rhythm can mark progress through a long page (ticks, counters, a running line) and respond to scrolling if it stays quiet.",
+      "poster": "Small repeated elements along an edge or through the ground add tempo to a few large forms.",
+      "motion": "A second tempo (a pulse, a ticking element) runs under the main transitions and meets the main beat at defined points.",
+      "data": "Gridlines, ticks and small multiples create a measured rhythm that helps comparison."
+    },
+    "failure_modes": [
+      "a secondary rhythm at the primary interval, which only doubles the structure",
+      "secondary elements as large or strong as primary ones, creating competition",
+      "several unrelated secondary rhythms at once, producing clutter",
+      "a rhythm of meaningless marks (scattered dots or plus signs) unrelated to the content"
+    ],
+    "exceptions": [
+      "In op art and pattern-led work the rhythms are the content, and primary and secondary can merge on purpose."
+    ],
+    "related": [
+      "rich.supporting-apparatus",
+      "rich.working-hairlines",
+      "rich.complexity-vs-clutter",
+      "rich.intricate-geometry",
+      "rich.detail-at-every-distance",
+      "rich.storytelling-across-sheet"
+    ],
+    "tags": ["rhythm", "repetition", "static", "monotonous", "dull", "blocky", "pacing", "cadence", "tempo", "counter rhythm", "baseline grid", "less basic", "more developed"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.optical-effects",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Optical effects that work on perception",
+    "principle": "Effects that happen in the eye (vibration, moiré, figure-ground reversal, illusory edges, colour that shifts with its neighbours) add activity and discovery with very few elements. Fine parallel lines vibrate or form moiré where they cross; the shape between forms can flip into a form; fragments can imply an edge that is never drawn; saturated colours of equal lightness shimmer at their boundary; a colour changes its appearance with its surroundings, as Albers' Interaction of Color (1963) demonstrates; gradual changes in line weight or spacing suggest depth and curvature. Such effects can carry meaning (sound, motion, heat, uncertainty, a hidden second reading). They work best when one effect is used decisively and tied to the subject, with the information placed where the effect is quiet. They have real costs: vibrating patterns and flashing can cause discomfort and trigger seizures in some people, and shimmering colour boundaries make text unreadable.",
+    "why": "Optical effects engage perception directly, so viewers experience the design rather than only reading it, and a well-used effect is remembered. They also add richness with very few elements (one field of lines, two colours), which makes them useful when a design needs energy but the content is minimal.",
+    "useful_when": [
+      "the subject involves perception, sound, motion or energy, and the audience will stop to look",
+      "a design needs impact from few elements and little content",
+      "a second reading (a word in the negative space, a shape that flips) fits the concept"
+    ],
+    "inappropriate_when": [
+      "the work is text-heavy or accessibility-critical, or its audience could be harmed by vibrating patterns",
+      "animated or scrolling contexts would make patterns strobe; stay within the WCAG flash limits and honour reduced-motion settings",
+      "the brief needs calm or reassurance"
+    ],
+    "examples": [
+      "An electronic music festival poster where the name is formed only by a change in the direction of fine parallel lines: from distance the word appears, up close it dissolves into texture.",
+      "A gallery identity whose mark holds a second letter in its negative space, found after the first reading.",
+      "A science museum campaign about perception with two identical greys that look different on different grounds, the caption inviting viewers to cover the surroundings and see that they match.",
+      "A dance company poster where concentric lines thicken towards the centre to make a bulge behind the dancer, with the dates set in a calm area of solid colour."
+    ],
+    "media": {
+      "poster": "Optical effects suit posters; keep information in calm areas, and check the effect at viewing distance and up close.",
+      "web": "Avoid animating high-contrast fine patterns; honour prefers-reduced-motion; check fine patterns at several zoom levels and pixel densities, where unintended moiré appears.",
+      "identity": "Figure-ground marks and hidden readings give identities depth; the primary reading still has to work at small sizes.",
+      "motion": "Motion amplifies optical effects; keep rates far below flash thresholds and avoid full-screen high-contrast flicker.",
+      "exhibition": "Large optical works can be immersive; provide calm zones and warnings where intensity could affect visitors."
+    },
+    "failure_modes": [
+      "vibrating colour pairs (saturated complements of equal lightness) used for text",
+      "unintended moiré from fine patterns or halftones reproduced at a different scale",
+      "effects strong enough to cause discomfort or overwhelm the message",
+      "several optical tricks in one piece, each diluting the others"
+    ],
+    "exceptions": [
+      "Art about perception may push effects to their limits on purpose; warnings and calmer alternatives are still owed to the audience."
+    ],
+    "related": [
+      "rich.intricate-geometry",
+      "rich.print-process-logic",
+      "rich.unexpected-scale",
+      "rich.atmospheric-depth",
+      "rich.secondary-rhythm"
+    ],
+    "tags": ["optical", "op art", "moire", "vibration", "illusion", "figure ground", "perception", "energy", "boring", "flat", "more dynamic", "accessibility"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.unexpected-scale",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Unexpected scale relationships",
+    "principle": "Scale relationships carry meaning: the small shown enormous, the large shown tiny, a minor element promoted or a jump far beyond any modular step creates drama and story. Conventional layouts use a narrow, predictable range: a large headline, medium subheads, small text, images at similar sizes. Unexpected scale stretches or inverts that range: a seed filling the sheet, a city reduced to a dot beside the text, the date set as the dominant form, the product name demoted to a caption, a leap between sizes with nothing in between. A figure dwarfed by an object tells a story before any text is read. One clear intention and a supporting structure keep the rest of the hierarchy readable; when everything is scaled dramatically, nothing is.",
+    "why": "Generated design tends to make the headline big and everything else small, which is a scale relationship without meaning: it marks importance but says nothing. Scale used as meaning (comparison, intimacy, monumentality, surprise) is one of the strongest ways to make a design specific and memorable, and it needs no extra elements.",
+    "useful_when": [
+      "the hierarchy is correct but predictable, static or dull",
+      "the subject has an interesting scale (microscopic, vast, intimate, monumental) or a comparison to make",
+      "a poster, cover or campaign has to stop people"
+    ],
+    "inappropriate_when": [
+      "people act on the hierarchy (interfaces, forms, documents) and it has to match importance predictably",
+      "size encodes quantity in a chart, where unexpected scale would misrepresent the data",
+      "inversion would hide what has to be seen, such as legally required information"
+    ],
+    "examples": [
+      "A natural history exhibition poster where a beetle is photographed at the full height of the sheet while the museum appears as a small line drawing beside the dates.",
+      "A book cover where the author's name is enormous and the title small, because the author is why readers buy it, the title's small size giving it intimacy.",
+      "A housing campaign where a single figure stands at the foot of a vast field of tower-block windows drawn small, the statistic set at the size of one window.",
+      "A book fair poster where the year fills the sheet and the list of publishers sits small inside the counters of its numerals."
+    ],
+    "media": {
+      "poster": "Extreme scale contrast reads at distance; keep the small elements large enough to read on approach.",
+      "editorial": "Changes of scale between spreads create pace; a huge detail followed by a field of small images surprises the reader.",
+      "web": "Extreme scale has to survive responsive changes; use clamp() and container query units, and check that the relationship holds on phones.",
+      "identity": "Using the mark at extreme scales (cropped and huge, or tiny as a signature) gives a system range.",
+      "exhibition": "Physical scale (a wall-sized image beside a small object) is a strong narrative tool in a space."
+    },
+    "failure_modes": [
+      "enlarging everything at once, which flattens the hierarchy and reads as loud",
+      "small elements set below legible size in pursuit of contrast",
+      "accidental inversion of hierarchy, where unimportant elements dominate",
+      "scale contrast without meaning, such as a huge decorative numeral that refers to nothing"
+    ],
+    "exceptions": [
+      "Systems that depend on consistent scale (signage families, interface kits) should keep it; unexpected scale can live in the campaigns around them."
+    ],
+    "related": [
+      "rich.expressive-cropping",
+      "rich.beyond-the-literal-subject",
+      "rich.storytelling-across-sheet",
+      "rich.detail-at-every-distance",
+      "rich.optical-effects"
+    ],
+    "tags": ["scale", "contrast", "hierarchy", "predictable", "boring", "static", "too safe", "drama", "big and small", "surprise", "more dynamic", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.information-structures",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Rich information structures as visual material",
+    "principle": "Real information (timetables, indexes, legends, schedules, listings, tables) has a structure that can be the visual substance of a design, rich up close and orderly from afar. Such structures produce dense, orderly textures that reward close reading, and they show that the design was made from its content rather than around it. Developing them means making their logic visible: consistent columns and alignments (tabular figures, aligned decimals), symbols defined once in a key and used consistently, a hierarchy that lets readers find their row and then read across, leaders and rules where the eye needs help, and an overview that shows the whole before the detail. Tufte's Envisioning Information (1990) treats this as micro/macro design and argues that clutter comes from poor design rather than from the amount of information: detailed information, well arranged, can be both rich and clear.",
+    "why": "Generated work tends to replace real information with headlines and cards: a schedule becomes three large boxes, an index becomes a few links. That loses both use and richness. Making the information itself the material gives a design density, credibility and a reason to linger, and often makes the content easier to use.",
+    "useful_when": [
+      "the content includes schedules, lists, data, listings, programmes, menus or reference material",
+      "a design feels empty or generic while hiding real information behind headlines",
+      "readers look for specific facts, as in editorial, exhibition, event and civic work"
+    ],
+    "inappropriate_when": [
+      "the format is glance-only (a billboard, a short story) and the structure cannot be read in time",
+      "there is no real information, since inventing data or listings for texture is fabrication",
+      "the information is personal or sensitive and should not become graphic texture"
+    ],
+    "examples": [
+      "A film festival poster whose lower half is the complete screening timetable: venues as columns, times aligned on tabular figures, small symbols for premieres and talks explained in a compact legend. From afar a woven texture; up close the programme.",
+      "A museum collection site with an index page where every object is one line with its number, date and material, set small with dotted leaders to its room: dense, browsable and rich.",
+      "A cookbook whose ingredient index uses fine cross-references and page numbers in a second colour, so the index reads as a designed object in its own right.",
+      "A city cycling map whose legend is a small typographic system (symbols, line styles, tints for hills), each element drawn once and used consistently across the map."
+    ],
+    "media": {
+      "data": "Tables and charts gain clarity from tabular figures, aligned decimals, restrained gridlines, clear keys and an overview before detail.",
+      "editorial": "Programmes, indexes and listings can be a page's visual centre when typographic hierarchy makes them navigable.",
+      "poster": "An event poster can carry its full schedule as texture and information, with one dominant element for distance.",
+      "web": "Real tables (table semantics), indexes and filters are richer and more accessible than card grids of the same content.",
+      "signage": "Timetables and departure boards depend on rigorous alignment and consistent symbols; their richness is clarity under density.",
+      "exhibition": "Legends, object indexes and timelines on walls give a show depth beyond its objects."
+    },
+    "failure_modes": [
+      "turning tables and lists into card grids or large icons, so nothing can be compared",
+      "invented data, fake listings or placeholder figures used as texture",
+      "dense structures without hierarchy, where readers cannot find their row",
+      "symbols and keys used inconsistently or never explained"
+    ],
+    "exceptions": [
+      "When the audience needs one fact (today's opening hours, the next departure), showing the whole structure can hide it; the structure belongs one step further in."
+    ],
+    "related": [
+      "rich.complexity-vs-clutter",
+      "rich.working-hairlines",
+      "rich.supporting-apparatus",
+      "rich.detail-at-every-distance",
+      "rich.detail-serves-the-concept",
+      "rich.secondary-rhythm"
+    ],
+    "tags": ["timetable", "index", "legend", "table", "schedule", "listings", "information design", "data", "dense", "empty", "too simple", "needs more detail", "programme"],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        { "title": "Envisioning Information", "author": "Edward R. Tufte", "year": 1990, "note": "micro/macro readings; clutter as a failure of design rather than of the amount of information" }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.detailed-illustration",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Detailed illustration with a consistent drawing logic",
+    "principle": "Detailed illustration convinces through a consistent drawing logic (one line, one way of rendering tone, one level of simplification, one light) and a hierarchy of detail. The amount of detail matters less than its coherence: the same line weight and line endings throughout, tone rendered one way (hatching, stipple, flat fills with texture or gradients), every object simplified to the same degree, one light direction, and the most resolved detail where attention should go, with the periphery simpler, or deliberately the reverse. Detail also tells small stories through incidents: secondary figures, objects, signs and traces found on a second look. In SVG, detail comes from paths drawn for the subject (specific silhouettes, overlapping forms, varied line) rather than from assemblies of circles, rectangles and rounded primitives, which read as clip art however many there are.",
+    "why": "Generated illustration looks generic when it assembles primitives and stock figures with inconsistent detail. A coherent drawing logic is what makes an illustration feel authored, and authored illustration is one of the strongest signs that a piece was made for its subject. Detail organised by a logic also scales: it can be simplified for small uses without losing its character.",
+    "useful_when": [
+      "the brief calls for illustration, maps, scenes, product drawings or editorial images",
+      "a design needs warmth, narrative or a world rather than abstract shapes",
+      "existing illustration looks flat, clip-art-like, generic or childish without meaning to"
+    ],
+    "inappropriate_when": [
+      "the image is small (icons, interface elements), where detailed illustration turns into noise",
+      "the brief needs photographic truth (journalism, product listings, evidence)",
+      "many hands have to produce illustrations quickly within a system, where a simpler, reproducible style serves better"
+    ],
+    "examples": [
+      "A city guide cover drawn as an isometric neighbourhood: every line at one weight, windows as a regular pattern, one street most detailed where the guide begins, and small incidents (a cat on a wall, a delivery bike, a market awning) to find.",
+      "A botanical packaging range where each plant is drawn with fine hatching for tone and one flat colour for the flower, the same logic across thirty products.",
+      "A science article image of a cell in cutaway: a texture for each organelle, labels on leader lines, light consistently from the upper left.",
+      "A website illustration of people made from circles and rounded rectangles in flat pastels: neither the people nor the scene is specific. Redrawn with gesture, overlap and a consistent line, it says something."
+    ],
+    "media": {
+      "illustration": "Define the drawing logic first (line, tone, simplification, light, palette); detail follows it and stays coherent across many images.",
+      "editorial": "Editorial illustration rewards detail readable at print size and incidents that comment on the story.",
+      "packaging": "Detailed illustration suits labels examined in the hand; plan a simplified version for small sizes and shelf distance.",
+      "web": "SVG carries detail efficiently; avoid heavy filters, simplify for small screens and animate selectively.",
+      "book": "Covers and chapter openers can carry dense, detailed images that set the tone for long reading."
+    },
+    "failure_modes": [
+      "inconsistent detail: one element highly rendered, the rest primitive",
+      "illustration assembled from geometric primitives and generic figures, read as clip art",
+      "detail that cannot survive the output size and turns into dirt",
+      "detail without hierarchy, so the eye has nowhere to start"
+    ],
+    "exceptions": [
+      "Deliberately naive or minimal styles are strong when their simplicity is consistent and drawn with confidence; their development lies in gesture and character rather than detail."
+    ],
+    "related": [
+      "rich.detail-at-every-distance",
+      "rich.storytelling-across-sheet",
+      "rich.imperfection-and-hand",
+      "rich.beyond-the-literal-subject",
+      "rich.atmospheric-depth"
+    ],
+    "tags": ["illustration", "drawing", "clip art", "generic", "flat", "childish", "detailed", "needs more detail", "hatching", "line work", "svg", "narrative", "less basic"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.atmospheric-depth",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Atmospheric depth",
+    "principle": "A sheet can read as a space: planes that lose contrast with distance, focus, overlap, light and shadow give depth and mood, and the nearest plane carries the message. The cues are those painters have long used: aerial perspective (distant planes lighter, lower in contrast, cooler or more neutral), focus and blur, overlap, diminishing scale, light falling off from a source and shadows that ground objects. In graphic work, a few planes at decreasing contrast, a soft field of light behind the main form, a background image toned back, or type standing in front of a hazy field give a composition depth and an atmosphere. Atmosphere also has a temperature and a time (morning haze, night, under water, dust) that can carry the concept. Depth has to serve reading: the most important information sits on the nearest, highest-contrast plane, and recession pushes supporting material back.",
+    "why": "Flat colour blocks put everything on one plane, which makes compositions feel like diagrams. Depth makes a design feel inhabited and gives it mood, and its cues double as hierarchy, since what is near reads first. Depth effects are also among the most overused in generated design (frosted glass, glowing gradients, floating blurred shapes), so they work only when tied to a concept and a reading order.",
+    "useful_when": [
+      "a design feels flat, cold or diagrammatic and the brief allows mood or immersion",
+      "a sense of place, time or mood is part of the message (a play's setting, a destination, a night event)",
+      "layered compositions need a clear order from front to back"
+    ],
+    "inappropriate_when": [
+      "information, signage, data or interfaces rely on flat, consistent planes for reading and action",
+      "the brand's language is flat and graphic by principle",
+      "text would sit over haze or blur that lowers its contrast below legible levels"
+    ],
+    "examples": [
+      "A theatre poster for a play set on a moor: three hill silhouettes in decreasing contrast, the farthest almost the colour of the sky, the title crisp on the nearest plane and the cast list in the middle distance at a size that stays legible.",
+      "A travel brochure cover where a mountain photograph is toned towards haze at the top, so the destination's name in the sky reads clearly while the landscape still recedes.",
+      "A planetarium identity where light falls off from a central point, giving every application a lit centre and dark edges, with the information set in the lit zone.",
+      "A launch page with frosted glass panels and blurred gradient blobs behind every section: depth effects without a scene or a reason. Replaced by one real image with depth, the page gains an atmosphere."
+    ],
+    "media": {
+      "poster": "Plan the planes: the message on the nearest, supporting material receding; check the contrast of every plane that carries text.",
+      "web": "Gradients, filter: blur() and opacity can layer planes; blur is costly over large areas, so use it sparingly and test performance, and avoid frosted glass by default.",
+      "motion": "Parallax and depth of field create atmosphere in motion; honour reduced-motion settings and keep text on stable planes.",
+      "illustration": "Aerial perspective, steps of value and overlap are the main depth tools in flat illustration.",
+      "presentation": "A deep image behind a title slide sets the mood; content slides usually need flat, legible planes."
+    },
+    "failure_modes": [
+      "frosted glass panels and blurred gradient blobs used as generic atmosphere",
+      "haze and blur lowering text contrast below legibility",
+      "depth that contradicts reading order, with key information in the faded distance",
+      "every element floating on a drop shadow, suggesting depth without a space"
+    ],
+    "exceptions": [
+      "Flat, stylised compositions can suggest depth through overlap and scale alone; that is still depth, reached with graphic means rather than atmospheric effects."
+    ],
+    "related": [
+      "rich.varied-relationships",
+      "rich.surface-texture-material",
+      "rich.storytelling-across-sheet",
+      "rich.detailed-illustration",
+      "rich.optical-effects"
+    ],
+    "tags": ["flat", "cold", "lifeless", "depth", "more depth", "atmosphere", "atmospheric", "mood", "haze", "blur", "perspective", "immersive", "flat colour"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "rich.storytelling-across-sheet",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Storytelling across a single sheet",
+    "principle": "A single sheet can hold a sequence: a reading path, repetition with variation, before and after, and small incidents found last let one design tell a story. A reading path gives it a beginning, a development and an end; the same figure in successive positions, an object at increasing stages or a pattern changing across the width suggests time; cause and effect, before and after, near and far can be staged in different zones. Secondary incidents (a small detail in a corner, a note, a reversal discovered last) reward the second look and complete the story. The sequence relies on the reader filling the gaps between moments, the effect comics use between panels and that McCloud's Understanding Comics (1993) calls closure. The story should be graspable as one image first, with the sequence there for those who look longer.",
+    "why": "Most generated layouts present everything at once as a set of equal parts. A sheet that unfolds over time holds attention longer and is remembered better, and it gives richness a structure: detail becomes episodes rather than ornament. It also lets one piece carry a process, a history or a transformation without many words.",
+    "useful_when": [
+      "the subject is a process, a journey, a history, a transformation or a cause and effect",
+      "people spend time with the piece, as with posters, spreads, long pages and packaging",
+      "many elements could be ordered into a sequence instead of scattered"
+    ],
+    "inappropriate_when": [
+      "the piece is seen at a glance and the story cannot be read in the time available",
+      "a narrative would slow a task in an interface or a form",
+      "the story is too complex to follow without explanation and turns the sheet into a puzzle"
+    ],
+    "examples": [
+      "A bakery's anniversary poster showing a loaf at six moments from left to right, from flour to crust, each in the same drawing style and a little more golden, with the anniversary date as the final slice.",
+      "A climate spread where the same coastline is printed four times across the page, the waterline rising in each, with years set as small captions beneath.",
+      "A whisky label whose illustration wraps around the bottle, showing the journey from field to cask as the bottle turns, the last panel meeting the first.",
+      "A long museum page that scrolls through an object's history, each stage a scene with one small recurring detail (a repair mark) tracked through time."
+    ],
+    "media": {
+      "poster": "Present the sequence along a reading path, and make sure the whole first reads as one image from distance.",
+      "editorial": "Spreads can stage before and after, or a sequence across the gutter, with captions anchoring each moment.",
+      "packaging": "Wrap-around narratives reward handling; panels read in order as the pack turns.",
+      "web": "Scrolling supports sequence naturally; anchor each stage visually and keep the story usable without animation.",
+      "illustration": "Continuous narrative lets one figure appear several times in one image; a consistent drawing logic makes the repetition legible.",
+      "exhibition": "A wall or room can tell a story in sequence, with secondary details for visitors who linger."
+    },
+    "failure_modes": [
+      "a sequence with no clear direction, read in the wrong order",
+      "too many episodes for the format, producing clutter",
+      "a story unrelated to the brief, added for richness",
+      "the narrative crowding out the information the sheet has to carry"
+    ],
+    "exceptions": [
+      "Some narrative work allows several reading orders on purpose (a map, a crowded scene); the sheet then offers a world to explore rather than a sequence, and still needs entry points."
+    ],
+    "related": [
+      "rich.unexpected-scale",
+      "rich.expressive-cropping",
+      "rich.detailed-illustration",
+      "rich.secondary-rhythm",
+      "rich.beyond-the-literal-subject",
+      "rich.varied-relationships"
+    ],
+    "tags": ["narrative", "story", "storytelling", "sequence", "static", "boring", "more engaging", "visual story", "journey", "before and after", "discovery", "more developed"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "rich.imperfection-and-hand",
+    "type": "heuristic",
+    "domain": "richness",
+    "title": "Intentional imperfection and the evidence of a hand",
+    "principle": "Controlled irregularity reads as human when it has a cause (one tool, one process) and a consistent logic, inside a structure that stays precise; random jitter reads as an effect. Perfect geometry, uniform fills and exact repetition read as machine-made; small irregularities read as specific: uneven ink coverage, letterforms that vary slightly in hand lettering, a line that swells with the hand's pressure, a stamp that lands a little off square, torn or cut edges, brush and pencil texture, the bridges of a stencil. Handcrafted qualities go further, showing the trace of a particular tool and process (cut paper, linocut, brush, marker, stitch, collage). The irregularity comes from that one tool and behaves the same way throughout, its amount calibrated to read as character rather than error. Clarity separates intention from mistake: a deviation that is clearly deliberate reads as character, an element that is almost aligned reads as an error.",
+    "why": "Template-made and generated design is defined by perfect, uniform surfaces, which many audiences read as impersonal. Evidence of a hand says that someone made this, which carries warmth and specificity. Imperfection applied as a filter (random rotations, grunge overlays, jitter) is itself a recognisable effect, though; the tool's logic is what makes it read as making rather than styling.",
+    "useful_when": [
+      "a design feels sterile, cold, corporate or too perfect and the brief allows warmth or personality",
+      "the presence of a maker is part of the message (a small producer, a community project, a personal voice)",
+      "an identity needs a quality that templates cannot easily reproduce"
+    ],
+    "inappropriate_when": [
+      "precision is the content (technical drawings, data, interfaces) and irregularity lowers trust or legibility",
+      "a brand's value lies in exactness, unless the hand is part of its story",
+      "a handmade look would imply a craft origin that a mass-produced product does not have"
+    ],
+    "examples": [
+      "A greengrocer's lettering painted with a broad brush: letters vary slightly in width and stroke ending, while baseline and spacing are exact, so the hand reads as craft inside a controlled structure.",
+      "A children's book series where every illustration is cut paper with real paper edges and slight shadows, and the type is set cleanly beside it.",
+      "A print fair poster where the linocut shows the gouge's marks consistently across the image, with the event details set crisply in type beside it.",
+      "A startup site with a few elements rotated at random angles and a grunge overlay: imperfection without a cause, read as a gimmick."
+    ],
+    "media": {
+      "illustration": "Choose one tool and let its behaviour (pressure, texture, edge) define every mark.",
+      "identity": "Hand-drawn marks need redrawing for reproduction (clean vectors that keep the character) and rules for where the hand appears across applications.",
+      "web": "Hand-drawn SVG paths (varied stroke, irregular fills) or scanned textures bring a hand to the web; keep interface controls precise.",
+      "packaging": "Handcrafted labels suit products with a real craft story; keep regulatory information clean and exact.",
+      "poster": "Hand processes (screen print, linocut, lettering) give posters a human presence; balance them with crisp information."
+    },
+    "failure_modes": [
+      "random rotations, jitter and grunge overlays applied as filters without a tool's logic",
+      "almost-aligned elements that read as mistakes rather than intentional deviation",
+      "one element hand-drawn and the rest perfectly digital, with no reason for the difference",
+      "a handmade look that presents mass production as craft"
+    ],
+    "exceptions": [
+      "Some work combines precision and the hand on purpose (a technical drawing annotated by hand), where the contrast between the two is the concept."
+    ],
+    "related": [
+      "rich.surface-texture-material",
+      "rich.print-process-logic",
+      "rich.detailed-illustration",
+      "rich.finished-not-sketched",
+      "rich.detail-serves-the-concept"
+    ],
+    "tags": ["handmade", "hand drawn", "handcrafted", "imperfect", "imperfection", "organic", "sterile", "too perfect", "cold", "corporate", "warmth", "craft", "human touch"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  }
+]

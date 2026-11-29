@@ -23,6 +23,7 @@ import { requestTier } from './request';
 import type { Engine } from './routing';
 import { unservedFaces } from './frame';
 import { unsupportedClaims } from './production';
+import type { Seen } from './seen';
 
 export interface WriteBody {
   mode: 'write' | 'look' | 'review';
@@ -59,9 +60,20 @@ export interface WriteBody {
   references?: string[];
   /** material the person chose for this request, exactly as it is: collection items, elements picked to remix */
   material?: string[];
+  /** what was retrieved and used in recent work (seen.ts), so this one can vary from it */
+  seen?: Seen;
+  /** a look: measured signs that the design may be less developed than its brief asks (form.ts developmentSigns) */
+  signs?: string[];
 }
 
-export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
+/** What the route told the designer from the knowledge library, as the browser keeps it (lib/ux-v0/knowledge/for-design.ts). */
+export interface Told {
+  precedents: { id: string; title: string; institution: string; url: string; dhash?: string }[];
+  faces: string[];
+  heuristics: string[];
+}
+
+export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null; told?: Told | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
 
 export interface Transport {
   send(body: WriteBody, onText: (delta: string, reset?: boolean) => void, signal?: AbortSignal): Promise<Sent>;
@@ -72,6 +84,8 @@ export interface Bench {
   picture(a: DesignDoc['artboards'][number], tokens: string): Promise<string | null>;
   /** what was measured on these artboards as drawn (cut text, things outside), said */
   measure(doc: DesignDoc, ids: string[]): Promise<Record<string, string[]>>;
+  /** the development signs found by the last measure of these artboards (form.ts), when the bench counts form */
+  signs?(ids: string[]): string[];
 }
 
 export interface Request {
@@ -102,10 +116,14 @@ export interface Request {
   references?: string[];
   /** material the person chose for this request (collections.ts itemMaterial, snippets.ts snippetMaterial) */
   material?: string[];
+  /** what was retrieved and used in recent work, to vary from (seen.ts) */
+  seen?: Seen;
+  /** what the conversation shows as the person's turn, when the designer is sent more (an answer turned into art direction) */
+  say?: string;
 }
 
 export type Outcome =
-  | { kind: 'done'; state: DesignState; turn: DesignTurn; applied: Applied; looked: Looked | null; usage: Record<string, unknown>[] }
+  | { kind: 'done'; state: DesignState; turn: DesignTurn; applied: Applied; looked: Looked | null; usage: Record<string, unknown>[]; told?: Told | null }
   | { kind: 'question'; state: DesignState; turn: DesignTurn; question: { text: string; options: string[] }; usage: Record<string, unknown>[] }
   | { kind: 'failed'; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
 
@@ -146,6 +164,7 @@ function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): Wri
     ...(r.taste?.length ? { taste: r.taste } : {}),
     ...(r.references?.length ? { references: r.references } : {}),
     ...(r.material?.length ? { material: r.material } : {}),
+    ...(r.seen ? { seen: r.seen } : {}),
     ...extra,
   };
 }
@@ -194,7 +213,7 @@ export async function runRequest(
   o: { parse: Parse; onDraft?: (doc: DesignDoc, answer: Answer) => void; onPhase?: (p: 'writing' | 'looking' | 'fixing') => void; signal?: AbortSignal; now?: number }
 ): Promise<Outcome> {
   const at = o.now ?? now();
-  const person: DesignTurn = { id: newId('t'), role: 'person', text: r.words, at, ...(r.selection ? { selection: r.selection } : {}) };
+  const person: DesignTurn = { id: newId('t'), role: 'person', text: r.say ?? r.words, at, ...(r.selection ? { selection: r.selection } : {}) };
   // measured facts and a picture of the selected artboard travel with a request about it
   const sel = artboardOf(s0.doc, r.selection?.artboard);
   const measured = sel ? mergeFacts(withFaces(await b.measure(s0.doc, [sel.id]).catch(() => ({})), s0.doc, [sel.id]), pinFacts(s0.doc, [sel.id], s0.memory.pins)) : {};
@@ -304,7 +323,7 @@ export async function runRequest(
     ...(failed.length ? { failed } : {}),
     ...madeOf(sent),
   };
-  return { kind: 'done', state: { ...s1, turns: [...s1.turns, person, turn] }, turn, applied, looked, usage };
+  return { kind: 'done', state: { ...s1, turns: [...s1.turns, person, turn] }, turn, applied, looked, usage, told: sent.told ?? null };
 }
 
 /** What was measured, with any face the artboard asks for that the library cannot serve (drawn in a fallback). */
@@ -336,7 +355,9 @@ async function lookOnce(
     pictures.push(p);
   }
   const measured = mergeFacts(withFaces(await b.measure(doc, ids).catch(() => ({})), doc, ids), pinFacts(doc, ids, s.memory.pins), claimFacts(doc, ids, givenOf(s, words, o.company)));
-  const sent = await t.send(bodyOf({ ...s, doc }, { words, system: o.system ?? null, company: o.company, library: o.library }, { mode: 'look', artboards: ids, pictures, made, measured }), () => {}, o.signal);
+  // what the frame counted of each sheet's form, as signs to weigh against the brief (never a verdict: form.ts)
+  const signs = b.signs ? b.signs(ids) : [];
+  const sent = await t.send(bodyOf({ ...s, doc }, { words, system: o.system ?? null, company: o.company, library: o.library }, { mode: 'look', artboards: ids, pictures, made, measured, ...(signs.length ? { signs } : {}) }), () => {}, o.signal);
   if (!sent.ok) return null;
   const ans = parseAnswer(sent.text);
   // a look corrects what was just made: edits to the artboards it was shown, nothing else

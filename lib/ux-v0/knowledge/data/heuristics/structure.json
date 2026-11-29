@@ -1,0 +1,1653 @@
+[
+  {
+    "id": "struct.manuscript-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Manuscript grids: one text block and its margins",
+    "principle": "The simplest structure is a single rectangular text block set within margins. Three decisions carry it: the measure of the block (how many characters a line holds at the chosen size), the block's position on the page or screen, and the proportion of the margins around it. The margins are not left-over space. They frame the block, give thumbs somewhere to hold a book, carry running heads, folios and notes, and set the pace of reading. A block centred with equal margins reads as calm and neutral; a block shifted towards the spine or to one side, with a wide outer margin that holds notes, figures or captions, gives the same text a direction and a second voice without adding a second column.",
+    "why": "Continuous reading needs the fewest interruptions, so the structure should step back; but a single column offers few decisions, so each one is exposed. A measure that is too long tires the eye on its way back to the next line, margins that are too tight make a page look crammed and cheap, and equal margins on all sides can look indecisive. With nothing else competing, the relation of block to margin is what readers perceive as the quality of the page.",
+    "useful_when": [
+      "The content is continuous prose read from start to finish: novels, essays, long articles, reports, letters, documentation.",
+      "A layout needs one quiet reading surface, and its character can come from type, margins and the occasional marginal element rather than from arrangement.",
+      "Notes, glosses, figure numbers or small images can live in a wide margin beside the text instead of interrupting it.",
+      "The format is narrow (a phone, a pocket book), where a single column is the honest structure anyway."
+    ],
+    "inappropriate_when": [
+      "The content is many short, parallel items (a catalogue, a menu, a programme of events) that readers compare across columns.",
+      "Text and pictures of very different sizes share most pages; a single block forces every picture to one width.",
+      "The piece is a poster or cover where the text is not the subject, and a bare rectangle of type would read as a document rather than a composition."
+    ],
+    "examples": [
+      "A long-form web essay whose single column sits left of centre at about 65 characters a line, with the remaining width on the right holding numbered side notes level with the lines they comment on; on a phone each note folds beneath its paragraph.",
+      "A book whose inner margins are the narrowest and foot margins the widest, so the two text blocks of a spread read as one pair sitting slightly high, with folios in the outer corners of the foot margin.",
+      "A plain report in which the only structural gestures are a deep top margin on the first page, hanging numbers for sections and a small running head; it reads as considered because the margins are."
+    ],
+    "media": {
+      "book": "The classic case. The spread, not the single page, is the unit: margins grow from the spine outwards and from head to foot so the two blocks pair up, and running heads and folios align with the block's edges rather than the page's.",
+      "editorial": "Long features can set a manuscript block inside a larger grid: one column of text offset to one side, with pull quotes and captions in the open margin instead of breaking the measure.",
+      "web": "Constrain the measure with max-width in ch or em rather than a percentage, and decide where the column sits: centred is neutral, offset with a note column is more particular. At 360 px keep side margins of at least 16 px; at 1440 px give the extra width to margins or side notes, not to longer lines.",
+      "presentation": "A text-led slide works as a manuscript page: one block at a readable measure with generous margins, rather than text stretched edge to edge across a 16:9 frame.",
+      "product": "Help articles, documentation and long settings descriptions inside an interface: one column at a reading measure, with navigation kept outside the block."
+    },
+    "failure_modes": [
+      "A measure that runs the full width of a wide screen, so lines of 120 characters or more lose the reader at every return.",
+      "Equal, minimal margins on every side, which make a page look like an unformatted printout.",
+      "A wide note margin left empty on every page, which reads as a mistake rather than a reserve.",
+      "Centring the column by default everywhere, so essays, articles and landing pages share one undifferentiated look."
+    ],
+    "exceptions": [
+      "Texts scanned rather than read, such as poetry with long lines or code listings, may need a measure set by the content rather than by the comfortable range.",
+      "A deliberately crammed page, for a zine or a manifesto, can drop its margins to make density part of its voice."
+    ],
+    "related": [
+      "struct.page-canons",
+      "struct.column-grid",
+      "struct.baseline-grid",
+      "struct.responsive-grid",
+      "struct.invisible-grid"
+    ],
+    "tags": [
+      "manuscript grid",
+      "single column",
+      "text block",
+      "margins",
+      "long-form",
+      "reading",
+      "measure",
+      "book page",
+      "side notes",
+      "plain",
+      "boring",
+      "too wide",
+      "cramped"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.page-canons",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Classical canons of page proportion",
+    "principle": "Classical book typography places the text block by proportion rather than by measured margins. In the construction usually called the Van de Graaf canon, which Jan Tschichold discussed in his essays on book design, the diagonals of the two-page spread and of each single page locate the corners of the text block. The result divides the page into ninths whatever its proportion: the inner and outer margins are one and two ninths of the page's width, the top and foot margins one and two ninths of its height, and the text block takes the page's own proportion. On a 2:3 page the block's height then equals the page width, and the margins progress 2:3:4:6 (inner, top, outer, foot). Robert Bringhurst's The Elements of Typographic Style treats page and text block as linked proportional choices, drawing page shapes from musical intervals and geometric figures. What carries over to other work is a set of relationships: margins that grow from spine to edge and from head to foot, a block that sits high on the page, and a block that shares the page's ratio.",
+    "why": "Proportional margins make page and block feel like one object, and the progression from a narrow inner margin to wide outer and foot margins makes a spread read as a pair instead of two blocks drifting apart at the spine. The canons also show that good margins are a relationship that survives a change of size: the same construction works on any page. Knowing them prevents the commonest weakness of book and document layouts, one arbitrary margin applied to all four sides.",
+    "useful_when": [
+      "Designing book pages, monographs, literary journals or any object read as spreads.",
+      "A formal document, certificate or printed programme should feel composed with nothing but a text block.",
+      "Choosing a page format and its text area together, before drawing columns or modules inside the text area.",
+      "A principled starting point is wanted, to be adjusted by eye for the actual text, typeface and binding."
+    ],
+    "inappropriate_when": [
+      "Economy dominates: dictionaries, directories, mass-market paperbacks and dense reference works use far smaller margins, and the ninths construction gives the text block only four ninths of the page's area.",
+      "The surface scrolls or resizes, as on the web, where there is no fixed page whose diagonals could be drawn.",
+      "Posters, packaging and identity pieces, where a text block is not the organising element.",
+      "Pictures bleed or dominate, so the text block is only one of several areas on the page."
+    ],
+    "examples": [
+      "A poetry collection on a 2:3 page with the block placed by ninths; the generous outer and foot margins give short poems air, and the folio sits in the foot margin aligned with the block rather than centred on the page.",
+      "An exhibition catalogue whose essays use the classical block while its plates abandon it for full bleeds, so the canon marks the reading pages and the pictures announce themselves by leaving it.",
+      "A perfect-bound booklet whose designer starts from ninths, then widens the inner margin because the binding swallows part of each page near the spine."
+    ],
+    "media": {
+      "book": "Start from a construction that relates block to page, then adjust by eye for the binding, the length of the text and the colour of the typeface; the construction is a starting point, not a verdict.",
+      "editorial": "Magazines rarely use classical margins throughout, but essays and literary sections can adopt them to slow the pace and mark a change of register from the news pages.",
+      "web": "The diagonals cannot be drawn on a resizable page, but the relationships carry over: a reading column offset towards one side, a wider margin beyond it, and more space below a block than above it.",
+      "presentation": "A text slide can borrow the progression of margins, more below than above, so text sits high rather than at the geometric centre, which tends to look low.",
+      "poster": "Rarely the organising idea, but a typographic poster that is essentially a page of text (a manifesto, a programme) can take its margins from a canon to feel bookish and deliberate."
+    },
+    "failure_modes": [
+      "Applying a construction without looking: a short text in a field of margin can look lost rather than generous.",
+      "Quoting a canon as proof that a layout is right; it records one historical relationship, and good pages exist on many others.",
+      "Mirroring wrongly across a spread, so the wide margins meet at the spine and the narrow ones face the edges.",
+      "Carrying a deep foot margin into formats where the bottom is hidden or cropped, such as a phone screen under browser controls."
+    ],
+    "exceptions": [
+      "Work that intends density or urgency (newspapers, broadsheets, zines, manifestos) is right to use far tighter margins.",
+      "The canons are modern reconstructions from measured books; how literally medieval scribes and early printers worked by them is not settled, and many fine historical pages follow other proportions."
+    ],
+    "related": [
+      "struct.manuscript-grid",
+      "struct.proportional-systems",
+      "struct.golden-ratio-limits",
+      "struct.optical-alignment"
+    ],
+    "tags": [
+      "canon of page proportion",
+      "page construction",
+      "van de graaf",
+      "ninths",
+      "margins",
+      "book design",
+      "text block",
+      "spread",
+      "classical",
+      "proportion",
+      "cramped margins",
+      "bookish"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "The Form of the Book: Essays on the Morality of Good Design",
+          "author": "Jan Tschichold",
+          "year": 1991,
+          "note": "English edition of Tschichold's essays on book design"
+        },
+        {
+          "title": "The Elements of Typographic Style",
+          "author": "Robert Bringhurst",
+          "year": 1992
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.column-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Column grids: spans, gutters and resolution",
+    "principle": "A column grid divides the live area into vertical columns separated by gutters, and content occupies spans of one or more columns. Its character comes from three choices. The number of columns sets the grid's resolution: it decides which divisions are possible (twelve allows halves, thirds, quarters and sixths; five or seven make asymmetric spans natural), and too many columns stop constraining anything while too few cannot express hierarchy. The gutter is the smallest structural interval and is best tied to the type, often one line of body leading, so that neighbouring columns of text stay separate without drifting apart. The margins are usually larger than the gutters so the whole live area reads as one field. Columns are positions for alignment, not containers that every element has to fill: empty columns are as structural as full ones.",
+    "why": "Repeated vertical edges are the most legible kind of order: the eye detects them at a glance, so a few shared alignments make many different elements look related. The column count is a hidden decision about proportion. A twelve-column grid used only in thirds looks exactly like a three-column grid, while an odd count can create asymmetry without arbitrariness. Gutters set the texture of a page more than designers expect: too narrow and parallel columns read across as one block, too wide and they become separate islands.",
+    "useful_when": [
+      "A page carries continuous text alongside pictures, captions, quotations and tables of varying widths.",
+      "Several pages or screens have to look like one publication while their content changes.",
+      "Text needs a reading measure while pictures need to be wider than that measure, so text spans fewer columns than pictures.",
+      "A web layout needs predictable alignment for components built by different people."
+    ],
+    "inappropriate_when": [
+      "A single image-led poster or cover, where one or two optical relationships do more than a set of columns.",
+      "Genuinely two-dimensional content, where rows matter as much as columns and a modular grid or a table fits better.",
+      "Formats so narrow (a phone screen, a bookmark, a slim banner) that more than one or two columns would give measures too short to read."
+    ],
+    "examples": [
+      "An annual report on a five-column grid where text spans three columns, captions sit in a single outer column and the fifth column is left open on most pages; the open column is what makes the pages look unhurried.",
+      "A broadsheet whose stories span two to five of six columns, with each headline spanning the full width of its story, so the page reads as rectangles of different proportions rather than equal strips.",
+      "A product page on twelve columns in which the introduction spans fewer columns than the photograph beside it, the photograph's edge sits on a column line while its subject crosses into the gutter, and later quotations are offset from one another rather than set as three equal boxes in a row."
+    ],
+    "media": {
+      "editorial": "Magazine and newspaper text in several columns works best at a shorter measure than single-column text, roughly 40 to 50 characters; vary how many columns each story or picture spans to pace the pages.",
+      "web": "CSS grid makes the column grid literal: repeat(12, minmax(0, 1fr)) with a gap tied to the body size, and items placed by grid-column spans. Change the count as the width changes instead of shrinking twelve columns to slivers, and let gaps and margins grow with clamp() so proportions hold.",
+      "book": "Illustrated books often divide the text area into two or three columns so pictures can take one, two or the full width while the body text keeps one comfortable measure.",
+      "presentation": "A small column count (four to six) across 16:9 slides keeps text, charts and images aligned from slide to slide, so a deck reads as one document.",
+      "signage": "Sign families use columns so that symbols, arrows and destinations align from sign to sign; the arrow column stays in the same place whatever the length of the text."
+    },
+    "failure_modes": [
+      "Using every column every time: elements stretched edge to edge in every row, so the grid shows only as a set of equal strips.",
+      "Gutters narrower than the leading, so adjacent columns of text read across the gap as one line.",
+      "Margins equal to or smaller than the gutters, so the outer columns look as if they are falling off the page.",
+      "A twelve-column grid used only in halves and thirds, which wastes the grid and makes the layout look like a default.",
+      "Measures dictated by the column count rather than the type: body text squeezed into narrow columns that hyphenate badly or justify with rivers."
+    ],
+    "exceptions": [
+      "A display line can run across a gutter or into the margin as a deliberate interruption, which works because the columns elsewhere hold.",
+      "Very small formats can set one column with a narrow hanging column for labels, numbers or dates, which is still a column grid at its smallest resolution."
+    ],
+    "related": [
+      "struct.modular-grid",
+      "struct.hierarchical-grid",
+      "struct.irregular-grid",
+      "struct.responsive-grid",
+      "struct.lines-not-cells",
+      "struct.boxy-modules"
+    ],
+    "tags": [
+      "column grid",
+      "columns",
+      "gutters",
+      "margins",
+      "spans",
+      "12 column",
+      "alignment",
+      "measure",
+      "rigid",
+      "generic",
+      "too uniform",
+      "lines up wrong"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.modular-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Modular grids: columns crossed by flowlines",
+    "principle": "A modular grid crosses columns with horizontal flowlines, producing a field of modules separated by gutters in both directions. Its strength comes from tying the rows to the text. When each module holds a whole number of lines of body text and modules are separated by blank lines, the top of a picture can align with the cap height of the first line of text beside it and its bottom with the baseline of the last, so pictures, text and captions share edges both across and down. Elements then take sizes of one or more modules, a limited family of proportions that recurs from page to page. Josef Müller-Brockmann's Grid Systems in Graphic Design sets out this method, including deriving the size of the fields from the body type and its leading. The modules measure size and position; content occupies groups of them, and a module can stay empty.",
+    "why": "With rows as well as columns, every vertical position becomes deliberate as well as every horizontal one, which is why modular grids hold up under large amounts of varied material: catalogues, exhibition walls and picture-heavy publications stay coherent because picture sizes come from one small set. The grid also settles scale contrast in advance. A picture of one module and a picture of twelve are visibly related in proportion, so dramatic differences in size still look intended.",
+    "useful_when": [
+      "Many pictures of different subjects and proportions sit together with text: catalogues, monographs, exhibition graphics, product ranges.",
+      "Vertical positions matter: captions should hang from the same lines on every page and pictures should start at predictable heights.",
+      "A system needs a small, explicit set of sizes that many people can apply consistently.",
+      "Content is compared both across and down, as in programmes, schedules or indexes."
+    ],
+    "inappropriate_when": [
+      "Mostly continuous prose, where rows add nothing and only make text blocks end in awkward places.",
+      "Content whose length cannot be edited to fit, such as user-generated text on the web; fixed rows either crop it or leave ragged gaps.",
+      "Work whose movement should be fluid, gestural or organic, which row lines would freeze.",
+      "Layouts where every module would be filled edge to edge, producing a boxy patchwork instead of a composition."
+    ],
+    "examples": [
+      "A museum catalogue on four columns and six rows where artworks take one, two, four or twelve modules according to their importance, and every caption starts on the flowline beneath its picture, so even crowded pages look calm.",
+      "A festival programme where each day is a column and each row a time slot; events span the rows they last, and the grid becomes the information.",
+      "An exhibition wall planned in panel-sized modules where large photographs take whole blocks, text panels take a single column of modules, and two modules are left empty to give the main image a pause."
+    ],
+    "media": {
+      "editorial": "Magazines and catalogues use modules to keep picture sizes in one family and to align captions across spreads; the art is in varying how many modules each picture takes, not in filling each one.",
+      "book": "In illustrated books, plates sized in modules keep the rhythm of a long sequence, and text columns can end on a flowline so spreads look complete without forcing text to fill modules exactly.",
+      "web": "CSS grid can declare rows as well as columns, but text height on the web varies with the viewport and the reader's font settings. Use modules for images and media, give text rows a minimum rather than a fixed height (grid-auto-rows with minmax), and avoid fixed-height text cells that clip.",
+      "exhibition": "Wall graphics, panels and vitrines planned on a module derived from the panel size let curators move items without redesigning the wall.",
+      "poster": "A modular field lets a poster series place title, image and details differently on each sheet while every edge still comes from one set of lines.",
+      "data": "Small multiples sit naturally on modules: equal modules make each chart comparable, and the gutter is the only separator they need."
+    },
+    "failure_modes": [
+      "Modules turned into boxes, each filled to its edges with a picture or a tinted panel, so the page looks like a tiled wall of cards.",
+      "Every element given the same number of modules, which removes the scale contrast the grid was meant to organise.",
+      "Row heights unrelated to the leading, so captions and pictures nearly align but miss by a few points or pixels.",
+      "Text forced to fit modules exactly by changing size or spacing from block to block, so the colour of the type varies across the page."
+    ],
+    "exceptions": [
+      "A strict, visible modular field can be the idea itself, as in timetables, calendars and specimen sheets.",
+      "Loose modular grids with few, large modules behave much like column grids and need fewer rules."
+    ],
+    "related": [
+      "struct.column-grid",
+      "struct.baseline-grid",
+      "struct.boxy-modules",
+      "struct.lines-not-cells",
+      "struct.visible-grid",
+      "struct.nested-grid"
+    ],
+    "tags": [
+      "modular grid",
+      "modules",
+      "flowlines",
+      "rows and columns",
+      "grid system",
+      "swiss grid",
+      "catalogue",
+      "picture sizes",
+      "boxy",
+      "rigid",
+      "everything in boxes",
+      "tiles"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Grid Systems in Graphic Design",
+          "author": "Josef Müller-Brockmann",
+          "year": 1981
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.hierarchical-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Hierarchical grids shaped by content priority",
+    "principle": "A hierarchical grid is built from the content outwards. Its zones are sized and placed according to the relative importance and natural proportions of what they hold, rather than repeated as equal columns or modules: a lead zone may take most of the width, a secondary zone a narrow strip, a tertiary band a thin line across the foot, with alignments shared where the zones meet. The grid is often used once, or for one family of pages, and its lines come from measuring the content itself: the length of the main heading at its display size, the natural crop of a key picture, the measure of the body text. It remains a grid because the zones share edges and intervals; it differs from a column grid in that its proportions are unequal on purpose and encode an order of importance.",
+    "why": "Equal divisions imply equal importance. When content has a clear order (one main message, two supporting ones, many details), zones proportioned to that order make hierarchy structural, instead of something applied afterwards with size and colour. It also avoids the generic look of one standard column count used for every page, because the proportions belong to this content.",
+    "useful_when": [
+      "One page or screen with a clear order of importance: a home page, a front page, a poster with a dominant message and supporting details, a title spread.",
+      "Content arrives in a few large categories of very different weight and quantity.",
+      "A standard column grid keeps producing equal-looking blocks that flatten the priorities.",
+      "Interfaces whose regions have different jobs (navigation, workspace, inspector) and different natural widths."
+    ],
+    "inappropriate_when": [
+      "A long, uniform sequence (an article, a list of equal items) where the zones would be arbitrary.",
+      "Many people will lay out many pages with unpredictable content; a bespoke hierarchy rarely survives other content.",
+      "Every item genuinely has equal status, as in an index, a directory or a set of options that should not be ranked."
+    ],
+    "examples": [
+      "A news front page where the lead story's zone takes about three fifths of the width and carries the only large picture, a narrow zone beside it stacks brief items at one measure, and a thin band across the foot carries indexes; each zone has its own internal division, but all share the same top line and margins.",
+      "A lecture poster in which the speaker's name occupies a zone sized by its own length at display size, the details sit in a narrow zone whose left edge aligns with a letter stem in the name, and the remaining field is deliberately empty.",
+      "A design tool's interface where the canvas zone flexes, the layer list keeps a fixed narrow width and the inspector a slightly wider fixed width, so the hierarchy holds at any window size."
+    ],
+    "media": {
+      "web": "Home and landing pages often suit unequal zones better than a uniform twelve-column rhythm. In CSS, unequal fr ratios (3fr 1fr) or a fixed sidebar beside a flexible main zone express the hierarchy directly; decide which zone gives way first at narrow widths.",
+      "editorial": "Front pages, contents pages and section openers benefit from zones sized by priority; inner pages can return to the regular grid the zones were derived from.",
+      "poster": "A poster's structure can be drawn from its dominant element: measure the main word or image first, then place supporting information in zones that align with its edges.",
+      "product": "App shells with navigation, content and detail regions are hierarchical grids; give each region a width that suits its job and let only the content region flex.",
+      "identity": "Stationery and documents in an identity system often benefit from fixed zones for the mark, the address and the content, sized by role rather than by equal division."
+    },
+    "failure_modes": [
+      "Zones so idiosyncratic that the next page cannot reuse them, so a publication ends up with a different structure on every page.",
+      "A lead zone only slightly larger than the others, which reads as an error rather than a hierarchy.",
+      "Zones with no shared edges, so the page reads as several unrelated layouts placed side by side."
+    ],
+    "exceptions": [
+      "A strong hierarchical grid can be reused across a family of pages when the content has the same shape every time, such as a daily front page or a recurring report cover."
+    ],
+    "related": [
+      "struct.column-grid",
+      "struct.irregular-grid",
+      "struct.responsive-grid",
+      "struct.lines-not-cells",
+      "struct.multi-format-system"
+    ],
+    "tags": [
+      "hierarchical grid",
+      "content-first",
+      "zones",
+      "hierarchy",
+      "unequal columns",
+      "front page",
+      "home page",
+      "priority",
+      "flat",
+      "everything the same size",
+      "no hierarchy",
+      "generic layout"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.baseline-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Baseline grids and vertical rhythm",
+    "principle": "A baseline grid is a set of evenly spaced horizontal lines, usually at the leading of the body text, on which every line of text sits. Aligned to it, lines in neighbouring columns fall at the same heights, headings and captions occupy whole multiples of the unit, and in print the lines on the two sides of a leaf back up, so that on thin paper the reverse shows through behind the lines rather than between them. A looser version, vertical rhythm, keeps all vertical spacing (between paragraphs, around headings, above and below pictures) in multiples or simple fractions of the line height without snapping every line. Smaller text such as captions can take a leading that meets the main grid every few lines rather than on every line. The point is a consistent vertical interval, not obedience to the lines.",
+    "why": "Text in adjacent columns whose lines are slightly out of step looks disorderly even to readers who could not say why, and an interval that changes from paragraph to paragraph makes a page feel improvised. A shared vertical unit lets type of different sizes, pictures and rules relate vertically as columns relate them horizontally. In print, register between the two sides of thin paper is a practical gain as well.",
+    "useful_when": [
+      "Several columns of text sit side by side and their lines are seen together: newspapers, magazines, multi-column books, parallel translations.",
+      "Pictures, captions and text need to share vertical edges within a modular grid.",
+      "Thin paper (bibles, dictionaries, catalogues) would show the reverse between the lines.",
+      "A web design system needs one vertical spacing unit so that components assembled by different people still fit together."
+    ],
+    "inappropriate_when": [
+      "A single column of web text with no neighbouring lines beside it; consistent spacing matters there, exact baseline alignment barely shows.",
+      "Display typography on posters and covers, where the space between a few large lines is judged optically, not snapped to the body leading.",
+      "Interfaces with dynamic, user-resized or translated text, where strict alignment breaks as soon as content changes and the effort is better spent on a spacing scale."
+    ],
+    "examples": [
+      "A three-column magazine page where body text sits on a 12-point grid, subheads take two grid lines with the extra space above them, and captions on an 8-point leading meet the main grid every third caption line (three caption lines equal two body lines), so every line across the spread sits level with its neighbours.",
+      "A parallel-text edition with the original on the left page and the translation on the right, where lines align across the spread so readers can move between languages line by line.",
+      "A documentation site whose paragraphs, headings and code blocks all space in multiples of half the body line height, so the page feels even without every line being snapped."
+    ],
+    "media": {
+      "editorial": "Most valuable here, because multi-column pages show misalignment immediately. Align body text to the grid, let headings take whole multiples, and resolve captions with a related leading that meets the grid every few lines.",
+      "book": "Lines that back up on both sides of the leaf reduce show-through on thin paper, and a constant leading through the book makes facing pages end level.",
+      "web": "Browsers centre text in each line box, with half the leading above and half below, and fonts differ in ascent and descent metrics, so exact baselines are hard to guarantee. Aim for vertical rhythm: space in multiples of the line height (the lh and rlh units help), give headings line heights that are multiples of a base unit, and trim the space above caps and below baselines with text-box trimming where supported.",
+      "presentation": "Slides with several text blocks side by side read better when their lines are level; a deck can set one leading unit for all its text styles.",
+      "data": "Tables benefit from a row height that is a multiple of the text leading, so figures in adjacent columns share lines and rules fall consistently between rows."
+    },
+    "failure_modes": [
+      "Forcing headings onto the body grid so they inherit huge or cramped gaps, instead of letting them take multiples with the extra space above.",
+      "Pictures of arbitrary height that push all following text off the grid, so a page starts aligned and drifts.",
+      "Neighbouring columns that nearly align but miss by a few points or pixels, which looks worse than not trying.",
+      "Treating the grid as sacred and refusing optical adjustment where large type needs more or less space than the unit gives."
+    ],
+    "exceptions": [
+      "Expressive layouts can set text deliberately off any baseline, stepping lines down a slope or overlapping them, where the disruption is the idea.",
+      "A half-line or quarter-line unit gives room for headings and small type while keeping the rhythm; a strict single-line grid is not the only form."
+    ],
+    "related": [
+      "struct.modular-grid",
+      "struct.column-grid",
+      "struct.nested-grid",
+      "struct.optical-alignment",
+      "struct.manuscript-grid"
+    ],
+    "tags": [
+      "baseline grid",
+      "vertical rhythm",
+      "leading",
+      "line height",
+      "spacing scale",
+      "columns",
+      "alignment",
+      "lines up wrong",
+      "uneven spacing",
+      "messy",
+      "misaligned text"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.responsive-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Structure that survives from 360 to 1440 pixels",
+    "principle": "A responsive structure is defined by relationships that persist, not by one arrangement that shrinks. Decide what has to stay true at every width: the reading order, which element dominates, the alignment edges that tie elements together, a reading measure for text and the contrast of scale. Then let the arrangement change where the content requires it: the number of columns, which zones sit side by side, how large pictures become. At 360 pixels a single column is usually honest, but a single column still has structure: a narrow hanging column for labels or numbers, indents that echo the wider grid, full-bleed pictures alternating with inset text, large differences in type size. At 1440 pixels the extra width belongs to margins, side material, larger pictures or wider intervals, not to longer lines of text or ever-wider equal boxes. Change the layout where the content breaks, not at the widths of named devices.",
+    "why": "Most layouts are seen across at least a fourfold range of widths, and the commonest failure is not breakage but loss of character: a considered desktop composition collapses into a narrow stack of equal blocks on a phone, or a mobile stack is stretched across a wide screen into endless rows. Structure defined as relationships keeps a design recognisable at every size, because what makes it distinctive (its dominant element, its edges, its contrast of scale) persists while positions change.",
+    "useful_when": [
+      "Any web page, product interface, email or set of social assets seen on phones, tablets and desktops.",
+      "A design has a distinctive composition at one width and risks losing it at another.",
+      "Components are reused in containers of different widths (a card in a sidebar and in a main column) and should adapt to their container rather than to the viewport."
+    ],
+    "inappropriate_when": [
+      "Fixed formats such as print, a poster file or a slide at a set aspect ratio, where one composition can be tuned to one size.",
+      "Cases where separate designs per format answer better than one fluid layout, such as a large display installation and a phone companion that serve different purposes."
+    ],
+    "examples": [
+      "An event page whose desktop composition sets the date as a huge numeral beside the programme; at 360 px the numeral stays huge but moves above the programme, and the times become a narrow hanging column beside each event, so the page still leads with the date and keeps its two voices.",
+      "A catalogue of objects on an intrinsic grid, with columns as wide as a minimum item width allows, so it goes from one to five columns without breakpoints, while one featured object spans two columns and two rows at every width above the smallest.",
+      "A long-form article that keeps a reading measure of about 65 characters at every width; at 1440 px its side notes move into the margin instead of the column widening, and at 360 px they fold beneath their paragraphs."
+    ],
+    "media": {
+      "web": "Useful CSS: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)) for collections that reflow without breakpoints; clamp() for fluid margins, gutters and type; container queries so a component responds to its own width; named grid areas remapped at breakpoints. Keep the source order meaningful: visual reordering with order or grid placement leaves keyboard and screen-reader users following the original sequence.",
+      "product": "Interface shells keep the hierarchy of their regions: at narrow widths secondary regions become drawers or sheets rather than squeezing beside the main one, which keeps its working width.",
+      "social": "Square, portrait and tall story formats can be treated as a responsive family defined by anchors and margins relative to the short side, rather than by one layout cropped three ways.",
+      "editorial": "Digital editions of print magazines need their structure re-expressed, not scaled: the print grid's relationships (measure, contrast of scale, picture rhythm) matter more than its column count.",
+      "presentation": "Decks are fixed to an aspect ratio, so safe margins matter more than reflow; a deck exported for reading on phones benefits from larger type and fewer columns."
+    },
+    "failure_modes": [
+      "The phone layout as a stack of identical full-width boxes, losing all contrast of scale so every section looks equally important.",
+      "Text lines that grow with the viewport until they run 120 characters or more at 1440 px.",
+      "Breakpoints set at device widths while the layout visibly breaks somewhere in between, at widths people actually use.",
+      "Hiding content on small screens instead of restructuring it, so phone users get a lesser design.",
+      "A desktop grid squeezed until its twelve columns become slivers too narrow for any content on a phone."
+    ],
+    "exceptions": [
+      "Some designs are right to become different compositions at different widths rather than one structure flexing, provided the identity (type, colour, the dominant element) carries over.",
+      "Kiosks, installations and fixed-size embeds are designed for one size and need not respond."
+    ],
+    "related": [
+      "struct.column-grid",
+      "struct.hierarchical-grid",
+      "struct.nested-grid",
+      "struct.manuscript-grid",
+      "struct.multi-format-system",
+      "struct.boxy-modules"
+    ],
+    "tags": [
+      "responsive grid",
+      "fluid grid",
+      "breakpoints",
+      "mobile layout",
+      "360px",
+      "1440px",
+      "container queries",
+      "auto-fit",
+      "everything stacks",
+      "boring on mobile",
+      "lines too long",
+      "too wide",
+      "cramped"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.irregular-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Irregular and compound grids",
+    "principle": "Grids need not be equal divisions. An irregular grid uses columns or rows of unequal width, often in a deliberate progression (widths in a ratio such as 1:2:3, or steps taken from a scale), or lines derived from something found: the bays of a building's façade, a map, a musical score, the letterforms of a wordmark. A compound grid overlays two regular grids on one base (three and four columns share a base of twelve units; five and six share thirty), so elements can follow either division, and the points where the two coincide become strong anchors. Both keep what makes a grid useful, a small set of shared edges and intervals, while producing asymmetric, syncopated relationships that equal columns cannot.",
+    "why": "Equal columns make equal relationships easy and unequal ones arbitrary; an irregular or compound grid reverses that, making asymmetry systematic. The result can feel particular to its content and less like a default while still letting many elements relate. Because the pattern of intervals is unfamiliar, readers sense a rhythm rather than recognising a standard grid.",
+    "useful_when": [
+      "A design should feel asymmetric and dynamic but still systematic across many pages or screens.",
+      "Content comes in a few natural widths (a narrow index, a reading column, a wide picture) that equal columns would fit poorly.",
+      "A regular grid keeps producing layouts that look like everyone else's.",
+      "The subject offers a structure worth borrowing: architecture, a timetable, a map, a musical form."
+    ],
+    "inappropriate_when": [
+      "Many people will apply the grid without explanation; irregular intervals are harder to learn and tend to be corrected back to equal ones.",
+      "Content needs equal comparison (prices, specifications, data), where unequal widths imply unequal importance.",
+      "Formats so small that unequal columns become indistinguishable from errors."
+    ],
+    "examples": [
+      "An architecture monograph whose page grid is drawn from the proportions of the building's façade bays, so text columns and plates echo the structure being discussed.",
+      "A magazine on a compound grid of three and four columns over twelve units: features run text in three columns, picture stories in four, and openers combine them, with captions placed where both systems share a line.",
+      "A music venue's listings on columns that widen in a 1:2:3 progression, so each listing reads from small to large: the date in the narrowest column, the act in the middle one, its picture in the widest, giving the page a direction without decoration."
+    ],
+    "media": {
+      "editorial": "Compound grids are a common way to give a magazine variety without losing its family resemblance; the lines the two systems share become anchors for headings and folios.",
+      "web": "CSS grid takes unequal tracks directly (1fr 2fr 3fr, or fixed and flexible tracks mixed), and named lines help when two divisions are overlaid. Check every width: irregular grids usually need their own simplified version on phones.",
+      "book": "An irregular grid derived from a book's subject can make a monograph's design specific to it; keep the text measure regular even where picture positions are not.",
+      "poster": "A poster series can share one irregular grid, so each sheet's composition differs while its intervals stay recognisably the same.",
+      "identity": "An identity's layout system can take its intervals from the proportions of the mark, giving every application an internal relationship to the logo without repeating it."
+    },
+    "failure_modes": [
+      "Intervals so arbitrary that readers perceive misalignment rather than rhythm.",
+      "A compound grid where elements follow both divisions at once, so nothing aligns with anything.",
+      "A borrowed structure (a façade, a map) imposed where it fights the content's own needs, forcing text into absurd measures."
+    ],
+    "exceptions": [
+      "On a single poster an irregular grid can be used once and need not be documented or reusable."
+    ],
+    "related": [
+      "struct.column-grid",
+      "struct.hierarchical-grid",
+      "struct.proportional-systems",
+      "struct.programmatic",
+      "struct.grid-interruption"
+    ],
+    "tags": [
+      "irregular grid",
+      "compound grid",
+      "asymmetric grid",
+      "unequal columns",
+      "syncopation",
+      "rhythm",
+      "dynamic",
+      "too regular",
+      "predictable",
+      "template-looking",
+      "generic"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.nested-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Nested grids: share lines or differ clearly",
+    "principle": "Most designs contain grids inside grids: a table inside a column, an item with its own internal layout inside a collection, a caption block subdivided inside a picture module. A nested grid has two honest options. It can share its parent's lines, so that the internal divisions of each child land on the same positions as its neighbours' and the page's: product names in a row sit level, prices align from item to item, labels align down a form. Or it can be clearly different, a finer or coarser division that reads as its own system inside a container. What fails is the near miss: a child grid that almost matches the parent, or padding inside a container that shifts its text a few pixels away from the text edge outside it. Decide which lines each level shares with the level above before drawing either.",
+    "why": "Alignment is read across containers, not within them. A heading inside a padded panel that sits 20 pixels to the right of the heading above it reads as a mistake, not a choice, and repeated across a page such near misses make a design look assembled from parts rather than composed. Sharing lines between levels is what makes a complex page with many components feel like one design.",
+    "useful_when": [
+      "Collections of similar items whose internal parts should align across items: names, prices, dates, buttons.",
+      "Forms, tables and specifications where labels and values should line up across groups.",
+      "A page mixes components that have internal padding (panels, callouts, cards) with plain text, and the text edges should still align.",
+      "A table, chart or diagram sits inside a text column and needs divisions of its own."
+    ],
+    "inappropriate_when": [
+      "Children are independent objects whose contents vary so much that shared rows would open large empty gaps.",
+      "A deliberately loose, collaged composition where alignment across groups is not the point."
+    ],
+    "examples": [
+      "A shop page where each product's image, name, price and button sit on rows shared with every other product in its row, so one long name pushes all the names' row down together instead of making prices jump from item to item.",
+      "A report where a callout's text starts on the same column line as the body text above it, because the callout's background extends outwards beyond the column by exactly its padding.",
+      "A schedule nested in one column of a magazine page, divided into a narrow time column and a wide event column unrelated to the page's columns, set clearly smaller so it reads as an object of its own."
+    ],
+    "media": {
+      "web": "CSS subgrid (grid-template-columns: subgrid, grid-template-rows: subgrid) lets children align their contents to the parent's tracks, which solves item titles and prices that refuse to line up. For padded containers, align the content edge rather than the border with the page's column line, for example by extending the background outwards with negative margins, or drop the container.",
+      "product": "Design-system components each carry internal spacing; establish which edge is meant to align with the page grid (usually the text edge, not the container's border) and test components side by side, not only in isolation.",
+      "editorial": "Tables, timelines and boxed sidebars inside a column grid either use the column lines or are set visibly apart in size and colour.",
+      "data": "Dashboards nest charts within panels within the page; align plot areas rather than panel borders, so axes line up from panel to panel."
+    },
+    "failure_modes": [
+      "Cards whose internal padding offsets their text from the column edges that headings and paragraphs use elsewhere on the page.",
+      "Rows of items where titles of different lengths push prices or buttons to a different height in each item.",
+      "Every component with its own private grid, so a page carries a dozen almost-matching alignments."
+    ],
+    "exceptions": [
+      "An offset of a full step (half a column, a whole gutter) reads as an intended indent; only offsets small enough to look accidental are a problem."
+    ],
+    "related": [
+      "struct.column-grid",
+      "struct.modular-grid",
+      "struct.optical-alignment",
+      "struct.boxy-modules",
+      "struct.responsive-grid"
+    ],
+    "tags": [
+      "nested grid",
+      "subgrid",
+      "grid within grid",
+      "card alignment",
+      "padding",
+      "components",
+      "lines up wrong",
+      "misaligned",
+      "almost aligned",
+      "messy",
+      "inconsistent",
+      "sloppy"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.optical-alignment",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Optical alignment over measured alignment",
+    "principle": "Alignment is judged by the eye, which reads the visual mass and edges of shapes rather than their bounding boxes, so measured alignment can look wrong. Round and pointed forms look smaller than flat ones of the same measured size, which is why type designers let O, C and S overshoot the baseline and cap height, the apex of A rise above the cap height and the vertex of V dip below the baseline. The same correction applies in layout. Large display type set flush left looks indented beside small text, because each letter's side-bearing grows with its size and letters such as T, V, W, Y, A and O carry open space at their edges; nudge display lines left by a small fraction of an em. Hang punctuation (opening quotation marks, and hyphens and dashes at line ends) slightly outside the text edge so the letters form the straight edge. A play triangle centred by its box looks pushed towards its flat side, so move it towards its point; a circle beside a square needs to be slightly larger to look the same size; a block placed at the geometric centre of a page tends to look low.",
+    "why": "Measured alignment is how software sees a layout; optical alignment is how people see it. A design aligned only by coordinates can be numerically perfect and still look wrong: a headline that seems to start late, a quotation whose first line looks indented, an icon that seems to sit off-centre in its button. These small errors add up to the impression that a design 'lines up wrong' even when no one can say why, and correcting them is much of the difference between a competent layout and a refined one.",
+    "useful_when": [
+      "Display type at large sizes shares an edge with smaller text, especially lines beginning with round, diagonal or overhanging letters.",
+      "Text begins with quotation marks, or lines end in hyphens, dashes or full stops at a visible edge.",
+      "Icons, arrows and symbols sit inside circles or buttons, or beside text.",
+      "Shapes of different form (circles, squares, triangles) are meant to look the same size or to sit on one line."
+    ],
+    "inappropriate_when": [
+      "Data tables and code, where measured alignment of digits and characters is itself information and nudging would mislead.",
+      "Small body text, where side-bearings are too small for corrections to matter and adjustments only add inconsistency.",
+      "Systems whose content changes, where a fixed nudge tuned to one headline will be wrong for the next."
+    ],
+    "examples": [
+      "A poster whose huge title begins with a W, nudged left until the outer strokes of the W align visually with the left edge of the small text beneath, which would otherwise seem to start further out.",
+      "A pull quote whose opening quotation mark hangs into the margin, so the first letters of every line form one straight edge.",
+      "A set of round and square icons in which the circles are drawn slightly larger than the squares, so both read as the same size on a shared baseline.",
+      "A play button whose triangle sits slightly right of the circle's geometric centre, so that it looks centred."
+    ],
+    "media": {
+      "web": "Use small em-based negative margins on display headings so the correction scales with the size. CSS hanging-punctuation has long worked only in Safari, so hang an opening quotation mark with a negative text-indent instead. Text-box trimming, where supported, helps centre capitals vertically in buttons, where the line box otherwise makes labels look low or high depending on the font's metrics.",
+      "poster": "Large type exaggerates every side-bearing and overshoot; check the left edge, the top of the capitals and the baseline of the biggest line against the small text by eye, and correct.",
+      "identity": "Logotypes and lock-ups are judged optically: the space between mark and name, the size of a round mark beside a square one and the centring of a mark in its frame all need adjusting by eye, then fixing in the master artwork.",
+      "editorial": "Optical margin alignment in layout software hangs punctuation and adjusts edge letters slightly; it suits justified columns and pull quotes.",
+      "product": "Icons drawn on a pixel grid still need optical sizing: a circular icon fills more of its frame than a square one to look equal, and chevrons and play symbols often sit a pixel or two off their measured centre.",
+      "packaging": "Type and symbols centred on curved or tapering surfaces need correcting for the form as well as the letters; check on a printed mock-up, not only on screen."
+    },
+    "failure_modes": [
+      "Trusting the alignment tools alone, so a numerically aligned page looks ragged at its edges.",
+      "Over-correcting until an edge looks misaligned in the other direction.",
+      "Correcting one headline by hand in a system where the next headline, with different letters, then sits wrong.",
+      "Centring button labels by their line box, so all-capital labels look low."
+    ],
+    "exceptions": [
+      "Monospaced, tabular and diagrammatic contexts, where exact positions carry meaning.",
+      "A deliberately raw aesthetic (a printout, a terminal, a literal web page) may leave measured alignment uncorrected on purpose."
+    ],
+    "related": [
+      "struct.baseline-grid",
+      "struct.nested-grid",
+      "struct.proportional-systems",
+      "struct.page-canons",
+      "struct.visible-grid"
+    ],
+    "tags": [
+      "optical alignment",
+      "overshoot",
+      "hanging punctuation",
+      "side-bearing",
+      "optical centre",
+      "optical margin alignment",
+      "lines up wrong",
+      "looks off",
+      "off-centre",
+      "not aligned",
+      "polish",
+      "refinement"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.proportional-systems",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Proportional systems: one ratio, used consistently",
+    "principle": "A proportional system derives the dimensions of a design from a small set of ratios: the format, the text area, column widths, picture sizes, type sizes and spacing. Consistency, not any particular number, is what makes it work; repeated ratios create a family of related rectangles and intervals that the eye senses as belonging together. Some ratios have practical properties. 1:√2, the basis of the ISO A sizes, keeps its proportion when halved, so a poster and its leaflet are the same shape. Integer ratios such as 2:3, 3:4 or 3:5 are easy to build and to perceive. A modular type scale multiplies each size by one ratio to reach the next. The ratio should suit the content and the voice: a tight ratio gives many close steps for dense information, a wide one gives few, dramatic steps for display.",
+    "why": "Arbitrary measurements produce layouts whose parts are unrelated, which readers sense as clutter even when they cannot name it. A system of related proportions reduces the number of decisions, makes a design recognisable across formats and gives each dimension a reason that collaborators can follow. It also guards against near-equal sizes, which read as mistakes: steps on a scale are either clearly different or identical.",
+    "useful_when": [
+      "Setting up a format, text area and grid together so their proportions relate.",
+      "Choosing type sizes and spacing for a system that many pages or components will share.",
+      "Designing a family of formats (poster, leaflet, card) that should look like one set.",
+      "A layout feels arbitrary and needs a reason for its dimensions."
+    ],
+    "inappropriate_when": [
+      "The ratio would be applied mechanically, including where optical adjustment matters more (display type, icon sizes, space around round shapes).",
+      "Calculated values do not survive rounding to pixels or points, so the system exists on paper but not in the result.",
+      "Expressive or improvised work where measured relationships would stiffen the composition."
+    ],
+    "examples": [
+      "A set of A-series print pieces (an A2 poster, an A4 programme, an A6 card) that share one layout because 1:√2 scales without cropping, with the margin a fixed fraction of the short side in each.",
+      "A type scale with a ratio of 1.25 for a dense reference site, giving many usable steps between caption and heading, beside a scale of 1.6 for a gallery site that needs only body text and a few dramatic titles.",
+      "A book on a 2:3 page whose text block, picture boxes and the interval between them also follow 2:3 relationships, so every rectangle on the spread is related."
+    ],
+    "media": {
+      "book": "Page shape and text block chosen as one proportional decision, often from simple ratios (2:3, 3:4) or 1:√2 for A sizes; picture sizes can follow from the same ratio.",
+      "web": "Type scales are easy to express with CSS custom properties (a base size and a ratio, each step multiplied by it); round results so text renders crisply, and use clamp() so the ratio itself can widen on large screens and tighten on small ones.",
+      "identity": "A mark's construction and its clear space can share ratios, so the logo, its spacing and its layouts relate; keep the ratio as a working tool rather than a claim of quality.",
+      "poster": "Formats with a known ratio (A sizes at 1:√2, screens at 16:9 or 9:16) suggest proportions for the main divisions; a sheet's main division can repeat the sheet's own ratio.",
+      "presentation": "One spacing unit and one type scale across a deck give slides a family resemblance even when their layouts differ."
+    },
+    "failure_modes": [
+      "Choosing a ratio for its reputation and then forcing content into it.",
+      "A type scale with a ratio so wide that no usable sizes remain between body text and display.",
+      "Values with long decimals that render on half pixels and blur rules or text edges.",
+      "A system so elaborate that nobody using it can tell which ratio governs what."
+    ],
+    "exceptions": [
+      "Some content dictates its own proportions (a photograph's native ratio, a product's shape, a historic format), and the system accommodates it rather than cropping it.",
+      "Optical corrections are legitimate departures from the system: they make the proportions look right."
+    ],
+    "related": [
+      "struct.golden-ratio-limits",
+      "struct.page-canons",
+      "struct.irregular-grid",
+      "struct.multi-format-system",
+      "struct.programmatic"
+    ],
+    "tags": [
+      "proportional system",
+      "ratio",
+      "modular scale",
+      "type scale",
+      "a-series",
+      "root 2",
+      "proportion",
+      "harmony",
+      "arbitrary",
+      "random sizes",
+      "inconsistent",
+      "spacing scale"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.golden-ratio-limits",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "The golden ratio: what it can and cannot do",
+    "principle": "The golden ratio (about 1:1.618) is one proportion among many, with one unusual property: removing a square from a golden rectangle leaves a smaller golden rectangle, so it generates nested divisions and spirals. Its reputation goes far beyond that. Popular claims that famous buildings, paintings and logos were designed on it usually rest on overlays drawn after the fact, with thick lines, loose tolerances and freely chosen measuring points, and experiments on whether people prefer golden rectangles have given mixed results. Neighbouring ratios are hard to tell from it by eye: 5:8 is 1.6, within about one per cent. Use it when its recursive property is useful, or simply because the proportion suits the content, and judge the result by looking rather than by the claim.",
+    "why": "Treating the golden ratio as a guarantee of beauty puts a number in place of judgement. It encourages forcing content into proportions that do not suit it, defending weak work with a construction diagram, and overlooking other proportions (2:3, 3:4, 1:√2, or proportions drawn from the content) that might serve better. Being honest about its limits keeps proportion a design decision rather than a sales argument.",
+    "useful_when": [
+      "The recursive property is the idea: nested divisions, a spiral, a sequence of diminishing rectangles.",
+      "One consistent ratio is wanted and this one looks right for the content.",
+      "Someone asks for a 'golden ratio layout' and needs an honest account of what it will and will not do."
+    ],
+    "inappropriate_when": [
+      "It is offered as proof that a design is good, or as evidence in a presentation to a client.",
+      "Content (photographs, text lengths, products) fits another proportion better and would be cropped or stretched to fit.",
+      "Formats are already fixed (A sizes, screen ratios), and golden divisions would leave awkward remainders."
+    ],
+    "examples": [
+      "A book cover divided by successive golden rectangles, where the recursion is visible and becomes the image: the construction is the idea, not a hidden justification.",
+      "A logo shown with circles from the Fibonacci sequence overlaid on it; the overlay explains a drawing method but makes the logo neither better nor worse.",
+      "A two-column web layout split at roughly 62 and 38 per cent, beside which a 60 and 40 split looks almost identical; the choice is best made by testing the content."
+    ],
+    "media": {
+      "identity": "Golden-circle construction sheets are a recognisable presentation cliché; a mark stands on how it looks at small sizes and in use, not on its construction diagram.",
+      "poster": "Placing a focal element on a golden section of the sheet is one option among many; thirds, halves or the edges may suit the message better.",
+      "web": "A sidebar-to-main split of about 1:1.618 is one reasonable proportion, but widths change, so the ratio holds only within one zone at a time, not across the whole page.",
+      "book": "Golden page proportions are among the classical page shapes, alongside 2:3, 3:4 and others; none is uniquely correct."
+    },
+    "failure_modes": [
+      "Spirals and rectangles laid over finished work to justify it after the fact.",
+      "Content cropped or distorted to fit a ratio chosen for its reputation.",
+      "Claiming a precision the medium cannot show: the difference between 1.6 and 1.618 disappears in any real format."
+    ],
+    "exceptions": [
+      "When the brief makes the golden ratio its subject (a mathematics festival, an exhibition on proportion), using it openly is legitimate."
+    ],
+    "related": [
+      "struct.proportional-systems",
+      "struct.page-canons",
+      "struct.optical-alignment",
+      "struct.freeform"
+    ],
+    "tags": [
+      "golden ratio",
+      "golden section",
+      "fibonacci",
+      "phi",
+      "divine proportion",
+      "proportion",
+      "myth",
+      "construction lines",
+      "logo grid",
+      "harmony",
+      "beautiful proportions",
+      "spiral"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.grid-interruption",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Interrupting a grid that holds",
+    "principle": "A grid makes exceptions visible. When everything else aligns, one element that leaves the system (a picture that bleeds off the edge, a word that crosses the gutter and runs into the margin, a figure that rotates, an image scaled far beyond the module sizes) draws the eye because it contrasts with the order around it. An interruption works when three conditions hold: the grid is legible enough elsewhere to be perceived as broken; the break is decisive, far enough from the grid (half a column, a clear angle, a full bleed) that it cannot be mistaken for an error; and it falls on the content that deserves emphasis. After the break the system resumes, which is what distinguishes an interruption from the absence of a grid.",
+    "why": "Emphasis needs contrast, and departing from an established order is one of the strongest contrasts a layout can offer, stronger than colour or size alone because it changes the reader's sense of the page's rules. Used once, it can mark the climax of a spread, the opening of a section or the single fact a poster exists to announce. Used everywhere, it cancels itself and the layout reads as disorder.",
+    "useful_when": [
+      "One element deserves more emphasis than size or colour alone can give it.",
+      "A long sequence (a magazine, a scrolling page, a deck) needs a moment of pace and surprise.",
+      "A section opening or a climax should feel different from the pages around it.",
+      "A strict, quiet system is in danger of looking monotonous."
+    ],
+    "inappropriate_when": [
+      "There is no established grid to interrupt; the 'break' is then just another placement.",
+      "The interrupting element is not the one that matters, so emphasis falls on the wrong content.",
+      "Reading or wayfinding depends on predictability, as in forms, sequences of signs and reference tables."
+    ],
+    "examples": [
+      "A magazine of strict three-column pages where one feature opens with a portrait that bleeds off three edges and the headline runs across the gutter into it; the pages before and after return to columns, so the opener lands.",
+      "A poster in which all details hang from a five-column grid while the event's single word is set so large that it crosses the margins and is cropped by the edge of the sheet.",
+      "A scrolling page where one quotation breaks out of the reading column to span the full viewport in large type, after which the column resumes."
+    ],
+    "media": {
+      "editorial": "Interruptions pace a magazine: full bleeds, a headline across the gutter, a picture that crosses into the facing page. Check that nothing essential lands in the binding, where it will be lost.",
+      "poster": "An element that crosses the margin or is cropped by the sheet's edge feels larger than the format; keep enough of it to stay legible.",
+      "web": "Breaking out of a constrained column is a well-worn pattern (a full-width picture or quotation between columns); grid lines named for the full width and for the content column let one element span past the column. Watch for horizontal scrolling when elements extend beyond the viewport.",
+      "presentation": "One slide that departs from the deck's layout (a full-bleed picture, a single huge number) gives a talk its moment; several in a row stop being exceptions.",
+      "book": "Plate sections and chapter openings can interrupt the text block; consistent running heads and folios elsewhere keep the interruption legible as one."
+    },
+    "failure_modes": [
+      "Breaks that miss by a little: an image that oversteps a column line by a few pixels, or a rotation of a degree or two, which reads as an error.",
+      "Several interruptions competing on one page, so none dominates and the grid stops being perceptible.",
+      "Bleeds that crop the important part of a picture or put a face across a fold or gutter.",
+      "Interrupting with an element that carries little meaning, so the page shouts about the wrong thing."
+    ],
+    "exceptions": [
+      "A system can plan a repeated interruption (every chapter opening bleeds, for instance), which becomes part of its grammar rather than a single exception."
+    ],
+    "related": [
+      "struct.grid-breaking",
+      "struct.invisible-grid",
+      "struct.column-grid",
+      "struct.rotated-axis",
+      "struct.modular-grid"
+    ],
+    "tags": [
+      "grid interruption",
+      "breaking the grid",
+      "full bleed",
+      "emphasis",
+      "contrast",
+      "exception",
+      "pacing",
+      "too rigid",
+      "boring",
+      "monotonous",
+      "static",
+      "surprise"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.grid-breaking",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Breaking the grid as the idea",
+    "principle": "Some work is about disrupting order rather than using it: layered, collaged, overlapping, deconstructed typography in which the absence or violation of a grid carries meaning, energy or defiance. This is a long tradition rather than a lack of skill, documented in Dada typography, in Wolfgang Weingart's experiments at the Basel School of Design in the 1970s, in work from Cranbrook in the 1980s and in David Carson's Ray Gun in the 1990s. Breaking the grid as an idea still needs control of a different kind: an entry point the reader can find, a hierarchy carried by scale, weight and contrast instead of alignment, and some recurring element (a colour, a typeface, a relationship of scale) that makes the disorder feel authored. The designer knows which rules are being broken and why.",
+    "why": "When content is noisy, defiant or experimental by nature, a tidy grid can contradict it, and disrupting structure becomes a way of making form carry content. Readers still need to find their way in, though, and work that only looks broken (default elements thrown about at random) reads as careless rather than charged. Understanding what the grid would have done is what lets a designer break it in a way readers sense as deliberate.",
+    "useful_when": [
+      "The content's own character is disruptive or experimental, and a tidy structure would contradict it.",
+      "The audience expects and enjoys working to read the piece.",
+      "A poster or cover has a single short message that stays legible however much else is disrupted.",
+      "A series wants each piece to feel freshly made rather than assembled from a system."
+    ],
+    "inappropriate_when": [
+      "Information people need under pressure or at a glance: wayfinding, public health, forms, transport, legal notices.",
+      "Long reading, where disrupted structure costs every reader effort on every line.",
+      "Accessibility requirements, which overlaps, low contrast and fragmented reading order would fail.",
+      "The disruption is a stock effect (random rotations, scattered stickers) applied without reference to the content."
+    ],
+    "examples": [
+      "A gig poster in which the band's name is set in layered, overlapping fragments at several scales, while the date, venue and time sit in one small, clean, horizontal block that the eye finds after the noise.",
+      "A zine spread where text blocks overlap photocopied pictures and run in different directions, while a single typeface and a single accent colour bind every page.",
+      "An exhibition identity whose letterforms are cut and shifted along one axis, so each application looks different but broken in recognisably the same way."
+    ],
+    "media": {
+      "poster": "The natural home of grid breaking: keep one fixed point of legible information, and let scale and contrast rather than alignment build the hierarchy.",
+      "editorial": "Experimental magazines can break structure spread by spread, but a stable element (a folio, a running head, one typeface) gives readers a rope through the issue.",
+      "web": "Overlap, rotation and layering are available through grid placement, transforms and z-index; keep the source order as the reading order, keep text as real text rather than images of it, and check that overlapping text still has enough contrast.",
+      "motion": "Disruption in motion can resolve: type that arrives fragmented and settles into legibility delivers both the energy and the message.",
+      "social": "Feeds reward immediate disruption, but essential words have to survive a small thumbnail; break the image, not the information."
+    },
+    "failure_modes": [
+      "Chaos with no entry point, so the reader gives up before finding the message.",
+      "Breaking the grid as a stock effect, repeated identically across unrelated work.",
+      "Essential information (date, place, action) lost inside the disruption.",
+      "Overlaps that make text fail contrast or scramble the reading order for assistive technology."
+    ],
+    "exceptions": [
+      "Some art and music work intends to be hard to read and accepts that cost; that is a legitimate choice when the audience is willing."
+    ],
+    "related": [
+      "struct.grid-interruption",
+      "struct.freeform",
+      "struct.constellation-field",
+      "struct.rotated-axis",
+      "struct.invisible-grid"
+    ],
+    "tags": [
+      "breaking the grid",
+      "deconstruction",
+      "experimental",
+      "collage",
+      "layering",
+      "overlap",
+      "chaotic",
+      "messy",
+      "punk",
+      "grunge",
+      "too safe",
+      "expressive",
+      "anti-grid"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.freeform",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Freeform composition without a grid",
+    "principle": "A composition can be organised without any measured lines, by relationships judged optically: the balance of visual weight, the tension between elements, the intervals between them and the direction in which the eye travels. Freeform does not mean random. It usually works by deciding one anchor first (the dominant image or word) and placing everything else relative to it, by reusing a small number of intervals so the spaces feel related, and by letting alignments arise from the content itself: an edge of a photograph, the stem of a large letter, the horizon in a picture. Each placement is a decision about this element in relation to that one, rather than about a numbered column.",
+    "why": "Many strong posters, covers, packs and illustrations rest on no grid at all; their order comes from balance and tension, which a grid cannot provide by itself. Freeform composition allows organic, gestural or surprising arrangements that a system would iron flat. Its risk is that every element is placed for itself, and without some repeated relationship the result reads as scattered.",
+    "useful_when": [
+      "A single piece with few elements: a poster, a cover, the front of a pack, an invitation, an illustration-led page.",
+      "Elements are irregular in shape (cut-out figures, hand lettering, objects) and would sit awkwardly in rectangles.",
+      "The arrangement should look gestural or improvised rather than systematic.",
+      "No other pieces need to share the structure."
+    ],
+    "inappropriate_when": [
+      "Many pages or screens have to look related while their content changes; freeform decisions do not transfer.",
+      "Content is dense and needs comparison or scanning.",
+      "Several people will produce layouts in the system and need rules rather than judgement."
+    ],
+    "examples": [
+      "A book cover in which a cut-out photograph of a hand sits low and off-centre, the title is placed so its first letter's stem continues the line of the index finger, and the author's name balances the weight of the hand from the opposite corner.",
+      "A chocolate wrapper where an illustration, the name and a small seal are arranged by balance around an empty centre, with the space between each pair kept equal so the arrangement looks intended.",
+      "An invitation where three short lines of text step down diagonally beside a botanical drawing, their positions taken from the angles of its stems."
+    ],
+    "media": {
+      "poster": "Freeform works best with few elements and one clearly dominant; check balance by squinting, flipping the image or viewing it very small.",
+      "packaging": "Fronts are often composed freely around a window or the shape of the pack; keep legal and information panels on a system even when the front is free.",
+      "illustration": "Illustration-led pages compose by the drawing's own lines and masses; text can take its angles and edges from the image.",
+      "social": "Single images for a feed can be freeform, but a series needs at least a consistent margin and anchor.",
+      "web": "Freeform layouts on the web need absolute positioning or overlapping grid placement, which has to be recomposed at each width; reserve them for a hero or a single expressive moment and give the rest of the page a responsive structure."
+    },
+    "failure_modes": [
+      "Elements spread evenly across the format with equal space and weight, so nothing leads.",
+      "Near-alignments and tangents: edges that almost touch or almost line up, which look like mistakes.",
+      "Each element placed independently, so every space between elements differs and the composition feels scattered.",
+      "A freeform layout copied to another format without being recomposed."
+    ],
+    "exceptions": [
+      "Even freeform compositions gain from one or two measured constraints (a consistent margin, a single alignment); the line between freeform and a loose grid is gradual."
+    ],
+    "related": [
+      "struct.axis",
+      "struct.constellation-field",
+      "struct.grid-breaking",
+      "struct.lines-not-cells",
+      "struct.optical-alignment"
+    ],
+    "tags": [
+      "freeform",
+      "no grid",
+      "organic layout",
+      "optical balance",
+      "visual weight",
+      "tension",
+      "intuitive",
+      "scattered",
+      "random",
+      "messy",
+      "floating",
+      "unbalanced"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.axis",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Composition on an axis",
+    "principle": "One strong line can organise a composition without a grid. An axis is a real or implied line that elements hang from, rest on, straddle or radiate along. A central vertical axis gives symmetry and stillness, as on classical title pages and inscriptions. An off-centre vertical axis lets text sit flush right on one side and flush left on the other, forming a spine that balances asymmetrically. A horizontal axis, like a horizon, lets some elements stand above it and others hang below. Because there is only one main relationship to perceive, an axis reads instantly and the rest of the format can stay open. The axis is the organising decision; every other position is judged by its distance from it.",
+    "why": "Readers perceive a single alignment at once, and one strong alignment is often enough to make a few elements feel deliberate. An axis gives order with far fewer constraints than a grid, which suits posters, covers and identities with few elements. The kind of axis also sets a tone: symmetry tends to read as still and formal, an off-centre spine as poised and active, a horizon as calm, and each suits some content and deadens other content.",
+    "useful_when": [
+      "A piece has few elements and needs one clear organising relationship.",
+      "Text of very different sizes and lengths should feel related without columns.",
+      "The stillness of symmetry or the poise of an off-centre spine is what the content needs.",
+      "A composition can sit on a strong line already present in a picture, such as a horizon, the edge of a building or the line of a body."
+    ],
+    "inappropriate_when": [
+      "Content is long or parallel and needs columns or modules.",
+      "A central axis applied to text with a strong left-to-right direction, giving ragged edges on both sides and slowing reading.",
+      "Several competing axes in one composition, so none dominates."
+    ],
+    "examples": [
+      "A poster where every line of text, from the large title to the small credits, aligns on one side or the other of a single off-centre vertical line, some lines flush right to it and some flush left from it, so the line is never drawn but always seen.",
+      "A formal invitation with all text centred on the vertical axis in a narrow column, with generous space above and below, where the symmetry is the point.",
+      "A landscape exhibition banner in which a photograph's horizon becomes the axis: the title stands on it and the dates hang beneath it."
+    ],
+    "media": {
+      "poster": "An axis lets a poster carry text at many scales with a single relationship; place it where the image's own lines suggest rather than automatically at the centre.",
+      "book": "Title pages traditionally use a central axis; an off-centre axis can make a title page contemporary while keeping its calm.",
+      "identity": "A lock-up of mark and name built on an axis (centred, or aligned on the mark's edge) transfers well across formats.",
+      "web": "An axis can organise a hero or a single-screen page: text flush right to a line at a set proportion of the container, pictures flush left from it. Keeping the axis proportional lets it move sensibly with the width; decide where it goes at narrow widths.",
+      "signage": "Directional signs often align text and arrows on one axis so that information reads in a single sweep."
+    },
+    "failure_modes": [
+      "An axis that is nearly but not exactly respected, so lines miss it by a little.",
+      "Long centred text with ragged edges on both sides, hard to read and shapeless.",
+      "Too many elements on one axis, so the composition turns into a narrow list."
+    ],
+    "exceptions": [
+      "A central axis can be broken by one element, which becomes the focal point precisely because the symmetry is so strong."
+    ],
+    "related": [
+      "struct.rotated-axis",
+      "struct.freeform",
+      "struct.constellation-field",
+      "struct.lines-not-cells",
+      "struct.grid-interruption"
+    ],
+    "tags": [
+      "axis",
+      "symmetry",
+      "centred",
+      "asymmetric balance",
+      "spine",
+      "flush left",
+      "flush right",
+      "horizon",
+      "alignment",
+      "static",
+      "too centred",
+      "no grid"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.rotated-axis",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "A single rotated axis",
+    "principle": "A composition can be organised on one tilted line: the main type, pictures and details all align to the same angle, or to that angle and its perpendicular. The rotation adds movement and tension against the rectangle of the format, while the shared angle keeps the whole orderly; it is a grid of one direction rather than an absence of structure. The diagonal is a signature of Constructivist work, as in El Lissitzky's Beat the Whites with the Red Wedge, and recurs in the asymmetric New Typography of the 1920s. The choice of angle matters: a rotation of a few degrees looks like a mistake, moderate angles read as dynamic, and steep angles approach vertical setting and slow reading. Long text reads more easily kept horizontal, with the rotation carried by display type, pictures and rules.",
+    "why": "Rectangular formats default to horizontal and vertical relationships, so one consistent angle stands out at once and gives a static page energy. Because everything shares that angle, the composition stays coherent where scattered rotations would look careless. The angle can also carry meaning of its own: rising, falling, speed, instability.",
+    "useful_when": [
+      "A poster, cover or campaign needs energy and movement with few elements.",
+      "The idea involves direction or movement (rising, falling, speed, instability) and an angle can carry it.",
+      "A layout of horizontal and vertical elements needs one gesture of contrast.",
+      "Motion work, where the axis can rotate into place or the camera can travel along it."
+    ],
+    "inappropriate_when": [
+      "Long reading text, forms and data, where rotated lines slow reading and complicate scanning.",
+      "The content would need several different angles, which turns order into scatter.",
+      "Small sizes, where rotated type renders poorly or becomes illegible."
+    ],
+    "examples": [
+      "A poster where the event's name runs up a steep diagonal from the lower left, the photograph is cropped along the same angle, and the details sit in a small block set perpendicular to it.",
+      "A festival identity in which every application tilts its main typography at the same angle, so the angle itself becomes recognisable across posters, wristbands and screens.",
+      "A book cover with a single rotated band of type crossing the image, the only element off the horizontal."
+    ],
+    "media": {
+      "poster": "Choose the angle with the format in mind: a corner-to-corner diagonal is steep on a portrait sheet and shallow on a landscape banner. Decide whether the angle is fixed or follows the format's diagonal.",
+      "identity": "A fixed angle can become a recognisable asset across applications; specify it as a number so it does not drift from piece to piece.",
+      "web": "transform: rotate() does not change layout, so neighbours ignore the rotated box and it may overflow or overlap them; reserve space, clip deliberately and keep rotated text as real, selectable text. A diagonal tied to the viewport's corners changes angle with the width, which may or may not be wanted.",
+      "motion": "A rotated axis can arrive by rotating, or a camera can track along it; the axis gives movement a direction to follow.",
+      "packaging": "A tilted band or line of type can travel across a pack's faces; check that it wraps around edges coherently and does not land on folds."
+    },
+    "failure_modes": [
+      "Rotations of one or two degrees that look like a printing or layout error.",
+      "Many different angles on one page, which read as scatter rather than direction.",
+      "Long passages of rotated text that readers abandon.",
+      "Rotated elements cropped unintentionally by the format's edge or the viewport."
+    ],
+    "exceptions": [
+      "Collage and grid-breaking work may use several angles deliberately; that is a different strategy with different controls."
+    ],
+    "related": [
+      "struct.axis",
+      "struct.grid-breaking",
+      "struct.grid-interruption",
+      "struct.freeform",
+      "struct.constellation-field"
+    ],
+    "tags": [
+      "rotated axis",
+      "diagonal",
+      "tilted type",
+      "angle",
+      "dynamic",
+      "movement",
+      "energy",
+      "constructivism",
+      "rotated text",
+      "slanted",
+      "static",
+      "boring"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.constellation-field",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Constellations and fields",
+    "principle": "Two kinds of spatial order need no grid. A constellation groups elements into clusters by proximity, and the relationships between clusters (their distances, directions and relative weights) form the structure, as stars form a figure; each cluster reads as one unit, and the open space between clusters does the organising. A field distributes many similar elements across the whole format as a texture or pattern, so its structure is density, direction and rhythm rather than position, and a single difference in the field (one mark in another colour, size or orientation) becomes a focal point of great force. Both depend on controlling the spaces: close enough within a group to cohere, far enough between groups to separate, and, in a field, regular or varied enough to read as intended.",
+    "why": "People group what is near and similar before they read anything, so proximity and similarity can organise content as effectively as alignment. Constellations let a composition feel open and spatial rather than boxed; fields give a surface richness and let one deviation carry the message. They are natural answers when elements are many and small (a field) or few and varied (a constellation).",
+    "useful_when": [
+      "A few groups of information should feel related but free, as on a poster or invitation with distinct clusters of content.",
+      "Many small, similar elements (marks, names, pictures, data points) can form a texture.",
+      "One item should stand out against many similar ones.",
+      "Identity patterns, pack surfaces and exhibition walls need an all-over structure."
+    ],
+    "inappropriate_when": [
+      "Readers need to follow a sequence; clusters and fields have no inherent reading order.",
+      "Elements within the field carry text that has to be read individually, which a texture discourages.",
+      "Content requires comparison by position, as in tables and charts with axes."
+    ],
+    "examples": [
+      "A conference poster built from three clusters of unequal weight (the title and date tightly grouped, the speakers loosely listed, the venue small and alone) placed far apart, so the open space between them becomes part of the image; each cluster is aligned internally, while the clusters relate only by distance and direction.",
+      "A poster made of hundreds of small identical dots across the sheet, one of them red and slightly larger, set off-centre, which carries the whole message.",
+      "Packaging for a range of teas where each pack's surface is a field of small leaf marks whose density follows the strength of the tea, so the structure itself carries information."
+    ],
+    "media": {
+      "poster": "Constellations suit posters with a few distinct groups of information; fields suit typographic or pattern-led posters with one clear deviation.",
+      "packaging": "Fields make good surfaces across every face of a pack because they survive folds and cuts; information panels still need a constellation or a grid of their own.",
+      "identity": "A field of marks or letters can be a flexible identity asset that crops to any format; a constellation can define how a mark relates to the information around it.",
+      "data": "Dot fields and unit charts use density and difference as structure; keep the encoding legible and do not let texture become decoration.",
+      "exhibition": "Objects in a vitrine or works on a wall can be grouped as constellations whose spaces signal relationships between the works.",
+      "web": "Fields are easy to generate with CSS grid or SVG patterns; constellations need careful positioning and have to be recomposed at narrow widths, where clusters usually stack in a meaningful order."
+    },
+    "failure_modes": [
+      "Clusters too close, merging into one mass, or too far apart, falling into unrelated pieces.",
+      "All clusters equal in weight and size, so nothing leads.",
+      "A field so uniform that it becomes wallpaper, or so irregular that it reads as noise.",
+      "Text set inside a field where it is camouflaged and cannot be read."
+    ],
+    "exceptions": [
+      "Constellations often contain small internal grids or alignments; the clusters are free, their contents need not be."
+    ],
+    "related": [
+      "struct.freeform",
+      "struct.axis",
+      "struct.grid-breaking",
+      "struct.visible-grid",
+      "struct.lines-not-cells"
+    ],
+    "tags": [
+      "constellation",
+      "field",
+      "proximity",
+      "grouping",
+      "clusters",
+      "pattern",
+      "texture",
+      "all-over",
+      "gestalt",
+      "focal point",
+      "scattered",
+      "random",
+      "cluttered"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.invisible-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "The grid as an invisible organiser",
+    "principle": "A grid's work is to make many decisions consistent: where edges fall, how large things are, what the intervals are. Its success shows as order felt across a page and across many pages, not as scaffolding on display. When the grid becomes the visible aesthetic, with rules drawn round every module, tinted panels marking each cell and borders and shadows on every container, the reader sees the framework instead of the content, and the design starts to look like a form waiting to be completed. A useful test is to remove every border, background and rule: if the order is still legible from alignment, proportion and spacing alone, the grid is doing its job and the decorations were redundant; if the page falls apart, the grid was never organising the content, only enclosing it.",
+    "why": "Structure that is felt rather than seen leaves attention for the content and gives a design calm confidence. Visible scaffolding has the opposite effect: it adds lines and edges that compete with type and pictures, multiplies small shapes and makes every element look equally important. It is also among the commonest signs of generic, template-like design, because enclosing things in boxes is easier than relating them through space.",
+    "useful_when": [
+      "A layout looks busy, boxed-in or template-like, and the cause is visible containers rather than the content.",
+      "A design should feel calm, confident and editorial.",
+      "Content is varied, and its variety should be visible instead of being standardised by identical frames.",
+      "Many pages need a consistency that readers will sense without noticing the mechanism."
+    ],
+    "inappropriate_when": [
+      "The grid is the information, as in timetables, calendars, tables and schedules, where visible rules help the eye travel.",
+      "The subject is a system, a construction or engineering, and a visible grid is the idea of the piece.",
+      "Interfaces where visible containers have a function: they show what is clickable, draggable or grouped as one object."
+    ],
+    "examples": [
+      "An editorial page where articles are separated only by space and a thin rule above each headline rather than by boxes; columns, picture sizes and caption positions are rigorously consistent, yet the page looks open.",
+      "A portfolio site that drops the borders and shadows from its project list and relies on consistent image heights and a shared baseline for the text beneath each image, and immediately looks more like a curated publication than a template.",
+      "A report in which the grid is never drawn, but every chart, table and paragraph shares the same left edges and one of the same three widths."
+    ],
+    "media": {
+      "web": "Prefer grouping by gap, alignment and type over borders, backgrounds and shadows; the gap property and shared grid tracks can carry the structure on their own. Debugging overlays and outlines belong in development, not in the design.",
+      "editorial": "Readers should feel the column and module system through repeated edges and picture sizes; rules are best used sparingly and for a purpose, above headings or between unrelated stories.",
+      "presentation": "Slides that put every point in a box look like templates; aligning text and pictures to a consistent set of positions gives the same order without the frames.",
+      "product": "Interfaces need some containers, but boxes nested inside boxes create noise; reserve borders for interactive or separable objects and let typography and spacing group the rest.",
+      "poster": "A poster's grid is almost never drawn; its presence shows only as the precision of edges and intervals."
+    },
+    "failure_modes": [
+      "Borders, shadows and tinted backgrounds on every block, producing a page of boxes.",
+      "Rules and frames added to 'show the structure' where alignment would have done it.",
+      "A grid overlay left visible as decoration, with no information reason for it.",
+      "Removing the boxes without fixing the alignments, so the page becomes a loose scatter."
+    ],
+    "exceptions": [
+      "A visible grid can be the idea in information systems and in work about systems; the visible lines then need a designed hierarchy of their own."
+    ],
+    "related": [
+      "struct.visible-grid",
+      "struct.lines-not-cells",
+      "struct.boxy-modules",
+      "struct.grid-interruption",
+      "struct.manuscript-grid"
+    ],
+    "tags": [
+      "invisible grid",
+      "structure",
+      "white space",
+      "borders",
+      "boxes",
+      "everything in boxes",
+      "boxy",
+      "template-looking",
+      "busy",
+      "cluttered",
+      "too many lines",
+      "calm",
+      "alignment"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.lines-not-cells",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "A grid is lines to align to, not boxes to fill",
+    "principle": "A grid is a tool for organising content, not a mandate for rectangles, boxes or cards. It is a set of positions (lines, intervals and their intersections) rather than a set of compartments. An element needs only one or two of its edges, its baseline or its centre on grid lines; its other dimensions can follow its content. A cut-out figure can stand with its spine on a column line and spill beyond it, a headline can hang its cap height from a flowline and run as long as its words need, a circle can sit with its centre on an intersection, a rotated caption can pivot from a grid point. Empty fields are part of the composition. Thought of as lines, one strict grid can carry compositions that look free, layered and sophisticated, because the eye picks up recurring edges and intervals without ever being shown a box.",
+    "why": "Treating grid cells as containers is the shortest route to rigid, boxy, generic layouts: every element becomes a rectangle of similar proportions, pictures are cropped to the cell and text is stretched to fill it. Treating the grid as lines keeps its benefits (consistency, relatedness, quick decisions) while freeing shapes, sizes and the spaces between them. This is how many sophisticated editorial and poster compositions rest on a strict grid without ever looking strict.",
+    "useful_when": [
+      "A grid is producing a patchwork of filled rectangles.",
+      "Elements are irregular in shape (silhouettes, hand lettering, objects, rotated type) and should still relate to a system.",
+      "A design should feel free and composed while staying consistent across pages.",
+      "Starting a layout: decide which edges of each element will be anchored before deciding its size."
+    ],
+    "inappropriate_when": [
+      "Genuinely tabular content, where the cells are the units of meaning.",
+      "Interfaces where each item is a separate, clickable object that needs a clear boundary.",
+      "Strict production systems (newspapers on deadline, catalogues of hundreds of items) where filling known boxes is faster and the uniformity is acceptable."
+    ],
+    "examples": [
+      "A magazine opener where a cut-out portrait stands on a flowline with one shoulder on a column line, the headline begins at the next column line and overlaps the figure's silhouette, and the standfirst hangs from the flowline the figure stands on; no rectangle is visible, but every edge belongs to the grid.",
+      "A poster on a six-column grid where a huge circle sits with its centre on a grid intersection, partly off the sheet, and small text blocks align to column lines inside and outside the circle.",
+      "A product page where objects are photographed without backgrounds and placed with their bases on a shared line, their widths varying with the objects, rather than each sitting in an equal tile."
+    ],
+    "media": {
+      "editorial": "Silhouetted pictures, runarounds and overlaps can all be anchored to grid lines; the grid governs where things start and stand, not their outlines.",
+      "web": "CSS grid lets an element start on a line and overflow its area, overlap another by sharing lines, or align by baseline (align-items: baseline); a figure can occupy grid lines without becoming a box with a background. Use object-fit: contain for cut-out images so they are not cropped to the cell.",
+      "poster": "Anchor two or three key edges to the grid and let shapes, crops and scale move freely; the system shows in repeated edges, not in frames.",
+      "packaging": "Grid lines on a pack can align information across its faces while pictures and illustration spread freely over them.",
+      "presentation": "Slides can share one set of lines across a deck while pictures bleed, overlap and vary in size; the consistency lives in the edges."
+    },
+    "failure_modes": [
+      "Every element cropped or stretched to fill whole modules.",
+      "Anchoring to so many lines that elements are effectively boxed again.",
+      "Free shapes with no anchor at all, so the grid exists only in the design file."
+    ],
+    "exceptions": [
+      "Some systems embrace cells on purpose, such as modular posters or tile-based interfaces where the rhythm of filled modules is the idea; even then, varying scale and leaving cells empty keeps them alive."
+    ],
+    "related": [
+      "struct.invisible-grid",
+      "struct.boxy-modules",
+      "struct.modular-grid",
+      "struct.column-grid",
+      "struct.freeform",
+      "struct.constellation-field"
+    ],
+    "tags": [
+      "grid lines",
+      "anchoring",
+      "alignment",
+      "not boxes",
+      "free composition",
+      "silhouette",
+      "overlap",
+      "boxy",
+      "rigid",
+      "cards",
+      "everything in boxes",
+      "too stiff",
+      "sophisticated"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.visible-grid",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "When the visible grid is the idea",
+    "principle": "In some work the grid should be seen, because it is the information or the message. Timetables, calendars, schedules, programmes laid out by time and place, tables, periodic tables, specimen sheets and indexes encode two dimensions of data in rows and columns, and drawn lines help the eye travel along a row and down a column. In work about systems, construction or engineering, a visible grid can be the expressive idea, as in Wim Crouwel's poster Vormgevers for the Stedelijk Museum Amsterdam, where the grid is printed on the sheet and the lettering is built on it. A visible grid needs a hierarchy of its own: hairlines for minor divisions and stronger rules for major ones, lines in one direction where alignment can carry the other, and every line as light as the reading allows.",
+    "why": "Where data has two dimensions, rows and columns are the content's own structure, and lines make lookup faster and errors rarer. Where the idea is order itself, showing the grid makes the method part of the message. But undifferentiated lines at full weight overwhelm the data they organise; Edward Tufte's argument for reducing non-data ink, in The Visual Display of Quantitative Information, applies to grids as much as to charts.",
+    "useful_when": [
+      "Information is organised by two dimensions, such as time and place, day and hour, or item and attribute.",
+      "Readers look things up rather than read through: timetables, schedules, specifications, price lists.",
+      "The subject is order, systems, architecture or engineering, and a visible grid expresses it.",
+      "A festival line-up, conference programme or broadcast schedule has to show what happens where and when."
+    ],
+    "inappropriate_when": [
+      "The grid would be visible only as decoration, borrowing the look of systems with no data to organise.",
+      "Continuous reading text, where drawn lines between columns compete with the type.",
+      "The data is simple enough to read from alignment alone, so lines only add noise."
+    ],
+    "examples": [
+      "A railway timetable with stations down the left and departures across, horizontal hairlines every three rows to guide the eye and no vertical lines at all, because aligned tabular figures carry the columns.",
+      "A festival programme laid out as stages by hours, with events drawn as blocks spanning their duration, hour lines visible and stage divisions stronger, so a glance shows the clashes.",
+      "A type specimen poster where a visible grid of baselines and cap heights behind the letters is part of the subject."
+    ],
+    "media": {
+      "data": "Tables and charts need the lightest lines that work: hairlines or alternating row tints rather than boxes, stronger rules only at group boundaries, figures tabular and aligned on the decimal point.",
+      "web": "Use real table markup for tabular data, sticky headers for long tables, font-variant-numeric: tabular-nums for figures and border-collapse for single hairlines. Responsive tables need a strategy: horizontal scrolling inside a container, or rows reflowed into labelled blocks.",
+      "signage": "Departure boards and wayfinding directories are visible grids; consistent column positions matter more than lines, and any lines have to survive the viewing distance.",
+      "poster": "Programmes and line-ups on posters can expose their grid as structure, and the grid becomes part of the identity if it stays consistent across a series.",
+      "editorial": "Listings, results and schedules can take visible rules while the editorial pages around them hide their grid, so readers recognise reference matter by its look.",
+      "exhibition": "Timelines and chronologies on walls benefit from a visible scale of years or decades, with events hung from it."
+    },
+    "failure_modes": [
+      "Every line at the same heavy weight, caging the data.",
+      "Full-strength rules in both directions where one direction would do.",
+      "Misaligned figures (proportional digits, mixed decimal places) that defeat the purpose of the grid.",
+      "A visible grid used as a borrowed technical aesthetic where it organises nothing."
+    ],
+    "exceptions": [
+      "A heavy, emphatic grid can be the expressive idea of a poster or identity about structure, where its weight is part of the message."
+    ],
+    "related": [
+      "struct.invisible-grid",
+      "struct.modular-grid",
+      "struct.baseline-grid",
+      "struct.optical-alignment",
+      "struct.multi-format-system"
+    ],
+    "tags": [
+      "visible grid",
+      "timetable",
+      "table",
+      "schedule",
+      "calendar",
+      "information design",
+      "rules",
+      "hairlines",
+      "data",
+      "too many lines",
+      "cluttered table",
+      "systems aesthetic"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "struct.boxy-modules",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Rigid modular division reads as boxy and generic",
+    "principle": "When every piece of content sits in its own rectangle, with equal sizes, rounded corners, padding, borders or shadows, a layout reads as boxy, card-like and generic whatever the content. The containers become the dominant visual, the equal sizes flatten hierarchy, padding inside the boxes plus gaps between them doubles and fragments the space, and content is forced to fit the box: text truncated, pictures cropped to one ratio. The repair is not to abandon structure but to change what carries it. Remove containers that do no work and group by proximity and alignment; vary scale and span strongly so one element clearly leads; separate sections with typography and a single rule above a heading instead of a frame around them; mix full-bleed and inset areas; let text run across module boundaries and leave some modules empty. Keep containers where they have a job: separate, comparable, clickable or movable objects.",
+    "why": "A uniform grid of boxes is the easiest layout to produce and therefore the commonest, especially in generated and template-based design, so it signals 'default' at a glance. It also hides the content's real differences: a key message and a footnote get the same frame. Replacing enclosure with relationships of space, scale and alignment restores hierarchy and makes the design specific to its content.",
+    "useful_when": [
+      "A design is described as boxy, basic, generic, template-like or as looking like AI.",
+      "Every section of a page is a row of equal cards.",
+      "Content of very different importance has been given identical containers.",
+      "A modular grid has been used with every module filled to its edges."
+    ],
+    "inappropriate_when": [
+      "Collections of comparable, independent objects where boxes help: products, search results, tasks on a board, dashboards of separate widgets.",
+      "Touch interfaces where the whole box is the tap target and needs a visible boundary.",
+      "Deliberately tiled aesthetics (a bento grid chosen consciously, a quilt, a contact sheet) where the rhythm of equal cells is the idea and is varied with care."
+    ],
+    "examples": [
+      "A features section that was three equal cards with icons becomes one large statement in display type spanning most of the width, with the three supporting points set beneath as short paragraphs aligned to columns and separated only by space and a thin rule.",
+      "A portfolio of equal tiles becomes a sequence in which projects take different widths and heights according to their importance, some images full-bleed, with captions beside the pictures rather than inside tiles.",
+      "A dashboard keeps cards for its interactive widgets but drops them for its headline figures, which are set large in a row aligned to the same columns, so the most important numbers are no longer boxed like everything else."
+    ],
+    "media": {
+      "web": "Common signs: repeat(3, 1fr) for every section, border-radius and box-shadow on every block, padding plus gap creating doubled spacing. Remove backgrounds and borders first, then fix alignment so text edges match across sections, then introduce strong differences of span and size.",
+      "product": "Interfaces need some cards, but nested cards (a card inside a panel inside a card) multiply edges; flatten the nesting and use spacing and type for grouping inside a container.",
+      "presentation": "Slides of equal boxes with icons are a recognisable template; one dominant statement, a picture or a diagram usually does more.",
+      "social": "Carousels and grids of equal tiles can work as a deliberate rhythm, but varying scale within each tile avoids sameness across a feed.",
+      "editorial": "Boxed sidebars and panels work best as the exception; text separated by space and rules reads as editorial, text in boxes as a brochure."
+    },
+    "failure_modes": [
+      "Removing the boxes but keeping the equal sizes, which leaves the same monotony without frames.",
+      "Removing every grouping cue, so readers cannot tell which elements belong together.",
+      "Varying sizes at random rather than by importance, which replaces monotony with arbitrariness.",
+      "Swapping boxes for another uniform container (pills, outlines, tinted bands) that repeats the problem."
+    ],
+    "exceptions": [
+      "Equal tiles are right when equality is the message: a gallery of comparable works, or a set of options that should not be ranked."
+    ],
+    "related": [
+      "struct.lines-not-cells",
+      "struct.invisible-grid",
+      "struct.modular-grid",
+      "struct.hierarchical-grid",
+      "struct.nested-grid",
+      "struct.responsive-grid"
+    ],
+    "tags": [
+      "boxy",
+      "cards",
+      "everything in boxes",
+      "bento",
+      "generic",
+      "template",
+      "looks like ai",
+      "rigid",
+      "basic",
+      "tiles",
+      "same size",
+      "corporate",
+      "modular grid"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.multi-format-system",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Structure across a multi-page, multi-format system",
+    "principle": "A system of many pages or formats (a publication, a campaign, an identity across poster, screen, social, signage and print) holds together through shared relationships rather than identical layouts. Define what persists as rules that translate: margins as a proportion of each format's short side, one alignment logic (everything hanging from a top edge, say, or anchored to a corner), a type scale tied to the size of the format, a recurring structural device (a band, a split, a hanging line, a cropped letter) and grid divisions derived from one unit. Then define what may vary: crop, scale, colour, the number of columns. Formats of different aspect ratio (portrait, landscape, square, tall story) cannot share positions, but they can share these relationships, which lets each piece be composed for its own format and still look like the family.",
+    "why": "Systems fail in two opposite ways: one layout scaled or squeezed into every format, so each piece looks like a compromise, or each format designed separately, so the family resemblance disappears. Rules about relationships avoid both, giving coherence without clones. They also make a system usable by other people, because a relationship (a margin of one twelfth of the short side) can be applied to a format nobody anticipated, while a fixed position cannot.",
+    "useful_when": [
+      "An identity, campaign or event will appear across many formats and media.",
+      "A publication has many pages that should feel like one object while each page differs.",
+      "Other designers or automated tools will produce new pieces within the system.",
+      "A design has to work at every size from a social avatar to a banner on a building."
+    ],
+    "inappropriate_when": [
+      "A single, one-off piece, where system thinking adds overhead without benefit.",
+      "Formats so different in purpose (a large exhibition wall and an app screen) that shared structural rules would constrain both; they may share only type and colour.",
+      "Early exploration, where fixing rules too soon narrows the ideas."
+    ],
+    "examples": [
+      "A festival identity whose posters, programme, website and social posts share one rule: the festival's name is cropped by the format's top edge and the information hangs from one line below it, with margins a fixed fraction of the short side; each format is composed afresh, yet the family is unmistakable.",
+      "A book series that keeps one text block, one typographic hierarchy and one position for author and title on every cover while its images and colours change.",
+      "A wayfinding system whose panels of different sizes all derive from one module, with arrows and text always at the same proportion of the panel's width."
+    ],
+    "media": {
+      "identity": "Specify relationships (clear space as a proportion of the mark, alignments, the structural device) rather than fixed layouts, and show how the system behaves on extreme formats, very wide and very tall.",
+      "editorial": "Master pages, a consistent text area and fixed positions for running heads and folios make an issue one object; feature pages vary inside those constants.",
+      "web": "Design tokens and CSS custom properties carry a system's spacing, type and colour; layout rules expressed relatively (rem, percentages, container units) translate across components and screens.",
+      "social": "Square, portrait and story formats can share anchors and margins relative to the short side; compose each format rather than cropping one master image.",
+      "signage": "Panels sized in modules, consistent arrow positions and a type size tied to viewing distance let a sign family extend to new locations.",
+      "presentation": "A deck template is a system: a few layouts defined by shared margins and alignments, not dozens of fixed slides."
+    },
+    "failure_modes": [
+      "One layout scaled into every format, cramped in some and empty in others.",
+      "Rules so detailed that they cannot accommodate real content, so users break them.",
+      "No shared rule beyond the logo, so the pieces look as if they come from different organisations.",
+      "A system specified only for typical formats, which falls apart on extreme ones."
+    ],
+    "exceptions": [
+      "A deliberately inconsistent system can be the idea, as in identities that change with every application; even then a shared rule of change keeps the pieces recognisable."
+    ],
+    "related": [
+      "struct.programmatic",
+      "struct.responsive-grid",
+      "struct.proportional-systems",
+      "struct.hierarchical-grid",
+      "struct.visible-grid"
+    ],
+    "tags": [
+      "design system",
+      "identity system",
+      "multi-format",
+      "consistency",
+      "campaign",
+      "master pages",
+      "brand system",
+      "templates",
+      "inconsistent",
+      "doesn't feel like one family",
+      "rigid system",
+      "adaptable"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "struct.programmatic",
+    "type": "heuristic",
+    "domain": "structure",
+    "title": "Programmatic and parametric structure",
+    "principle": "Instead of designing one solution, a designer can design the programme that generates solutions: a set of parameters and rules from which many layouts, marks or pages follow. Karl Gerstner set out this approach in Designing Programmes (1964). His grid for the magazine Capital is the best-known example: a field of 58 units that divides into one, two, three, four, five or six columns with two-unit gutters (3 × 18 + 2 × 2 = 58, and 6 × 8 + 5 × 2 = 58), so layouts of many column counts share one underlying measure. He also used morphological boxes, tables of parameters (such as typeface, weight, case and arrangement) whose combinations map the possible solutions to a problem. A programme's quality lies in choosing parameters and ranges so that its outputs are varied yet all acceptable, and in deciding where a designer still selects.",
+    "why": "When a design has to produce many outputs (issues, covers, applications, screens, data-driven pieces), a fixed layout fails and an unconstrained one loses coherence. A programme gives both: every output is new, yet all follow from the same rules. It also makes structure explicit and transferable, which matters whenever layouts are produced by code or by many hands, because a rule can be applied consistently and checked.",
+    "useful_when": [
+      "Many outputs come from one system: a magazine's issues, a book series, an identity with countless applications, social content, data-driven graphics.",
+      "Variation is part of the idea, as in identities that change with each use within rules.",
+      "Layouts will be generated or adapted by software, so structure has to be expressible as rules.",
+      "A team needs to explore a space of solutions systematically before choosing."
+    ],
+    "inappropriate_when": [
+      "A single bespoke piece, where the programme is overhead and the specific content deserves a specific response.",
+      "The programme's outputs override the content, so every piece looks generated rather than considered.",
+      "Parameters cannot be constrained enough to avoid unacceptable combinations, and no one will curate the results."
+    ],
+    "examples": [
+      "A magazine grid built on a common unit that allows two-, three- and four-column pages, so editors can change pace page by page while every page shares the same edges.",
+      "A cultural institution's identity in which the mark is a fixed outline whose internal pattern is generated from each event's data, so every poster differs while the family stays unmistakable.",
+      "A book series whose covers follow a rule mapping each title's length to a typographic arrangement and each subject to a colour, so new titles are designed by applying the programme and then checked by eye."
+    ],
+    "media": {
+      "identity": "Dynamic identities are programmes: specify the fixed parameters (shape, typeface, spacing) and the variable ones (pattern, colour, crop) with their ranges, and show the extremes as well as typical cases.",
+      "editorial": "A grid on a common unit for several column counts lets a publication vary its pace without losing coherence; Gerstner's grid for Capital is the classic case.",
+      "web": "CSS custom properties, clamp(), container queries and auto-fit grids are programmatic tools: they encode rules that produce layouts for any content and width. Keep the parameters few and named.",
+      "data": "Data-driven graphics are programmes by nature; design the mapping from data to form and test it on extreme values, not only typical ones.",
+      "motion": "Generative motion systems define parameters (speed, easing, direction) and their ranges, so sequences vary while feeling related.",
+      "poster": "A poster series can follow a programme in which one parameter changes from sheet to sheet while the others stay fixed, making the series itself the design."
+    },
+    "failure_modes": [
+      "Parameters with ranges so wide that some outputs are unusable.",
+      "Variation that is merely random, so the programme reads as noise rather than a system.",
+      "Outputs that all look the same because the parameters barely change the result.",
+      "A programme designed around typical content that breaks on extreme cases (very long names, empty fields)."
+    ],
+    "exceptions": [
+      "A programme can include a human selection step: generating many options and choosing among them is legitimate and often better than accepting every output."
+    ],
+    "related": [
+      "struct.multi-format-system",
+      "struct.irregular-grid",
+      "struct.proportional-systems",
+      "struct.responsive-grid",
+      "struct.column-grid"
+    ],
+    "tags": [
+      "programmatic design",
+      "parametric",
+      "generative",
+      "rules",
+      "dynamic identity",
+      "gerstner",
+      "designing programmes",
+      "variable layout",
+      "system",
+      "repetitive",
+      "same every time",
+      "flexible grid"
+    ],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [
+        {
+          "title": "Designing Programmes",
+          "author": "Karl Gerstner",
+          "year": 1964
+        }
+      ]
+    },
+    "confidence": "high",
+    "version": 1
+  }
+]

@@ -13,6 +13,7 @@ import { getArtifact } from '@/lib/ux-v0/store';
 import type { StudioState } from '@/lib/ux-v0/studio/schema';
 import { readerPlan, spaceContextOf } from '@/lib/ux-v0/studio/discover';
 import { revivePlan, type Plan } from '@/lib/ux-v0/studio/discover-model';
+import { loadSeen } from '@/lib/ux-v0/design/seen';
 
 let quietUntil = 0;
 export const modelWorthAsking = (now = Date.now()) => now >= quietUntil;
@@ -40,7 +41,8 @@ export class TurnCancelled extends Error {}
 /** The brief updated: the model's plan, or the reader's when the model cannot be reached. */
 export async function planBrief(st: StudioState, o: { systemName?: string; projectId?: string; signal?: AbortSignal } = {}): Promise<Plan> {
   if (modelWorthAsking()) {
-    const context = spaceContextOf(st, { ...(o.systemName ? { systemName: o.systemName } : {}) });
+    // the faces this person's recent work was set in travel with the brief, so what is shown can vary from them
+    const context = spaceContextOf(st, { ...(o.systemName ? { systemName: o.systemName } : {}), recentFaces: loadSeen().faces.slice(0, 12) });
     const pics = st.attachments.filter((a) => a.kind === 'image' && a.upload).slice(-2);
     const images = (await Promise.all(pics.map((a) => smallPicture(a.upload!)))).filter((x): x is string => !!x);
     const r = await post<{ plan?: unknown }>('/api/ux-v0/studio-questions', { context, images, projectId: o.projectId }, { signal: o.signal, operationId: operationId('question'), timeoutMs: 30_000 });

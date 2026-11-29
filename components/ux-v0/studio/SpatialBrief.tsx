@@ -21,6 +21,9 @@ import type { DirectorEnv } from '@/lib/ux-v0/studio/director';
 import type { SystemRecord } from '@/lib/ux-v0/dsi/registry';
 import { SystemPicker, usableSystems } from './SystemPicker';
 import { AidPicker } from './AidPicker';
+import { MultiBubbles, ReferenceCards, SliderControl, SwatchPicker, VisualCards, sheetRatio } from './Primitives';
+import type { RefAspect, Swatch } from '@/lib/ux-v0/studio/modules';
+import { fontStack } from '@/lib/ux-v0/fonts';
 import { ATTACH, FoundList, ReferenceCard } from './Conversation';
 import { loadFaces } from './faces';
 import { ArrowUp, Attach, Check, Close, Down, FileMark, ModeGlyph } from './glyphs';
@@ -50,6 +53,15 @@ export interface SpatialBriefProps {
     note: (text: string, files: File[]) => void;
     removeNote: (id: string) => void;
     removeChosen: (k: PickKind) => void;
+    /** the generative primitives: each changes the brief itself (lib/ux-v0/studio/discover.ts) */
+    many: (id: string, picks: number[]) => void;
+    slide: (id: string, value: number) => void;
+    approve: (id: string, colours: Swatch[]) => void;
+    refs: (id: string, picks: { index: number; aspects: RefAspect[] }[]) => void;
+    visual: (id: string, index: number) => void;
+    others: (id: string) => void;
+    adjust: (k: PickKind, words: string) => void;
+    removeDecision: (what: 'colours' | 'references' | 'sliders' | 'study' | 'motif' | 'texture') => void;
     colour: (index: number, hex: string) => void;
     keep: (line: string) => void;
     drop: (line: string) => void;
@@ -64,7 +76,8 @@ export interface SpatialBriefProps {
   };
 }
 
-const stack = (face: string) => `"${face}", Inter, system-ui, sans-serif`;
+// a face's own fallback of its kind (never a favourite face): what is shown while it loads is plainly not it
+const stack = (face: string) => fontStack(face);
 
 /** A text area that grows with what is written, and commits on leaving it (or ⌘/Ctrl+Enter). */
 function Grow({ value, onCommit, className, label, placeholder, disabled, single }: { value: string; onCommit: (v: string) => void; className: string; label: string; placeholder?: string; disabled?: boolean; single?: boolean }) {
@@ -138,10 +151,11 @@ function WordsAnswer({ id, placeholder, onAnswer, label, autoFocus, seed }: { id
 }
 
 /** One consideration, answered where it stands. */
-function Consideration({ m, lead, onAnswer, onPick, onSkip, busy }: { m: BriefModule; lead: boolean; onAnswer: (t: string) => void; onPick: (i: number) => void; onSkip: () => void; busy: boolean }) {
+function Consideration({ m, lead, onAnswer, onPick, onSkip, busy, on, ratio }: { m: BriefModule; lead: boolean; onAnswer: (t: string) => void; onPick: (i: number) => void; onSkip: () => void; busy: boolean; on: SpatialBriefProps['on']; ratio: number }) {
   const [own, setOwn] = useState('');
+  const visual = !!m.aid || m.kind === 'studies' || m.kind === 'motifs' || m.kind === 'textures' || m.kind === 'references' || m.kind === 'swatches';
   return (
-    <section className={`sbx-q is-${m.kind}${lead ? ' is-lead' : ''}`} aria-labelledby={`sbx-q-${m.id}`} data-module={m.id}>
+    <section className={`sbx-q is-${m.kind} is-size-${m.size}${lead ? ' is-lead' : ''}`} aria-labelledby={`sbx-q-${m.id}`} data-module={m.id} data-kind={m.kind}>
       <p className="sbx-topic">{m.topic}</p>
       <h2 className="sbx-question" id={`sbx-q-${m.id}`}>
         {m.question}
@@ -156,6 +170,16 @@ function Consideration({ m, lead, onAnswer, onPick, onSkip, busy }: { m: BriefMo
         </div>
       )}
       {m.aid && !busy && <AidPicker aid={m.aid} onPick={onPick} onWrite={(t) => setOwn(t)} />}
+      {m.kind === 'multi' && <MultiBubbles m={m} busy={busy} onPicks={(p) => on.many(m.id, p)} />}
+      {m.kind === 'slider' && m.slider && <SliderControl m={m} busy={busy} onSet={(v) => on.slide(m.id, v)} />}
+      {m.kind === 'swatches' && <SwatchPicker m={m} busy={busy} onApprove={(c) => on.approve(m.id, c)} />}
+      {m.kind === 'references' && <ReferenceCards m={m} busy={busy} onPick={(p) => on.refs(m.id, p)} />}
+      {(m.kind === 'studies' || m.kind === 'motifs' || m.kind === 'textures') && <VisualCards m={m} ratio={ratio} busy={busy} onPick={(i) => on.visual(m.id, i)} />}
+      {visual && (
+        <button type="button" className="sbx-others" onClick={() => on.others(m.id)} disabled={busy}>
+          Show me others
+        </button>
+      )}
       <WordsAnswer id={m.id} label={`Answer “${m.question}” in your own words`} placeholder={m.kind === 'text' ? m.placeholder : m.aid ? (m.aid.kind === 'palettes' ? 'Or describe the colours, or give hex codes' : m.aid.kind === 'type' ? 'Or describe the lettering you want' : 'Or say how it should feel') : 'Or in your own words'} onAnswer={onAnswer} autoFocus={lead && m.kind === 'text'} seed={own} />
       <button type="button" className="sbx-skip" onClick={onSkip} disabled={busy}>
         Skip — SocriaUX decides
@@ -207,7 +231,7 @@ function PalettePicked({ p, onColour, onRemove }: { p: Palette; onColour: (i: nu
   );
 }
 
-function TypePicked({ t, sample, onRemove }: { t: TypePair; sample: string; onRemove: () => void }) {
+function TypePicked({ t, sample, onRemove, onAdjust }: { t: TypePair; sample: string; onRemove: () => void; onAdjust: (words: string) => void }) {
   return (
     <div className="sbx-pick">
       <div className="sbx-pick-head">
@@ -217,13 +241,104 @@ function TypePicked({ t, sample, onRemove }: { t: TypePair; sample: string; onRe
           <Close size={13} />
         </button>
       </div>
-      <p className="sbx-pick-spec" style={{ fontFamily: stack(t.display), fontWeight: t.weight ?? 400, textTransform: t.upper ? 'uppercase' : 'none' }}>
+      <p className="sbx-pick-spec" style={{ fontFamily: stack(t.display), fontWeight: t.weight ?? 400, textTransform: t.upper ? 'uppercase' : 'none', ...(t.tracking !== undefined ? { letterSpacing: `${t.tracking}em` } : {}), ...(t.width ? { fontStretch: `${t.width}%`, fontVariationSettings: `'wdth' ${t.width}` } : {}) }}>
         {sample}
       </p>
       <p className="sbx-pick-body" style={{ fontFamily: stack(t.body) }}>
         {t.display}
-        {t.body !== t.display ? ` with ${t.body}` : ''} — {t.note}
+        {t.body !== t.display ? ` with ${t.body}` : ' alone'}
+        {t.caption ? `, ${t.caption} for captions` : ''} — {t.note}
       </p>
+      <Grow value={t.adjust ?? ''} onCommit={onAdjust} className="sbx-adjust" label={`What would you change about “${t.name}”?`} placeholder="Anything to change about it? (heavier, less delicate…)" single />
+    </div>
+  );
+}
+
+/** Decisions made through the other primitives, each shown as made and each the person's to take back. */
+function OtherDecisions({ b, on }: { b: CreativeBrief; on: SpatialBriefProps['on'] }) {
+  const c = b.chosen;
+  const x = (what: Parameters<SpatialBriefProps['on']['removeDecision']>[0], label: string) => (
+    <button type="button" className="sbx-x" onClick={() => on.removeDecision(what)} aria-label={`Take back ${label}`}>
+      <Close size={13} />
+    </button>
+  );
+  if (!c.colours?.length && !c.references?.length && !c.sliders?.length && !c.study && !c.motif && !c.texture) return null;
+  return (
+    <div className="sbx-decisions">
+      {c.colours?.length ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Colours you approved</span>
+            {x('colours', 'the approved colours')}
+          </div>
+          <div className="sbx-sws" role="list">
+            {c.colours.map((sw) => (
+              <span key={sw.hex} role="listitem" className="sbx-sw-chip is-static" style={{ background: sw.hex }} title={`${sw.name} ${sw.hex}`} />
+            ))}
+          </div>
+          <p className="sbx-pick-hex">{c.colours.map((sw) => sw.hex).join(' · ')}</p>
+        </div>
+      ) : null}
+      {c.references?.length ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Qualities you liked</span>
+            {x('references', 'the works you liked')}
+          </div>
+          <ul className="sbx-pick-list">
+            {c.references.map((r) => (
+              <li key={r.id}>
+                “{r.title}” — {r.aspects.length ? r.aspects.join(', ') : 'the whole of it'}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {c.sliders?.length ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Set by you</span>
+            {x('sliders', 'the settings')}
+          </div>
+          <ul className="sbx-pick-list">
+            {c.sliders.map((sl) => (
+              <li key={sl.label}>
+                {sl.label}: {sl.value}% towards “{sl.high}”
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {c.study ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Use of space</span>
+            <span className="sbx-pick-n">{c.study.name}</span>
+            {x('study', 'the composition study')}
+          </div>
+          <p className="sbx-pick-body">{c.study.note}</p>
+        </div>
+      ) : null}
+      {c.motif ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Graphic language</span>
+            <span className="sbx-pick-n">{c.motif.name}</span>
+            {x('motif', 'the graphic language')}
+          </div>
+          <p className="sbx-pick-body">{c.motif.note}</p>
+        </div>
+      ) : null}
+      {c.texture ? (
+        <div className="sbx-pick">
+          <div className="sbx-pick-head">
+            <span className="sbx-pick-k">Surface</span>
+            <span className="sbx-pick-n">{c.texture.name}</span>
+            {x('texture', 'the surface')}
+          </div>
+          <p className="sbx-pick-body">{c.texture.note}</p>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -287,9 +402,10 @@ function Understanding({ st, b, sample, p, busy }: { st: StudioState; b: Creativ
         <div className="sbx-picks">
           {b.chosen.mood && <MoodPicked m={b.chosen.mood} sample={sample} onRemove={() => p.on.removeChosen('mood')} />}
           {b.chosen.palette && <PalettePicked p={b.chosen.palette} onColour={p.on.colour} onRemove={() => p.on.removeChosen('palette')} />}
-          {b.chosen.type && <TypePicked t={b.chosen.type} sample={sample} onRemove={() => p.on.removeChosen('type')} />}
+          {b.chosen.type && <TypePicked t={b.chosen.type} sample={sample} onRemove={() => p.on.removeChosen('type')} onAdjust={(w) => p.on.adjust('type', w)} />}
         </div>
       )}
+      <OtherDecisions b={b} on={p.on} />
       {b.explicit.length > 0 && (
         <div className="sbx-group">
           <h3 className="sbx-group-h">From your words</h3>
@@ -523,11 +639,11 @@ export function SpatialBrief(p: SpatialBriefProps) {
         <div className="sbx-work">
           {lead ? (
             <div className="sbx-open">
-              <Consideration key={lead.id} m={lead} lead onAnswer={(t) => p.on.answer(lead.id, t)} onPick={(i) => p.on.pick(lead.id, i)} onSkip={() => p.on.skip(lead.id)} busy={busy} />
+              <Consideration on={p.on} ratio={sheetRatio(b.kind)} key={lead.id} m={lead} lead onAnswer={(t) => p.on.answer(lead.id, t)} onPick={(i) => p.on.pick(lead.id, i)} onSkip={() => p.on.skip(lead.id)} busy={busy} />
               {others.length > 0 && (
                 <div className="sbx-more">
                   {others.map((m) => (
-                    <Consideration key={m.id} m={m} lead={false} onAnswer={(t) => p.on.answer(m.id, t)} onPick={(i) => p.on.pick(m.id, i)} onSkip={() => p.on.skip(m.id)} busy={busy} />
+                    <Consideration on={p.on} ratio={sheetRatio(b.kind)} key={m.id} m={m} lead={false} onAnswer={(t) => p.on.answer(m.id, t)} onPick={(i) => p.on.pick(m.id, i)} onSkip={() => p.on.skip(m.id)} busy={busy} />
                   ))}
                 </div>
               )}

@@ -1,0 +1,3469 @@
+[
+ {
+  "id": "hist.medieval-manuscript",
+  "type": "history",
+  "name": "Medieval manuscript page design",
+  "aka": [
+   "illuminated manuscripts",
+   "the manuscript book"
+  ],
+  "period": {
+   "from": 500,
+   "to": 1500,
+   "note": "from early medieval gospel books to late Gothic books of hours; manuscripts went on being made alongside print after the 1450s"
+  },
+  "places": [
+   "Ireland",
+   "Northumbria",
+   "Carolingian Francia",
+   "Paris",
+   "Flanders",
+   "monastic scriptoria across Europe"
+  ],
+  "region": "europe",
+  "context": "Before printing, every book in Latin Europe was written by hand, first mostly in monastic scriptoria and, from the thirteenth century, increasingly in lay workshops serving universities and wealthy patrons in cities such as Paris. Parchment was costly and writing slow, and the books (scripture, liturgy, law, learning) were meant to be read aloud, consulted and kept for generations. Page design had to solve real problems: helping a reader find their place without page numbers or indexes, marking where a text, chapter or prayer begins, separating a text from its commentary, and signalling a book's importance through the labour and materials spent on it. Scribes pricked and ruled each page before writing and planned the text block within generous margins; the work was divided among scribes, rubricators who added red headings and initials, and illuminators who painted and gilded. Scripts were reformed for legibility, as with the Carolingian minuscule of the late eighth century, whose lowercase forms Italian humanists revived in the fifteenth century and which became the model for roman type.",
+  "principles": [
+   "Hierarchy can be built from several modest signals working together rather than from size alone: medieval books ranked their divisions by script (capitals, rounder book hands, minuscule), by colour (red or blue against black) and by the scale and elaboration of initials, so a reader could tell a book's opening from a chapter, a verse or a gloss at a glance.",
+   "Margins are structure, not leftover space. Unequal margins, narrower at the spine and wider at the outer edge and foot, place the text block as a deliberate shape on the opened spread and leave room for hands and notes. Planning the empty area first, and treating the spread rather than the single page as the unit, carries over to books, editorial work and screens.",
+   "Colour can be functional before it is decorative. Rubrication (red ink for headings, initials and paragraph marks) was navigation in books without page numbers or indexes; a single accent used consistently for wayfinding teaches a reader where to look, and loses that power when it is also used for ornament.",
+   "A structure can be fixed before the content: pricked and ruled lines set the written area, the columns and the line spacing before a word was written, which let text, initials, pictures and commentary of very different kinds sit together on one coherent page.",
+   "Several voices can share a page by nesting: glossed books set a main text in larger script with commentary in smaller script around or beside it, so the relationship between the voices is visible in the layout itself, a lesson for annotated, reference and multi-voice designs.",
+   "The edges of a page can carry a second register. Marginal drawings, jokes and grotesques in Gothic manuscripts comment on, and sometimes undercut, the solemn text beside them; a quieter, wittier layer can live at the periphery without disturbing the main reading path."
+  ],
+  "characteristics": [
+   "Dense blocks of handwritten text within generous, usually unequal margins, often in two columns in larger books",
+   "Large decorated or historiated initials (containing a scene) marking openings, from the interlace and carpet pages of Insular gospel books to Gothic initials",
+   "Red, and often blue, ink for headings, opening words, initials and paragraph marks against brown-black text",
+   "A hierarchy of scripts: display capitals for titles, rounder book hands for openings, minuscule for the running text",
+   "Burnished gold leaf and costly pigments such as ultramarine ground from lapis lazuli on important pages",
+   "Late Gothic textura, with its dense, woven vertical texture; visible ruling, prickings, corrections and later readers' notes",
+   "Borders of foliage and vines growing out of initials into the margins, inhabited by animals, figures and drolleries",
+   "Glossed layouts with commentary in smaller script wrapped around a central text"
+  ],
+  "practitioners": [
+   "Eadfrith, bishop of Lindisfarne, traditionally credited with writing the Lindisfarne Gospels",
+   "The Limbourg brothers (Herman, Paul and Johan), illuminators of the Très Riches Heures du Duc de Berry",
+   "Jean Colombe, who completed the Très Riches Heures in the 1480s"
+  ],
+  "works": [
+   "Lindisfarne Gospels (Northumbria, early eighth century)",
+   "Book of Kells (probably around 800)",
+   "Très Riches Heures du Duc de Berry (Limbourg brothers, c. 1411–1416; completed by Jean Colombe in the 1480s)"
+  ],
+  "technology": "Parchment or vellum (prepared animal skin) folded into gatherings, pricked and ruled with a stylus, lead point or ink; quill pens and iron-gall or carbon inks; pigments ground from minerals, plants and insects and bound with egg or gum; gold laid as leaf over a raised ground and burnished. Every copy was unique and slow to make, so planning (ruling, layout, the division of labour) carried the design. The word 'miniature' comes from minium, the red lead used for rubrics and initials, not from smallness.",
+  "cautions": [
+   "Blackletter, illuminated capitals and parchment textures are easily worn as a 'medieval' costume for fantasy, beer or game packaging; that borrows the surface and ignores the structure (margins, ruling, hierarchy, the reader's navigation) that is the real lesson.",
+   "Most surviving manuscripts are religious books made within particular church and court cultures; their sacred imagery and texts carry meaning for living faith communities and are not neutral ornament.",
+   "Blackletter carries later associations, from German nationalism to present-day far-right use, even though the Nazi regime itself abandoned blackletter in 1941; readers may bring those associations to a design.",
+   "Simulated age (stains, foxing, torn edges) reads as theme-park: these books were made of costly materials with great precision, not as rustic objects."
+  ],
+  "related": [
+   "hist.early-printing",
+   "hist.arts-and-crafts"
+  ],
+  "tags": [
+   "medieval",
+   "manuscript",
+   "illumination",
+   "rubrication",
+   "margins",
+   "old",
+   "historical",
+   "ornate",
+   "initials",
+   "blackletter",
+   "book design",
+   "hierarchy"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "A History of Illuminated Manuscripts",
+     "author": "Christopher de Hamel"
+    },
+    {
+     "title": "Image on the Edge: The Margins of Medieval Art",
+     "author": "Michael Camille",
+     "year": 1992
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.early-printing",
+  "type": "history",
+  "name": "Incunabula and early printing",
+  "aka": [
+   "incunabula",
+   "fifteenth-century printing",
+   "the Aldine press"
+  ],
+  "period": {
+   "from": 1450,
+   "to": 1515,
+   "note": "Gutenberg's press in Mainz from about 1450; incunabula are books printed before 1501; Aldus Manutius printed in Venice from the mid-1490s until his death in 1515"
+  },
+  "places": [
+   "Mainz",
+   "Venice",
+   "Nuremberg"
+  ],
+  "region": "europe",
+  "context": "Johannes Gutenberg's system of printing from movable metal type, developed in Mainz by about 1450, combined a hand mould for casting identical letters, an alloy of lead, tin and antimony, an oil-based ink that would hold on metal, and a screw press adapted from existing presses. The forty-two-line Bible, completed around 1455, was made to look like a fine manuscript: two columns of dense textura type with many ligatures and abbreviations, its initials and rubrics often added by hand. By 1500 presses were working in towns across Europe, and books printed before 1501 are called incunabula ('cradle'). Venice became the leading centre of the trade. There Nicolas Jenson printed with an influential roman type in 1470, and Aldus Manutius founded a press in the 1490s to publish Greek and Latin classics, working with the punchcutter Francesco Griffo. Aldus's small octavo editions, beginning with a Virgil of 1501 set entirely in Griffo's new italic, made serious texts portable, and his Hypnerotomachia Poliphili (1499) integrated woodcuts and shaped text blocks with unusual harmony.",
+  "principles": [
+   "A new technology first imitates the medium it replaces, then discovers forms of its own. Gutenberg's Bible reproduced the look of a manuscript, abbreviations and all; within two generations printers had developed title pages, roman and italic types and small portable formats. Knowing where a medium is still borrowing costume helps a designer find what it can do natively.",
+   "Format is a strategy: Aldus's octavos changed who could own and carry the classics by deciding size, type and price together. A format decision (a pocket book, a phone screen, a poster seen from a tram) can be the central idea of a design rather than a container for it.",
+   "Even texture serves long reading. Early printers worked for an even colour on the page through justification, spacing, ligatures and the proportion of type to margin, so the eye could settle; texture is judged as a whole at reading distance, not letter by letter.",
+   "Image and text can be designed as one structure: in the Hypnerotomachia, text blocks are shaped (some taper to a point) and woodcuts share the line weight of the type, so picture and letter read as one surface. Matching the visual weight of illustration to type remains the key to integrated layouts.",
+   "A repeatable system can leave room for a handmade layer: identical cast letters produced books in quantity, while hand rubrication and illumination often finished each copy individually."
+  ],
+  "characteristics": [
+   "Gothic textura types in early German printing, imitating formal book hands, with many ligatures and abbreviations",
+   "Two-column pages with wide margins and spaces left for hand-painted initials and rubrics",
+   "Venetian roman types with low contrast, an inclined stress and calligraphic roots",
+   "Early italics: a condensed, cursive lowercase paired with small upright capitals",
+   "Woodcut illustrations printed together with the type, their line weight matched to the text",
+   "Printers' devices and colophons, and from the late fifteenth century title pages; small octavos alongside large folios"
+  ],
+  "practitioners": [
+   "Johannes Gutenberg",
+   "Johann Fust and Peter Schöffer",
+   "Nicolas Jenson",
+   "Aldus Manutius",
+   "Francesco Griffo",
+   "Anton Koberger"
+  ],
+  "works": [
+   "The forty-two-line Bible (Mainz, completed c. 1455)",
+   "Mainz Psalter (Fust and Schöffer, 1457), with initials printed in red and blue",
+   "Pietro Bembo's De Aetna (Aldus, 1495–96), whose roman type was the model for Monotype Bembo (1929)",
+   "Nuremberg Chronicle (Anton Koberger, 1493)",
+   "Hypnerotomachia Poliphili (Aldus, 1499)",
+   "Virgil's works (Aldus, 1501), the first book set entirely in italic"
+  ],
+  "technology": "Letterpress: type cast in a hand mould from matrices struck with steel punches, composed by hand into lines, locked into a forme, inked with leather balls and printed on a wooden screw press onto dampened handmade paper or vellum. Each sheet carried several pages, folded into folio, quarto or octavo. Black was the norm; colour meant a second pass or hand work, so early colour printing was rare. The impression of metal into damp paper gave each letter a slight relief.",
+  "cautions": [
+   "'Old book' clichés (aged paper, drop caps, the long s, fake foxing) dress a design as historical without the proportion, even colour and structure that make the early printers' pages work.",
+   "Gutenberg is often presented as the inventor of printing, but movable type existed earlier in East Asia: ceramic type in eleventh-century China and metal type in Korea, where the Jikji was printed in 1377. European printing is one development among several, not the origin of all.",
+   "Faces named after this period (Jenson, Bembo, Poliphilus and others) are later interpretations; a 'Venetian' digital face is not a period artefact, and treating it as one misleads."
+  ],
+  "related": [
+   "hist.medieval-manuscript",
+   "hist.arts-and-crafts",
+   "hist.interface-design"
+  ],
+  "tags": [
+   "incunabula",
+   "gutenberg",
+   "aldus manutius",
+   "early printing",
+   "letterpress",
+   "old",
+   "historical",
+   "classical",
+   "book design",
+   "roman type",
+   "italic",
+   "timeless"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "The Printing Press as an Agent of Change",
+     "author": "Elizabeth L. Eisenstein",
+     "year": 1979
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.nineteenth-century-commercial",
+  "type": "history",
+  "name": "Nineteenth-century commercial printing and wood type",
+  "aka": [
+   "Victorian display printing",
+   "wood type",
+   "playbills and broadsides",
+   "chromolithography"
+  ],
+  "period": {
+   "from": 1800,
+   "to": 1900,
+   "note": "new display faces from the first years of the century; American wood type from 1828; chromolithography flourished from the middle of the century"
+  },
+  "places": [
+   "London",
+   "New York",
+   "Boston",
+   "Paris"
+  ],
+  "region": "north-america",
+  "context": "Industrialisation created a new kind of printing: advertising for goods, entertainment, transport and auctions that had to be seen on walls and in crowded streets rather than read in a study. British typefounders answered with display faces built for impact: fat faces of extreme contrast early in the century, slab serifs shown by Vincent Figgins in 1815, and the first sans serif printing type in a Caslon foundry specimen of 1816, followed by condensed, extended, shaded and ornamented variants. Large metal letters were heavy and costly, so in 1828 Darius Wells of New York began making wood type, and William Leavenworth's use of the pantograph with a router from 1834 made it cheap in many styles and huge sizes. Jobbing printers mixed whatever faces they had to fill a playbill or broadside line by line. Lithography, invented by Alois Senefelder in Bavaria in the 1790s, became chromolithography, printing many colours from separate stones, and filled shops and homes with labels, trade cards, packaging, prints and, by the century's end, large colour posters. Steam presses, cheap paper and rising literacy made print abundant; most of it was designed by printers, engravers and lithographic artists rather than designers.",
+  "principles": [
+   "Design for the distance and speed at which a thing is seen. Display faces were drawn to be read across a street: heavy, condensed letters give a word the greatest size in a given width. When a work must compete at a glance, the weight and proportion of the letters are part of the message's reach.",
+   "Hierarchy by fit: playbill printers sized each line to fill the measure, so short or important words got the biggest type and the sheet became a dense, stacked column of contrasting faces. Varying type line by line rather than by a fixed scale can make density lively and urgent, provided the order of reading still holds.",
+   "Constraint produces character. A limited case of type, one or two inks and the spacing material of a lockup imposed rhythm, rules and ornament; working within an honest limit (two colours, one press, a fixed set of faces) tends to produce more coherent work than unlimited options.",
+   "Texture comes from process: uneven inking, worn wood grain, slight misregistration and the bite of type into paper. Borrowed texture reads best when it follows from a real or plausible process, and worst when it is a filter over a design that could never have been printed that way.",
+   "Chromolithography shows how layered flat and blended colours can create richness and depth in everyday ephemera, and also how quickly unlimited colour and ornament crowd out structure."
+  ],
+  "characteristics": [
+   "Stacked lines of strongly contrasting display faces on one sheet: fat faces, slab serifs, grotesques, Tuscans, condensed and extended styles",
+   "Each line sized to fill the width, usually centred, with rules, stars and ornaments between groups",
+   "Black or one bright colour on cheap paper in letterpress broadsides; wood grain and wear visible in large letters",
+   "Ornamented letters with shading, outlines, inlines and three-dimensional effects",
+   "Chromolithographed labels, trade cards and posters with many colours, gradients, gilt effects and ornate frames",
+   "Lettering and pictures drawn together by hand on stone by lithographic artists"
+  ],
+  "practitioners": [
+   "Vincent Figgins (typefounder)",
+   "William Caslon IV (typefounder)",
+   "Darius Wells (wood type manufacturer)",
+   "William Leavenworth (wood type manufacturer)",
+   "Louis Prang (chromolithographer, Boston)",
+   "Owen Jones (designer and author)"
+  ],
+  "works": [
+   "The Grammar of Ornament (Owen Jones, 1856), printed in chromolithography",
+   "Specimen books of nineteenth-century American wood type manufacturers",
+   "Theatre, circus and auction playbills and broadsides"
+  ],
+  "technology": "Letterpress with metal and wood type, locked up with wooden furniture and printed on iron hand presses and, increasingly, steam-driven cylinder presses. Wood type was cut by a pantograph router following a pattern, so one design could be made in many sizes. Lithography printed from a flat stone using the mutual repulsion of grease and water; chromolithography used one stone per colour, sometimes a dozen or more, and needed precise registration and artists who separated colours by hand. Letterpress colour meant one forme per colour, so most posters were one or two colours, while lithography let image and lettering be drawn freely.",
+  "cautions": [
+   "'Wanted poster', circus and saloon pastiche (distressed wood type, sepia, stars) has become a cliché for barbecue, barbershop and craft brands; it rarely carries the urgency or the line-by-line logic of real playbills.",
+   "Nineteenth-century commercial imagery often included racist caricature, colonial imagery and exploitative 'freak show' advertising; reviving the visual language uncritically can carry that history.",
+   "Mixing many display faces works only when each line has a job; a random sample of 'vintage fonts' produces noise, not the dense order of a good broadside.",
+   "Digital wood type revivals and texture packs are reinterpretations; presenting them as authentic period material misleads."
+  ],
+  "related": [
+   "hist.arts-and-crafts",
+   "hist.art-nouveau",
+   "hist.early-printing",
+   "hist.pop-push-pin"
+  ],
+  "tags": [
+   "victorian",
+   "wood type",
+   "playbill",
+   "letterpress",
+   "chromolithography",
+   "vintage",
+   "old",
+   "retro",
+   "display type",
+   "poster",
+   "texture",
+   "more character",
+   "ephemera"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "American Wood Type 1828–1900",
+     "author": "Rob Roy Kelly",
+     "year": 1969
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.arts-and-crafts",
+  "type": "history",
+  "name": "Arts and Crafts and the private press",
+  "aka": [
+   "the private press movement",
+   "Kelmscott Press",
+   "the Book Beautiful"
+  ],
+  "period": {
+   "from": 1861,
+   "to": 1920,
+   "note": "Morris's firm from 1861; the Kelmscott Press 1891–98; private presses flourished until about the First World War"
+  },
+  "places": [
+   "London (Hammersmith)",
+   "England",
+   "East Aurora, New York"
+  ],
+  "region": "europe",
+  "context": "The Arts and Crafts movement grew in Victorian Britain as a reaction against what its members saw as the ugliness of industrial manufacture and the degradation of work. Drawing on John Ruskin's writing on the dignity of handwork and on admiration for medieval craft, William Morris built a firm (founded in 1861) making furniture, textiles, wallpapers and stained glass, and late in life turned to books. In 1891 he founded the Kelmscott Press at Hammersmith to make books as unified objects, with type, paper, ink, decoration and binding considered together, at a time when commercial printing used thin types, poor paper and indifferent layout. Advised by the printer and antiquarian Emery Walker, Morris designed types based on fifteenth-century models (the roman Golden type and the gothic Troy and Chaucer types), had paper made by hand and ink made to his standards, and printed more than fifty books before the press closed in 1898, two years after his death. The Kelmscott Chaucer of 1896, with illustrations by Edward Burne-Jones, was its summit. Kelmscott inspired private presses in Britain, the United States and Germany, among them the Doves Press of T. J. Cobden-Sanderson and Walker, which pursued the opposite ideal of an austere, undecorated page, and its influence passed into twentieth-century book typography and type revivals.",
+  "principles": [
+   "Treat the work as a whole object: Morris decided type, paper, ink, margins, decoration and binding together, and took the double-page spread rather than the single page as the unit. A design gains coherence when its parts are chosen in relation to one another rather than one at a time.",
+   "The colour of a text block is a choice. Kelmscott pages are dark and dense (heavy type, tight word spacing, a large margin at the foot); Doves pages are light and plain. Both show that the overall greyness of type on a page has as much character as any ornament.",
+   "Ornament becomes structural when it shares the weight and rhythm of the type: Morris's borders and initials were cut to the blackness of his letters, so decoration and text read as one texture. Ornament fails when it is lighter, heavier or stylistically detached from what it frames.",
+   "Material and process are part of the meaning: handmade paper, dense ink and a deep impression give a tactile authority that printing alone cannot. In any medium, the choice of material and how it is made can say as much as the image.",
+   "A look back can be an argument about the present: the revival of fifteenth-century models was a criticism of contemporary standards, not nostalgia for its own sake. A historical reference is strongest when it makes a case about now."
+  ],
+  "characteristics": [
+   "Dense, dark text blocks in heavy roman or gothic types, with tight spacing and few paragraph breaks",
+   "Generous margins in classical proportion, the largest at the foot",
+   "Borders of interlaced foliage, vines and flowers, cut in wood to the same weight as the type",
+   "Large decorated initials and woodcut illustrations in a linear, medieval-inspired style",
+   "Black and red printing on handmade paper or vellum, with a pronounced impression",
+   "At the Doves Press, by contrast, almost no ornament: a light roman type on plain pages, with sparing calligraphic initials"
+  ],
+  "practitioners": [
+   "William Morris",
+   "Emery Walker",
+   "Edward Burne-Jones",
+   "T. J. Cobden-Sanderson",
+   "Elbert Hubbard (Roycroft Press, East Aurora, New York)"
+  ],
+  "works": [
+   "The Works of Geoffrey Chaucer (Kelmscott Press, 1896)",
+   "The Doves Press Bible (1903–05)",
+   "Morris's Golden, Troy and Chaucer types"
+  ],
+  "technology": "Hand-set metal type printed on hand presses, with wood-engraved borders, initials and illustrations, handmade paper and vellum, and ink chosen for its density. The refusal of industrial speed made the books slow and expensive, which confined them to collectors, a contradiction the movement never resolved. Cobden-Sanderson threw the Doves type into the Thames in 1916–17 rather than let it pass to Walker; the face was digitally revived in the 2010s and some of the type recovered from the river.",
+  "cautions": [
+   "The Kelmscott page (foliage borders, dark gothic type, medieval figures) became a decorative style in its own right and slides easily into 'olde' pastiche; the lasting lesson is integrated, whole-book thinking, not the vines.",
+   "Arts and Crafts ideals of honest handwork sat uneasily with the cost of the products; a handmade aesthetic applied to mass-produced goods inverts the movement's argument.",
+   "A dark, dense Kelmscott page suits slow reading and contemplation more than scanning; it can be wrong for information-heavy or screen-based work."
+  ],
+  "related": [
+   "hist.medieval-manuscript",
+   "hist.early-printing",
+   "hist.art-nouveau",
+   "hist.nineteenth-century-commercial",
+   "hist.independent-publishing"
+  ],
+  "tags": [
+   "arts and crafts",
+   "william morris",
+   "kelmscott",
+   "private press",
+   "book design",
+   "ornament",
+   "handmade",
+   "craft",
+   "vintage",
+   "historical",
+   "less corporate",
+   "timeless",
+   "texture"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "The Kelmscott Press: A History of William Morris's Typographical Adventure",
+     "author": "William S. Peterson",
+     "year": 1991
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.art-nouveau",
+  "type": "history",
+  "name": "Art Nouveau",
+  "aka": [
+   "Modern Style",
+   "Stile Liberty",
+   "Modernisme"
+  ],
+  "period": {
+   "from": 1890,
+   "to": 1910
+  },
+  "places": [
+   "Paris",
+   "Brussels",
+   "Nancy",
+   "Glasgow",
+   "London",
+   "Barcelona"
+  ],
+  "region": "europe",
+  "context": "Art Nouveau was an international style of the 1890s and 1900s that tried to end the Victorian habit of borrowing historical styles and to unite fine and applied art. Its designers looked to natural growth and the whiplash curve, to Celtic and Gothic ornament, to the Arts and Crafts ideal of unified design and above all to Japanese woodblock prints, which were collected in Paris from the 1860s onward. Colour lithography, now able to make large, cheap and vivid prints, turned the poster into the public art of the period: Jules Chéret's lively posters from the late 1860s onward had already made Paris walls into galleries, and in the 1890s Henri de Toulouse-Lautrec, Alphonse Mucha, Théophile-Alexandre Steinlen and Eugène Grasset turned announcements for cabarets, theatres, bicycles, cigarette papers and drinks into collected art. The name came from Siegfried Bing's Paris gallery, the Maison de l'Art Nouveau, opened in 1895. The style reached architecture (Victor Horta in Brussels, Hector Guimard's Paris Métro entrances), furniture, glass and books; in Britain Aubrey Beardsley's black-and-white illustrations, and in America Will Bradley's magazine covers and posters, adapted it to print. It was a style of the commercial city, as much about selling as about art.",
+  "principles": [
+   "Line can carry both image and lettering. Art Nouveau designers drew letters, figures and ornament with the same continuous, modulated line, so the text grows out of the picture instead of sitting on top of it. When lettering and image share a line quality, a composition reads as one drawn whole.",
+   "Contour and flat colour, learned from Japanese prints, describe form economically: a strong outline enclosing flat areas reads at a distance, prints cleanly and leaves room for an expressive silhouette.",
+   "Ornament can direct attention: halos, arches, borders and sweeping hair or drapery lead the eye toward the name or the product, so decoration does the work of hierarchy as well.",
+   "Nature as structure rather than motif: the transferable lesson is the logic of growth (tapering, branching, tension along a curve), which can shape letterforms, marks or layouts without a single literal flower.",
+   "Commercial work can be cultural work. The best posters treated an advertisement as a public artwork and people collected them; high craft on everyday commissions raises what the street expects."
+  ],
+  "characteristics": [
+   "Sinuous whiplash curves and plant-derived ornament: stems, tendrils, flowing hair",
+   "Hand-drawn lettering with swelling strokes, unusual proportions and decorative terminals, often built into the image",
+   "Idealised female figures framed by halos, arches or circles, especially in Mucha's posters",
+   "Flat colour areas within strong contours, influenced by ukiyo-e; in Toulouse-Lautrec's posters, silhouettes, bold cropping and spatter",
+   "Muted harmonies of ochre, sage and dusty pink beside brighter lithographic colour",
+   "Tall vertical poster formats, and decorative borders and initials in books and magazines",
+   "Pure black-and-white line in Beardsley's illustrations, with large solid areas against fine detail"
+  ],
+  "practitioners": [
+   "Jules Chéret",
+   "Henri de Toulouse-Lautrec",
+   "Alphonse Mucha",
+   "Eugène Grasset",
+   "Théophile-Alexandre Steinlen",
+   "Aubrey Beardsley",
+   "Will H. Bradley",
+   "Henry van de Velde",
+   "Victor Horta",
+   "Hector Guimard",
+   "Charles Rennie Mackintosh"
+  ],
+  "works": [
+   "Moulin Rouge – La Goulue (Toulouse-Lautrec, 1891)",
+   "Gismonda, poster for Sarah Bernhardt (Mucha, 1894)",
+   "Illustrations for Oscar Wilde's Salome (Beardsley, English edition 1894)",
+   "Tournée du Chat Noir (Steinlen, 1896)",
+   "Tropon poster (Henry van de Velde, 1898)",
+   "Paris Métro entrances (Guimard, c. 1900)"
+  ],
+  "technology": "Colour lithography from stone, with a stone for each colour and large formats; artists drew directly on the stone or worked with skilled lithographic craftsmen, which allowed fluid line, crayon texture, spatter and broad flat areas. Photomechanical line blocks reproduced pen drawings such as Beardsley's in books and magazines, rewarding pure black-and-white line.",
+  "cautions": [
+   "The Mucha formula (a woman with flowing hair inside a decorative circle) is one of the most imitated looks in illustration and packaging; borrowed without the draughtsmanship or the purpose, it reads as costume.",
+   "Many posters presented women as decorative, seductive objects selling products; repeating that imagery repeats its gender politics.",
+   "Japonisme absorbed Japanese art through a European, often exoticising lens; drawing on the same sources today calls for knowing them directly rather than through the filter of 1890s Paris.",
+   "Highly ornamental lettering loses legibility at small sizes and on screens; the period's display lettering rarely works for text."
+  ],
+  "related": [
+   "hist.arts-and-crafts",
+   "hist.jugendstil",
+   "hist.vienna-secession",
+   "hist.nineteenth-century-commercial",
+   "hist.psychedelic-poster",
+   "hist.art-deco"
+  ],
+  "tags": [
+   "art nouveau",
+   "organic",
+   "ornamental",
+   "decorative",
+   "line",
+   "lettering",
+   "poster",
+   "vintage",
+   "elegant",
+   "flowing",
+   "botanical",
+   "more character",
+   "historical"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.jugendstil",
+  "type": "history",
+  "name": "Jugendstil",
+  "aka": [
+   "German Art Nouveau",
+   "youth style"
+  ],
+  "period": {
+   "from": 1895,
+   "to": 1910
+  },
+  "places": [
+   "Munich",
+   "Berlin",
+   "Darmstadt"
+  ],
+  "region": "europe",
+  "context": "Jugendstil, the German-speaking form of Art Nouveau, took its name from Jugend, the illustrated weekly founded in Munich in 1896 by Georg Hirth, whose covers changed from issue to issue and became a showcase for young illustrators. Alongside it the Berlin art journal Pan (from 1895) and the satirical weekly Simplicissimus (Munich, 1896) gave artists a mass-printed outlet. German designers began with floral, curvilinear ornament but moved earlier and more decisively than the French toward abstraction and geometry, encouraged by industrial patrons and reform movements. The artists' colony at Darmstadt, founded in 1899 by Grand Duke Ernst Ludwig of Hesse, gathered architects and designers including Peter Behrens and Joseph Maria Olbrich. Behrens's path is telling: from a decorative colour woodcut, The Kiss, published in Pan in 1898, to geometric form and, from 1907, comprehensive design work for the electrical company AEG (buildings, products, publicity and lettering), often called the first corporate identity. Type foundries commissioned display faces from artists, such as Otto Eckmann's Eckmann-Schrift (1900), which tried to capture brushed, organic lettering in metal type. The founding of the Deutscher Werkbund in 1907 carried the union of art and industry forward.",
+  "principles": [
+   "A visual language can evolve from ornament toward system. Jugendstil's move from floral curves to geometric order shows how a decorative idiom can be distilled into rules that scale across buildings, products and print, which is the root of the identity programme.",
+   "A periodical can be a laboratory: a magazine whose cover changes every issue invites experiment and lets a visual language develop in public. A recurring format with a changing surface balances recognition and freshness.",
+   "Turning a drawn, organic line into a repeatable typeface demands choices: Eckmann's type kept the brush-like swelling of hand lettering while making each letter work in any combination. When an expressive drawing becomes a system, it matters which gestures survive repetition.",
+   "Art and industry can be designed together: Behrens's AEG work treated a company's buildings, products, catalogues and lettering as one design problem, a model for thinking of identity as everything an organisation makes rather than a mark alone."
+  ],
+  "characteristics": [
+   "Curvilinear plant and wave ornament in the early years, often heavier and more stylised than French Art Nouveau",
+   "Bold flat colour and strong black contours on magazine covers and posters, influenced by Japanese prints and the woodcut",
+   "Display typefaces and lettering with brush-like swelling strokes and organic terminals",
+   "A later turn to symmetry and geometric ornament built from squares, circles and lines",
+   "Satirical illustration in mass weeklies, drawn with a strong, economical cartoon line"
+  ],
+  "practitioners": [
+   "Peter Behrens",
+   "Otto Eckmann",
+   "Thomas Theodor Heine",
+   "Bruno Paul",
+   "Joseph Maria Olbrich",
+   "Richard Riemerschmid"
+  ],
+  "works": [
+   "Jugend magazine (Munich, from 1896)",
+   "The Kiss, colour woodcut by Peter Behrens (Pan, 1898)",
+   "Eckmann-Schrift typeface (Otto Eckmann, 1900)",
+   "Simplicissimus, with Thomas Theodor Heine's red bulldog emblem",
+   "Peter Behrens's work for AEG (from 1907)"
+  ],
+  "technology": "Letterpress and lithographic periodicals with colour covers; a revival of the woodcut among artists; type foundries such as Klingspor in Offenbach commissioning artist-designed display faces; and fast-growing industry that gave designers access to manufacture.",
+  "cautions": [
+   "Jugendstil type and ornament are often used as a generic 'old German' or beer-hall signal, which confuses it with the blackletter and folk styles it was partly reacting against.",
+   "Behrens's AEG work is celebrated as the first corporate identity, but the term is retrospective; treat it as an early, influential case rather than the single origin of the idea.",
+   "Organic display faces of the period are hard to read in long text and at small sizes."
+  ],
+  "related": [
+   "hist.art-nouveau",
+   "hist.vienna-secession",
+   "hist.plakatstil",
+   "hist.corporate-identity"
+  ],
+  "tags": [
+   "jugendstil",
+   "art nouveau",
+   "german",
+   "magazine covers",
+   "organic",
+   "ornamental",
+   "geometric",
+   "lettering",
+   "vintage",
+   "historical",
+   "woodcut",
+   "early identity"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.vienna-secession",
+  "type": "history",
+  "name": "Vienna Secession",
+  "aka": [
+   "Wiener Secession",
+   "Secessionstil"
+  ],
+  "period": {
+   "from": 1897,
+   "to": 1918,
+   "note": "the Secession was founded in 1897; Ver Sacrum appeared 1898–1903; the Wiener Werkstätte, founded 1903, continued until 1932"
+  },
+  "places": [
+   "Vienna"
+  ],
+  "region": "europe",
+  "context": "In 1897 a group of Viennese painters, architects and designers, among them Gustav Klimt, Koloman Moser, Josef Hoffmann and Joseph Maria Olbrich, left the conservative artists' association of the Künstlerhaus to form the Vienna Secession. They wanted to bring international modern art to Vienna, to abolish the hierarchy between fine and applied art, and to make the total work of art (Gesamtkunstwerk), in which architecture, objects, graphics and exhibitions form one designed environment. Olbrich's exhibition building (1897–98) carried the motto 'To every age its art, to art its freedom'. The group's journal Ver Sacrum ('sacred spring', 1898–1903) was nearly square, printed with exceptional care and used as a laboratory for joining lettering, ornament and image on the page, and each of the Secession's numbered exhibitions had posters and catalogues designed by members. After the Glasgow designers around Charles Rennie Mackintosh exhibited in Vienna in 1900, Viennese design turned from curves to a rectilinear, geometric idiom earlier than most of Art Nouveau. In 1903 Hoffmann and Moser founded the Wiener Werkstätte, workshops producing objects, textiles, graphics and interiors for a wealthy clientele.",
+  "principles": [
+   "Lettering can be shaped to fit the field: Secession designers drew letters tall, square or compressed to fill exactly the rectangle a composition needed, making type a structural block. Custom letter proportions can lock text into an image, at a cost to quick reading that has to be weighed.",
+   "A square or near-square format changes composition: with no dominant direction, balance comes from borders, grids and symmetry, and the page reads as a panel. An unusual format can force new relationships among elements.",
+   "Geometry and ornament are not opposites. Viennese designers built ornament from squares, grids, chequers and repeated lines, showing that pattern can be rigorous and modern rather than florid.",
+   "Design the whole environment: posters, catalogues, the building and the objects shown were conceived together, the root of treating exhibitions, identities and digital products as total systems rather than separate pieces.",
+   "Disciplined emptiness can make ornament feel precious instead of crowded: Ver Sacrum often set a small decorated block within a large white page."
+  ],
+  "characteristics": [
+   "Rectilinear, geometric ornament: squares, grids, chequerboards, repeated vertical lines, stylised circles",
+   "Custom lettering, often elongated or squared, filling defined blocks, sometimes at the expense of quick legibility",
+   "Near-square pages in Ver Sacrum, with ornament, initials and illustration set in wide white space",
+   "Flat colour and strong black-and-white contrast; gold in Klimt's painting",
+   "Symmetrical, frontal, emblematic poster compositions",
+   "Figures and ornament merged into one stylised decorative surface"
+  ],
+  "practitioners": [
+   "Gustav Klimt",
+   "Koloman Moser",
+   "Josef Hoffmann",
+   "Joseph Maria Olbrich",
+   "Alfred Roller",
+   "Otto Wagner"
+  ],
+  "works": [
+   "Ver Sacrum (1898–1903)",
+   "Klimt's poster for the first Secession exhibition (1898)",
+   "Secession exhibition building (Olbrich, 1897–98)",
+   "Posters for the Secession's numbered exhibitions by Moser, Roller and others",
+   "Objects and graphics of the Wiener Werkstätte (from 1903)"
+  ],
+  "technology": "Fine letterpress and lithography; Ver Sacrum used good papers, colour printing and original prints. The Wiener Werkstätte made hand-crafted objects in small runs, which kept its work expensive. Geometric ornament suited both hand stencilling and repeatable printing.",
+  "cautions": [
+   "The square grid and gold ornament are often quoted as a luxury 'Klimt' look on packaging and interiors; borrowed without the underlying discipline of proportion it becomes decoration for its own sake.",
+   "The Secession and the Wiener Werkstätte served a wealthy, cultivated clientele; their total-design ideal depended on patrons who could afford it.",
+   "Lettering stretched to fill a block can be very hard to read, especially for a viewer who does not already know the words; it suits a short title, not information."
+  ],
+  "related": [
+   "hist.art-nouveau",
+   "hist.jugendstil",
+   "hist.art-deco",
+   "hist.bauhaus",
+   "hist.psychedelic-poster"
+  ],
+  "tags": [
+   "vienna secession",
+   "ver sacrum",
+   "geometric",
+   "ornament",
+   "lettering",
+   "square format",
+   "gesamtkunstwerk",
+   "vintage",
+   "elegant",
+   "historical",
+   "pattern",
+   "more character"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.plakatstil",
+  "type": "history",
+  "name": "Plakatstil",
+  "aka": [
+   "Sachplakat",
+   "object poster",
+   "German poster style"
+  ],
+  "period": {
+   "from": 1905,
+   "to": 1925,
+   "note": "from Lucian Bernhard's Priester matches poster of about 1905 into the 1920s"
+  },
+  "places": [
+   "Berlin",
+   "Munich"
+  ],
+  "region": "europe",
+  "context": "In early twentieth-century Germany, poster advertising grew with industrial brands, busy streets, trams and advertising columns, where a passer-by gave a message a moment's attention. Plakatstil emerged in Berlin around 1905, when the young Lucian Bernhard entered a poster competition for Priester matches with a design reduced to two matches and the brand name on a flat ground. Ernst Growald of the Berlin printer Hollerbaum & Schmidt championed the approach, and designers working with the firm, among them Bernhard, Hans Rudi Erdt, Julius Klinger and Julius Gipkens, made it a dominant commercial idiom. The Sachplakat (object poster) showed the product itself, often alone, with the brand name in bold hand-drawn lettering and a few flat colours. In Munich Ludwig Hohlwein developed a richer, more painterly variant with figures and patterned light. During the First World War the same visual language served war-loan and propaganda posters. The style marks the turn from the decorative Art Nouveau poster toward modern brand advertising built on instant recognition.",
+  "principles": [
+   "Reduction to the essential: one object, one name, one ground. Removing everything that does not identify the subject makes a message readable at a glance and memorable through repetition.",
+   "The name is an image. Plakatstil lettering was drawn as a bold, distinctive shape that belonged to the brand, so the word itself became a mark; custom lettering can carry identity more strongly than a neutral typeface.",
+   "Flat colour and a strong silhouette survive distance and speed: large unmodulated areas, high contrast between object and ground and minimal detail serve viewers who are moving.",
+   "Recognition accumulates. A consistent, reduced language repeated across posters, packaging and advertising builds familiarity, an early form of brand consistency."
+  ],
+  "characteristics": [
+   "A single product (matches, a shoe, a lamp, a spark plug) shown large and simply on a plain coloured ground",
+   "The brand name in heavy, hand-drawn letters, often along the top or bottom edge",
+   "Two to four flat colours with little or no modelling; strong silhouettes and outlines",
+   "Generous empty ground around the object",
+   "In Hohlwein's Munich variant, figures, patterned light and shadow and a richer palette"
+  ],
+  "practitioners": [
+   "Lucian Bernhard",
+   "Hans Rudi Erdt",
+   "Julius Klinger",
+   "Julius Gipkens",
+   "Ludwig Hohlwein",
+   "Ernst Growald (Hollerbaum & Schmidt)"
+  ],
+  "works": [
+   "Priester matches poster (Lucian Bernhard, c. 1905)",
+   "Bernhard's posters for Manoli cigarettes and for Bosch",
+   "Opel poster (Hans Rudi Erdt, 1911)"
+  ],
+  "technology": "Colour lithography in a few flat colours, each printed cleanly from its own stone or plate, in large formats for advertising columns and hoardings. Flat colour was cheaper and more reliable to print than tonal images, and more legible from a distance.",
+  "cautions": [
+   "Reduction can become generic: a lone product on a coloured field is now the default of online advertising and stock templates, so the lesson lies in the drawing of the object and the lettering, not in emptiness itself.",
+   "The same idiom served First World War propaganda, and Ludwig Hohlwein later designed posters for the Nazi party; a clean, persuasive style is not politically neutral.",
+   "Plakatstil depends on a recognisable product and name; it says little about an abstract subject (a service, an idea) without a strong visual metaphor."
+  ],
+  "related": [
+   "hist.jugendstil",
+   "hist.art-deco",
+   "hist.new-york-school",
+   "hist.mid-century-international"
+  ],
+  "tags": [
+   "plakatstil",
+   "object poster",
+   "poster",
+   "reduction",
+   "bold",
+   "flat colour",
+   "brand",
+   "lettering",
+   "advertising",
+   "vintage",
+   "simple",
+   "minimal",
+   "historical"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.futurism",
+  "type": "history",
+  "name": "Futurism",
+  "aka": [
+   "Italian Futurism",
+   "parole in libertà",
+   "words in freedom"
+  ],
+  "period": {
+   "from": 1909,
+   "to": 1944,
+   "note": "from Marinetti's founding manifesto (1909); its typographic experiments peaked in the 1910s; the movement ended with Marinetti's death in 1944"
+  },
+  "places": [
+   "Milan",
+   "Rome",
+   "Rovereto"
+  ],
+  "region": "europe",
+  "context": "Futurism was launched by the Italian poet Filippo Tommaso Marinetti, whose founding manifesto appeared on the front page of the Paris newspaper Le Figaro on 20 February 1909. It celebrated speed, machines, the city, noise and violence, and called for the destruction of museums and traditional culture in a country Marinetti saw as weighed down by its past. In literature this became parole in libertà (words in freedom): Marinetti argued for abolishing syntax and punctuation and for using typography itself to express speed, sound and force, with several ink colours and many typefaces on one page if needed. Books such as his Zang Tumb Tuuum (1914), evoking the siege of Adrianople, scattered words diagonally in different sizes and weights as onomatopoeia and explosions. Painters such as Carlo Carrà made collages of words and newspaper fragments. In the 1920s Fortunato Depero applied Futurist ideas to advertising, notably for Campari, and produced a book bound with metal bolts. Futurism's love of war and its alignment with Fascism, which Marinetti actively supported, are inseparable from its history.",
+  "principles": [
+   "Typography can perform its content. Futurist pages made words loud, fast, scattered or colliding through size, weight, direction and placement; type can enact sound, motion and emotion rather than only transcribe them.",
+   "Breaking the horizontal creates energy: diagonals, radiating lines and words at angles generate movement and tension, useful when a design must feel urgent or noisy, and tiring when it must be read at length.",
+   "A change of typeface can be expressive rather than chaotic when each change marks a change of voice, volume or sound; variety communicates only with an internal logic.",
+   "The page can be a field of forces rather than a column of text: elements push and pull across the whole surface, an idea that anticipates kinetic typography and motion design."
+  ],
+  "characteristics": [
+   "Words and letters scattered across the page at many angles, sizes and weights",
+   "Onomatopoeia and sound words set large, mixed with mathematical and musical signs",
+   "Several typefaces, and sometimes several ink colours, on one page",
+   "Diagonal and radiating compositions suggesting speed, explosions and machinery",
+   "Collages of newspaper text and lettering within paintings",
+   "In Depero's commercial work, bold, toy-like geometric figures and bright flat colour"
+  ],
+  "practitioners": [
+   "Filippo Tommaso Marinetti",
+   "Carlo Carrà",
+   "Fortunato Depero",
+   "Giacomo Balla",
+   "Umberto Boccioni"
+  ],
+  "works": [
+   "Founding manifesto of Futurism (Le Figaro, 20 February 1909)",
+   "Zang Tumb Tuuum (Marinetti, 1914)",
+   "Interventionist Demonstration, collage (Carrà, 1914)",
+   "Depero Futurista, the 'bolted book' (Depero, 1927)",
+   "Campari Soda bottle (Depero, 1932)"
+  ],
+  "technology": "Letterpress used against its own logic: compositors had to set type at angles, mix sizes and faces and build words into shapes within the rectangular constraints of metal type and lockup. Some pages were made as collage or hand lettering and reproduced by photomechanical line blocks.",
+  "cautions": [
+   "Futurism glorified war, declared contempt for women in its founding manifesto and became closely tied to Italian Fascism; using its visual language as neutral 'dynamic energy' ignores that history.",
+   "Scattered, multi-face typography is illegible noise when the content does not need performing; it suits short, exclamatory texts, not instructions or long reading.",
+   "Speed lines and diagonals are easily reduced to a cliché for sports and technology brands."
+  ],
+  "related": [
+   "hist.dada",
+   "hist.constructivism",
+   "hist.title-design",
+   "hist.deconstructivist-type"
+  ],
+  "tags": [
+   "futurism",
+   "expressive typography",
+   "dynamic",
+   "speed",
+   "diagonal",
+   "kinetic",
+   "experimental",
+   "avant-garde",
+   "loud",
+   "rebellious",
+   "futuristic",
+   "energy",
+   "historical"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.dada",
+  "type": "history",
+  "name": "Dada",
+  "aka": [
+   "Dadaism"
+  ],
+  "period": {
+   "from": 1916,
+   "to": 1924,
+   "note": "from the Cabaret Voltaire in Zurich (1916) to the movement's dissolution into Surrealism in Paris in the early 1920s"
+  },
+  "places": [
+   "Zurich",
+   "Berlin",
+   "Hanover",
+   "Cologne",
+   "Paris",
+   "New York"
+  ],
+  "region": "europe",
+  "context": "Dada began in neutral Zurich in 1916, where exiled artists and writers, among them Hugo Ball, Emmy Hennings, Tristan Tzara, Jean (Hans) Arp, Marcel Janco and Richard Huelsenbeck, opened the Cabaret Voltaire. Horrified by the slaughter of the First World War and by the rational, nationalist, bourgeois culture they blamed for it, they turned to nonsense, chance, provocation and anti-art. Dada spread to Berlin, where it became political and satirical (Raoul Hausmann, Hannah Höch, John Heartfield and George Grosz, with the First International Dada Fair in 1920); to Hanover, where Kurt Schwitters made collages, poems and the magazine Merz from discarded material; to Cologne and Paris; and, in parallel, to New York, with Marcel Duchamp, Man Ray and Francis Picabia. Dada publications, posters and invitations broke every typographic convention: type of every kind from the printer's cases, words at random angles and sizes, printed fragments and photographs cut from the mass media. The Berlin Dadaists developed photomontage, assembling magazine photographs into new and often savage images. Dada had no single style, but its use of chance, collage, found type and typographic disorder freed later designers from the assumption that print must be orderly.",
+  "principles": [
+   "Chance and found material break habits. Dada artists composed with whatever type, scraps and images came to hand and let accident shape the result; a controlled element of chance or a found constraint can push a design out of predictable choices.",
+   "Collage makes meaning through juxtaposition: fragments from different sources, placed side by side, generate ideas none of them holds alone, a principle for layout, image-making and identities built from heterogeneous material.",
+   "Typographic disorder can be the message when the content is protest, absurdity or rupture; breaking conventions communicates most clearly to an audience that knows the conventions being broken.",
+   "Cheap, ephemeral media can carry serious ideas: Dada made the pamphlet, poster, magazine and invitation its main medium, treating print ephemera as the work itself.",
+   "Typographic material can be used as image: letters, rules and printers' ornaments treated as shapes, apart from their words, open a visual vocabulary inside any type case."
+  ],
+  "characteristics": [
+   "Mixed typefaces, sizes and weights within one line, often whatever a printer had in stock",
+   "Words and lines set at angles, upside down or overlapping; rules and printers' ornaments used as visual elements",
+   "Collage and photomontage of cut magazine and newspaper images and text",
+   "Nonsense words, sound poems and fragments of advertising",
+   "Rough, improvised production; posters and journals that look assembled rather than designed"
+  ],
+  "practitioners": [
+   "Hugo Ball",
+   "Tristan Tzara",
+   "Jean (Hans) Arp",
+   "Raoul Hausmann",
+   "Hannah Höch",
+   "John Heartfield",
+   "George Grosz",
+   "Kurt Schwitters",
+   "Marcel Duchamp",
+   "Francis Picabia",
+   "Man Ray"
+  ],
+  "works": [
+   "Cut with the Kitchen Knife Dada through the Last Weimar Beer-Belly Cultural Epoch of Germany (Hannah Höch, 1919–20)",
+   "Merz magazine (Kurt Schwitters, 1923–32)",
+   "Kleine Dada Soirée poster (Schwitters and Theo van Doesburg, 1922)",
+   "First International Dada Fair (Berlin, 1920)"
+  ],
+  "technology": "Letterpress with whatever type was available, on cheap paper, and photomechanical reproduction of collage. Photomontage was made with scissors, glue and photographs from the new illustrated press rather than in the darkroom.",
+  "cautions": [
+   "Dada's disorder answered a specific catastrophe and aimed at specific targets; random typography used as 'edgy' styling without a reason to disrupt is decoration, not Dada.",
+   "Collage today usually reuses other people's photographs; copyright and consent matter in a way the Dadaists ignored.",
+   "Readers who do not share the conventions being mocked may read the disorder simply as incompetence."
+  ],
+  "related": [
+   "hist.futurism",
+   "hist.surrealism-photomontage",
+   "hist.punk-diy",
+   "hist.constructivism",
+   "hist.de-stijl"
+  ],
+  "tags": [
+   "dada",
+   "collage",
+   "photomontage",
+   "chaotic",
+   "anti-art",
+   "chance",
+   "experimental",
+   "avant-garde",
+   "rebellious",
+   "absurd",
+   "less corporate",
+   "found type"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.constructivism",
+  "type": "history",
+  "name": "Constructivism",
+  "aka": [
+   "Russian Constructivism",
+   "Soviet avant-garde design"
+  ],
+  "period": {
+   "from": 1917,
+   "to": 1934,
+   "note": "after the 1917 revolution; the First Working Group of Constructivists formed in 1921; Socialist Realism became the official doctrine in the early 1930s"
+  },
+  "places": [
+   "Moscow",
+   "Petrograd",
+   "Berlin"
+  ],
+  "region": "europe",
+  "context": "After the Russian Revolution of 1917, artists who believed their work should serve the new society turned from easel painting to typography, posters, architecture, film, textiles and propaganda. In 1921 artists including Alexander Rodchenko, Varvara Stepanova and Aleksei Gan formed the First Working Group of Constructivists, rejecting art for art's sake in favour of 'construction': work organised from materials and purpose, like engineering. Rodchenko and the poet Vladimir Mayakovsky worked together as 'advertising constructors' for state enterprises, and Rodchenko designed covers for the journal LEF; Gustav Klutsis and others developed photomontage as political communication; the brothers Vladimir and Georgii Stenberg made dramatic posters for the new Soviet cinema. El Lissitzky, shaped by Kazimir Malevich's Suprematism, designed books, exhibitions and posters and carried the movement to Western Europe during his years in Germany, including Mayakovsky's For the Voice (Berlin, 1923). The Moscow school VKhUTEMAS taught these ideas from 1920 to 1930. From the late 1920s the Stalinist state turned against the avant-garde and Socialist Realism became official doctrine; several of the movement's artists were repressed, and Klutsis was executed in 1938.",
+  "principles": [
+   "Diagonals and asymmetric tension create dynamic space: elements set on angles, overlapping planes and strong directional movement give a flat surface depth and urgency. Constructivism shows how spatial movement can be built from nothing but type, bars and photographs.",
+   "Typography can be built like architecture: heavy bars, rules and blocks of type organise the page as a structure, with letters as construction material rather than decoration.",
+   "A restricted palette sharpens meaning: red, black and the paper gave the greatest contrast with the fewest inks, and when colour is limited each colour's role becomes clearer.",
+   "Photomontage turns photographs into argument: fragments combined at contrasting scales make a statement no single photograph can, with the documentary authority of the photograph lent to a constructed message.",
+   "Design as production for a purpose: work was judged by what it did in the world (sell, teach, mobilise), not by beauty alone, a useful discipline for any brief, whatever its politics."
+  ],
+  "characteristics": [
+   "Strong diagonal compositions of angled type, bars and photographs",
+   "Red and black on white or natural paper, sometimes with one further colour",
+   "Heavy sans serif or geometric lettering, often hand-drawn, in blocks and stacks",
+   "Photomontage of figures, crowds and machines at dramatic scales",
+   "Circles, rectangles and bars as structural elements; arrows and pointing figures directing the eye",
+   "Film posters with steep angles, close-ups and spiralling compositions"
+  ],
+  "practitioners": [
+   "Alexander Rodchenko",
+   "Varvara Stepanova",
+   "El Lissitzky",
+   "Gustav Klutsis",
+   "Vladimir and Georgii Stenberg",
+   "Vladimir Mayakovsky",
+   "Lyubov Popova"
+  ],
+  "works": [
+   "Beat the Whites with the Red Wedge (El Lissitzky, 1919–20)",
+   "For the Voice, poems by Mayakovsky (designed by Lissitzky, Berlin, 1923)",
+   "LEF journal covers (Rodchenko, 1923–25)",
+   "Books (Please)! In All Branches of Knowledge, poster for Lengiz (Rodchenko, 1924)",
+   "Poster for Man with a Movie Camera (Stenberg brothers, 1929)"
+  ],
+  "technology": "Letterpress with large wood and metal type, rules and bars; lithography for posters with hand-drawn lettering; photomontage assembled by hand and reproduced photomechanically. Shortages of paper and ink after the revolution and civil war encouraged economy: few colours, cheap paper and bold forms.",
+  "cautions": [
+   "Red-and-black diagonals and raised fists have become a widely borrowed 'revolutionary' costume for products, bands and fashion; the language was made to serve a political project, and later a regime responsible for mass repression.",
+   "Constructivist dynamism suits mobilising, persuasive messages; used for calm, reflective or information-dense content, its aggression can work against the reader.",
+   "Many of its artists were silenced or killed by the state they had served; treating the style as a nostalgic aesthetic flattens a tragic history."
+  ],
+  "related": [
+   "hist.suprematism",
+   "hist.futurism",
+   "hist.dada",
+   "hist.new-typography",
+   "hist.bauhaus",
+   "hist.surrealism-photomontage"
+  ],
+  "tags": [
+   "constructivism",
+   "russian avant-garde",
+   "diagonal",
+   "dynamic",
+   "photomontage",
+   "red and black",
+   "propaganda",
+   "bold",
+   "geometric",
+   "rebellious",
+   "historical",
+   "poster",
+   "revolutionary"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.suprematism",
+  "type": "history",
+  "name": "Suprematism",
+  "aka": [
+   "Suprematist art",
+   "UNOVIS"
+  ],
+  "period": {
+   "from": 1915,
+   "to": 1927,
+   "note": "from Malevich's Black Square, shown in 1915, to the publication of his The Non-Objective World in the Bauhaus book series in 1927"
+  },
+  "places": [
+   "Petrograd",
+   "Moscow",
+   "Vitebsk"
+  ],
+  "region": "europe",
+  "context": "Suprematism was founded by the painter Kazimir Malevich, who showed Black Square and other non-objective paintings at the exhibition '0,10' in Petrograd in December 1915 and published the manifesto From Cubism and Futurism to Suprematism the same year. Malevich gave primacy to pure feeling over the depiction of objects: his paintings arranged basic forms (square, circle, cross, rectangle) floating on a white ground that stood for infinite space. At the art school in Vitebsk he formed the group UNOVIS (Affirmers of the New Art) in 1920, whose members, including El Lissitzky, applied Suprematist forms to posters, books, banners and street decorations for revolutionary festivals. Lissitzky's picture book About Two Squares (designed 1920, published in Berlin in 1922) used two squares as its protagonists. Through Lissitzky, Suprematism's spatial ideas passed into Constructivism, De Stijl, the Bauhaus and later modernist design, although Malevich himself remained concerned with spiritual rather than utilitarian ends.",
+  "principles": [
+   "Few elements in precise relationships: a handful of forms whose size, angle, overlap and spacing are exactly judged can create tension, balance and depth. Reduction raises the importance of every relation.",
+   "The ground can be infinite space rather than a frame: Suprematist forms float, tilt and recede in white, and the edges of the format do not contain them. Treating the background as space rather than surface changes how elements relate.",
+   "Rotation and imbalance suggest movement and weightlessness: forms set slightly off the orthogonal, or clustered asymmetrically, feel in motion.",
+   "Abstract form can narrate through relationship and sequence alone: About Two Squares told a story with two shapes, showing that elements given roles and an order can carry a plot."
+  ],
+  "characteristics": [
+   "Flat geometric forms (squares, rectangles, circles, crosses, bars) floating on white or pale grounds",
+   "Clusters of tilted rectangles of varied scale suggesting depth and movement",
+   "Black, red and a few other flat colours on white",
+   "Asymmetric compositions with large areas of empty ground",
+   "In applied work by UNOVIS and Lissitzky, geometric forms combined with lettering in books and posters"
+  ],
+  "practitioners": [
+   "Kazimir Malevich",
+   "El Lissitzky",
+   "Ilya Chashnik",
+   "Nikolai Suetin",
+   "Olga Rozanova"
+  ],
+  "works": [
+   "Black Square (Malevich, shown at '0,10', Petrograd, 1915)",
+   "Suprematist Composition: White on White (Malevich, 1918)",
+   "About Two Squares (Lissitzky, designed 1920, published Berlin 1922)",
+   "The Non-Objective World (Malevich, Bauhaus book series, 1927)"
+  ],
+  "technology": "Primarily painting. Applied work was printed by letterpress and lithography, and UNOVIS made banners, posters and festival decorations by hand, sometimes stencilled, with scarce materials.",
+  "cautions": [
+   "Suprematism was a spiritual and philosophical project; using 'floating shapes on white' as a neutral decoration for technology or wellness brands discards its meaning.",
+   "The name refers to the supremacy of feeling in art, not of any group of people, but the word can read badly out of context.",
+   "Pure geometric abstraction communicates little on its own; in applied design it needs words, sequence or context to carry a message."
+  ],
+  "related": [
+   "hist.constructivism",
+   "hist.de-stijl",
+   "hist.bauhaus",
+   "hist.generative-design"
+  ],
+  "tags": [
+   "suprematism",
+   "malevich",
+   "abstract",
+   "geometric",
+   "minimal",
+   "floating",
+   "space",
+   "avant-garde",
+   "russian avant-garde",
+   "composition",
+   "historical",
+   "futuristic"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.de-stijl",
+  "type": "history",
+  "name": "De Stijl",
+  "aka": [
+   "Neo-Plasticism",
+   "The Style"
+  ],
+  "period": {
+   "from": 1917,
+   "to": 1931,
+   "note": "the magazine De Stijl was founded in 1917; the group ended with Theo van Doesburg's death in 1931 (a memorial issue appeared in 1932)"
+  },
+  "places": [
+   "Leiden",
+   "Utrecht",
+   "Paris",
+   "Weimar"
+  ],
+  "region": "europe",
+  "context": "De Stijl formed in the neutral Netherlands during the First World War around the magazine of the same name, founded in 1917 by the painter, designer and polemicist Theo van Doesburg. Its members, among them Piet Mondrian, Bart van der Leck, Vilmos Huszár, the architect J. J. P. Oud and the furniture maker and architect Gerrit Rietveld, sought a universal visual language of harmony and order after the chaos of war. They reduced art to its elements: straight horizontal and vertical lines, rectangular planes, the three primary colours and the non-colours black, white and grey; Mondrian called this Neo-Plasticism. The aim was not a painting style but a whole environment, extended to architecture, interiors, furniture and typography, as in Rietveld's Schröder House in Utrecht (1924). Van Doesburg spread the ideas through lectures and an informal course in Weimar in 1921–22 that influenced the Bauhaus, and collaborated with Dada artists such as Kurt Schwitters. His introduction of the diagonal in the mid-1920s, which he called Elementarism, led Mondrian to break with the group. De Stijl lettering built from rectangles on a square grid, and its open asymmetric layouts, anticipated much modernist graphic design.",
+  "principles": [
+   "Asymmetric balance of unequal parts: De Stijl compositions balance large and small rectangles and lines of different weights so that nothing is centred yet the whole feels resolved. Balance can come from proportional relationships rather than symmetry.",
+   "A strictly limited vocabulary (orthogonal lines, primary colours, black, white and grey) makes every decision count and makes a system easy to extend consistently across media.",
+   "Colour works as weight and position: a small area of saturated colour can balance a large white or grey field, so placing colour is a compositional act as well as a coding one.",
+   "Letters can be built from a module, which yields a consistent family of forms that sits on the same grid as the layout, at a cost to familiar letter shapes and legibility.",
+   "Design as environment: the same principles governed paintings, furniture, rooms and printed matter, a precedent for identity systems in which one logic runs across many scales."
+  ],
+  "characteristics": [
+   "Horizontal and vertical black lines dividing the surface into rectangles of varying size",
+   "Flat primary red, yellow and blue with white, grey and black",
+   "Open, asymmetric layouts with no central focus",
+   "Rectilinear lettering constructed on a grid of squares",
+   "In Van Doesburg's later work, rotated planes and diagonals"
+  ],
+  "practitioners": [
+   "Theo van Doesburg",
+   "Piet Mondrian",
+   "Bart van der Leck",
+   "Vilmos Huszár",
+   "Gerrit Rietveld",
+   "J. J. P. Oud"
+  ],
+  "works": [
+   "De Stijl magazine (1917–32)",
+   "Red Blue Chair (Gerrit Rietveld, designed c. 1918, painted in primary colours in the early 1920s)",
+   "Rietveld Schröder House (Utrecht, 1924)",
+   "Mondrian's compositions with red, yellow and blue (1920s)"
+  ],
+  "technology": "Letterpress for the magazine and printed matter, using typographic rules and blocks of type as compositional elements; flat colour printing suited the reduction. Lettering built on grids could be drawn with ruler and set square.",
+  "cautions": [
+   "The 'Mondrian grid' of primary rectangles has been appropriated so often (fashion, packaging, cosmetics, Yves Saint Laurent's dresses of 1965) that it reads as a quotation of a famous painting rather than as a structural idea.",
+   "De Stijl's universalism claimed its forms were neutral and timeless; they are culturally specific and carry strong associations with modernist art.",
+   "Grid-built lettering is often hard to read; it suits a few large display words, not text."
+  ],
+  "related": [
+   "hist.suprematism",
+   "hist.bauhaus",
+   "hist.dada",
+   "hist.dutch-modernism",
+   "hist.new-typography"
+  ],
+  "tags": [
+   "de stijl",
+   "mondrian",
+   "primary colours",
+   "grid",
+   "asymmetry",
+   "geometric",
+   "abstract",
+   "modernist",
+   "balance",
+   "dutch",
+   "historical",
+   "minimal"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.bauhaus",
+  "type": "history",
+  "name": "Bauhaus",
+  "aka": [
+   "Staatliches Bauhaus"
+  ],
+  "period": {
+   "from": 1919,
+   "to": 1933,
+   "note": "Weimar 1919–25, Dessau 1925–32, Berlin 1932–33; its teachers and students carried its ideas abroad afterwards"
+  },
+  "places": [
+   "Weimar",
+   "Dessau",
+   "Berlin",
+   "Chicago (New Bauhaus, 1937)"
+  ],
+  "region": "europe",
+  "context": "The Bauhaus was founded in Weimar in 1919 by the architect Walter Gropius, merging an academy of fine art with a school of arts and crafts. In the aftermath of the First World War it aimed to unite art and craft, and later industry, in the service of a new society, with building as the ultimate goal. Students began with a preliminary course in form, colour and materials (taught first by Johannes Itten, later by László Moholy-Nagy and Josef Albers) before training in workshops. From 1923, under the motto 'Art and technology: a new unity', the school turned toward design for industrial production. Moholy-Nagy promoted 'typophoto', the integration of typography and photography, and edited the Bauhaus book series with Gropius. After the move to Dessau in 1925 the former student Herbert Bayer led the new printing and advertising workshop and designed a lowercase 'universal' alphabet, and the school adopted lowercase-only writing in its own printed matter; Joost Schmidt took over the teaching of advertising and typography in 1928. Under pressure from right-wing governments the school moved from Weimar to Dessau and in 1932 to Berlin, where it closed in 1933 under Nazi pressure. Its émigrés, among them Gropius, Mies van der Rohe, Albers, Moholy-Nagy and Bayer, spread its ideas in the United States and elsewhere.",
+  "principles": [
+   "Learn from material and process: the preliminary course had students test the properties of paper, colour, texture and form before designing, so decisions rested on experiment rather than inherited style. Testing how a material behaves remains a strong starting point.",
+   "Design for production: Bauhaus work moved from handcraft toward prototypes for industry, asking how a form would be made, repeated and used; the constraints of manufacture can shape form productively.",
+   "Image and type can form one system: typophoto treated photographs, rules and type as equal elements of an asymmetric layout, an approach that still underlies editorial and screen design.",
+   "Reduce to elements in order to understand them: studies of basic shapes, colour interaction and composition gave designers a vocabulary to recombine. Knowing the elements well is different from using only elements.",
+   "Disciplines teach each other: painters, architects, weavers, typographers and photographers worked side by side, and the exchange produced new forms."
+  ],
+  "characteristics": [
+   "Sans serif and geometric lettering, often lowercase only, with heavy rules and bars",
+   "Asymmetric layouts in which photographs, type and blocks of colour interlock",
+   "Red, black and white in much printed matter, alongside primary colours",
+   "Circles, squares and triangles as elementary forms in teaching and posters",
+   "Functional product forms in metal, glass and textiles",
+   "Great diversity: expressionist woodcuts in the early Weimar years, rational industrial prototypes later"
+  ],
+  "practitioners": [
+   "Walter Gropius",
+   "László Moholy-Nagy",
+   "Herbert Bayer",
+   "Joost Schmidt",
+   "Josef Albers",
+   "Johannes Itten",
+   "Wassily Kandinsky",
+   "Paul Klee",
+   "Marianne Brandt",
+   "Gunta Stölzl"
+  ],
+  "works": [
+   "Lyonel Feininger's woodcut Cathedral for the Bauhaus manifesto (1919)",
+   "Catalogue of the exhibition Staatliches Bauhaus in Weimar 1919–1923 (designed by Moholy-Nagy, 1923)",
+   "Bauhaus book series (1925–30)",
+   "Universal alphabet (Herbert Bayer, 1925)",
+   "Bauhaus building, Dessau (Gropius, 1925–26)"
+  ],
+  "technology": "Letterpress with sans serif and display type and rules, photography and photomechanical reproduction, lithography for posters; workshops for metal, weaving, carpentry, ceramics and wall painting. Most printed matter was set in existing grotesques, since geometric sans serifs such as Paul Renner's Futura (1927, not a Bauhaus design) arrived only in the later 1920s.",
+  "cautions": [
+   "There was no single 'Bauhaus style'; the school changed constantly and housed opposing views. Reducing it to primary-coloured circles, squares and triangles, or to any sans serif, misrepresents it.",
+   "'Bauhaus' is widely used as a marketing label for minimalist products, borrowing prestige rather than the school's method of experiment and production.",
+   "Its universal ambitions came from a particular European institution in which women were often steered toward the weaving workshop; that matters when it is presented as a neutral standard.",
+   "Functionalist reduction applied as a look, without the functional reasoning, produces sterile work that is neither functional nor expressive."
+  ],
+  "related": [
+   "hist.de-stijl",
+   "hist.constructivism",
+   "hist.new-typography",
+   "hist.swiss-style",
+   "hist.new-york-school",
+   "hist.corporate-identity"
+  ],
+  "tags": [
+   "bauhaus",
+   "modernist",
+   "functional",
+   "geometric",
+   "sans serif",
+   "lowercase",
+   "typophoto",
+   "primary colours",
+   "asymmetry",
+   "minimal",
+   "historical",
+   "timeless",
+   "design education"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.new-typography",
+  "type": "history",
+  "name": "The New Typography",
+  "aka": [
+   "Die neue Typographie",
+   "elementare Typographie",
+   "asymmetric typography"
+  ],
+  "period": {
+   "from": 1923,
+   "to": 1939,
+   "note": "from the 1923 Bauhaus exhibition and Lissitzky's typographic writings to its suppression in Nazi Germany in the 1930s"
+  },
+  "places": [
+   "Leipzig",
+   "Munich",
+   "Hanover",
+   "Basel",
+   "the Netherlands"
+  ],
+  "region": "europe",
+  "context": "The New Typography turned the avant-garde's experiments into a practical method for everyday printing. Jan Tschichold, a young typographer trained in calligraphy and the classical book tradition in Leipzig, was converted by the 1923 Bauhaus exhibition and the work of El Lissitzky. In October 1925 he edited a special issue of the printing trade journal Typographische Mitteilungen titled 'elementare typographie', and in 1928 published Die neue Typographie, a handbook addressed to working printers. It argued that typography should be organised by function rather than convention: asymmetric arrangement instead of a central axis, sans serif type as the letter of the age, standard paper sizes (the German DIN formats), photography instead of drawn illustration, and contrasts of size, weight and position to create a clear order of reading. Designers such as Kurt Schwitters, Piet Zwart, Paul Schuitema, Max Burchartz and Walter Dexel, several of them members of the circle of advertising designers Schwitters founded in 1927, applied the ideas to advertising and business printing. In 1933 Tschichold was arrested by the Nazis, who attacked modernism as 'cultural Bolshevism'; he emigrated to Basel and later returned to classical, symmetrical typography, most visibly in his redesign of Penguin Books in 1947–49.",
+  "principles": [
+   "Order of reading is the organising principle: elements are arranged by importance and sequence, through contrasts of size, weight, position and space, rather than by a symmetrical convention. Asymmetry is justified when it follows the structure of the content.",
+   "White space is active: the empty areas of an asymmetric page create its tension and balance; they are not what is left over.",
+   "Standard formats and consistent layouts save effort and create coherence: aligning letterheads, envelopes and forms to standard sizes made business printing efficient, an early design system.",
+   "Contrast serves clarity: a few strongly differentiated levels (very large against small, bold against light) communicate better than many slight variations.",
+   "Any method can harden into doctrine. Tschichold's own later return to classical typography shows that methods are tools for particular problems, not universal truths."
+  ],
+  "characteristics": [
+   "Asymmetric layouts hung on strong vertical or diagonal axes, with large areas of white space",
+   "Sans serif type in a few weights and sizes, often with bold rules and bars",
+   "Photographs and photomontage instead of drawn illustration",
+   "Red and black printing on white paper",
+   "Standard DIN paper sizes for stationery and leaflets",
+   "Information grouped in clear blocks with marked contrasts of scale"
+  ],
+  "practitioners": [
+   "Jan Tschichold",
+   "Kurt Schwitters",
+   "Piet Zwart",
+   "Paul Schuitema",
+   "Max Burchartz",
+   "Walter Dexel",
+   "El Lissitzky",
+   "László Moholy-Nagy"
+  ],
+  "works": [
+   "elementare typographie, special issue of Typographische Mitteilungen (October 1925)",
+   "Die neue Typographie (Tschichold, 1928)",
+   "Film posters for the Phoebus-Palast cinema, Munich (Tschichold, 1927)",
+   "Catalogue for the Nederlandsche Kabelfabriek (Piet Zwart, 1928)"
+  ],
+  "technology": "Commercial letterpress with available grotesque types, brass rules and halftone blocks; designers specified layouts for jobbing printers, so the method had to be teachable to compositors. The DIN 476 standard (1922) fixed the A series of paper sizes.",
+  "cautions": [
+   "The New Typography claimed universal validity; in a 1946 dispute with Max Bill, Tschichold himself likened that intolerance to the authoritarian thinking he had escaped. Treat it as a method with reasons, not a law.",
+   "Asymmetry, sans serif and red-and-black can become a '1920s modernist' costume with none of the functional logic behind them.",
+   "It was designed for German-language business and advertising printing of its time; long-form reading and other scripts may need different solutions."
+  ],
+  "related": [
+   "hist.bauhaus",
+   "hist.constructivism",
+   "hist.de-stijl",
+   "hist.swiss-style",
+   "hist.dutch-modernism"
+  ],
+  "tags": [
+   "new typography",
+   "tschichold",
+   "asymmetry",
+   "modernist",
+   "sans serif",
+   "functional",
+   "hierarchy",
+   "white space",
+   "red and black",
+   "historical",
+   "systems",
+   "clarity"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Die neue Typographie",
+     "author": "Jan Tschichold",
+     "year": 1928
+    },
+    {
+     "title": "Modern Typography: An Essay in Critical History",
+     "author": "Robin Kinross",
+     "year": 1992
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.art-deco",
+  "type": "history",
+  "name": "Art Deco",
+  "aka": [
+   "Style moderne",
+   "Streamline Moderne"
+  ],
+  "period": {
+   "from": 1920,
+   "to": 1940,
+   "note": "named after the 1925 Paris Exposition internationale des arts décoratifs et industriels modernes; the term itself was coined retrospectively in the 1960s"
+  },
+  "places": [
+   "Paris",
+   "London",
+   "New York"
+  ],
+  "region": "europe",
+  "context": "Art Deco was the decorative modern style of the years between the world wars, named after the 1925 Exposition internationale des arts décoratifs et industriels modernes in Paris. It drew on Cubism, Futurism and Constructivism, on the Viennese workshops, on ancient Egyptian and Mesoamerican motifs, and on the forms of machines, speed and electricity, translating avant-garde geometry into luxurious, popular and commercial forms: ocean liners, skyscrapers, cinemas, fashion, jewellery and advertising. In graphic design the poster artist A. M. Cassandre (Adolphe Mouron) made the period's most powerful images, posters for railways, shipping lines, newspapers and drinks in which the subject is simplified into monumental geometric volumes with dramatic perspective, airbrushed gradation and lettering built into the composition, as in Étoile du Nord (1927) and Normandie (1935). He also designed typefaces for the Deberny & Peignot foundry, including Bifur (1929) and Peignot (1937). In London the American-born Edward McKnight Kauffer designed posters for the London Underground and Shell; in Paris Jean Carlu, Paul Colin and Charles Loupot worked in related idioms. The style expressed faith in modernity and consumption, and in the 1930s the streamlined glamour of the Depression-era cinema.",
+  "principles": [
+   "Simplify a subject into bold geometric volumes: Cassandre reduced ships, locomotives and figures to planes and cylinders, so a poster reads instantly at a distance yet keeps a sense of mass and power. Geometric abstraction can monumentalise rather than flatten.",
+   "Perspective and scale create drama: low viewpoints, converging lines and enormous foreground objects make a subject feel grand and fast, and a strong vanishing point can organise the whole composition, type included.",
+   "Lettering can be structural: Deco posters build wide, geometric capitals into the architecture of the image, aligned to its lines and proportions, instead of adding text afterwards.",
+   "Gradients can model form and light economically: airbrushed transitions give volume and atmosphere to flat geometric shapes. In digital work the same lesson holds; a gradient that describes light or space reads as intention, one that only decorates reads as effect.",
+   "Modernity can be warm and celebratory: Deco shows that geometric clarity and ornament, rigour and glamour, need not be opposed."
+  ],
+  "characteristics": [
+   "Stylised geometric forms: zigzags, sunbursts, chevrons, stepped shapes",
+   "Streamlined forms with horizontal speed lines and rounded corners in the 1930s",
+   "Strong perspective and dramatic low viewpoints in posters",
+   "Airbrushed gradients beside flat colour",
+   "Geometric display capitals, very wide or of high contrast, often custom drawn",
+   "Luxurious materials and colours: gold, silver, black, ivory, deep greens and reds"
+  ],
+  "practitioners": [
+   "A. M. Cassandre",
+   "Edward McKnight Kauffer",
+   "Jean Carlu",
+   "Paul Colin",
+   "Charles Loupot"
+  ],
+  "works": [
+   "L'Intransigeant poster (Cassandre, 1925)",
+   "Étoile du Nord and Nord Express posters (Cassandre, 1927)",
+   "Dubo, Dubon, Dubonnet poster series (Cassandre, 1932)",
+   "Normandie poster (Cassandre, 1935)",
+   "Bifur (1929), Acier Noir (1936) and Peignot (1937) typefaces (Cassandre, for Deberny & Peignot)",
+   "Kauffer's posters for the London Underground and Shell"
+  ],
+  "technology": "Colour lithography, often with airbrushed gradients, and the spread of offset lithography; photomechanical reproduction for magazines. Foundries such as Deberny & Peignot produced display faces echoing the posters' lettering.",
+  "cautions": [
+   "Gold-on-black geometric patterns and 'Gatsby' styling have become a stock signal for luxury, weddings and nightlife; the useful lessons are Cassandre's geometric simplification and integration of type, not the ornament.",
+   "Much Deco imagery drew on colonial exoticism and racial caricature (Paul Colin's 1925 poster for La Revue Nègre with Josephine Baker is an often-discussed example); reviving its iconography uncritically can repeat that.",
+   "Deco display faces are often extremely wide or high in contrast and need large sizes; they rarely work for text."
+  ],
+  "related": [
+   "hist.vienna-secession",
+   "hist.plakatstil",
+   "hist.futurism",
+   "hist.surrealism-photomontage",
+   "hist.art-nouveau"
+  ],
+  "tags": [
+   "art deco",
+   "cassandre",
+   "geometric",
+   "glamorous",
+   "luxury",
+   "streamline",
+   "poster",
+   "perspective",
+   "gradient",
+   "vintage",
+   "retro",
+   "1920s",
+   "elegant"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.surrealism-photomontage",
+  "type": "history",
+  "name": "Surrealism in graphic design, and photomontage",
+  "aka": [
+   "surrealist graphic design",
+   "photomontage",
+   "political montage"
+  ],
+  "period": {
+   "from": 1924,
+   "to": null,
+   "note": "from Breton's first Surrealist manifesto (1924); Surrealist devices entered advertising, editorial design and posters from the 1930s and are still in use"
+  },
+  "places": [
+   "Paris",
+   "Berlin",
+   "Brussels",
+   "New York",
+   "London"
+  ],
+  "region": "europe",
+  "context": "Surrealism, launched in Paris by André Breton's manifesto of 1924, sought to release the imagery of dreams and the unconscious, drawing on Freud and on Dada's taste for chance. Its painters and photographers (Salvador Dalí, René Magritte, Max Ernst, Man Ray and others) produced uncanny juxtapositions, dislocated scale and impossible spaces rendered with persuasive realism. These devices passed quickly into commercial and editorial design. In Berlin, Herbert Bayer, after leaving the Bauhaus, made surreal photomontages while working for the Dorland agency; in New York, Alexey Brodovitch, art director of Harper's Bazaar from 1934 to 1958, commissioned Man Ray, Dalí and Cassandre and used photography and white space to make dreamlike editorial pages. Photomontage, developed by the Berlin Dadaists and the Soviet Constructivists, also became a political weapon: John Heartfield's covers for the Arbeiter-Illustrierte-Zeitung (AIZ) in the 1930s attacked Nazism by combining photographs into savage visual arguments. After the war, surreal juxtaposition shaped the Polish poster, advertising and album covers such as those of the British studio Hipgnosis, and Magritte, who had himself worked as a commercial artist, became one of advertising's most borrowed sources.",
+  "principles": [
+   "Juxtaposition makes a third meaning: two unrelated things placed together and convincingly rendered prompt the viewer to resolve them into an idea. The strongest surreal images rest on one clear, unexpected relation rather than many.",
+   "Realism makes the impossible persuasive: Surrealist images often render an absurd situation with careful, ordinary craft, so the viewer accepts the scene before noticing its strangeness. Plausibility amplifies surprise.",
+   "A shift of scale changes meaning: an everyday object enlarged to fill a room, or a figure shrunk beside it, alters what both signify.",
+   "Montage is argument: combined photographs can make a political or conceptual statement with documentary authority, as Heartfield's covers did, and that power carries a duty to be honest about what has been constructed.",
+   "Ambiguous space holds attention: interiors that open onto skies, shadows that do not match and figure and ground that swap invite interpretation and repeated looking."
+  ],
+  "characteristics": [
+   "Unexpected combinations of objects, bodies and settings, realistically rendered",
+   "Dislocated scale, floating objects and impossible perspectives",
+   "Photomontage with visible cut edges in early work and seamless composites later",
+   "Dreamlike editorial layouts with photographs isolated in white space",
+   "Visual puns that merge two objects into one form"
+  ],
+  "practitioners": [
+   "René Magritte",
+   "Salvador Dalí",
+   "Man Ray",
+   "Herbert Bayer",
+   "Alexey Brodovitch",
+   "John Heartfield",
+   "Hipgnosis (Storm Thorgerson and Aubrey Powell)"
+  ],
+  "works": [
+   "Manifesto of Surrealism (André Breton, 1924)",
+   "Lonely Metropolitan, photomontage (Herbert Bayer, 1932)",
+   "Adolf, the Superman: Swallows Gold and Spouts Junk (John Heartfield, AIZ, 1932)",
+   "Harper's Bazaar under Alexey Brodovitch (1934–58)",
+   "Cover of Pink Floyd's Wish You Were Here (Hipgnosis, 1975)"
+  ],
+  "technology": "Photography and darkroom techniques (double exposure, solarisation, the photogram), hand-cut montage rephotographed for printing by gravure or halftone, and airbrush retouching to blend composites. Digital compositing now makes seamless montage trivial, which changes how surprising it can be.",
+  "cautions": [
+   "Digital tools make surreal collage effortless, so floating objects, giant heads and melting forms have become stock clichés; a surreal image works only when its juxtaposition says something specific.",
+   "Montage can mislead: a constructed image that passes as documentary deceives, which matters in news, politics and advertising.",
+   "Surrealism's own imagery often objectified women's bodies and treated colonised cultures as 'primitive' sources; borrowing the look can repeat those habits."
+  ],
+  "related": [
+   "hist.dada",
+   "hist.constructivism",
+   "hist.polish-poster",
+   "hist.psychedelic-poster",
+   "hist.art-deco"
+  ],
+  "tags": [
+   "surrealism",
+   "photomontage",
+   "collage",
+   "dreamlike",
+   "uncanny",
+   "juxtaposition",
+   "visual pun",
+   "editorial",
+   "conceptual",
+   "strange",
+   "imaginative",
+   "historical"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.swiss-style",
+  "type": "history",
+  "name": "International Typographic Style (Swiss modernism)",
+  "aka": [
+   "Swiss Style",
+   "Swiss modernism",
+   "International Style"
+  ],
+  "period": {
+   "from": 1950,
+   "to": 1975,
+   "note": "roots in the 1920s–40s (Ernst Keller, Theo Ballmer, Max Bill); flourished from the 1950s; spread internationally in the 1960s and 1970s"
+  },
+  "places": [
+   "Basel",
+   "Zurich"
+  ],
+  "region": "europe",
+  "context": "In Switzerland, a small multilingual country that stayed neutral in the Second World War, designers developed the principles of the New Typography into a systematic and teachable approach. Two schools were central: the Allgemeine Gewerbeschule in Basel, where Emil Ruder taught typography and Armin Hofmann graphic design, and the Kunstgewerbeschule in Zurich, associated with Josef Müller-Brockmann, Hans Neuburg, Richard Paul Lohse and Carlo Vivarelli, who together edited the journal Neue Grafik (1958–65). Their work aimed at clear, objective communication: content organised on modular grids, asymmetric layouts, sans serif type set flush left and ragged right, and photography in place of illustration. Two typefaces of 1957 became synonymous with the approach: Univers, by Adrian Frutiger, and Neue Haas Grotesk by Max Miedinger with Eduard Hoffmann, renamed Helvetica in 1960. Multilingual publications, Swiss industry and cultural institutions such as the Zurich Tonhalle gave the style its commissions. Through students, books such as Hofmann's Graphic Design Manual (1965), Ruder's Typographie (1967) and Müller-Brockmann's Grid Systems in Graphic Design (1981), and adoption by multinational companies, it became the dominant international design language of the 1960s and 1970s.",
+  "principles": [
+   "A grid is a tool for organising complex information: a modular structure lets text, images and data of different kinds share alignments and proportions, so the reader perceives order and relationships before reading a word.",
+   "Hierarchy can come from space, weight and position rather than ornament: with few typefaces and sizes, the relationships (spacing, alignment, contrast of weight) carry the structure.",
+   "Clarity can be expressive: Müller-Brockmann's concert posters and Hofmann's theatre posters use rhythm, scale contrast and abstract form to evoke music or drama within a disciplined system.",
+   "Setting can respond to language: flush-left, ragged-right type keeps word spacing even and accommodates texts of different lengths, such as the parallel German, French and Italian versions Swiss work often had to carry.",
+   "Systematic thinking scales: a design defined as rules and relationships can be extended consistently across many pieces and many hands, the basis of design systems and identity manuals."
+  ],
+  "characteristics": [
+   "Asymmetric layouts on visible or implied modular grids",
+   "Sans serif type, notably Akzidenz-Grotesk, Univers and Helvetica, set flush left and ragged right",
+   "Objective photography, often black and white, cropped to the grid",
+   "Generous white space and few type sizes, strongly contrasted",
+   "Abstract geometric poster compositions built on rhythm and repetition",
+   "Restrained colour, often one or two strong colours with black"
+  ],
+  "practitioners": [
+   "Josef Müller-Brockmann",
+   "Emil Ruder",
+   "Armin Hofmann",
+   "Max Bill",
+   "Ernst Keller",
+   "Hans Neuburg",
+   "Richard Paul Lohse",
+   "Carlo Vivarelli",
+   "Karl Gerstner",
+   "Adrian Frutiger",
+   "Siegfried Odermatt",
+   "Rosmarie Tissi"
+  ],
+  "works": [
+   "'musica viva' concert posters for the Tonhalle, Zurich (Müller-Brockmann, from the late 1950s)",
+   "Der Film poster (Müller-Brockmann, 1960)",
+   "Neue Grafik (1958–65)",
+   "Univers (Adrian Frutiger, 1957)",
+   "Helvetica, first released as Neue Haas Grotesk (Max Miedinger with Eduard Hoffmann, 1957)",
+   "Graphic Design Manual (Hofmann, 1965)",
+   "Typographie (Ruder, 1967)",
+   "Grid Systems in Graphic Design (Müller-Brockmann, 1981)"
+  ],
+  "technology": "Hand and machine composition in metal, later phototypesetting; offset lithography and high-quality Swiss printing. The grid made layouts predictable for compositors and printers. Univers was planned as a systematic family, its weights and widths numbered rather than named.",
+  "cautions": [
+   "Neutrality is a stance, not an absence of one: the style's claim to objectivity has been criticised for serving corporate power and erasing local voice, and using it signals values as surely as ornament does.",
+   "'Swiss style' is easily worn as a costume of Helvetica, red, black and a grid applied to anything. The method (analysing content and building structure from it) is the lesson; the look alone produces bland, generic design.",
+   "Rigid grids can make expressive or emotional briefs cold; many Swiss designers themselves balanced system with intuition.",
+   "It was formed around Latin-script Western European communication; other scripts and reading cultures need their own structural thinking."
+  ],
+  "related": [
+   "hist.new-typography",
+   "hist.bauhaus",
+   "hist.corporate-identity",
+   "hist.dutch-modernism",
+   "hist.new-wave",
+   "hist.generative-design"
+  ],
+  "tags": [
+   "swiss style",
+   "international typographic style",
+   "grid",
+   "modernist",
+   "helvetica",
+   "clean",
+   "minimal",
+   "objective",
+   "information design",
+   "systems",
+   "corporate",
+   "timeless",
+   "sans serif"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Grid Systems in Graphic Design",
+     "author": "Josef Müller-Brockmann",
+     "year": 1981
+    },
+    {
+     "title": "Typographie",
+     "author": "Emil Ruder",
+     "year": 1967
+    },
+    {
+     "title": "Graphic Design Manual: Principles and Practice",
+     "author": "Armin Hofmann",
+     "year": 1965
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.new-york-school",
+  "type": "history",
+  "name": "American modernism and the New York School",
+  "aka": [
+   "New York School of graphic design",
+   "American mid-century graphic design"
+  ],
+  "period": {
+   "from": 1938,
+   "to": 1970
+  },
+  "places": [
+   "New York",
+   "Chicago",
+   "Los Angeles"
+  ],
+  "region": "north-america",
+  "context": "From the late 1930s European modernism reached the United States through exhibitions, magazines and émigré designers fleeing fascism and war, among them Herbert Bayer, László Moholy-Nagy, Josef Albers, Alexey Brodovitch, Herbert Matter, Will Burtin and Ladislav Sutnar. American designers absorbed its asymmetric layouts, photography and sans serif type but adapted them to a consumer economy, a large advertising industry and a pragmatic culture. The result, centred on New York and called the New York School, prized the visual idea: a witty, direct concept that communicated fast. Paul Rand, whose Thoughts on Design appeared in 1947, joined modernist form to play, collage and humour in advertising, book covers and later corporate identities. Alvin Lustig designed abstract, symbolic covers for the publisher New Directions; Bradbury Thompson made printing inks and type into images in the paper company Westvaco's Inspirations for Printers; Saul Bass gave films a single, memorable graphic symbol across posters and titles; and in the 1960s Herb Lubalin made tightly set, expressive typography the image itself in magazines such as Eros and Avant Garde. In advertising, Doyle Dane Bernbach paired copywriter and art director as a creative team, as in Volkswagen's 'Think Small' (1959).",
+  "principles": [
+   "A single strong idea communicates faster than any arrangement: the New York School looked for one witty visual concept (a pun, a symbol, an unexpected combination) that carries the message on its own.",
+   "Modernist form and humour are compatible: Rand and his peers used asymmetry, collage and white space playfully, showing that rigour need not be solemn.",
+   "Typography can become the image: Lubalin's tightly kerned, overlapping and ligatured letters and Thompson's type compositions made the shape of a word express its meaning.",
+   "A symbol can distil a story: Bass reduced a whole film to one cut-paper emblem used across poster, titles and advertising, an early integrated campaign.",
+   "The constraints of print are creative material: Thompson made process colours, halftone screens and type specimens themselves the subject of his designs."
+  ],
+  "characteristics": [
+   "Bold, simple visual ideas, often visual puns or symbols",
+   "Collage, cut paper, torn edges and hand-drawn elements combined with photography",
+   "Asymmetric, lively layouts with ample white space",
+   "Expressive display typography: tightly kerned, overlapping or ligatured, letters used as images",
+   "Flat, bright colour and playful use of process inks",
+   "Abstract, symbolic book covers drawing on modern art"
+  ],
+  "practitioners": [
+   "Paul Rand",
+   "Alvin Lustig",
+   "Bradbury Thompson",
+   "Saul Bass",
+   "Herb Lubalin",
+   "Lester Beall",
+   "Alexey Brodovitch",
+   "Cipe Pineles",
+   "Ladislav Sutnar",
+   "Will Burtin",
+   "Lou Dorfsman",
+   "Gene Federico"
+  ],
+  "works": [
+   "Rural Electrification Administration posters (Lester Beall, 1937)",
+   "Thoughts on Design (Paul Rand, 1947)",
+   "New Directions book covers (Alvin Lustig, 1940s–50s)",
+   "Westvaco Inspirations for Printers (Bradbury Thompson, 1939–62)",
+   "The Man with the Golden Arm poster and titles (Saul Bass, 1955)",
+   "Eros (1962) and Avant Garde (1968–71) magazines (Herb Lubalin)",
+   "'Mother & Child' logotype (Herb Lubalin, 1960s)"
+  ],
+  "technology": "Letterpress, offset lithography, photoengraving and process-colour printing; from the 1960s phototypesetting allowed the tight, overlapping display type Lubalin was known for, which metal type resisted. Cut paper, collage and the photostat camera were everyday studio tools.",
+  "cautions": [
+   "'Mid-century modern' has become a nostalgic costume (cut-paper shapes, muted oranges, boomerangs) that copies the surface without the visual thinking; the lesson is the concept-first approach.",
+   "The canonical figures are mostly white American men; women and designers of colour who worked in the same period are often left out, so 'classic American design' is not a neutral standard.",
+   "A visual pun depends on shared references and language; it can fail, or offend, across cultures."
+  ],
+  "related": [
+   "hist.bauhaus",
+   "hist.swiss-style",
+   "hist.corporate-identity",
+   "hist.title-design",
+   "hist.pop-push-pin",
+   "hist.mid-century-international"
+  ],
+  "tags": [
+   "new york school",
+   "american modernism",
+   "mid-century",
+   "paul rand",
+   "saul bass",
+   "visual idea",
+   "wit",
+   "playful",
+   "collage",
+   "expressive typography",
+   "vintage",
+   "retro",
+   "advertising"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Thoughts on Design",
+     "author": "Paul Rand",
+     "year": 1947
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.mid-century-international",
+  "type": "history",
+  "name": "Mid-century modernism in Europe",
+  "aka": [
+   "post-war modernism",
+   "mid-century modern"
+  ],
+  "period": {
+   "from": 1945,
+   "to": 1970
+  },
+  "places": [
+   "Milan",
+   "Ivrea",
+   "London",
+   "Paris"
+  ],
+  "region": "europe",
+  "context": "After the Second World War, modernism became the language of reconstruction, new industries and growing consumer economies across Europe, but it took distinct local forms rather than one style. In Italy the typewriter maker Olivetti, under Adriano Olivetti, treated design as part of the company's culture, commissioning posters, showrooms, products and publications from designers such as Giovanni Pintori and Marcello Nizzoli; in Milan, Max Huber, Albe Steiner, Bruno Munari and Franco Grignani mixed Swiss structure with Italian colour, wit and optical experiment for clients such as Pirelli, La Rinascente and publishers. In Britain, where wartime posters had trained a generation, Abram Games and F. H. K. Henrion produced idea-led posters and identities, and the 1951 Festival of Britain, with Games's emblem, put modern design before the public. In France, poster artists such as Raymond Savignac and Bernard Villemot used humour, simple drawn images and flat colour in advertising. Journals such as Graphis (Zurich, founded 1944) and bodies such as Icograda (1963) connected these scenes with one another and with designers in America, Japan and elsewhere.",
+  "principles": [
+   "Corporate patronage can produce culture rather than uniformity: Olivetti let many designers interpret one company in varied, high-quality work, unified by values and standards rather than a single rulebook.",
+   "One idea, drawn simply: Games's and Savignac's posters compressed a message into a single image, often a gag or symbol, making the most of minimal means.",
+   "Modernism can take a local accent: the same structural ideas produced Italian colour and play, British understatement and French humour, showing that a system can absorb local temperament without losing clarity.",
+   "Perceptual experiment can serve communication: Grignani's and Munari's explorations of pattern, distortion and illusion show how optical effects create attention and depth in print.",
+   "Scarcity favoured economy: post-war limits on inks and paper encouraged flat colour and simple forms that remain effective."
+  ],
+  "characteristics": [
+   "Simple, symbolic images and visual puns, often drawn rather than photographed",
+   "Bright flat colour within Swiss-influenced asymmetric structure in Italian work",
+   "Playful, humane drawing and hand lettering in French advertising posters",
+   "Optical patterns, repetition and distortion in experimental Italian work",
+   "Corporate posters and showrooms treated as cultural artefacts"
+  ],
+  "practitioners": [
+   "Giovanni Pintori",
+   "Marcello Nizzoli",
+   "Max Huber",
+   "Albe Steiner",
+   "Bruno Munari",
+   "Franco Grignani",
+   "Abram Games",
+   "F. H. K. Henrion",
+   "Raymond Savignac",
+   "Bernard Villemot"
+  ],
+  "works": [
+   "Olivetti posters (Giovanni Pintori, 1950s)",
+   "Lettera 22 typewriter (Marcello Nizzoli for Olivetti, 1950)",
+   "Festival of Britain emblem (Abram Games, 1951)",
+   "Monsavon au lait poster (Raymond Savignac, 1949)"
+  ],
+  "technology": "Offset lithography becoming standard, still in few colours for economy; screen printing for posters; phototypesetting arriving in the 1960s; drawing, gouache and collage as primary image-making tools beside photography.",
+  "cautions": [
+   "'Mid-century' has become a retail aesthetic of muted colours, simple drawn shapes and grainy textures; copying it without an idea at its core misses what made the period's work effective.",
+   "Patronage like Olivetti's was exceptional, tied to one industrialist's vision; treating it as normal overstates the freedom most commissions offered.",
+   "Mid-century humour and imagery can carry the period's stereotypes of gender and class."
+  ],
+  "related": [
+   "hist.swiss-style",
+   "hist.new-york-school",
+   "hist.corporate-identity",
+   "hist.plakatstil",
+   "hist.polish-poster"
+  ],
+  "tags": [
+   "mid-century",
+   "modernist",
+   "post-war",
+   "olivetti",
+   "italian design",
+   "british design",
+   "poster",
+   "playful",
+   "wit",
+   "flat colour",
+   "retro",
+   "vintage",
+   "humane"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.corporate-identity",
+  "type": "history",
+  "name": "Twentieth-century corporate identity programmes",
+  "aka": [
+   "corporate identity",
+   "visual identity systems",
+   "brand standards manuals"
+  ],
+  "period": {
+   "from": 1950,
+   "to": 1990,
+   "note": "precursors include Peter Behrens's work for AEG from 1907 and Frank Pick's design management of the London Underground"
+  },
+  "places": [
+   "New York",
+   "Ulm",
+   "Munich",
+   "London"
+  ],
+  "region": "global",
+  "context": "As companies grew into national and multinational organisations after the Second World War, with many products, divisions, offices, vehicles and publications, they needed a consistent visual presence. Building on precedents such as Peter Behrens's work for AEG and Frank Pick's management of design at the London Underground (with Edward Johnston's typeface of 1916), designers developed the corporate identity programme: a trademark, typefaces, colours and rules applied systematically to everything an organisation produced, documented in a standards manual. At IBM, the industrial designer Eliot Noyes became consultant director of design in 1956 and brought in Paul Rand, who redrew the logotype that year and introduced the striped version in 1972. In Germany, Otl Aicher and his development group at the Ulm School of Design (HfG Ulm, 1953–68) created Lufthansa's identity in 1962 from a systematic analysis of every application, and Aicher went on to design the identity and pictograms of the 1972 Munich Olympics. In New York, Chermayeff & Geismar designed symbols such as the Chase Manhattan Bank octagon (1960) and Mobil's identity (1964), and Danne & Blackburn's Graphics Standards Manual for NASA (1975) introduced the 'worm' logotype. Consultancies such as Lippincott & Margulies and Landor made identity a business discipline.",
+  "principles": [
+   "An identity is a system, not a mark: the programmes that lasted defined relationships (typeface, colour, grid, proportion, tone, rules of combination) so that thousands of applications made by many hands still read as one organisation.",
+   "Design from an audit of uses: Aicher's Lufthansa work began by analysing every application (aircraft, tickets, timetables, signs) and derived its rules from them; a system built from real uses fits better than one imposed from a logo outward.",
+   "Robustness is a functional choice: identities had to work in one colour, at tiny and enormous sizes, on paper, metal and screens, and that requirement, more than taste, drove their reduction.",
+   "Documentation is part of the design: standards manuals made decisions teachable and durable, and a manual that explains its reasons outlives one that only lists rules.",
+   "Consistency and freedom need balancing: the best programmes allowed play within a recognisable logic, as in Rand's rebus Eye-Bee-M poster for IBM (1981); a system that permits no variation produces monotony."
+  ],
+  "characteristics": [
+   "Simple, geometric or typographic trademarks reproducible at any size and in one colour",
+   "A small set of typefaces, often a grotesque or a custom face, used consistently",
+   "Defined corporate colours and grids applied to stationery, signs, vehicles, packaging and advertising",
+   "Pictogram systems for wayfinding and events",
+   "Standards manuals specifying construction, spacing, colour, and permitted and forbidden uses"
+  ],
+  "practitioners": [
+   "Paul Rand",
+   "Eliot Noyes",
+   "Otl Aicher",
+   "Ivan Chermayeff and Tom Geismar",
+   "Richard Danne and Bruce Blackburn",
+   "Frank Pick",
+   "Edward Johnston",
+   "Walter Landor"
+  ],
+  "works": [
+   "Johnston typeface for the London Underground (Edward Johnston, 1916)",
+   "IBM logotype (Paul Rand, 1956; striped version 1972)",
+   "Chase Manhattan Bank symbol (Chermayeff & Geismar, 1960)",
+   "Lufthansa identity (Otl Aicher and his development group at HfG Ulm, 1962)",
+   "Mobil identity (Chermayeff & Geismar, 1964)",
+   "Munich 1972 Olympic identity and pictograms (Otl Aicher)",
+   "NASA Graphics Standards Manual (Danne & Blackburn, 1975)"
+  ],
+  "technology": "Phototypesetting, offset printing and camera-ready artwork, with logos drawn by hand and reproduced photographically; manuals issued as binders of specification sheets. Systems were applied worldwide by printers, sign-makers and painters, so clear specification and forms that survive imperfect reproduction were essential.",
+  "cautions": [
+   "The corporate-identity look (a sans serif logotype, one strong colour, generous space) has become synonymous with blandness and 'too corporate'; the lesson is systematic thinking with an idea at its core, not the neutral surface.",
+   "Consistency can erase local culture and individual voice; multinational identities have been criticised for homogenising public space.",
+   "Identity programmes served corporate and state power (airlines, banks, oil companies); borrowing their authority borrows their associations.",
+   "Famous marks such as NASA's worm or IBM's stripes are protected and widely nostalgic; imitating them raises legal and originality problems."
+  ],
+  "related": [
+   "hist.swiss-style",
+   "hist.new-york-school",
+   "hist.jugendstil",
+   "hist.dutch-modernism",
+   "hist.mid-century-international",
+   "hist.bauhaus"
+  ],
+  "tags": [
+   "corporate identity",
+   "branding",
+   "logo",
+   "systems",
+   "standards manual",
+   "consistency",
+   "modernist",
+   "corporate",
+   "ibm",
+   "nasa",
+   "otl aicher",
+   "identity",
+   "timeless"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "NASA Graphics Standards Manual",
+     "author": "Danne & Blackburn",
+     "year": 1975
+    },
+    {
+     "title": "Corporate Identity: Making Business Strategy Visible Through Design",
+     "author": "Wally Olins",
+     "year": 1989
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.dutch-modernism",
+  "type": "history",
+  "name": "Dutch modernism and Total Design",
+  "aka": [
+   "Total Design",
+   "Dutch graphic design"
+  ],
+  "period": {
+   "from": 1963,
+   "to": 1990,
+   "note": "Total Design was founded in Amsterdam in 1963; its roots lie in the interwar work of Piet Zwart and Paul Schuitema"
+  },
+  "places": [
+   "Amsterdam",
+   "The Hague"
+  ],
+  "region": "europe",
+  "context": "Dutch graphic design has a long modernist lineage, from De Stijl and the interwar typography of Piet Zwart and Paul Schuitema to a strong post-war culture of public commissions: banknotes, stamps, telephone directories, signage and museum publicity. In 1963 Wim Crouwel, Benno Wissing, Friso Kramer, Dick Schwarz and Paul Schwarz founded Total Design in Amsterdam, one of the first multidisciplinary design consultancies in Europe, meant to handle complete identity programmes from graphics to products and environments. Wissing's signage for Schiphol Airport became an international model for wayfinding, and Crouwel's posters and catalogues for the Stedelijk Museum in Amsterdam, built on visible grids, defined the museum for two decades. Crouwel's New Alphabet of 1967, designed for the coarse resolution of early cathode-ray screens, explored the relation between system, technology and letterform. In 1972 Crouwel publicly debated Jan van Toorn, who argued that designers should make their mediating role visible and question institutions rather than present neutral order, a debate that still frames Dutch design. Later studios such as Studio Dumbar (founded 1977) and Experimental Jetset (1997) developed both strands.",
+  "principles": [
+   "A visible grid can be expressive: Crouwel's Stedelijk posters show the underlying structure as a graphic element, turning the system itself into the image instead of hiding it.",
+   "Technology can generate form: the New Alphabet started from the constraints of early screens (straight strokes, a coarse grid) and turned a limitation into a distinctive letter system. Designing from a medium's real constraints yields original forms.",
+   "Multidisciplinary practice suits identity: designing graphics, signs, products and spaces together keeps a system coherent across scales.",
+   "Neutrality is a position to be argued: the Crouwel–van Toorn debate set order and clarity against making the designer's point of view visible. Both are legitimate, and deciding which a brief needs clarifies it.",
+   "Public commissions can raise everyday design: Dutch stamps, banknotes and signs showed that ordinary state objects can carry inventive, high-quality work."
+  ],
+  "characteristics": [
+   "Strict, often visible grids organising type and image",
+   "Constructed, geometric letterforms, some experimental and screen-derived",
+   "Systematic sans serif typography in catalogues, posters and signage",
+   "Bold colour fields and typographic compositions in museum posters",
+   "Wayfinding with clear sans serif lettering and colour coding"
+  ],
+  "practitioners": [
+   "Wim Crouwel",
+   "Benno Wissing",
+   "Friso Kramer",
+   "Jan van Toorn",
+   "Gert Dumbar",
+   "Piet Zwart",
+   "Paul Schuitema",
+   "Experimental Jetset"
+  ],
+  "works": [
+   "Stedelijk Museum posters and catalogues (Wim Crouwel, from 1964)",
+   "New Alphabet (Wim Crouwel, 1967)",
+   "Schiphol Airport signage (Benno Wissing for Total Design, 1967)",
+   "Vormgevers exhibition poster for the Stedelijk (Crouwel, 1968)"
+  ],
+  "technology": "Offset printing, phototypesetting and screen printing; the arrival of computer displays and digital typesetting, which Crouwel anticipated with letterforms suited to raster screens.",
+  "cautions": [
+   "Crouwel's grid-based look is widely imitated as a 'Dutch modernist' aesthetic; the grid solved specific problems of catalogues and posters and is not a style for its own sake.",
+   "Experimental letterforms such as the New Alphabet were proposals, not practical text faces; their legibility is low.",
+   "Dutch design culture benefited from generous public patronage; its lessons do not transfer automatically to commercial contexts with different constraints."
+  ],
+  "related": [
+   "hist.de-stijl",
+   "hist.new-typography",
+   "hist.swiss-style",
+   "hist.corporate-identity",
+   "hist.early-web",
+   "hist.generative-design"
+  ],
+  "tags": [
+   "dutch design",
+   "total design",
+   "wim crouwel",
+   "grid",
+   "modernist",
+   "systems",
+   "experimental type",
+   "museum",
+   "signage",
+   "clean",
+   "geometric",
+   "identity"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.polish-poster",
+  "type": "history",
+  "name": "Polish poster school",
+  "aka": [
+   "Polska Szkoła Plakatu",
+   "Polish School of Posters"
+  ],
+  "period": {
+   "from": 1950,
+   "to": 1980,
+   "note": "flourished from the political thaw of 1956 through the 1970s"
+  },
+  "places": [
+   "Warsaw",
+   "Kraków"
+  ],
+  "region": "europe",
+  "context": "In communist Poland after the Second World War, commercial advertising had little role, but state agencies commissioned large numbers of posters for films, theatre, opera, circus and exhibitions. Within this system a generation of artists, many trained as painters and many taught by Henryk Tomaszewski at the Warsaw Academy of Fine Arts, turned the cultural poster into an art form, especially after the political thaw of 1956. Free of the marketing requirements of film studios, they interpreted rather than illustrated: instead of stars and scenes, a single metaphorical image, often painted or drawn, with hand-lettered titles worked into the picture. Painterly, surreal, ironic and sometimes darkly humorous, the posters could also carry veiled commentary that slipped past the censors. The International Poster Biennale in Warsaw, founded in 1966, and the Poster Museum at Wilanów, opened in 1968 as one of the first museums of its kind, made Warsaw a centre of poster culture. Leading figures included Tomaszewski, Jan Lenica, Roman Cieślewicz, Waldemar Świerzy, Franciszek Starowieyski, Wojciech Fangor and Józef Mroszczak.",
+  "principles": [
+   "Interpret rather than illustrate: a poster can offer a metaphor for a work's mood or theme instead of a literal scene, asking the viewer to think and so to remember.",
+   "Image and lettering as one gesture: Polish posters painted titles in the same hand as the picture, so text and image share a voice and a texture.",
+   "Ambiguity and irony communicate under constraint: veiled imagery let designers say more than censors allowed, and indirect meaning can engage an audience more deeply than explicit statement.",
+   "An individual artistic voice can serve a public function: a poster can carry a painter's personal style and still inform, a counterweight to purely systematic design.",
+   "A single strong, often unsettling image works at a distance and lingers in memory."
+  ],
+  "characteristics": [
+   "One central metaphorical or surreal image, painted, drawn or collaged",
+   "Hand-lettered titles, often loose and integrated with the image",
+   "Expressive, painterly texture and visible brushwork; also cut paper and photomontage",
+   "Dark humour, the grotesque, eroticism and irony",
+   "Bold, sometimes limited colour"
+  ],
+  "practitioners": [
+   "Henryk Tomaszewski",
+   "Jan Lenica",
+   "Roman Cieślewicz",
+   "Waldemar Świerzy",
+   "Franciszek Starowieyski",
+   "Wojciech Fangor",
+   "Józef Mroszczak"
+  ],
+  "works": [
+   "Henry Moore exhibition poster (Henryk Tomaszewski, 1959)",
+   "Polish poster for Hitchcock's Vertigo (Roman Cieślewicz, 1963)",
+   "Wozzeck opera poster (Jan Lenica, 1964)"
+  ],
+  "technology": "Offset lithography and screen printing on modest paper through state publishing agencies; artists supplied paintings or drawings, lettering included, which printers reproduced, so the artist's hand stayed visible.",
+  "cautions": [
+   "The school arose under a specific political system (state patronage, censorship, no commercial advertising); its freedoms and constraints cannot simply be recreated in commercial branding.",
+   "Surreal and grotesque imagery borrowed for an 'arty' feel, without an interpretive idea, becomes a mannerism.",
+   "Loose hand lettering suits short titles; it fails for complex information."
+  ],
+  "related": [
+   "hist.surrealism-photomontage",
+   "hist.mid-century-international",
+   "hist.psychedelic-poster",
+   "hist.title-design"
+  ],
+  "tags": [
+   "polish poster",
+   "poster",
+   "illustration",
+   "painterly",
+   "surreal",
+   "metaphor",
+   "hand lettering",
+   "expressive",
+   "film poster",
+   "theatre",
+   "more character",
+   "less corporate",
+   "artistic"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.psychedelic-poster",
+  "type": "history",
+  "name": "Psychedelic poster art",
+  "aka": [
+   "San Francisco rock posters",
+   "psychedelic art"
+  ],
+  "period": {
+   "from": 1966,
+   "to": 1968,
+   "note": "the San Francisco dance-hall posters peaked in 1966–68; the look spread widely afterwards"
+  },
+  "places": [
+   "San Francisco",
+   "London"
+  ],
+  "region": "north-america",
+  "context": "In San Francisco between 1966 and 1968 the rock dance halls, Bill Graham's Fillmore Auditorium and the Family Dog's Avalon Ballroom run by Chet Helms, issued weekly posters for concerts by bands such as the Grateful Dead and Jefferson Airplane. A small group of artists, Wes Wilson, Victor Moscoso, Rick Griffin, Alton Kelley and Stanley Mouse among them, made these posters into a recognisable style tied to the counterculture of the Haight-Ashbury, rock music and hallucinogenic drugs. They borrowed freely from Art Nouveau, Victorian ephemera, comics, Op Art and Native American and other imagery. Wilson developed lettering that swells and warps to fill every shape, partly inspired by the Vienna Secession lettering of Alfred Roller; Moscoso, who had studied colour with Josef Albers at Yale, set complementary colours of equal value side by side so that lettering vibrates and resists reading. The posters were deliberately hard to read, addressing an in-group willing to stop and decode them. Collected from the start, they spread the look through record covers, magazines and London's own psychedelic posters.",
+  "principles": [
+   "Legibility is a variable that can be tuned to an audience's willingness to decode: lettering shaped to fill a form becomes a pattern that rewards close looking and shuts out the casual glance.",
+   "Colour vibration is a perceptual tool: adjacent complementary colours of similar value make edges shimmer and seem to move, creating intensity at the expense of reading.",
+   "Designing for an in-group: deliberate difficulty can build belonging among those who can decode it, and the same choice excludes everyone else.",
+   "Historical sources can be remixed rather than revived: the San Francisco artists combined Art Nouveau, Victorian and Op Art sources into something new for their own moment.",
+   "Fast, regular output (a poster a week) breeds a living visual language through iteration."
+  ],
+  "characteristics": [
+   "Warping, swelling hand lettering that fills shapes and borders, often nearly illegible",
+   "Vibrating complementary colours (red against green, orange against blue) of similar value",
+   "Art Nouveau figures, ornament and frames mixed with photographic collage, comics and Victorian imagery",
+   "Dense, often symmetrical compositions filled edge to edge",
+   "Op Art patterns, spirals and concentric forms"
+  ],
+  "practitioners": [
+   "Wes Wilson",
+   "Victor Moscoso",
+   "Rick Griffin",
+   "Alton Kelley",
+   "Stanley Mouse",
+   "Bonnie MacLean",
+   "Martin Sharp"
+  ],
+  "works": [
+   "Weekly posters for the Fillmore Auditorium and the Avalon Ballroom (1966–68)",
+   "Grateful Dead 'skull and roses' poster (Kelley and Mouse, 1966)",
+   "Cover of Cream's Disraeli Gears (Martin Sharp, 1967)"
+  ],
+  "technology": "Offset lithography in a few flat colours, printed quickly and cheaply for weekly events; artists drew the lettering by hand and specified a colour for each plate.",
+  "cautions": [
+   "The style is tied closely to 1960s drug culture and the counterculture; it signals that era strongly and easily reads as nostalgic costume.",
+   "Many posters borrowed Native American and other cultural imagery without context; reusing those motifs repeats the appropriation.",
+   "Vibrating colour and near-illegible lettering exclude readers with low vision and anyone unwilling to decode; they suit only audiences and purposes that justify the effort."
+  ],
+  "related": [
+   "hist.art-nouveau",
+   "hist.vienna-secession",
+   "hist.pop-push-pin",
+   "hist.punk-diy",
+   "hist.polish-poster"
+  ],
+  "tags": [
+   "psychedelic",
+   "1960s",
+   "poster",
+   "music",
+   "lettering",
+   "vibrant",
+   "colour vibration",
+   "counterculture",
+   "retro",
+   "groovy",
+   "rebellious",
+   "more character",
+   "illegible"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.pop-push-pin",
+  "type": "history",
+  "name": "Pop Art's graphic influence and Push Pin Studios",
+  "aka": [
+   "Push Pin style",
+   "Pop graphics"
+  ],
+  "period": {
+   "from": 1954,
+   "to": 1975,
+   "note": "Push Pin Studios was founded in New York in 1954; Pop Art emerged in Britain and the United States in the later 1950s and 1960s"
+  },
+  "places": [
+   "New York",
+   "London"
+  ],
+  "region": "north-america",
+  "context": "In 1954 Seymour Chwast, Milton Glaser, Edward Sorel and Reynold Ruffins, recent graduates of the Cooper Union, founded Push Pin Studios in New York. Against the dominance of Swiss-influenced modernism and a cool corporate style, they revived and reinvented historical sources (Victorian woodcuts and wood type, Art Nouveau, Art Deco, comics, nineteenth-century illustration) with wit, eclectic illustration and expressive, often novelty display typefaces, and showcased the approach in their own publication, the Push Pin Graphic (begun as the Push Pin Almanack). Glaser's 1966 poster of Bob Dylan, a black silhouette with rainbow hair, and his I ♥ NY logo (1977) became famous, and in 1968 Glaser co-founded New York magazine with Clay Felker. In parallel Pop Art, emerging in Britain in the 1950s (Richard Hamilton and the Independent Group) and in America in the early 1960s (Andy Warhol, Roy Lichtenstein), took its imagery from advertising, packaging, comics and the mass media, and fed back into graphic design: Ben-Day dots, comic-book outlines, repeated screen-printed images and a celebration of the commercial vernacular. Together they made illustration, history and popular culture legitimate material for design again.",
+  "principles": [
+   "History is a resource, not a rulebook: Push Pin borrowed from many periods and recombined them with wit, showing that eclecticism guided by an idea can feel fresh rather than nostalgic.",
+   "Illustration and drawn lettering carry a voice and warmth that photography and neutral sans serifs may lack; a drawn approach can give a poster or identity its personality.",
+   "The commercial vernacular is material: Pop Art's use of packaging, comics and print processes (Ben-Day dots, flat colour, repetition) shows how the language of mass media can be examined, exaggerated and celebrated.",
+   "Simplicity and wit make icons: Glaser's I ♥ NY replaced a word with a symbol in a rebus anyone can read and repeat.",
+   "A studio's own publication can be a manifesto: the Push Pin Graphic let the group define its voice outside client briefs."
+  ],
+  "characteristics": [
+   "Eclectic historical references (Victorian, Art Nouveau, Deco) reinterpreted with humour",
+   "Flat, bright colour, bold outlines and decorative, often custom display lettering",
+   "Illustration-led layouts built on playful juxtapositions",
+   "In Pop-influenced graphics, Ben-Day dots, comic panels, repetition and screen-printed flat colour",
+   "A celebration of consumer products, packaging and celebrity"
+  ],
+  "practitioners": [
+   "Seymour Chwast",
+   "Milton Glaser",
+   "Edward Sorel",
+   "Reynold Ruffins",
+   "Paul Davis",
+   "Andy Warhol",
+   "Roy Lichtenstein",
+   "Richard Hamilton"
+  ],
+  "works": [
+   "The Push Pin Graphic (Push Pin Studios)",
+   "Dylan poster (Milton Glaser, 1966)",
+   "I ♥ NY logo (Milton Glaser, 1977)",
+   "Just what is it that makes today's homes so different, so appealing? (Richard Hamilton, 1956)",
+   "Campbell's Soup Cans (Andy Warhol, 1962)"
+  ],
+  "technology": "Offset lithography and phototypesetting, which made revived and novelty display faces easy to set; Push Pin artists worked with pen, brush, hand-separated colour and acetate overlays, and Pop artists adopted commercial screen printing and other mechanical reproduction.",
+  "cautions": [
+   "Eclectic retro borrowing slides easily into kitsch; Push Pin's references worked because each served a specific idea or joke.",
+   "Pop imagery celebrated consumerism and often treated women as products; reproducing its tropes repeats its values.",
+   "Ben-Day dots and comic outlines are now a cliché for 'fun'; used without wit they signal only a style."
+  ],
+  "related": [
+   "hist.new-york-school",
+   "hist.psychedelic-poster",
+   "hist.nineteenth-century-commercial",
+   "hist.postmodern",
+   "hist.art-nouveau"
+  ],
+  "tags": [
+   "push pin",
+   "pop art",
+   "illustration",
+   "eclectic",
+   "retro",
+   "playful",
+   "witty",
+   "colourful",
+   "comics",
+   "vintage",
+   "less corporate",
+   "more character",
+   "1960s"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.postmodern",
+  "type": "history",
+  "name": "Postmodern graphic design",
+  "aka": [
+   "postmodernism in graphic design",
+   "retro and vernacular design"
+  ],
+  "period": {
+   "from": 1975,
+   "to": 1995
+  },
+  "places": [
+   "New York",
+   "London",
+   "Los Angeles"
+  ],
+  "region": "north-america",
+  "context": "From the late 1970s many designers questioned modernism's claims to universal, objective and timeless form, which had become the house style of corporations. Influenced by postmodern architecture (Robert Venturi's defence of complexity and of the commercial vernacular, and the 1972 study Learning from Las Vegas) and by critical theory, they embraced plurality: historical quotation, ornament, irony, vernacular sources, layering and personal expression. The movement took several forms. In New York, Paula Scher drew on Constructivism, Art Deco and wood type in record covers and posters; Louise Fili revived European period lettering in book jackets and packaging; Tibor Kalman's studio M&Co celebrated anonymous vernacular signage and used design for social commentary, later as editor of Benetton's Colors magazine (from 1991). In London, Peter Saville's covers for Factory Records appropriated classical and modernist sources, and Neville Brody's art direction of The Face (1981–86) mixed constructed lettering and expressive layouts. In Switzerland and California, New Wave typography broke the grid from within, and in Milan the Memphis group made ornament and pattern a provocation. The Apple Macintosh (1984) accelerated layering and experiment.",
+  "principles": [
+   "Quotation is a deliberate act: postmodern designers borrowed from history knowingly, often with irony or a twist, so the reference adds meaning rather than reproducing a look. A historical quotation works when the audience can sense why it was chosen.",
+   "The vernacular is a source of vitality: shop signs, tickets, packaging and amateur lettering carry local character and directness that polished corporate design lacks.",
+   "Layering can carry several messages at once: dense compositions reward repeated viewing, provided a clear entry point remains.",
+   "There is no single correct style: the argument for plurality frees a designer to choose a language that fits the content and audience rather than defaulting to one doctrine.",
+   "Design can comment on itself and on society: irony, critique and activism, as in Kalman's work, make design a medium of argument as well as presentation."
+  ],
+  "characteristics": [
+   "Historical revivals and parodies: Constructivist, Deco, Victorian and modernist references used knowingly",
+   "Vernacular lettering and imagery taken from signs, tickets and everyday printing",
+   "Layered compositions mixing photography, type, texture and pattern",
+   "Ornament, pastel and saturated colour, geometric fragments",
+   "Irony, wit and the appropriation of famous images and styles"
+  ],
+  "practitioners": [
+   "Paula Scher",
+   "Louise Fili",
+   "Tibor Kalman",
+   "Peter Saville",
+   "Neville Brody",
+   "Charles Spencer Anderson"
+  ],
+  "works": [
+   "Swatch poster parodying Herbert Matter's 1930s Swiss tourism poster (Paula Scher, 1985)",
+   "Pantheon book jackets (Louise Fili, 1978–89)",
+   "Factory Records covers, including Joy Division's Unknown Pleasures (Peter Saville, 1979) and New Order's Power, Corruption & Lies (1983)",
+   "The Face (art direction by Neville Brody, 1981–86)",
+   "Colors magazine (Tibor Kalman, editor from 1991)"
+  ],
+  "technology": "Phototypesetting and, from 1984, the Apple Macintosh and early layout software, which made layering, distortion and mixing faces quick; cheaper full-colour offset printing; photocopying and transfer lettering still in use.",
+  "cautions": [
+   "Postmodern eclecticism becomes a costume of random references when there is no idea behind them; 'anything goes' produces noise.",
+   "Irony ages quickly and depends on shared references; what read as knowing in 1985 can read as merely dated.",
+   "Appropriation raises questions of credit and copyright; quoting an artist or a culture is different from taking from them."
+  ],
+  "related": [
+   "hist.new-wave",
+   "hist.memphis",
+   "hist.pop-push-pin",
+   "hist.punk-diy",
+   "hist.emigre",
+   "hist.deconstructivist-type"
+  ],
+  "tags": [
+   "postmodern",
+   "eclectic",
+   "retro",
+   "vernacular",
+   "irony",
+   "layered",
+   "1980s",
+   "pluralism",
+   "appropriation",
+   "playful",
+   "less corporate",
+   "historicism",
+   "expressive"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "No More Rules: Graphic Design and Postmodernism",
+     "author": "Rick Poynor",
+     "year": 2003
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.new-wave",
+  "type": "history",
+  "name": "New Wave typography",
+  "aka": [
+   "Swiss Punk",
+   "Swiss New Wave",
+   "Basel New Wave"
+  ],
+  "period": {
+   "from": 1968,
+   "to": 1990
+  },
+  "places": [
+   "Basel",
+   "Los Angeles"
+  ],
+  "region": "europe",
+  "context": "New Wave typography grew inside the citadel of Swiss modernism. Wolfgang Weingart, a German-born typesetter who began teaching typography at the Basel School of Design (Allgemeine Gewerbeschule) in 1968, questioned the orthodoxy his own teachers had made famous. Working first with metal type and then with film and the process camera, he and his students letterspaced words widely, set lines in stepped staircases, reversed and layered type, mixed weights within words, enlarged halftone dots and overlapped film positives into dense, textured collages. Weingart presented this not as a rejection of the Swiss approach but as an extension of its formal inquiry. American students who studied in Basel, among them April Greiman and Dan Friedman, carried the ideas to the United States. Greiman, working in Los Angeles from the late 1970s, combined New Wave layering with colour, video imagery and spatial depth, and was among the first designers to embrace the Apple Macintosh: her 1986 issue of the journal Design Quarterly unfolded into a life-size digitised self-portrait. New Wave helped open the way for the postmodern and digital typography of the 1980s and 1990s.",
+  "principles": [
+   "Know the rules well enough to bend them: Weingart's experiments came from mastery of Swiss typography, so each break was controlled. A departure communicates best when the underlying structure is still felt.",
+   "Typographic texture is expressive: letterspacing, stepped lines, varied weights and layered film produce rhythm and density that convey energy and atmosphere.",
+   "Process can generate form: the process camera, film overlays and enlarged halftones suggested compositions no layout sketch would; experimenting with a medium's mechanics leads to new forms.",
+   "Layering creates space on a flat surface: overlapping translucent planes, images and type suggest depth and movement, later central to screen and motion design.",
+   "New tools reward early exploration: Greiman treated the Macintosh's bitmaps and low resolution as expressive material rather than as a limitation to hide."
+  ],
+  "characteristics": [
+   "Wide letterspacing and stepped, staircase line arrangements",
+   "Type reversed out of bars; mixed weights and sizes within a word or line",
+   "Layered collage of film positives, halftone screens and textures",
+   "Diagonal axes and overlapping planes suggesting depth",
+   "In Greiman's work, vivid colour, video imagery and early digital bitmaps"
+  ],
+  "practitioners": [
+   "Wolfgang Weingart",
+   "April Greiman",
+   "Dan Friedman",
+   "Willi Kunz"
+  ],
+  "works": [
+   "Covers for Typographische Monatsblätter (Weingart, 1970s)",
+   "Design Quarterly no. 133, 'Does It Make Sense?' (April Greiman, 1986)",
+   "Hybrid Imagery: The Fusion of Technology and Graphic Design (April Greiman, 1990)"
+  ],
+  "technology": "Hand-set metal type, then phototypesetting, film positives and the process camera for overlays, screens and montage; from the mid-1980s the Macintosh and early graphics software, whose low-resolution bitmaps Greiman exploited.",
+  "cautions": [
+   "Stepped lines, wide tracking and layered textures are now a recognisable 'Swiss punk' look; copied without the structural discipline behind them they become mannerism.",
+   "Heavily layered, letterspaced type is hard to read; it suits posters and covers more than text or interfaces.",
+   "The nickname 'Swiss Punk' overstates any link to punk music culture; this was primarily a formal, academic inquiry."
+  ],
+  "related": [
+   "hist.swiss-style",
+   "hist.postmodern",
+   "hist.deconstructivist-type",
+   "hist.emigre",
+   "hist.punk-diy"
+  ],
+  "tags": [
+   "new wave",
+   "swiss punk",
+   "weingart",
+   "april greiman",
+   "experimental typography",
+   "layered",
+   "letterspacing",
+   "1980s",
+   "expressive",
+   "rebellious",
+   "texture",
+   "postmodern"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Hybrid Imagery: The Fusion of Technology and Graphic Design",
+     "author": "April Greiman",
+     "year": 1990
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.punk-diy",
+  "type": "history",
+  "name": "Punk and DIY graphics",
+  "aka": [
+   "punk graphics",
+   "zines",
+   "fanzines",
+   "do-it-yourself"
+  ],
+  "period": {
+   "from": 1976,
+   "to": 1985,
+   "note": "punk's graphic language peaked in 1976–80; the zine culture it energised continues"
+  },
+  "places": [
+   "London",
+   "New York",
+   "Manchester",
+   "Los Angeles"
+  ],
+  "region": "europe",
+  "context": "Punk erupted in London and New York in the mid-1970s amid recession, unemployment and boredom with polished, expensive rock music. Its ethic was do-it-yourself: anyone could form a band, start a label or publish a magazine. The graphics followed, made with the cheapest tools to hand: photocopiers, typewriters, felt-tip pens, scissors and glue, letters cut from newspapers like ransom notes, and transfer lettering. Fanzines such as Mark Perry's Sniffin' Glue (London, 1976) were written, laid out and copied by fans themselves. Jamie Reid's designs for the Sex Pistols, among them the 1977 sleeve of 'God Save the Queen', with the Queen's portrait defaced by ransom-note lettering, drew on his Situationist-influenced radical publishing and became emblems of the movement. Linder Sterling's photomontage for the Buzzcocks' 'Orgasm Addict' (1977), with Malcolm Garrett's typography, Barney Bubbles's work for Stiff Records and Raymond Pettibon's drawings for the Los Angeles band Black Flag and the label SST widened the range. Punk graphics rejected professional finish, and in doing so showed that urgency and authenticity could be communicated through rawness.",
+  "principles": [
+   "Rawness signals urgency and independence: cut edges, photocopy grain and handwriting tell the viewer that people, not a corporation, made this quickly. It is persuasive where the speed and independence are real.",
+   "A deliberately limited toolset creates a coherent language: the photocopier's high contrast, the typewriter's monospace and cut-up letters forced bold, direct forms.",
+   "Détournement: taking familiar images (a monarch, advertisements, official documents) and subverting them turns the dominant culture's imagery against itself.",
+   "Self-publishing builds community: small, cheap, hand-made publications can create audiences and scenes outside mainstream channels.",
+   "Anti-design is still design: the most effective punk graphics made careful choices of contrast, scale and placement within their apparent chaos."
+  ],
+  "characteristics": [
+   "Photocopied black-and-white imagery with high contrast, grain and toner artefacts",
+   "Ransom-note lettering cut from newspapers and magazines; typewriter text and handwriting",
+   "Collage and defaced or appropriated images",
+   "Fluorescent or garish accents (pink, yellow, green) on sleeves and posters",
+   "Crude layouts with skewed, overlapping and crowded elements"
+  ],
+  "practitioners": [
+   "Jamie Reid",
+   "Linder Sterling",
+   "Malcolm Garrett",
+   "Barney Bubbles",
+   "Raymond Pettibon",
+   "Mark Perry"
+  ],
+  "works": [
+   "Sniffin' Glue fanzine (Mark Perry, 1976–77)",
+   "Sleeves for the Sex Pistols' 'God Save the Queen' and Never Mind the Bollocks (Jamie Reid, 1977)",
+   "Sleeve for Buzzcocks' 'Orgasm Addict' (Linder Sterling and Malcolm Garrett, 1977)",
+   "Black Flag's logo and flyers (Raymond Pettibon)"
+  ],
+  "technology": "Newly cheap and widespread photocopiers, typewriters, transfer lettering, scissors and glue, screen printing and cheap offset; the economics of small runs made self-publishing possible.",
+  "cautions": [
+   "Punk aesthetics have been absorbed by fashion and advertising; ransom-note fonts and grunge textures on mainstream products empty the style of its anti-commercial meaning.",
+   "Some punk imagery used swastikas and other shock symbols; reproducing them, even 'ironically', causes real harm.",
+   "Simulated rawness made with digital filters often reads as fake; borrowed DIY language needs a genuine process or voice behind it."
+  ],
+  "related": [
+   "hist.dada",
+   "hist.independent-publishing",
+   "hist.deconstructivist-type",
+   "hist.web-brutalism",
+   "hist.postmodern"
+  ],
+  "tags": [
+   "punk",
+   "diy",
+   "zine",
+   "photocopy",
+   "collage",
+   "ransom note",
+   "raw",
+   "gritty",
+   "rebellious",
+   "anti-design",
+   "less corporate",
+   "lo-fi",
+   "underground"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "England's Dreaming: Sex Pistols and Punk Rock",
+     "author": "Jon Savage",
+     "year": 1991
+    },
+    {
+     "title": "Fanzines",
+     "author": "Teal Triggs",
+     "year": 2010
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.memphis",
+  "type": "history",
+  "name": "Memphis (graphics)",
+  "aka": [
+   "Memphis Group",
+   "Memphis Milano",
+   "Memphis style"
+  ],
+  "period": {
+   "from": 1981,
+   "to": 1988,
+   "note": "the group formed in Milan at the end of 1980 and showed its first collection in 1981; Sottsass left in 1985 and the group disbanded in 1988"
+  },
+  "places": [
+   "Milan"
+  ],
+  "region": "europe",
+  "context": "Memphis was a design collective formed in Milan around the architect and designer Ettore Sottsass at the end of 1980, named after the Bob Dylan song playing at its first meeting. Its first collection, shown in Milan in September 1981, presented furniture, lighting, ceramics and textiles by Sottsass, Michele De Lucchi, Nathalie Du Pasquier, George Sowden, Martine Bedin, Matteo Thun, Aldo Cibic, Michael Graves, Shiro Kuramata and others. Memphis rejected the functionalist 'good design' of modernism as bland and authoritarian: its objects combined cheap plastic laminates with costly materials, clashing colours and patterns and toy-like geometric forms, treating ornament, kitsch and suburban taste as carriers of emotional and cultural meaning. Its graphic legacy came largely through pattern: Du Pasquier's and Sowden's printed laminates and textiles and Sottsass's Bacterio pattern, with their squiggles, dots, flecks and zigzags. The style spread through 1980s fashion, packaging, television graphics and advertising, and returned in the 2010s in digital illustration and branding.",
+  "principles": [
+   "Pattern can carry identity: Memphis laminates and textiles built a recognisable language from repeated marks (squiggles, dots, flecks) that could cover any object or surface.",
+   "Clashing colour and form can be joyful rather than chaotic when they rest on deliberate proportion and a small set of geometric primitives.",
+   "Challenging 'good taste' reveals its assumptions: Memphis showed that kitsch, cheap materials and decoration carry meaning, and asked who decides what is tasteful.",
+   "Mixing high and low (precious and cheap materials, art and suburban references) creates tension and wit."
+  ],
+  "characteristics": [
+   "Bold geometric primitives (circles, triangles, zigzags, cylinders) combined like toys",
+   "Clashing saturated and pastel colours: pink, yellow, turquoise, with black and white",
+   "Busy surface patterns: squiggles, dots, confetti, terrazzo-like flecks, grids",
+   "Black-and-white graphic pattern set against bright colour",
+   "Plastic laminate surfaces and asymmetric, precarious-looking compositions"
+  ],
+  "practitioners": [
+   "Ettore Sottsass",
+   "Nathalie Du Pasquier",
+   "George Sowden",
+   "Michele De Lucchi",
+   "Martine Bedin",
+   "Matteo Thun",
+   "Aldo Cibic",
+   "Barbara Radice"
+  ],
+  "works": [
+   "Carlton room divider (Ettore Sottsass, 1981)",
+   "Laminate and textile patterns by Nathalie Du Pasquier and George Sowden (from 1981)",
+   "Memphis: Research, Experiences, Results, Failures and Successes of New Design (Barbara Radice, 1984)"
+  ],
+  "technology": "Printed plastic laminates made with the manufacturer Abet Laminati, screen-printed textiles, lacquered wood and ceramics; patterns drawn by hand for industrial printing.",
+  "cautions": [
+   "Memphis has become shorthand for 'the 1980s'; its revival in technology illustration and social media graphics turned a provocation into a decorative cliché.",
+   "Its patterns overwhelm content; as graphics they work as surface or accent, rarely behind complex information.",
+   "Memphis was a critique of corporate, modernist taste; using its look for corporate cheerfulness reverses its intent."
+  ],
+  "related": [
+   "hist.postmodern",
+   "hist.pop-push-pin",
+   "hist.new-wave",
+   "hist.interface-design"
+  ],
+  "tags": [
+   "memphis",
+   "1980s",
+   "pattern",
+   "playful",
+   "colourful",
+   "geometric",
+   "squiggle",
+   "postmodern",
+   "bold",
+   "fun",
+   "retro",
+   "kitsch",
+   "rebellious"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Memphis: Research, Experiences, Results, Failures and Successes of New Design",
+     "author": "Barbara Radice",
+     "year": 1984
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.deconstructivist-type",
+  "type": "history",
+  "name": "Deconstructivist typography (Cranbrook and Ray Gun)",
+  "aka": [
+   "deconstruction in graphic design",
+   "grunge typography",
+   "Cranbrook"
+  ],
+  "period": {
+   "from": 1978,
+   "to": 2000,
+   "note": "Cranbrook Academy of Art's design programme under Katherine and Michael McCoy (1971–95) produced its most influential work in the late 1970s and 1980s; David Carson art-directed Ray Gun from 1992 to 1995"
+  },
+  "places": [
+   "Bloomfield Hills, Michigan",
+   "Southern California"
+  ],
+  "region": "north-america",
+  "context": "At Cranbrook Academy of Art in Michigan, graduate design students under the co-chairs Katherine and Michael McCoy explored how ideas from French post-structuralist theory, associated with Jacques Derrida's 'deconstruction' and with Roland Barthes, might apply to graphic design: that meaning is not fixed, that readers construct it, and that text and image can be layered so a reader moves through them in several ways. A special issue of the journal Visible Language on French literary theory, designed by Cranbrook students in 1978, took apart the conventions of academic text layout, and through the 1980s the programme's work treated typography as something read and looked at simultaneously, with layered texts, multiple reading paths, and vernacular and theoretical references. In the early 1990s David Carson, a former teacher and competitive surfer who taught himself design, became the best-known face of the 'grunge' typography that carried such ideas into mass media. As art director of the surf magazine Beach Culture and then of the music magazine Ray Gun (from 1992), he overlapped, cropped, stretched and fragmented type, ran columns in unexpected directions and once set an interview he found dull entirely in the Zapf Dingbats symbol font. The work provoked heated debate about legibility, authorship and the designer's role.",
+  "principles": [
+   "Multiple reading paths can suit layered content: a page that can be scanned, read and looked at in different orders can serve discursive, poetic or argumentative material better than a single linear path.",
+   "Typography interprets as well as transmits: every setting shapes meaning, and making that interpretation visible can be honest and expressive rather than intrusive.",
+   "Setting can embody tone: type that is fragmented, noisy or disorienting can carry feeling beyond the words, which suits music and youth culture where atmosphere matters as much as information.",
+   "Legibility and engagement are different things: a headline can be hard to decode yet compelling to look at, and willing readers will work for it; the judgement is where effort is a reward and where it is a barrier.",
+   "Theory can generate form: ideas about language and meaning can suggest new visual strategies rather than merely being illustrated."
+  ],
+  "characteristics": [
+   "Overlapping, layered text blocks and images with several entry points",
+   "Fragmented, cropped, stretched or distorted letterforms",
+   "Columns running in different directions, extreme leading and tracking, text set over images",
+   "Grungy textures, scanned imperfections and many typefaces mixed",
+   "Deliberate violation of margins, alignment and continuity"
+  ],
+  "practitioners": [
+   "Katherine McCoy",
+   "Michael McCoy",
+   "Edward Fella",
+   "Allen Hori",
+   "Jeffery Keedy",
+   "David Carson"
+  ],
+  "works": [
+   "Visible Language special issue on French literary theory (designed by Cranbrook students, 1978)",
+   "Beach Culture magazine (art direction by David Carson, late 1980s)",
+   "Ray Gun magazine (art direction by David Carson, 1992–95)",
+   "The End of Print: The Graphic Design of David Carson (Lewis Blackwell and David Carson, 1995)"
+  ],
+  "technology": "Desktop publishing on the Apple Macintosh with page layout and image software, scanners and digital type, which made layering, distortion and overprinting fast; full-colour offset printing for magazines.",
+  "cautions": [
+   "Fragmentation without the reasoning behind it became a 1990s cliché ('grunge'), easily used as decoration that obstructs reading.",
+   "Low legibility excludes readers, including people with dyslexia or low vision; experimental setting belongs where the audience opts in and essential information is also available plainly.",
+   "The link to Derrida's philosophy is loose; 'deconstruction' in design is a borrowed label, not a direct application of the theory."
+  ],
+  "related": [
+   "hist.new-wave",
+   "hist.emigre",
+   "hist.postmodern",
+   "hist.punk-diy",
+   "hist.futurism",
+   "hist.independent-publishing"
+  ],
+  "tags": [
+   "deconstruction",
+   "cranbrook",
+   "david carson",
+   "ray gun",
+   "grunge",
+   "experimental typography",
+   "layered",
+   "1990s",
+   "illegible",
+   "expressive",
+   "rebellious",
+   "editorial",
+   "chaotic"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "No More Rules: Graphic Design and Postmodernism",
+     "author": "Rick Poynor",
+     "year": 2003
+    },
+    {
+     "title": "The End of Print: The Graphic Design of David Carson",
+     "author": "Lewis Blackwell and David Carson",
+     "year": 1995
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.emigre",
+  "type": "history",
+  "name": "Emigre and experimental editorial design",
+  "aka": [
+   "Emigre magazine",
+   "Emigre Fonts"
+  ],
+  "period": {
+   "from": 1984,
+   "to": 2005,
+   "note": "Emigre magazine ran from 1984 to 2005, 69 issues"
+  },
+  "places": [
+   "Berkeley",
+   "Sacramento"
+  ],
+  "region": "north-america",
+  "context": "Emigre was founded in 1984 in Berkeley, California, by the Dutch-born designer Rudy VanderLans and the Slovak-born type designer Zuzana Licko, at first as a magazine for émigré artists. It coincided with the arrival of the Apple Macintosh, and Licko began designing typefaces directly for its coarse screen and dot-matrix printers: bitmap fonts such as Emperor, Oakland and Universal that embraced the pixel grid rather than imitating traditional type. The couple founded Emigre Fonts, one of the first independent digital type foundries, and used the magazine as both showcase and testing ground. Over 69 issues, ending in 2005, Emigre became a forum for experimental layout, for new typefaces by Licko, Barry Deck, Jeffery Keedy, Ed Fella and others, and for fierce debate about legibility, theory and the profession. Licko's argument that people read best what they read most became a touchstone in that debate. The magazine championed self-publishing and the designer as author, turned increasingly to criticism from the mid-1990s, and showed how a small, designer-run publication could influence a whole field.",
+  "principles": [
+   "Work with the grain of the medium: Licko's bitmap fonts treated the pixel grid as a material with its own beauty, not a poor substitute for print; designing for a technology's native resolution yields original forms.",
+   "Legibility is learned, not absolute: familiarity shapes what reads easily, so new forms can become legible through use. That argues for testing with real readers rather than assuming.",
+   "A publication can be a community platform and a laboratory at once: Emigre combined showcase, debate and product, a model for designer-led media.",
+   "A changing surface can coexist with a recognisable voice: Emigre's layouts changed from issue to issue while its editorial stance and typography kept it identifiable.",
+   "Type design can be authorship and experiment, not only a service; new typefaces expand what a design can say."
+  ],
+  "characteristics": [
+   "Coarse bitmap typefaces in early issues, later refined digital display and text faces",
+   "Large-format pages with layouts reinvented issue by issue",
+   "Layered text and image, unusual column structures and long critical essays",
+   "New typefaces, such as Matrix, Template Gothic and Mrs Eaves, shown in use",
+   "Many issues printed in black and white, with occasional colour"
+  ],
+  "practitioners": [
+   "Rudy VanderLans",
+   "Zuzana Licko",
+   "Barry Deck",
+   "Jeffery Keedy",
+   "Ed Fella",
+   "Jonathan Barnbrook"
+  ],
+  "works": [
+   "Emigre magazine (1984–2005)",
+   "Bitmap typefaces Emperor, Oakland and Universal (Zuzana Licko, 1985)",
+   "Matrix (Licko, 1986)",
+   "Template Gothic (Barry Deck, 1990)",
+   "Mrs Eaves (Licko, 1996)"
+  ],
+  "technology": "The original Macintosh (1984) with its 72-dpi screen and dot-matrix printing, early font-editing software, then PostScript outline fonts, laser printers and imagesetters; offset printing of the magazine in a large format.",
+  "cautions": [
+   "Bitmap and 'Emigre-style' fonts are now strongly tied to 1990s digital culture; they evoke that period rather than neutral experiment.",
+   "Layouts made for a design-literate readership may confuse a general audience.",
+   "Treating the designer as author can overshadow the client's or reader's needs; it suits self-initiated or closely aligned work."
+  ],
+  "related": [
+   "hist.deconstructivist-type",
+   "hist.new-wave",
+   "hist.early-web",
+   "hist.independent-publishing",
+   "hist.postmodern"
+  ],
+  "tags": [
+   "emigre",
+   "experimental typography",
+   "bitmap",
+   "digital type",
+   "editorial",
+   "magazine",
+   "1990s",
+   "independent",
+   "pixel",
+   "type design",
+   "rebellious",
+   "less corporate"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.independent-publishing",
+  "type": "history",
+  "name": "Contemporary independent publishing",
+  "aka": [
+   "independent magazines",
+   "small press",
+   "artists' books",
+   "risograph publishing"
+  ],
+  "period": {
+   "from": 2000,
+   "to": null
+  },
+  "places": [
+   "Amsterdam",
+   "London",
+   "New York",
+   "Barcelona",
+   "Arnhem"
+  ],
+  "region": "global",
+  "context": "From the 2000s, as the internet absorbed news and mass-market advertising, independent magazines, small presses and self-published books grew in response, treating print as a slower, tactile and collectable medium. Magazines such as Fantastic Man (Amsterdam, 2005) and The Gentlewoman (2010), founded by Jop van Bennekom and Gert Jonkers, and Apartamento (Barcelona, 2008) used generous white space, restrained typography, long interviews and unglamorous photography against the glossy, advertising-driven model. Artists' books and zines found audiences through specialist shops, distributors and fairs such as the New York Art Book Fair, run from 2006 by Printed Matter, itself a non-profit for artists' publications founded in 1976. Affordable risograph printing, print-on-demand and crowdfunding lowered the cost of small runs, while schools and studios treated publishing as a form of research, among them the Werkplaats Typografie in Arnhem, founded in 1998 by Karel Martens and Wigger Bierma. The result is diverse, from typographically minimal journals to colourful, hand-made riso zines, united by small editions, editorial independence and close attention to materials.",
+  "principles": [
+   "Material is message: paper, binding, format and printing method (riso, offset, screen) shape how a publication feels and is valued, and deciding them early can define the concept.",
+   "Restraint can signal confidence: typographically minimal magazines hold attention through pacing, white space and editing rather than visual noise.",
+   "Cheap processes have expressive limits: risograph's few inks, overprinting and slight misregistration produce vivid, layered colour that can be designed for deliberately rather than corrected.",
+   "Editorial independence enables design independence: when a publication does not depend on advertisers, its pacing, imagery and typography can follow the content.",
+   "A publication is experienced in sequence: rhythm, contrast and surprise across spreads matter as much as any single layout."
+  ],
+  "characteristics": [
+   "Generous white space, restrained typography and long-form text in many magazines",
+   "Unconventional formats, papers, bindings and covers",
+   "Risograph prints with vivid spot colours, overprints and grain",
+   "Documentary, intimate or unpolished photography instead of glossy commercial imagery",
+   "Small editions, sometimes numbered or finished by hand"
+  ],
+  "practitioners": [
+   "Jop van Bennekom",
+   "Gert Jonkers",
+   "Karel Martens",
+   "Irma Boom",
+   "Experimental Jetset"
+  ],
+  "works": [
+   "SHV Think Book (Irma Boom, 1996)",
+   "Fantastic Man (from 2005)",
+   "New York Art Book Fair, organised by Printed Matter (from 2006)",
+   "Apartamento (from 2008)",
+   "The Gentlewoman (from 2010)"
+  ],
+  "technology": "Digital design and prepress with offset and digital printing; risograph duplicators, which print one colour at a time through a stencil master; print-on-demand; online distribution, crowdfunding and social media to reach small audiences.",
+  "cautions": [
+   "The 'indie magazine' look (white space, small sans serif, muted photography) has become a lifestyle cliché that brands use to appear authentic; it signals taste more than content.",
+   "Riso and zine aesthetics imitated digitally (fake grain and misregistration) lose the honesty of the process.",
+   "Small-run print is expensive per copy and can be exclusive; who can afford and reach the work deserves thought."
+  ],
+  "related": [
+   "hist.punk-diy",
+   "hist.emigre",
+   "hist.arts-and-crafts",
+   "hist.dutch-modernism",
+   "hist.deconstructivist-type"
+  ],
+  "tags": [
+   "independent publishing",
+   "indie magazine",
+   "zine",
+   "risograph",
+   "editorial",
+   "print",
+   "book design",
+   "small press",
+   "tactile",
+   "contemporary",
+   "less corporate",
+   "art book",
+   "minimal"
+  ],
+  "provenance": {
+   "kind": "practice",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.early-web",
+  "type": "history",
+  "name": "Early web aesthetics (1990s)",
+  "aka": [
+   "Web 1.0",
+   "the GeoCities aesthetic",
+   "1990s web design"
+  ],
+  "period": {
+   "from": 1993,
+   "to": 2003,
+   "note": "from the first widely used graphical browser (Mosaic, 1993) to the spread of CSS-based layout in the early 2000s"
+  },
+  "places": [
+   "CERN, Geneva",
+   "the World Wide Web"
+  ],
+  "region": "global",
+  "context": "The World Wide Web, proposed by Tim Berners-Lee at CERN in 1989 and opened to the public in the early 1990s, at first offered little visual control: HTML described structure (headings, paragraphs, lists, links) and each browser decided the appearance, typically grey backgrounds, Times and blue underlined links. Graphical browsers such as Mosaic (1993) and Netscape Navigator (1994) added inline images, and amateurs and professionals improvised a visual language within strict limits: slow dial-up modems, screens of 640 by 480 or 800 by 600 pixels, 256-colour displays and a 'web-safe' palette of 216 colours, a handful of system fonts, and HTML tables and frames repurposed for layout. Free hosting services such as GeoCities let millions build personal pages decorated with tiled backgrounds, animated GIFs, visitor counters, guestbooks, 'under construction' signs and MIDI music. Professional designers fought the medium with sliced images, invisible spacer GIFs and, from the late 1990s, Flash, while net artists such as JODI exploited its glitches. Cascading Style Sheets (first recommended in 1996) and the web standards movement gradually separated structure from presentation.",
+  "principles": [
+   "Structure first: HTML separated meaning (heading, list, link) from appearance, which made content work across devices and assistive technologies; designing from semantic structure remains the foundation of robust interfaces.",
+   "Constraints shape a vernacular: limited colours, fonts, bandwidth and layout tools produced a distinctive and democratic language. Working inside a medium's real limits can yield character.",
+   "Amateur expression has vitality: personal pages with clashing backgrounds and animations were made by people for themselves, and a hand-made, personal feel can engage more than a polished template.",
+   "Make what is interactive visible: underlined, coloured links and obvious buttons taught a new kind of non-linear reading, and clear affordance remains a lasting lesson.",
+   "Performance is design: slow connections forced decisions about image weight and loading order that still matter for mobile and low-bandwidth users."
+  ],
+  "characteristics": [
+   "Default grey or white backgrounds, Times, blue underlined links and horizontal rules",
+   "Tiled background images, animated GIFs, 'under construction' signs, hit counters and guestbooks",
+   "Table-based layouts, frames and sliced images",
+   "Bevelled buttons, scrolling and blinking text, small pixel fonts and web-safe colours",
+   "Navigation bars and image maps"
+  ],
+  "practitioners": [
+   "Tim Berners-Lee",
+   "JODI (Joan Heemskerk and Dirk Paesmans)",
+   "Matthew Carter, designer of the screen fonts Verdana and Georgia"
+  ],
+  "works": [
+   "The first website, at CERN (1991)",
+   "GeoCities personal pages (from the mid-1990s)",
+   "Verdana and Georgia, Microsoft's core fonts for the web (Matthew Carter, 1996)",
+   "jodi.org (JODI, from the mid-1990s)"
+  ],
+  "technology": "HTML with tables and frames for layout, GIF and JPEG images, early JavaScript and Flash; dial-up modems, low-resolution CRT monitors, inconsistent browsers, and a few cross-platform fonts, including faces drawn for the screen such as Verdana and Georgia.",
+  "cautions": [
+   "The 1990s web look is now used as nostalgic or ironic styling; it reads as a period reference, and copying its blinking text, low contrast and tiny type copies its accessibility problems too.",
+   "Many 'retro web' revivals imitate the amateur look without the genuine personal voice that gave the originals life.",
+   "Table layouts, frames and image-only text conflict with modern accessibility and performance practice; quote the look, not the build."
+  ],
+  "related": [
+   "hist.emigre",
+   "hist.web-brutalism",
+   "hist.interface-design",
+   "hist.dutch-modernism",
+   "hist.punk-diy"
+  ],
+  "tags": [
+   "early web",
+   "web 1.0",
+   "1990s",
+   "geocities",
+   "retro",
+   "nostalgic",
+   "pixel",
+   "amateur",
+   "y2k",
+   "html",
+   "lo-fi",
+   "web",
+   "vernacular"
+  ],
+  "provenance": {
+   "kind": "practice",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.web-brutalism",
+  "type": "history",
+  "name": "Web brutalism (2010s)",
+  "aka": [
+   "brutalist web design",
+   "digital brutalism",
+   "anti-design web"
+  ],
+  "period": {
+   "from": 2014,
+   "to": null,
+   "note": "named in the mid-2010s, notably by Pascal Deville's collection Brutalist Websites (2014)"
+  },
+  "places": [
+   "the World Wide Web"
+  ],
+  "region": "global",
+  "context": "By the mid-2010s mainstream websites had converged on a polished, template-driven look: responsive grids, full-width hero images, flat illustration, card layouts and the same few typefaces, often built with frameworks such as Bootstrap (released by Twitter in 2011) and commercial site builders. In reaction, designers and developers made sites that exposed the web's raw materials: default system fonts, visible HTML structure, unstyled links, monospace type, harsh colour, dense text, and layouts that ignored conventions of usability and visual finish. The collection Brutalist Websites, started in 2014 by the Swiss designer Pascal Deville, gave the tendency its name, borrowed from Brutalist architecture and its béton brut (raw concrete), a term the critic Reyner Banham had popularised. Some brutalist sites were artistic statements, portfolios or experiments; others were simply light, fast and content-first. The tendency drew on the early web, punk and the experimental typography of the 1990s, influenced portfolio sites, cultural institutions and fashion brands and the maximal, expressive web typography that followed, and prompted debate about whether rejecting usability was liberation or self-indulgence.",
+  "principles": [
+   "Reveal the medium's material: exposed HTML defaults, system fonts and visible structure make the web's nature apparent, a reminder that every polished interface is built from raw elements with an aesthetic of their own.",
+   "Divergence is relative: when most sites look alike, a deliberately raw design stands out, and the risk is that it soon becomes the next convention.",
+   "Lightness can be an aesthetic: minimal styling and few assets load fast and age well, aligning appearance with performance.",
+   "Without decorative devices, size, weight, position and colour are the only tools left, which sharpens their use for hierarchy.",
+   "Breaking usability conventions is a trade-off: it can create memorable, art-like experiences but costs clarity, so it belongs where exploration is the point and the essentials stay reachable."
+  ],
+  "characteristics": [
+   "Default or system typefaces, monospace type, Times and unstyled blue links",
+   "Visible borders, boxes and grids; raw HTML buttons and form fields",
+   "Harsh saturated colour or stark black and white, with little imagery",
+   "Dense text, very large type and abrupt contrasts of scale",
+   "Unconventional navigation, overlapping elements and deliberately awkward interactions"
+  ],
+  "practitioners": [
+   "Pascal Deville, curator of Brutalist Websites"
+  ],
+  "works": [
+   "Brutalist Websites (collection started by Pascal Deville, 2014)"
+  ],
+  "technology": "Hand-written HTML and CSS with minimal frameworks and static site generators, in reaction to Bootstrap-era templates and drag-and-drop site builders.",
+  "cautions": [
+   "'Brutalism' is a loose metaphor borrowed from architecture; the web style shares the rawness, not the materials or the social-housing history of the buildings.",
+   "Anti-usability can exclude people using assistive technology, small screens or little time; content and navigation still need to be accessible when the surface is raw.",
+   "Brutalist styling is now a recognisable trend brands use to look edgy; worn as a costume it is as formulaic as the templates it rejected."
+  ],
+  "related": [
+   "hist.early-web",
+   "hist.punk-diy",
+   "hist.interface-design",
+   "hist.deconstructivist-type",
+   "hist.new-wave"
+  ],
+  "tags": [
+   "brutalism",
+   "web brutalism",
+   "raw",
+   "anti-design",
+   "web",
+   "minimal",
+   "ugly",
+   "experimental",
+   "rebellious",
+   "less corporate",
+   "lo-fi",
+   "contemporary",
+   "default styles"
+  ],
+  "provenance": {
+   "kind": "practice",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.interface-design",
+  "type": "history",
+  "name": "Interface design from skeuomorphism to flat and Material",
+  "aka": [
+   "skeuomorphism",
+   "flat design",
+   "Material Design",
+   "graphical user interface design"
+  ],
+  "period": {
+   "from": 1981,
+   "to": null,
+   "note": "from the Xerox Star (1981) and the Apple Macintosh (1984) to flat design (Microsoft's Metro, 2010; Apple's iOS 7, 2013) and Google's Material Design (2014)"
+  },
+  "places": [
+   "Palo Alto",
+   "Cupertino",
+   "Redmond",
+   "Mountain View"
+  ],
+  "region": "north-america",
+  "context": "Graphical user interfaces developed at Xerox PARC in the 1970s reached the market in the Xerox Star (1981) and the Apple Macintosh (1984), whose icons and fonts by Susan Kare used office metaphors (the desktop, folders, a wastebasket) to make computing understandable. As screens gained colour and resolution, interfaces became increasingly skeuomorphic, imitating physical materials and objects: Apple's iPhone (2007) and its apps featured stitched leather, wooden shelves, glossy buttons and realistic textures meant to make touch interfaces feel familiar. Around 2010 a counter-movement favoured flat design. Microsoft's Metro design language for Windows Phone 7 (2010), drawing on Swiss typography and transport signage, put type, flat colour and content first, and Apple's iOS 7 (2013), overseen by Jony Ive, stripped out most textures and shadows. Google's Material Design (2014) proposed a middle path: flat surfaces arranged as layers of 'material' whose consistent shadows indicate elevation, with bold colour, grids and meaningful motion, documented as a comprehensive public system. Since then design systems, dark modes, variable fonts, accessibility standards and a renewed interest in depth and translucency have kept shifting the balance between realism and abstraction.",
+  "principles": [
+   "Metaphor eases learning, then can become baggage: skeuomorphic cues help newcomers understand what an element does, but once a medium is familiar the imitation can constrain and clutter. How much metaphor an audience needs is the question.",
+   "Affordance has to survive abstraction: flat design removed many cues of what can be pressed; consistent signals (colour, shape, elevation, motion) must replace them.",
+   "Depth can encode hierarchy: Material's elevation and shadows show layering and focus, a functional use of dimensional effects rather than decoration.",
+   "Type, space and colour can carry an interface: Metro showed that structure need not depend on chrome.",
+   "A design system is a living language: documented components, behaviours and reasons enable consistency across products and teams, while wholesale adoption produces sameness."
+  ],
+  "characteristics": [
+   "Skeuomorphic: realistic textures (leather, wood, paper, metal), glossy buttons, drop shadows and gradients",
+   "Flat: solid colour fields, simple icons, minimal shadows, large type and generous spacing",
+   "Material: cards and layered surfaces with consistent shadows, bold colour, grid-based layout and responsive motion",
+   "Icon families drawn on shared grids with consistent stroke weights",
+   "Later: dark modes, rounded geometry, translucency and subtle depth"
+  ],
+  "practitioners": [
+   "Susan Kare",
+   "Jony Ive",
+   "Matías Duarte"
+  ],
+  "works": [
+   "Icons and fonts for the original Macintosh (Susan Kare, 1984)",
+   "Skeuomorphic iPhone apps (Apple, 2007–12)",
+   "Metro design language (Microsoft, Windows Phone 7, 2010)",
+   "iOS 7 (Apple, 2013)",
+   "Material Design guidelines (Google, 2014)"
+  ],
+  "technology": "Bitmapped displays rising from 72-dpi monochrome to high-density colour screens (Apple's Retina display, 2010); touchscreens; vector and scalable icons; CSS effects; design tools from Photoshop to Sketch and Figma; component-based development.",
+  "cautions": [
+   "Neither skeuomorphism nor flatness is inherently modern or dated; each suits particular audiences and tasks, and treating the current fashion as progress can throw away useful cues.",
+   "Adopting a platform's design system wholesale makes products look alike and carries another company's identity into your own.",
+   "Realistic texture without a functional reason clutters; flatness without affordance cues confuses."
+  ],
+  "related": [
+   "hist.early-web",
+   "hist.web-brutalism",
+   "hist.swiss-style",
+   "hist.early-printing",
+   "hist.title-design",
+   "hist.memphis"
+  ],
+  "tags": [
+   "interface design",
+   "ui",
+   "skeuomorphism",
+   "flat design",
+   "material design",
+   "app",
+   "digital",
+   "clean",
+   "modern",
+   "design systems",
+   "contemporary",
+   "usability",
+   "icons"
+  ],
+  "provenance": {
+   "kind": "practice",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Material Design",
+     "author": "Google",
+     "year": 2014
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.title-design",
+  "type": "history",
+  "name": "Motion graphics and title design",
+  "aka": [
+   "film title design",
+   "motion graphics",
+   "title sequences"
+  ],
+  "period": {
+   "from": 1955,
+   "to": null,
+   "note": "from Saul Bass's titles for The Man with the Golden Arm (1955) to contemporary film, broadcast and digital motion"
+  },
+  "places": [
+   "Hollywood",
+   "New York",
+   "London"
+  ],
+  "region": "north-america",
+  "context": "Before the 1950s, film credits were mostly static cards over painted backgrounds. In 1955 Saul Bass designed the titles for Otto Preminger's The Man with the Golden Arm: animated white bars and a jagged, broken arm that introduced the film's theme of addiction, one graphic idea linking titles, poster and advertising. Bass, later often with Elaine Bass, went on to sequences for Alfred Hitchcock (Vertigo, 1958; North by Northwest, 1959; Psycho, 1960) and decades later for Martin Scorsese. Maurice Binder created the gun-barrel opening of the James Bond films from Dr. No (1962) and many of their title sequences; Pablo Ferro brought hand lettering and rapid cutting to films such as Dr. Strangelove (1964). Earlier, Norman McLaren and Len Lye had painted and scratched directly onto film, and John Whitney pioneered computer-driven abstract animation. With video, broadcast graphics systems and desktop computers in the 1980s and 1990s, motion design spread to television idents, music videos and the web. Kyle Cooper's opening for Se7en (1995), with scratched, jittery type and hand-made imagery, revived the title sequence, and studios such as Imaginary Forces, followed by many others, made motion central to contemporary identity and interfaces.",
+  "principles": [
+   "An opening sets the tone before the story: a title sequence establishes mood, theme and visual language in seconds, a lesson for any first screen, intro or brand reveal.",
+   "One graphic idea across media: Bass connected titles, posters and advertising through a single symbol, an early model of the integrated campaign and the motion identity.",
+   "Type in time has rhythm: timing, pacing, cuts and synchronisation with sound give typography a temporal hierarchy as well as a spatial one.",
+   "Hand-made texture carries into motion: scratched film, hand lettering and physical props, as in Se7en, give a materiality that purely digital animation can lack.",
+   "Motion should mean something: movement can reveal structure, metaphor and transition, while gratuitous animation only delays and distracts."
+  ],
+  "characteristics": [
+   "Animated abstract shapes, cut-paper forms and bold symbols",
+   "Kinetic typography synchronised with music and cuts",
+   "Silhouettes, high contrast and limited palettes in classic Bass sequences",
+   "Hand lettering and rapid editing; scratched and distressed film in 1990s sequences",
+   "Contemporary motion with three-dimensional type, particles and seamless transitions"
+  ],
+  "practitioners": [
+   "Saul Bass",
+   "Elaine Bass",
+   "Maurice Binder",
+   "Pablo Ferro",
+   "Kyle Cooper",
+   "Norman McLaren",
+   "Len Lye",
+   "John Whitney"
+  ],
+  "works": [
+   "The Man with the Golden Arm titles (Saul Bass, 1955)",
+   "Titles for Vertigo (1958), North by Northwest (1959) and Psycho (1960) (Saul Bass)",
+   "Dr. No gun-barrel opening (Maurice Binder, 1962)",
+   "Dr. Strangelove titles (Pablo Ferro, 1964)",
+   "Se7en opening titles (Kyle Cooper, 1995)"
+  ],
+  "technology": "Animation stands, cel animation and optical printers; later video and broadcast graphics systems, desktop compositing software (After Effects appeared in 1993) and 3D tools; today real-time engines and code-driven motion for screens of every size.",
+  "cautions": [
+   "The Bass look (cut-paper silhouettes, jazzy bars) is a much-copied retro style; it works when the reduction serves the story, not as period decoration.",
+   "Motion can harm: flashing can trigger seizures and large unexpected movement causes discomfort, so interfaces need reduced-motion alternatives.",
+   "Over-produced intros delay the viewer; in interfaces and social media, brevity usually serves better."
+  ],
+  "related": [
+   "hist.new-york-school",
+   "hist.futurism",
+   "hist.polish-poster",
+   "hist.interface-design",
+   "hist.generative-design"
+  ],
+  "tags": [
+   "motion graphics",
+   "title design",
+   "saul bass",
+   "kinetic typography",
+   "animation",
+   "film",
+   "cinematic",
+   "retro",
+   "dynamic",
+   "rhythm",
+   "timing",
+   "contemporary",
+   "motion"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Saul Bass: A Life in Film & Design",
+     "author": "Jennifer Bass and Pat Kirkham",
+     "year": 2011
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.generative-design",
+  "type": "history",
+  "name": "Generative and computational design",
+  "aka": [
+   "algorithmic design",
+   "creative coding",
+   "programmed design"
+  ],
+  "period": {
+   "from": 1960,
+   "to": null,
+   "note": "from Karl Gerstner's design programmes and early computer graphics in the 1960s, through Muriel Cooper's Visible Language Workshop at MIT (1975–94), to Processing (2001) and today"
+  },
+  "places": [
+   "Basel",
+   "Stuttgart",
+   "Cambridge, Massachusetts"
+  ],
+  "region": "global",
+  "context": "Generative design treats a design as the output of a system of rules (a programme) rather than as a single fixed artefact. Karl Gerstner, a Basel designer and co-founder of the agency Gerstner + Kutter (later GGK), argued in Designing Programmes (1964) that a designer could define the parameters of a problem and generate solutions systematically, illustrating the idea with morphological tables and families of typographic variation. In the mid-1960s, early computer art by Georg Nees and Frieder Nake in Stuttgart and A. Michael Noll at Bell Labs used algorithms and plotters to make images. At MIT, Muriel Cooper, the first design director of the MIT Press, whose colophon she designed, founded the Visible Language Workshop in 1975 to explore how computers could change graphic communication; shortly before her death in 1994 her group presented Information Landscapes, zoomable three-dimensional typographic spaces. John Maeda's Aesthetics and Computation Group at the MIT Media Lab continued this line, and in 2001 two of its students, Casey Reas and Ben Fry, created Processing, an open-source programming language for visual artists and designers. Today generative methods drive dynamic identities, data visualisation, parametric and variable type and a large creative-coding community.",
+  "principles": [
+   "Design the system, not only the instance: rules, parameters and relationships let a design adapt to many contexts while staying coherent, and can produce variations no single layout anticipated.",
+   "Constraint plus variation creates identity: generative identities and patterns stay recognisable through consistent rules while every output differs.",
+   "Systematic variation explores a design space: Gerstner's morphological tables and today's parametric tools reveal options a designer might not imagine, but choosing among them still takes judgement.",
+   "Information can be navigated in depth and time: Cooper's work suggested spatial, dynamic typography, anticipating zoomable interfaces, data visualisation and motion.",
+   "Tools shape thinking: making one's own tools, as Processing encouraged, frees design from the defaults of commercial software."
+  ],
+  "characteristics": [
+   "Patterns and compositions produced by rules, randomness and iteration",
+   "Systematic variation of type, colour or form across a series",
+   "Plotter drawings and early computer graphics built from lines and simple geometry",
+   "Identities and visuals that change with data or input",
+   "Layered, three-dimensional typographic spaces and interactive visualisations"
+  ],
+  "practitioners": [
+   "Karl Gerstner",
+   "Muriel Cooper",
+   "Georg Nees",
+   "Frieder Nake",
+   "A. Michael Noll",
+   "John Maeda",
+   "Casey Reas",
+   "Ben Fry"
+  ],
+  "works": [
+   "Designing Programmes (Karl Gerstner, 1964)",
+   "MIT Press colophon (Muriel Cooper, 1960s)",
+   "Information Landscapes (Visible Language Workshop, presented 1994)",
+   "Design By Numbers (John Maeda, 1999)",
+   "Processing (Casey Reas and Ben Fry, 2001)"
+  ],
+  "technology": "Mainframes and pen plotters in the 1960s; workstations and custom software at MIT; personal computers and open-source languages (Processing, later p5.js), shaders, parametric and variable fonts, and machine-learning tools today.",
+  "cautions": [
+   "Generative output is not automatically interesting: random variation without meaningful rules is noise, and choosing parameters and curating results is the actual design work.",
+   "Generative looks (particle swarms, noise fields, flow lines) have become a technology cliché; they earn their place when the system expresses something about the content.",
+   "Algorithmic and machine-learning tools can reproduce bias and other people's work; authorship and licensing need care.",
+   "A dynamic identity whose system is too loose stops being recognisable; a fixed core usually anchors the variation."
+  ],
+  "related": [
+   "hist.swiss-style",
+   "hist.dutch-modernism",
+   "hist.suprematism",
+   "hist.title-design",
+   "hist.interface-design",
+   "hist.corporate-identity"
+  ],
+  "tags": [
+   "generative design",
+   "computational",
+   "algorithmic",
+   "creative coding",
+   "processing",
+   "systems",
+   "parametric",
+   "data",
+   "dynamic identity",
+   "futuristic",
+   "experimental",
+   "technology",
+   "programmatic"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Designing Programmes",
+     "author": "Karl Gerstner",
+     "year": 1964
+    },
+    {
+     "title": "Design By Numbers",
+     "author": "John Maeda",
+     "year": 1999
+    },
+    {
+     "title": "Processing: A Programming Handbook for Visual Designers and Artists",
+     "author": "Casey Reas and Ben Fry",
+     "year": 2007
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ }
+]

@@ -63,6 +63,13 @@ const SCENARIOS = [
   { id: 'L-vague', mode: 'graphic', words: 'something cool', replies: ['not sure', 'idk, something that looks good', 'whatever'], expect: 'reasonable decisions instead of more low-value questions' },
   { id: 'M-campaign', mode: 'board', words: 'A launch campaign for our oat milk brand', replies: ['A few posters and some Instagram posts. It’s called Pasture.', 'Warm and a bit cheeky, not health-food beige.'], expect: 'which pieces, then the feel' },
   { id: 'N-website', mode: 'website', words: 'A website for my pottery studio', replies: ['Mostly so people can book wheel-throwing classes.', 'Earthy and calm.'], expect: 'what people do there, then made' },
+  // acceptance for the generative discovery interface: the question model chooses the interface; answers come through
+  // it; exact faces and colours reach the designer; a pick can carry words; a mind can change without starting over
+  { id: 'P-lettering', mode: 'graphic', words: 'A poster for the open day of a letterpress print shop. The lettering matters more than anything else to me, but I don’t know type.', replies: [{ pick: 1, words: 'I like this one, but I want it heavier and less delicate.' }], expect: 'real faces rendered; the picked faces carried exactly, with their words' },
+  { id: 'Q-colour', mode: 'graphic', words: 'Packaging for Ember Row, a small-batch hot sauce. I want the colours to be exactly right — hot, but not the usual red and black.', replies: [{ pick: [0, 1] }], expect: 'exact colours shown; approved colours carried exactly' },
+  { id: 'R-between', mode: 'graphic', words: 'A cover for a quarterly about quiet places. Somewhere between minimal and lush — I honestly don’t know where.', replies: [{ value: 70 }], expect: 'one open dimension: a slider, its setting carried into the brief' },
+  { id: 'S-expensive', mode: 'logo', words: 'I want it to look expensive, but not like some vibecoded startup. It’s a tailoring studio called Hollis.', replies: [{ pick: 0 }, 'Less shiny, more crafted.'], expect: 'reads expensive for this subject, no jargon; the person’s phrasing kept' },
+  { id: 'T-historical', mode: 'graphic', words: 'A poster for a lecture series on the history of computing. Historical but still futuristic.', replies: [{ pick: 0 }, { note: 'Actually, less retro: it should feel like now.' }], expect: 'grounded question on which history and which future; the change of mind applied, not restarted' },
 ].filter((s) => !only || s.id === only || s.id.startsWith(only));
 
 const schemaNote = `\n\n# The answer\nWrite one JSON object, exactly in this JSON Schema (every property present; null where it does not apply):\n\n${JSON.stringify(S.PLAN_SCHEMA, null, 1)}\n`;
@@ -145,9 +152,36 @@ for (const sc of SCENARIOS) {
       r.ended = 'made';
       break;
     }
+    // the person answering through the interface the consideration chose (the generative primitives): a slider set,
+    // swatches approved, references liked (and what about them), a study, motif or surface picked, several qualities
+    // picked, or a pick with their own words ("I like this one, but heavier")
+    const tag = (x) => `${x}`.slice(0, 80);
     if (typeof next === 'object' && next.note) {
       story.push(`- _Person adds a note: “${next.note}”_`);
       st = S.addNote(st, next.note, NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && next.value !== undefined && lead.slider) {
+      story.push(`- _Person sets the slider for ${lead.topic} to ${next.value} (${lead.slider.low} ↔ ${lead.slider.high})._`);
+      st = S.setSlider(st, lead.id, next.value, NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && next.pick !== undefined && lead.kind === 'swatches' && lead.swatches?.length) {
+      const picked = (Array.isArray(next.pick) ? next.pick : [next.pick]).map((i) => lead.swatches[Math.min(i, lead.swatches.length - 1)]);
+      story.push(`- _Person approves ${picked.map((c) => `${c.name ?? ''} ${c.hex}`.trim()).join(', ')} for ${lead.topic}._`);
+      st = S.approveSwatches(st, lead.id, picked, NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && next.pick !== undefined && lead.kind === 'references' && lead.refs?.length) {
+      const i = Math.min(Array.isArray(next.pick) ? next.pick[0] : next.pick, lead.refs.length - 1);
+      story.push(`- _Person likes “${tag(lead.refs[i].title)}” for its ${(next.aspects ?? ['colour']).join(', ')}${next.words ? `: “${next.words}”` : ''}._`);
+      st = S.pickReferences(st, lead.id, [{ index: i, aspects: next.aspects ?? ['colour'], note: next.words }], NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && next.pick !== undefined && ['studies', 'motifs', 'textures'].includes(lead.kind)) {
+      const list = lead.studies ?? lead.motifs ?? lead.textures ?? [];
+      const i = Math.min(next.pick, Math.max(0, list.length - 1));
+      story.push(`- _Person picks “${tag(list[i]?.name)}” for ${lead.topic}${next.words ? `, adding “${next.words}”` : ''}._`);
+      st = S.pickVisual(st, lead.id, i, next.words ?? '', NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && Array.isArray(next.pick) && lead.kind === 'multi') {
+      story.push(`- _Person picks ${next.pick.map((i) => `“${lead.options[Math.min(i, lead.options.length - 1)]}”`).join(' and ')} for ${lead.topic}._`);
+      st = S.pickMany(st, lead.id, next.pick.map((i) => Math.min(i, lead.options.length - 1)), next.words ?? '', NOW + step * 10 + 2);
+    } else if (typeof next === 'object' && next.words && lead.aid) {
+      const i = Math.min(next.pick ?? 0, lead.aid.options.length - 1);
+      story.push(`- _Person picks “${lead.aid.options[i].name}” for ${lead.topic}, and says: “${next.words}”._`);
+      st = S.pickWithWords(st, lead.id, i, next.words, NOW + step * 10 + 2);
     } else if (typeof next === 'object' && lead.aid) {
       const i = Math.min(next.pick, lead.aid.options.length - 1);
       story.push(`- _Person picks “${lead.aid.options[i].name}” for ${lead.topic}._`);

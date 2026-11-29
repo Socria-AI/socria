@@ -1,0 +1,792 @@
+[
+  {
+    "id": "image.photography-led",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Photography-led design lets the picture carry the idea",
+    "principle": "In photography-led design the photograph carries the idea and everything else (type, colour, structure) is arranged to serve it. That gives a design immediacy, evidence and emotional specificity that drawn or typographic work rarely matches: a real place, a real face, a real material at a particular moment. It only works when the photograph is strong, specific and right for the brief, art-directed or chosen for its content, light, viewpoint and moment rather than because it matched a keyword. Leading with photography means giving it scale and room, letting its composition set the layout (type placed where the picture leaves space, or deliberately in tension with it), and taking colour from the picture rather than laying a palette over it. When the available photographs are weak, generic or inconsistent, leading with them magnifies the weakness, and another lead (type, illustration, graphic form) is the better choice.",
+    "why": "Photographs are read fast and believed: they carry evidence of the real, and faces and places provoke immediate responses. That power cuts both ways. A specific, strong photograph makes a design unforgettable; a generic one makes the whole piece generic, because the picture is the first and largest thing people see.",
+    "useful_when": [
+      "There are strong, specific photographs of the real subject: the place, the people, the product, the event.",
+      "Evidence and authenticity matter, as in journalism, documentary, food, travel, architecture, fashion and products.",
+      "Emotional immediacy is needed and a real moment can provide it."
+    ],
+    "inappropriate_when": [
+      "Only generic stock photographs are available, or the subject cannot be photographed honestly (an abstract service, a product that does not exist yet).",
+      "The photographs differ so much in quality and style that no treatment can unify them.",
+      "The subject is ideas, systems or language, where photographs would only be illustrative props."
+    ],
+    "examples": [
+      "An architecture magazine cover where one photograph of a building's corner fills the page and the title sits small in the sky, its colour sampled from the stone.",
+      "Alexey Brodovitch's art direction of Harper's Bazaar, where photographs were given dramatic scale and cropping and the layouts followed their movement.",
+      "A charity appeal built on a stock photograph of smiling volunteers, which makes it interchangeable with every other appeal."
+    ],
+    "media": {
+      "editorial": "Let photographs set the structure of the spread; vary scale from page to page so the strongest pictures have room, and keep type clear of the details that matter.",
+      "web": "Use large responsive images art-directed per breakpoint (a picture element with different crops, object-position on the focal point) instead of one crop scaled; keep text over images legible with real contrast, not a hopeful overlay.",
+      "poster": "A photograph at full bleed with type in its quiet areas, or in deliberate tension with its subject, can be the whole poster.",
+      "packaging": "Product photography on a pack has to be honest about the product; styling and cropping can carry the identity.",
+      "social": "Crop each photograph specifically for each format instead of letting the platform crop it."
+    },
+    "failure_modes": [
+      "Stock photography carrying the design and making it generic.",
+      "Type laid over the busiest part of an image, illegible.",
+      "Photographs of different styles and qualities on one page with no unifying treatment.",
+      "A palette imposed over the photograph that fights its colour."
+    ],
+    "exceptions": [
+      "Generic photographs can be transformed (heavy crops, treatments, collage) until they become specific, though the design is then no longer led by photography as such.",
+      "Documentary contexts may call for unaltered photographs placed with minimal design intervention."
+    ],
+    "related": [
+      "image.crop-for-meaning",
+      "image.scale-against-type",
+      "image.sequencing",
+      "image.treatment",
+      "image.first-thought-cliche",
+      "image.text-tension"
+    ],
+    "tags": [
+      "photography",
+      "photo-led",
+      "stock photos",
+      "generic",
+      "hero image",
+      "art direction",
+      "authentic",
+      "editorial photography",
+      "image-led",
+      "full bleed"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.illustration-led",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Illustration-led design: a drawn voice photographs cannot give",
+    "principle": "In illustration-led design, drawn images carry the idea. Illustration can show what cannot be photographed (the future, the inside of things, ideas, processes, memories, imagined places), compress time and space, exaggerate what matters and leave out what does not, and bring a particular hand and voice. It works when the drawing has a point of view, a way of seeing the subject, and when the rest of the design answers it: type that sits with the drawing's line and weight, colour taken from the drawing's own palette, a layout that gives it scale. It fails when illustration is decoration, when a style is chosen because it is fashionable rather than because it suits the subject, or when the drawings could illustrate any brief. The kind of illustration is itself a meaning: diagrammatic, painterly, naive, technical, satirical and decorative drawing each tell the audience how to read the subject.",
+    "why": "Illustration frees an image from the real and adds authorship; it can be precise where photography is messy and warm where photography is cold. But illustration styles spread fast across whole industries, and once a style is everywhere it carries no identity and can make serious subjects feel trivial.",
+    "useful_when": [
+      "The subject cannot be photographed honestly or well: abstract services, the future, past events, internal processes, sensitive subjects where faces cannot be shown.",
+      "A distinctive voice or authorship is part of the value, as in books, editorial, culture and children's work.",
+      "Explanation needs simplification, cutaways or exaggeration."
+    ],
+    "inappropriate_when": [
+      "Evidence of the real is needed (journalism, product accuracy, documentation), and illustration may feel evasive.",
+      "The style would be the generic flat vector look used across software and services.",
+      "The subject is serious and the style would trivialise it, or the reverse."
+    ],
+    "examples": [
+      "A feature on sleep science illustrated with one continuous line that wanders through the article's spreads and turns into diagrams at key points, with type whose stroke matches the line.",
+      "A children's museum built on bold cut-paper illustrations whose shapes become its wayfinding pictograms and its website's section headers.",
+      "A financial service using generic flat vector characters with pastel skin and floating coins, indistinguishable from countless others."
+    ],
+    "media": {
+      "editorial": "Commission illustration for its point of view; give it scale on openers and let it interact with the type instead of sitting in a box.",
+      "book": "Illustrated covers and interiors depend on the relation between drawing and type; choose type that suits the drawing's line and period.",
+      "web": "Use SVG illustration where possible for crispness and theming, and let drawings break the grid rather than sitting in identical boxes.",
+      "packaging": "Illustration on a pack can carry personality and narrative but has to stay legible at shelf distance.",
+      "illustration": "Decide a drawing's role (to explain, evoke, provoke or decorate) before its style; the role governs how literal and detailed it should be."
+    },
+    "failure_modes": [
+      "Generic flat illustration that identifies no one.",
+      "Illustration as filler in boxes with no relation to the text.",
+      "A style chosen for fashion rather than for its fit with the subject.",
+      "Type and drawing fighting: different line weights, periods or energies."
+    ],
+    "exceptions": [
+      "A popular style can be used knowingly and transformed, provided the work has its own point of view.",
+      "Some briefs need neutral instructional drawing where the absence of a distinctive voice is right (assembly instructions, medical diagrams)."
+    ],
+    "related": [
+      "image.photography-led",
+      "image.without-photographs",
+      "image.first-thought-cliche",
+      "image.scale-against-type",
+      "image.belongs-to-the-brief"
+    ],
+    "tags": [
+      "illustration",
+      "illustration-led",
+      "drawn images",
+      "flat illustration",
+      "corporate illustration",
+      "generic",
+      "no personality",
+      "hand-drawn",
+      "editorial illustration",
+      "looks like clip art"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.treatment",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Image treatments are decisions with meanings",
+    "principle": "Duotone, halftone, grain, colour grading, cut-outs, masks, blur, posterisation and other treatments change what a photograph says, not only how it looks. Each carries associations and consequences. Duotone unifies unlike photographs and ties them to a palette, but removes natural colour and can feel graphic or historical. Halftone recalls print, newspapers and pop art and turns a photograph into a pattern that holds at large scale. Grain adds materiality, time and imperfection. Colour grading sets temperature and period and can unify a set. A cut-out separates a figure from its setting, making it an object that can interact with type and graphics, but loses the place it was in. A mask reshapes the image into the language's own forms. Choose a treatment for a reason tied to the idea (to unify mixed sources, to make photographs part of the graphic language, to signal a period or medium, to make an image an object) and apply it consistently. A treatment used because it is fashionable, or a different treatment on each image, reads as a filter.",
+    "why": "Treatments are one of the strongest ways to make images belong to a language, especially when photographs come from many sources. Because they are cheap and quick to apply digitally, they are often used without reason, and audiences recognise the result as a filter. A treatment that loses information (faces, detail, colour that matters) also costs communication.",
+    "useful_when": [
+      "Photographs come from many sources and need unifying.",
+      "Images need to become part of the graphic language (cut-outs interacting with type, masks in the language's shapes).",
+      "The treatment carries meaning connected to the subject: print culture, a historical period, a material."
+    ],
+    "inappropriate_when": [
+      "The image's colour or detail is the content (food, fashion, art reproduction, product accuracy, medical imagery).",
+      "Documentary or journalistic images, where heavy treatment can misrepresent.",
+      "The treatment is chosen only because it is in fashion."
+    ],
+    "examples": [
+      "Reid Miles's covers for Blue Note Records, often built on Francis Wolff's photographs cropped hard and tinted with a single colour, are a well-known precedent for treated photographs and type working as one.",
+      "A political history exhibition using coarse halftone enlargements of newspaper photographs, so the image's original medium becomes part of its meaning.",
+      "A food brand turning all its photography into duotone for consistency and losing the colours that make food appetising."
+    ],
+    "media": {
+      "web": "CSS and SVG filters (feColorMatrix or feComponentTransfer for duotone, feTurbulence for grain) keep treatments live and consistent; apply them by class so every image gets the same treatment, and recheck text contrast afterwards.",
+      "editorial": "One treatment can define a section or a whole publication; keep untreated colour for images where colour is the content.",
+      "poster": "Halftone, duotone and cut-outs let photographs work with flat colour and type at large scale.",
+      "social": "A recognisable treatment across a feed builds recognition faster than a logo.",
+      "packaging": "Treatments of product imagery must not misrepresent how the product really looks."
+    },
+    "failure_modes": [
+      "A different treatment on every image.",
+      "Fashionable treatments with no reason, such as random duotones or grain on everything.",
+      "Treatments that erase important information: faces, or colour that matters.",
+      "Cut-outs with rough or haloed edges that look cheap."
+    ],
+    "exceptions": [
+      "Some publications mix treatments deliberately to signal kinds of material (archive, new commission, readers' pictures), which is a system rather than inconsistency.",
+      "Untreated photographs can be the deliberate choice where honesty and immediacy matter most."
+    ],
+    "related": [
+      "image.texture-with-purpose",
+      "image.photography-led",
+      "image.crop-for-meaning",
+      "image.sequencing",
+      "image.without-photographs"
+    ],
+    "tags": [
+      "duotone",
+      "halftone",
+      "grain",
+      "colour grading",
+      "cut-out",
+      "mask",
+      "photo filter",
+      "looks like a filter",
+      "image treatment",
+      "inconsistent photos",
+      "mismatched images",
+      "art direction"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.crop-for-meaning",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Crop a photograph to change what it says",
+    "principle": "Cropping is an editorial act: it decides what a photograph is about. A wide frame shows context and relationships; a tight crop isolates a gesture, a detail or an expression; an off-centre crop creates tension and implies what lies outside; a crop that cuts through a face or figure makes the viewer complete it and can feel intimate or aggressive. The same photograph can say a meeting took place, or show one hand hesitating over a document, depending on the crop. Crop for the meaning the design needs rather than only to fit the frame: find the part of the image that carries the idea and give it the room. Crops also owe something to the subject. Cutting people at the joints (wrists, ankles, neck) usually looks accidental, cropping out context can misrepresent events, and cropping someone out of a group changes the story. In responsive and multi-format work every format needs its own decision about what the crop is about, never an automatic centre crop.",
+    "why": "The crop is often the difference between a generic image and a specific one; a stock photograph cropped tightly to an unexpected detail can become distinctive. Automatic crops by platforms and layouts routinely cut off the meaningful part, so deliberate cropping is a large share of what art direction adds.",
+    "useful_when": [
+      "A photograph contains a stronger picture inside its full frame.",
+      "One image has to work across several formats (wide, square, vertical).",
+      "Generic or busy photographs need focus."
+    ],
+    "inappropriate_when": [
+      "Documentary, journalistic or evidential images, where cropping can misrepresent and should be minimal and honest.",
+      "Artworks and photographs whose composition is the work and has to be shown whole (reproductions of art, a credited photographer's framing).",
+      "The crop would remove a person or the context in a way that changes the story."
+    ],
+    "examples": [
+      "A hospital's annual report using tight crops of clinicians' hands at work instead of posed group portraits, so the report is about care rather than staff.",
+      "A news site's automatic centre crop that cuts the speaker out of a protest photograph and leaves a crowd of backs.",
+      "A fashion poster cropping the model at the shoulder so the garment's collar becomes the image, with the title running along the crop's edge."
+    ],
+    "media": {
+      "web": "Set object-position per image to keep the focal point, and use a picture element with differently cropped sources for wide and narrow screens; never trust a centre crop with people in it.",
+      "social": "Each platform crops differently; supply crops composed for each format.",
+      "editorial": "Crops create rhythm across spreads (wide, tight, detail) and relationships between pictures on facing pages.",
+      "poster": "A bold crop can turn a photograph into a graphic form at poster scale.",
+      "presentation": "Crop to the one detail that supports the slide's point rather than showing the whole stock scene."
+    },
+    "failure_modes": [
+      "Automatic centre crops that cut off faces or the subject.",
+      "Cuts at the joints that look accidental.",
+      "Crops that change the meaning of documentary images.",
+      "Every image cropped the same way, flattening rhythm."
+    ],
+    "exceptions": [
+      "Credited photographers' and artists' work may have to be shown uncropped by agreement.",
+      "Some designs show the full frame, even the film border, as a statement of honesty."
+    ],
+    "related": [
+      "image.photography-led",
+      "image.scale-against-type",
+      "image.sequencing",
+      "image.text-tension",
+      "image.belongs-to-the-brief"
+    ],
+    "tags": [
+      "cropping",
+      "crop",
+      "photo crop",
+      "cut off",
+      "focal point",
+      "object-position",
+      "art direction",
+      "boring photo",
+      "generic image",
+      "framing"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.scale-against-type",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "The scale of image against type sets who speaks first",
+    "principle": "The relative scale of image and type decides which speaks first and how the two relate. A large image with small type lets the picture lead and the words annotate; huge type with a small image makes the picture a detail, a specimen or a punctuation mark; equal scale sets them in competition, which can be a deliberate tension or an unresolved stand-off. Scale can also run against expectation (a tiny image of something vast, such as a mountain the size of a stamp, or an enormous image of something small, such as a seed filling a poster) to change how the subject is felt. Decide the relationship for the idea: who is the subject, what is the evidence, where is the voice? Then make the difference large enough to read as a decision. Timid relationships, with image and type both medium-sized, are among the commonest reasons a design feels generic and unconfident.",
+    "why": "Scale is the main way the eye judges importance, so the relation between image and type sets the reading order and the tone before any content is read. A clear relationship gives a design confidence; an unclear one makes it look assembled.",
+    "useful_when": [
+      "Composing any piece that holds both image and type, especially posters, covers, openers and the top of a page.",
+      "A design feels flat, timid or generic and its image and type are both mid-sized.",
+      "The idea involves size itself: smallness, enormity, intimacy, monumentality."
+    ],
+    "inappropriate_when": [
+      "Functional layouts where consistent image sizes aid comparison (product grids, catalogues, directories).",
+      "Minimum type sizes set by accessibility needs leave little room for extreme contrast."
+    ],
+    "examples": [
+      "A book cover with a tiny photograph of a house in an otherwise empty field of colour and the title set huge beneath it, so the book feels like a story of isolation.",
+      "A seed company's poster where a single seed fills the sheet edge to edge and the name sits small in a corner.",
+      "A generic event banner: a medium photograph on the left, a medium headline on the right, nothing leading."
+    ],
+    "media": {
+      "poster": "Choose image-led or type-led and make the difference dramatic; posters are judged from a distance, where subtle scale differences vanish.",
+      "web": "Scale relations change across breakpoints; recompose rather than shrinking both proportionally, and control line breaks when very large type meets a narrow screen.",
+      "editorial": "Vary the relation across a publication to set pace: an image-dominant opener, a type-dominant feature, a quiet text spread.",
+      "presentation": "One dominant element per slide: a full-bleed image with a few words, or a large statement with a small supporting image.",
+      "packaging": "The scale of the product image against the brand name decides whether brand or product is read first."
+    },
+    "failure_modes": [
+      "Timid, equal-weight image and type.",
+      "Type laid over an image at the same visual weight, so both become illegible.",
+      "A huge image with huge type, both shouting.",
+      "Scale contrast that ignores what the content actually needs to emphasise."
+    ],
+    "exceptions": [
+      "Some editorial systems hold strictly consistent image sizes as part of their identity (a catalogue, an index).",
+      "Equal tension between image and type can be the idea when it is deliberate and resolved by other means, such as colour or position."
+    ],
+    "related": [
+      "image.photography-led",
+      "image.crop-for-meaning",
+      "image.text-tension",
+      "image.sequencing",
+      "image.illustration-led"
+    ],
+    "tags": [
+      "scale",
+      "image size",
+      "type size",
+      "hierarchy",
+      "timid",
+      "weak focal point",
+      "flat",
+      "generic",
+      "image and type",
+      "dominant",
+      "contrast"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.sequencing",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Sequencing images so meaning builds across pages",
+    "principle": "When images appear in a sequence (a magazine feature, a book, a carousel, a deck, a scrolling page, a campaign), their order and pairings create meaning that no single image holds. Sequences can build (wide to close, cause to effect, before to after), contrast (pairs that argue with each other), rhyme (repeated forms or colours across unrelated subjects) and pace (alternating dense and quiet, large and small, colour and black and white). Thinking in sequence also means editing: choosing fewer, stronger images and giving each the right neighbours rather than including everything. Pairs are especially powerful, because two images side by side are read as a relationship whether or not one was intended. Photobooks such as Robert Frank's The Americans (1958–59) are known as much for their sequencing as for their individual pictures.",
+    "why": "Readers connect adjacent images automatically. Unplanned sequences create accidental meanings and monotony; planned ones add narrative, rhythm and argument at no extra cost. Sequence is also where a set's consistency or variety is actually felt.",
+    "useful_when": [
+      "Designing work with many pages or frames: editorial, books, carousels, decks, scrolling pages, exhibitions.",
+      "There are many images and the piece risks becoming a dump of everything available.",
+      "A narrative, argument or process can be carried visually."
+    ],
+    "inappropriate_when": [
+      "Images have to be found and compared one by one (catalogues, archives, product grids), where a fixed order or a filterable grid serves readers better.",
+      "The images are documentary records whose order is set by chronology or evidence and should not be rearranged for effect."
+    ],
+    "examples": [
+      "A carousel about a polluted river: an aerial view of the whole river, then a factory outfall, then a close view of the water's surface, then the same view after the clean-up, each slide composed for its place in the story.",
+      "A travel magazine pairing a photograph of a coastline with a facing photograph of a woven basket whose pattern rhymes with the waves.",
+      "A website gallery of forty similar photographs in an even grid, read as one grey mass."
+    ],
+    "media": {
+      "editorial": "Plan the flatplan as a sequence; pair facing images deliberately and vary pace through the feature.",
+      "book": "Sequence is a book's main structure for images; treat page turns as reveals and spreads as pairs.",
+      "social": "A carousel is a sequence: the first frame has to stop the scroll, each next frame adds one thing, and the last resolves.",
+      "presentation": "Order images to carry the argument, and avoid the same kind of image on every slide.",
+      "web": "Scrolling is a sequence; vary image scale and density down the page and avoid long runs of identical image blocks.",
+      "exhibition": "The order of images in space shapes the visitor's story; consider sightlines and pairings across rooms."
+    },
+    "failure_modes": [
+      "Dumping every available image with nothing edited out.",
+      "Accidental pairings that create unwanted meanings.",
+      "Monotonous rhythm: every image the same size and kind.",
+      "A sequence that contradicts the argument of the text."
+    ],
+    "exceptions": [
+      "Archives and catalogues need neutral, consistent sequences for reference.",
+      "Random or reader-sorted orders can suit interactive collections."
+    ],
+    "related": [
+      "image.photography-led",
+      "image.crop-for-meaning",
+      "image.scale-against-type",
+      "image.treatment",
+      "image.text-tension"
+    ],
+    "tags": [
+      "sequence",
+      "image order",
+      "carousel",
+      "storytelling",
+      "pacing",
+      "photo essay",
+      "gallery",
+      "monotonous",
+      "repetitive",
+      "narrative",
+      "rhythm"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.without-photographs",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Working without photographs: drawn form, type and texture",
+    "principle": "Many briefs have no usable photographs, or photographs would only be generic: an abstract service, a new organisation, a subject with nothing photogenic to show, a budget that reaches only stock. Rather than filling the gap with stock, the design can make its imagery from drawn form, type and texture. Typography can become the image, scaled, cropped, layered, set on paths or built into shapes. Drawn forms (geometric, organic, diagrammatic) can carry the concept abstractly. Texture and material (paper, print artefacts, patterns taken from the subject) give surface and presence. Data, documents, maps, diagrams, specimens and the organisation's own artefacts (its forms, tools, handwriting, archive) can be the pictures. In code-built design this is a strength: SVG and CSS draw precise forms, set type at any scale and generate pattern, and the result avoids the most generic material there is.",
+    "why": "Generic stock photographs are among the fastest routes to generic design, and their absence forces a specific idea. Drawn and typographic imagery is also fully controllable in colour, scale, crop and motion, and integrates with the graphic language. For a design-generating system it also avoids implying people, places or events that do not exist.",
+    "useful_when": [
+      "No specific photographs exist, or the only ones available are stock.",
+      "The subject is abstract, conceptual or invisible.",
+      "The design is built in HTML, CSS and SVG, where type and drawn form are native."
+    ],
+    "inappropriate_when": [
+      "The audience needs to see the real thing (a product, a place, a person, a dish) in order to decide or to trust.",
+      "Real people and their stories are central (a charity's beneficiaries, a team), and honest photographs, if they can be obtained, would serve better than abstraction."
+    ],
+    "examples": [
+      "A tax adviser's website whose imagery is typographic: large numerals from tax tables, cropped and layered, over a fine texture of ledger rules.",
+      "A poetry festival poster made entirely of the poets' names set along curved paths that together form one large abstract shape.",
+      "A cybersecurity company drawing precise diagrams of its actual protocol instead of a stock photograph of a padlock or a hooded figure."
+    ],
+    "media": {
+      "web": "Type, SVG forms and CSS-generated texture can take the place of an opening photograph, provided each drawn element carries the idea rather than filling a gap.",
+      "poster": "Typographic and drawn posters have a long tradition; the type or form has to be bold enough to act as the image.",
+      "social": "Bold, specific text-led and drawn graphics stand out in feeds saturated with photographs.",
+      "presentation": "Use diagrams, data, quotations and typographic statements instead of stock photographs, so each slide's image is the point itself.",
+      "identity": "An identity without photography leans harder on its graphic language; plan what that language can make (pattern, type, illustration) from the start."
+    },
+    "failure_modes": [
+      "Replacing stock photographs with stock icons or illustrations, which are just as generic.",
+      "Type used as image that becomes illegible without becoming expressive.",
+      "Abstract shapes that do not carry the idea: random shapes.",
+      "Texture used as a substitute for an idea."
+    ],
+    "exceptions": [
+      "Sometimes a single archival or commissioned photograph is worth seeking out rather than abandoning photography altogether.",
+      "Generated photographic imagery can fill a gap only when it is clearly not presented as documentary evidence."
+    ],
+    "related": [
+      "image.first-thought-cliche",
+      "image.texture-with-purpose",
+      "image.illustration-led",
+      "image.belongs-to-the-brief",
+      "image.generated-imagery"
+    ],
+    "tags": [
+      "no photos",
+      "no images",
+      "type as image",
+      "typographic",
+      "stock photos",
+      "generic",
+      "abstract",
+      "drawn form",
+      "texture",
+      "placeholder images",
+      "random shapes",
+      "empty"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.first-thought-cliche",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "The first image a word suggests is everyone's",
+    "principle": "Every brief's keywords trigger a first image: a lightbulb for ideas, a globe for international, a handshake for partnership, a heart for care, a rocket for growth, a padlock for security, a magnifying glass for research, sparkles or glowing circuits for AI. These first thoughts are shared by everyone who reads the same word (designers, stock libraries, image generators), which is exactly why they cannot identify one organisation. They usually illustrate the category rather than the idea: a handshake says partnership in general, not what is particular about this partnership. Recognising the cliché comes first. If an image could be swapped into a competitor's material without anyone noticing, or it is what a search for the keyword returns first, it is the first-thought image. A cliché can still be used when it is transformed (cropped to an unfamiliar fragment, made from an unexpected material, set at the wrong scale, contradicted by the words) so that the transformation carries the idea, or when instant recognition is genuinely the job.",
+    "why": "Clichés feel safe because they are understood at once, but they make work invisible and interchangeable. Generated design gravitates toward them because they are the statistically likeliest pictures, so resisting the first thought is one of the most valuable decisions available for distinctiveness.",
+    "useful_when": [
+      "Reviewing the image choices for a brief, especially in abstract or crowded categories.",
+      "A design feels generic, safe or like everything else in its category.",
+      "Writing a prompt for image generation or a search for stock, where the first keyword returns the cliché."
+    ],
+    "inappropriate_when": [
+      "A convention is needed for function (a search icon, a toilet sign, a hazard symbol), where the cliché is what makes it understood.",
+      "The audience is very young or the message is urgent, and immediate literal recognition matters more than distinctiveness."
+    ],
+    "examples": [
+      "A cybersecurity firm's campaign that avoids padlocks and hooded hackers and instead photographs, precisely, the paper slips its engineers use to track incidents.",
+      "A partnership announcement that transforms the cliché: a handshake cropped so tightly that only the shirt cuffs touch, with the title running between them.",
+      "An AI company's site with a glowing brain made of circuits, sparkles around the logo and a blue-violet gradient: every first thought at once."
+    ],
+    "media": {
+      "web": "Opening images are where clichés concentrate; ask what this organisation alone could show there.",
+      "presentation": "Stock clichés (targets, lightbulbs, jigsaw pieces, mountain summits) gather on idea slides; replace them with the real evidence or a typographic statement.",
+      "social": "Feeds are saturated with category clichés; a specific image stops the scroll where a cliché is scrolled past.",
+      "poster": "A transformed cliché can be powerful at poster scale when the transformation is bold.",
+      "identity": "Marks built from category clichés (a leaf for green, a globe for global) are confused with competitors and hard to protect."
+    },
+    "failure_modes": [
+      "Category clichés used untransformed.",
+      "Several clichés stacked in one image.",
+      "Escaping the cliché into an equally generic second thought.",
+      "Over-correcting into images so obscure that no one can read them."
+    ],
+    "exceptions": [
+      "An organisation that has used a cliché for decades may own it through history, and abandoning it can lose recognition.",
+      "Satire and commentary use clichés deliberately in order to criticise them."
+    ],
+    "related": [
+      "image.belongs-to-the-brief",
+      "image.generated-imagery",
+      "image.without-photographs",
+      "image.text-tension",
+      "image.photography-led"
+    ],
+    "tags": [
+      "cliche",
+      "stock image",
+      "lightbulb",
+      "handshake",
+      "globe",
+      "too literal",
+      "generic",
+      "ai-looking",
+      "looks like clip art",
+      "first idea",
+      "obvious",
+      "boring"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.belongs-to-the-brief",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Finding the image that belongs to one brief alone",
+    "principle": "The image that belongs to one brief comes from the particulars of its subject, not from its category. Good places to look are the subject's place (its streets, buildings, landscape, light), its materials and tools, its processes and by-products (shavings, drafts, residues, offcuts, waste), its records (forms, maps, ledgers, archives, numbers), its people doing what they really do, its history, and its own vocabulary. Lateral moves help: show the consequence instead of the thing, the trace instead of the action, the detail instead of the whole, the before or after instead of the moment, the tool instead of the result. Test each candidate by swapping it: could it appear in a competitor's material? If so, keep looking. The specific image often looks less impressive at first than the cliché, but it carries meaning and is remembered because it is both surprising and true. Without photography the same search applies to drawn form and type: what form belongs to this subject and no other?",
+    "why": "Specific images give a design an authenticity and memorability that no treatment or layout can supply. They also respect the audience, assuming people can make a small leap of understanding and rewarding them for it.",
+    "useful_when": [
+      "Choosing, commissioning, generating or drawing the imagery for any brief.",
+      "A first image has been recognised as a cliché and an alternative is needed.",
+      "The organisation has real material (an archive, a process, a place) that has never been used."
+    ],
+    "inappropriate_when": [
+      "The brief explicitly needs a conventional image for function or regulation.",
+      "The search for specificity arrives at imagery so private that it cannot communicate without lengthy explanation."
+    ],
+    "examples": [
+      "A violin maker whose identity uses the pencil marks and measurements left on the wood during carving, photographed close, rather than a violin.",
+      "A city archive's campaign built on the handwriting in old registers, enlarged to poster scale.",
+      "A bakery that photographs the flour-dusted floor at dawn rather than one more loaf of bread."
+    ],
+    "media": {
+      "web": "Look first in the organisation's own material (pictures of its work, its documents, tools and place) before stock; one real image is often worth more than several generic ones.",
+      "editorial": "Commission images of the specific (the place, the hands, the evidence) and tell photographers what to avoid as well as what to find.",
+      "identity": "An identity's imagery can come from the organisation's process or place, a source no one else has.",
+      "packaging": "Specific images (the farm, the tools, where an ingredient comes from) set a pack apart on shelves crowded with generic product shots.",
+      "presentation": "Show the real evidence (the actual prototype, data or place) rather than illustrative stock."
+    },
+    "failure_modes": [
+      "Stopping at the first or second thought.",
+      "Images so private that they cannot be read.",
+      "Specific content given a generic treatment that erases its particularity.",
+      "Inventing particulars that are not true: fake archive pictures, staged evidence."
+    ],
+    "exceptions": [
+      "Sometimes the most specific image is the obvious one done unusually well, such as an extraordinary photograph of the product itself.",
+      "A broad public message may need widely legible pictures more than highly specific ones."
+    ],
+    "related": [
+      "image.first-thought-cliche",
+      "image.without-photographs",
+      "image.crop-for-meaning",
+      "image.generated-imagery",
+      "image.photography-led"
+    ],
+    "tags": [
+      "specific image",
+      "authentic",
+      "original",
+      "unique",
+      "image research",
+      "generic",
+      "stock photos",
+      "no personality",
+      "art direction",
+      "concept"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.texture-with-purpose",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Texture and surface artefacts earn their place by meaning",
+    "principle": "Texture (noise, grain, paper fibre, ink spread, misregistration, halftone dots, scanner artefacts, folds and wear) gives digital surfaces materiality and can carry meaning: time, handling, print, craft, imperfection, presence. In code-built design texture can be generated rather than pasted on, with SVG filters (feTurbulence for noise and paper, feDisplacementMap for distortion, feColorMatrix and blend modes for ink), CSS blend modes and patterns. Texture is purposeful when it relates to the subject (a print shop using real print artefacts, an archive using the surfaces of its own documents) or to the language (one grain that unifies photographs and flat colour), when it is consistent across the work, and when it is calibrated to the viewing size. It becomes a cliché when applied by default to make work look less digital (a uniform noise layer over everything, fake paper behind a software product) and a cost when it lowers legibility, adds weight or renders differently from screen to screen.",
+    "why": "Flat digital surfaces can feel cold and placeless, and texture adds sensory information people associate with real materials. But texture is also one of the cheapest effects to add, so unmotivated texture is common and reads as decoration or nostalgia, and heavy filters can harm performance and contrast.",
+    "useful_when": [
+      "The subject involves materials, print, craft, age, archives or the physical world.",
+      "Flat colour and photographs need unifying through a shared surface.",
+      "A design needs warmth or presence and the texture is connected to the idea."
+    ],
+    "inappropriate_when": [
+      "Legibility and contrast are critical: small text, interfaces, accessibility needs.",
+      "The texture contradicts the subject, such as fake paper on a cloud platform for no reason.",
+      "Performance matters and large filters or bitmaps would slow rendering."
+    ],
+    "examples": [
+      "A letterpress studio's website with slight ink spread at the edges of its type and an uneven paper surface generated by an SVG turbulence filter, matching the studio's printed work.",
+      "An archive exhibition whose graphics carry the scanning artefacts of the actual documents (torn edges, punch holes, stamps) rather than a generic paper texture.",
+      "A software dashboard with a grain overlay that lowers contrast and adds nothing but a fashionable look."
+    ],
+    "media": {
+      "web": "Generate texture with SVG filters (feTurbulence with a fixed seed) or small tiled images; keep text over textured areas at sufficient contrast, and test rendering across browsers and pixel densities.",
+      "poster": "Texture reads differently in print than on screen, and real print processes can supply genuine texture.",
+      "packaging": "Printed texture can be answered by real material texture: uncoated stock, embossing.",
+      "motion": "Animated grain can add a filmic quality but is costly to render and can distract; use it sparingly and respect reduced-motion preferences.",
+      "social": "Platforms compress texture away, and heavy grain can turn into blocky artefacts."
+    },
+    "failure_modes": [
+      "A default noise overlay on everything.",
+      "Fake material textures unconnected to the subject.",
+      "Texture that lowers text contrast.",
+      "Heavy filters that slow pages or render inconsistently."
+    ],
+    "exceptions": [
+      "Some aesthetics (lo-fi, zine, punk) welcome rough texture as an attitude connected to their culture.",
+      "A very subtle grain prevents visible banding in gradients, a technical reason for texture."
+    ],
+    "related": [
+      "image.treatment",
+      "image.without-photographs",
+      "image.photography-led",
+      "image.generated-imagery"
+    ],
+    "tags": [
+      "texture",
+      "grain",
+      "noise",
+      "paper texture",
+      "print artefacts",
+      "svg filters",
+      "too flat",
+      "too digital",
+      "cold",
+      "fake texture",
+      "materiality",
+      "risograph"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.text-tension",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Image and text in tension: when words change the picture",
+    "principle": "Image and words in one design always act on each other. Roland Barthes's essay “Rhetoric of the Image” (1964) named two basic relations: anchorage, where the text fixes which of an image's possible meanings is intended, and relay, where text and image each carry part of a message that neither holds alone. Beyond those lies tension: words that contradict, question or ironically reframe the image, so that the viewer has to resolve the gap. Tension produces attention and thought, because the viewer becomes active, and it is a core device of political posters, editorial covers, advertising and art. It needs judgement: the contradiction has to be resolvable by the intended audience, suited to the subject, and not cruel to the people pictured. The opposite failure, redundancy, is common: a caption that says what the picture already shows, or a headline that repeats the photograph, wasting both.",
+    "why": "Redundant pairs of image and text are inert; relay and tension make each element work harder and engage the viewer. Understanding the relations also prevents accidental meanings, such as a headline that unintentionally comments on the person in the photograph beside it.",
+    "useful_when": [
+      "Writing headlines, captions or titles that sit with images.",
+      "Designing posters, covers, campaigns and openers where one pairing of image and words has to carry the idea.",
+      "A design feels flat because its words and its image say the same thing."
+    ],
+    "inappropriate_when": [
+      "Instructional, medical or safety material, where text and image have to agree exactly to prevent misunderstanding.",
+      "Documentary contexts, where ironic captions would misrepresent people or events.",
+      "Sensitive subjects, where tension could read as mockery of the people pictured."
+    ],
+    "examples": [
+      "John Heartfield's photomontages for the magazine AIZ, in which captions and cut-in photographs turned politicians' own images against them.",
+      "Barbara Kruger's works pairing found photographs with blunt statements set on red bands, where the words reframe what the image seemed to say.",
+      "A charity poster showing a lavish dinner table beside a line about how many children went hungry that day: the gap between picture and words makes the point.",
+      "A redundant pair: a photograph of a handshake captioned “partnership”."
+    ],
+    "media": {
+      "poster": "A single pairing of image and words is the poster's main device; resist lines that repeat what the picture shows.",
+      "editorial": "Headlines and captions can anchor, relay or reframe images; check that neighbouring headlines do not unintentionally comment on photographs of people.",
+      "social": "Text over an image is read with it in an instant; tension stops the scroll, redundancy does not.",
+      "presentation": "A slide's title can tell the audience what to see in the image (anchorage) or pose a question the image answers.",
+      "web": "Alt text should describe the image's content and purpose rather than repeat its visible caption, so any tension in the visual design survives in the text alternative."
+    },
+    "failure_modes": [
+      "Redundancy: words repeating the image.",
+      "Unintended juxtaposition, such as a headline commenting on an unrelated photograph.",
+      "Tension the audience cannot resolve.",
+      "Irony at the expense of the people pictured."
+    ],
+    "exceptions": [
+      "Redundancy is right for learners, signage and safety, where reinforcement aids understanding.",
+      "Some art and editorial work leaves the tension deliberately unresolved."
+    ],
+    "related": [
+      "image.scale-against-type",
+      "image.crop-for-meaning",
+      "image.sequencing",
+      "image.first-thought-cliche",
+      "image.photography-led"
+    ],
+    "tags": [
+      "image and text",
+      "caption",
+      "headline",
+      "anchorage",
+      "juxtaposition",
+      "irony",
+      "redundant",
+      "too literal",
+      "boring",
+      "message",
+      "tension"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "image.generated-imagery",
+    "type": "heuristic",
+    "domain": "imagery",
+    "title": "Generated images: their look, their limits and their honesty",
+    "principle": "Image generators produce plausible pictures of anything, which makes them useful for mood, concept and things that cannot be photographed, and risky in two ways. First, generated images converge on a recognisable look: centred and symmetrical subjects, glossy, evenly lit surfaces, shallow depth of field, a soft glow or haze, over-smooth skin and materials, and details that dissolve under inspection (hands, lettering, machinery, crowds). Audiences increasingly recognise that look and read it as generic or untrustworthy. Second, generated photographs can depict people, places, products and events that do not exist, and presenting them as real (as customers, staff, a venue, a finished product, a news event) misleads. Use generation where the image is plainly illustrative or conceptual; direct it away from its defaults with a specific viewpoint, light, imperfection, crop and material; treat its output as raw material to crop, treat and compose into the language; and keep it out of any role where a picture would be taken as evidence.",
+    "why": "Generated images are statistically average by construction, so without direction they make a design look like everyone else's generated design. And because photographs are read as evidence, generated photographs of people or events presented as real damage trust and can deceive.",
+    "useful_when": [
+      "Concepts, moods, speculative futures or scenes that cannot be photographed, clearly presented as illustration.",
+      "Raw material for treatments, collage and texture that will be transformed into the graphic language.",
+      "Early exploration of directions before real photography is commissioned."
+    ],
+    "inappropriate_when": [
+      "Depicting real people, customers, staff, testimonials, venues, products or events as though photographed.",
+      "Documentary, journalistic or evidential contexts.",
+      "Real imagery of the subject exists that would be more specific and more honest."
+    ],
+    "examples": [
+      "A speculative architecture exhibition using generated images of imagined buildings, labelled as speculative, cropped and duotoned into the exhibition's language.",
+      "A software company's site showing a generated team photograph of people who do not exist, presented as its staff: a deception.",
+      "A wellness brand's generated opening image with glossy skin, a centred symmetrical composition and a pastel glow, indistinguishable from countless others."
+    ],
+    "media": {
+      "web": "Never present generated people as team members, customers or testimonials; where generated images are used, give them an illustrative role and a treatment that shows it.",
+      "social": "Generated images are everywhere in feeds and quickly recognised, so specificity and treatment matter more than ever.",
+      "editorial": "Label generated images in journalism and editorial work and never use them as documentary evidence.",
+      "packaging": "Product images should show the real product; generated depictions can mislead about what is inside.",
+      "poster": "Generated images can be raw material for collage and treatment at poster scale rather than finished pictures."
+    },
+    "failure_modes": [
+      "The generic generated look: glossy, centred, symmetrical, over-smooth.",
+      "Fabricated people, places, events or products presented as real.",
+      "Dissolving details (hands, lettering, machinery) left uncorrected.",
+      "Generated images replacing real ones that would have been more specific."
+    ],
+    "exceptions": [
+      "Art and speculative work may embrace the generated look deliberately as its subject.",
+      "Plainly illustrative scenes (a fantasy book cover, a concept board) need not meet the evidential standard of photography."
+    ],
+    "related": [
+      "image.first-thought-cliche",
+      "image.belongs-to-the-brief",
+      "image.without-photographs",
+      "image.treatment",
+      "image.texture-with-purpose"
+    ],
+    "tags": [
+      "ai images",
+      "generated images",
+      "image generation",
+      "ai-looking",
+      "looks like ai",
+      "fake photos",
+      "generic",
+      "uncanny",
+      "glossy",
+      "deceptive",
+      "honesty",
+      "stock"
+    ],
+    "provenance": {
+      "kind": "practice",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+    },
+    "confidence": "medium",
+    "version": 1
+  }
+]

@@ -1,0 +1,2424 @@
+[
+ {
+  "id": "hist.edo-woodblock-print",
+  "type": "history",
+  "name": "Edo woodblock print culture (ukiyo-e and printed ephemera)",
+  "aka": [
+   "ukiyo-e",
+   "nishiki-e",
+   "Edo printing"
+  ],
+  "period": {
+   "from": 1603,
+   "to": 1868,
+   "note": "The Edo (Tokugawa) period. Single-sheet ukiyo-e prints from the 1670s; full-colour 'brocade pictures' (nishiki-e) from 1765; the trade continued into the Meiji era."
+  },
+  "places": [
+   "Edo (Tokyo)",
+   "Kyoto",
+   "Osaka",
+   "Japan"
+  ],
+  "region": "east-asia",
+  "context": "Two and a half centuries of Tokugawa peace let Edo grow into one of the largest cities in the world, with a merchant and artisan class (chōnin) that had money, literacy and little political power. Its entertainments (kabuki theatre, the licensed Yoshiwara quarter, travel, poetry circles) were called the ukiyo, the 'floating world', and a commercial print industry grew up to serve them. Publishers commissioned designs from artists, had them cut by block carvers and printed by printers, and sold the results cheaply: actor prints that worked as celebrity posters, pictures of courtesans and fashionable beauties, landscapes and famous places for people who travelled the Tōkaidō road, warrior and ghost stories, and erotica. Beside single sheets ran a large trade in printed ephemera: illustrated books, comic picture books, guidebooks and maps, calendars, fan prints, toy prints, shop handbills and privately commissioned surimono for poetry groups and New Year greetings. Suzuki Harunobu's calendar prints of 1765 launched full-colour printing from many blocks. The shogunate censored prints, which carry censors' seals, and the Tenpō Reforms of 1841–43 restricted actor and courtesan subjects. After Japan's ports reopened in the 1850s, prints reached Europe, where Japonisme influenced Impressionism, Art Nouveau and the poster: a story of reception, separate from what the prints meant in Edo.",
+  "principles": [
+   "Let the production process shape the image. Keyblock outlines, flat colour areas and gradients wiped onto the block came from a workshop in which designer, carver and printer each had a part. Designing for the real constraints of one's own medium teaches more than copying the resulting look, which without the process is only a costume.",
+   "Cheap multiples can carry high craft. Prints were celebrity posters, travel souvenirs, advertising and news, priced for townspeople. Design for a mass audience does not have to be simplified to be loved, and commercial ephemera can be among a culture's most lasting work.",
+   "The series as a format. Numbered sets such as Hokusai's views of Mount Fuji or Hiroshige's Tōkaidō stations built anticipation and collecting; each sheet stood alone yet belonged to a whole. A series that varies viewpoint, season and weather inside a fixed frame is a model for campaigns, covers and editorial sets.",
+   "Composition by cropping, viewpoint and depth. Figures cut by the frame, distant views seen through foreground objects, very high or low horizons and strong diagonals create movement without symmetry. This works when the frame itself should be felt, and fights content that needs a calm, centred hierarchy.",
+   "Text inside the picture. Titles, series names, poems, signatures, publishers' marks and censors' seals sit in cartouches within the image, so lettering and picture share one surface. The transferable lesson is integrating type and image by placement and scale, not adopting Japanese script as ornament."
+  ],
+  "characteristics": [
+   "Black keyblock outlines with flat colour printed from separate blocks, aligned by registration notches (kentō) cut into each block.",
+   "Gradations (bokashi) wiped onto the block for skies and water; imported Prussian blue widely used from the 1830s.",
+   "Asymmetric compositions with dramatic cropping, unusual viewpoints and layered foreground, middle ground and distance.",
+   "Cartouches holding title, series name, poem, signature, publisher's mark and censors' seals placed inside the image.",
+   "Subjects: kabuki actors, courtesans and fashionable beauties, landscapes and famous places, warriors and legends, birds and flowers, and erotic prints (shunga).",
+   "Material refinements within a cheap medium: blind embossing, mica grounds on some portrait prints, metallic pigments on privately commissioned surimono.",
+   "Standard sheet formats, including the upright ōban, the tall narrow pillar print (hashira-e) and multi-sheet triptychs."
+  ],
+  "practitioners": [
+   "Hishikawa Moronobu",
+   "Suzuki Harunobu",
+   "Torii Kiyonaga",
+   "Kitagawa Utamaro",
+   "Tōshūsai Sharaku",
+   "Katsushika Hokusai",
+   "Utagawa Hiroshige",
+   "Utagawa Kuniyoshi",
+   "Utagawa Kunisada",
+   "Tsutaya Jūzaburō (publisher)"
+  ],
+  "works": [
+   "Katsushika Hokusai, Thirty-six Views of Mount Fuji (c. 1830–32), including Under the Wave off Kanagawa",
+   "Utagawa Hiroshige, The Fifty-three Stations of the Tōkaidō (Hōeidō edition, 1833–34)",
+   "Utagawa Hiroshige, One Hundred Famous Views of Edo (1856–58)",
+   "Katsushika Hokusai, Hokusai Manga (sketchbooks published from 1814)"
+  ],
+  "technology": "Designs drawn on thin paper were pasted onto cherry-wood blocks and cut by carvers; one block carried the key outlines and others each carried a colour, aligned by kentō notches. Printers brushed water-based pigments onto the blocks and rubbed mulberry-fibre paper by hand with a baren. Editions could be large, blocks wore and were recut, and many organic pigments fade in light, so surviving impressions vary widely.",
+  "cautions": [
+   "Ukiyo-e is not a generic 'Japanese style'. It was the commercial print culture of particular cities, classes and decades. Waves, cherry blossom, geisha and Mount Fuji used as signs of Japan-ness repeat the souvenir version that Japonisme made popular in Europe.",
+   "Under the Wave off Kanagawa is among the most reproduced images in the world; quoting it reads as cliché, and parodies of it are already crowded.",
+   "Many prints idealise the licensed quarters, where women were bound by debt and contract. Treat courtesan imagery and shunga with that history in mind rather than as decorative glamour.",
+   "Latin type drawn to look like brush strokes, and random kanji or kana used as texture, are stereotypes. Japanese text in a design should be written or checked by someone who reads it.",
+   "Being informed by Edo prints means learning their cropping, seriality and production logic and applying it to your own subject; costuming means dressing an unrelated product in their surface."
+  ],
+  "related": [
+   "hist.japanese-modernist-graphic-design",
+   "hist.chinese-nianhua",
+   "hist.chinese-calligraphy-seal-carving"
+  ],
+  "tags": [
+   "ukiyo-e",
+   "japanese",
+   "japan",
+   "edo",
+   "woodblock",
+   "printmaking",
+   "traditional",
+   "heritage",
+   "cultural",
+   "hokusai",
+   "hiroshige",
+   "printed ephemera",
+   "flat colour",
+   "japonisme"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.japanese-modernist-graphic-design",
+  "type": "history",
+  "name": "Japanese modernist graphic design (1950s–1980s)",
+  "period": {
+   "from": 1951,
+   "to": 1985,
+   "note": "From the founding of the Japan Advertising Artists Club (1951) through the Tokyo Olympics (1964) and Osaka Expo (1970) into the 1980s."
+  },
+  "places": [
+   "Tokyo",
+   "Osaka",
+   "Japan"
+  ],
+  "region": "east-asia",
+  "context": "After defeat in 1945 and the occupation, Japan rebuilt quickly, and the high-growth decades from the mid-1950s produced corporate clients, a consumer market and a new profession. Designers organised: the Japan Advertising Artists Club (1951) held annual exhibitions, and Tokyo hosted the World Design Conference in 1960. Several leaders of the field had used modernist photomontage and layout for wartime state publicity, including Yusaku Kamekura at the magazine Nippon and Hiromu Hara at FRONT. The 1964 Tokyo Olympics, the first held in Asia, became a national project of renewal. Its design programme, directed by the critic Masaru Katsumie, coordinated emblem, posters, signage, tickets and a pictogram system meant to guide visitors who did not read Japanese. Kamekura's emblem set a red disc above the gold Olympic rings and lettering; his photographic posters, such as the 1962 sprint start photographed by Osamu Hayasaki, staged athletes as designed images. Ikko Tanaka, Kazumasa Nagai, Shigeo Fukuda and others joined constructivist and Swiss methods to Japanese sources (family crests, Rinpa painting, calligraphy, theatre) and to the mixed scripts of written Japanese. Younger designers, notably Tadanori Yokoo, answered corporate modernism with pop collage and Edo imagery. Tanaka later shaped the identity of Muji (1980).",
+  "principles": [
+   "A programme, not a mark. Tokyo 1964 treated emblem, posters, pictograms, signage and printed matter as one coordinated system under a single director. Shared rules of colour, type and drawing let many hands work on it; a single clever logo without the system would not have guided a city full of visitors.",
+   "Pictograms for people who cannot read the local script. The Tokyo team drew symbols for sports and services so visitors could find their way without Japanese. Pictograms help where language divides an audience, and fail when they rely on gestures or objects that are themselves culturally specific.",
+   "Reduction that keeps its source. Tanaka built figures such as the dancer in his Nihon Buyo poster (1981) from a few geometric shapes while keeping the cues that tie them to a particular performance tradition. Simplification is strongest when it distils something specific; reduced to generic shapes it loses what made it worth drawing.",
+   "Modernism translated, not imported. These designers joined grids, sans-serif type and photography to crest geometry, vertical and horizontal Japanese text and local subjects. For any place, the lesson is to test imported methods against one's own writing system and visual history instead of reproducing a foreign look.",
+   "Directed photography as designed image. The 1962 sprint poster was staged and lit like a set: the photograph carries the idea and the typography stays minimal. This suits events with a clear physical moment and is weaker for abstract subjects.",
+   "A design culture contains its own arguments. Yokoo's pop collage and Fukuda's visual puns pushed against clean corporate modernism. Using 'Japanese design' to mean only restraint ignores that range."
+  ],
+  "characteristics": [
+   "Large geometric forms (circles, squares, arcs) in generous empty space set against compact masses of type or image.",
+   "Flat colour fields and limited palettes; the Tokyo 1964 emblem's red disc and gold rings on white is the best-known example.",
+   "Japanese and Latin scripts combined in one composition, sometimes horizontal and vertical together.",
+   "High-contrast, staged photography in event posters.",
+   "Pictogram systems built on shared stroke weights and grids.",
+   "Figures and faces assembled from simple shapes and colour planes (Tanaka); visual puns and impossible figures (Fukuda)."
+  ],
+  "practitioners": [
+   "Yusaku Kamekura",
+   "Masaru Katsumie",
+   "Hiromu Hara",
+   "Ikko Tanaka",
+   "Kazumasa Nagai",
+   "Shigeo Fukuda",
+   "Tadanori Yokoo",
+   "Eiko Ishioka"
+  ],
+  "works": [
+   "Tokyo 1964 Olympic emblem and posters (Yusaku Kamekura), including the 1962 sprint-start poster photographed by Osamu Hayasaki",
+   "Tokyo 1964 sports and facility pictograms (a team directed by Masaru Katsumie)",
+   "Ikko Tanaka, Nihon Buyo poster (1981)",
+   "Shigeo Fukuda, Victory 1945 (1975)",
+   "Yusaku Kamekura, Hiroshima Appeals poster (1983)"
+  ],
+  "technology": "Offset lithography and screen printing for posters; photomechanical reproduction for photographic posters; phototypesetting for Japanese text, which mixes thousands of kanji with two kana syllabaries and Latin letters, so composition systems had to handle very large character sets set both vertically and horizontally.",
+  "cautions": [
+   "Do not explain Japanese restraint by 'Zen' or 'ma'. Spareness in this work came from modernist method, client needs and print economics as much as from tradition, and Japanese visual culture is just as often dense, loud and playful.",
+   "The red disc is the national flag. The rising-sun design with radiating rays was a military flag and offends many people in Korea, China and elsewhere in Asia because of Japanese imperial aggression; do not use it as decoration.",
+   "Modernist technique was not neutral: designers who led postwar design had made wartime state propaganda, and the 1964 programme was also national image-making after defeat.",
+   "Chinese, Japanese and Korean share many character codes but not glyph shapes. Set the language so text shows Japanese forms, and never use characters as texture without a reader checking them.",
+   "Imitating Olympic pictograms or Japanese poster surfaces to signal 'modern Japan' is a costume; learn the systematic thinking instead."
+  ],
+  "related": [
+   "hist.edo-woodblock-print",
+   "hist.mexico-68-identity",
+   "hist.chinese-calligraphy-seal-carving",
+   "hist.indian-postindependence-modernism",
+   "hist.brazilian-concrete-poetry-design"
+  ],
+  "tags": [
+   "japanese",
+   "japan",
+   "modernism",
+   "postwar",
+   "olympics",
+   "tokyo 1964",
+   "kamekura",
+   "ikko tanaka",
+   "pictograms",
+   "identity",
+   "poster",
+   "geometric",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.shanghai-calendar-posters",
+  "type": "history",
+  "name": "Shanghai calendar posters (yuefenpai)",
+  "aka": [
+   "yuefenpai",
+   "Shanghai commercial art"
+  ],
+  "period": {
+   "from": 1910,
+   "to": 1949,
+   "note": "Flourished from the 1910s to the 1940s, in the Republican period (1912–1949); earlier examples date from the late Qing."
+  },
+  "places": [
+   "Shanghai",
+   "China"
+  ],
+  "region": "east-asia",
+  "context": "Shanghai, a treaty port with foreign concessions, became China's commercial and publishing centre in the early twentieth century. Foreign and Chinese companies selling cigarettes, medicines, soap, cosmetics, textiles and insurance gave customers illustrated posters that combined an advertisement with a calendar, often showing both the Gregorian and the Chinese lunar calendar; people hung them at home for the year, which was the point. Early posters showed historical tales, opera scenes and landscapes; by the 1920s and 1930s the fashionable modern woman, in a qipao and posed with a gramophone, a car or a tennis racket, dominated. Zheng Mantuo developed the rubbed-carbon watercolour technique (cabi shuicai), modelling faces with carbon powder before laying on washes, which gave a soft, photographic finish. Hang Zhiying's studio, with Jin Xuechen and Li Mubai, produced posters as a team whose members specialised in faces, clothes or settings. Originals were reproduced by colour lithography and offset in Shanghai's printing works. The posters took part in commercial rivalry between foreign firms such as British American Tobacco and Chinese firms appealing to the National Products Movement. After 1949 the genre was reorganised, and its techniques and some of its artists were turned to socialist New Year prints and posters.",
+  "principles": [
+   "Advertising as a gift worth keeping. The product took a small place and the picture the dominant one, because a poster people wanted on their walls advertised for twelve months. Giving an audience something of value can outlast a demand for attention; it fails when the gift is only a pretext for a crowded sales message.",
+   "Address viewers who live in several systems at once. Dual calendars, Chinese and Latin lettering, and modern goods beside traditional scenes spoke to a city moving between worlds. Bilingual and bicultural audiences can be addressed directly instead of choosing one register and losing the other.",
+   "Hierarchy by framing. A central picture surrounded by borders that carried product images, brand names and the calendar kept the gift and the message on one sheet without confusing them.",
+   "Studio specialisation. Team production, with artists for faces, garments and settings, allowed volume and consistency. It is a precedent for collaborative illustration, with the warning that a house style can harden into formula."
+  ],
+  "characteristics": [
+   "A central figure, often a fashionable young woman, rendered with soft, airbrush-like modelling from rubbed carbon and watercolour.",
+   "Ornamental borders holding product images, brand names and calendar months, usually in the margins or along the bottom.",
+   "Chinese characters for brand names and slogans, sometimes with English or other Latin-script text.",
+   "Pastel and saturated colour from multi-colour lithography and offset printing.",
+   "Props and interiors signalling modern life, alongside traditional landscapes and historical subjects."
+  ],
+  "practitioners": [
+   "Zheng Mantuo",
+   "Hang Zhiying",
+   "Jin Xuechen",
+   "Li Mubai"
+  ],
+  "technology": "Rubbed-carbon watercolour originals reproduced by colour lithography and later offset printing in Shanghai's printing works, and distributed free by companies, especially around the New Year.",
+  "cautions": [
+   "'Old Shanghai' nostalgia turns these posters into a qipao-and-jazz retro look. They were advertising in a semicolonial city, many objectify women, and the glamour they show was out of reach for most of their viewers.",
+   "Dragons, red lanterns, qipao and 'chop-suey' Latin fonts used to signal Chinese-ness are stereotypes, not references to this or any tradition.",
+   "The images took sides in commercial and patriotic struggles between foreign firms and national-products campaigns; reuse can carry those meanings without the designer knowing.",
+   "The painters are known by name. Credit them, and check the rights status of any reproduction instead of assuming that old posters are free to use.",
+   "Being informed means learning how the poster balanced gift and message for a mixed audience; costuming means borrowing the soft-focus modern girl to make a product look 'vintage Chinese'."
+  ],
+  "related": [
+   "hist.chinese-nianhua",
+   "hist.indian-bazaar-chromolithography",
+   "hist.chinese-calligraphy-seal-carving"
+  ],
+  "tags": [
+   "shanghai",
+   "chinese",
+   "china",
+   "calendar poster",
+   "yuefenpai",
+   "advertising",
+   "commercial art",
+   "illustration",
+   "lithography",
+   "vintage",
+   "republican era",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Selling Happiness: Calendar Posters and Visual Culture in Early-Twentieth-Century Shanghai",
+     "author": "Ellen Johnston Laing",
+     "year": 2004
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.chinese-calligraphy-seal-carving",
+  "type": "history",
+  "name": "Chinese calligraphy and seal carving as letterform traditions",
+  "aka": [
+   "shufa",
+   "zhuanke"
+  ],
+  "period": {
+   "from": -1250,
+   "to": null,
+   "note": "Writing on oracle bones from the late Shang dynasty (c. 1250 BCE); calligraphy esteemed as an art from the Han and Jin dynasties; literati seal carving in soft stone from the Yuan and Ming; living practice."
+  },
+  "places": [
+   "China",
+   "Taiwan",
+   "Hong Kong"
+  ],
+  "region": "east-asia",
+  "context": "Chinese writing developed from the oracle-bone and bronze inscriptions of the Shang and Zhou through the seal script standardised under the Qin, the clerical script of the Han, and the regular, running and cursive scripts that had matured by the Tang. Brush and ink on silk and paper made the quality of a line visible, and calligraphy became, with poetry and painting, the art of the scholar class. Models such as Wang Xizhi's Preface to the Orchid Pavilion (353, known through copies) were studied for centuries, often through ink rubbings taken from inscribed stone. Seals marked identity and authority on documents; from the Yuan and Ming, scholars carved their own seals in soft stone, and seal carving became an art in which a few characters, usually in archaic seal script, are composed within a small shape and printed in red paste. Artists' and collectors' seals gather on paintings and calligraphy beside written colophons. Printing carried calligraphy into type: woodblock printing (the Diamond Sutra of 868 is the oldest known dated printed book) and Bi Sheng's eleventh-century movable type preceded the Ming woodblock letter that became the Song or Ming typeface, the model for most Chinese and Japanese text type. Simplified characters were introduced in mainland China from the 1950s; traditional forms remain in Taiwan, Hong Kong and Macau.",
+  "principles": [
+   "The line as a record of movement. The entry, pressure, speed and exit of each stroke stay visible, so a character reads as a word and as a performance. Type and lettering derived from the brush keep that logic in their stroke endings and contrast; ignoring it produces shapes that look like brush marks but move wrongly.",
+   "Equal weight in an equal square. Every character, of two strokes or thirty, occupies the same notional square and must balance its black against the white inside and around it. This is a lesson in optical balance and texture for any modular system, from CJK type to icon sets.",
+   "Scripts as registers. Seal, clerical, regular, running and cursive scripts carry different degrees of formality, speed and intimacy, and calligraphers choose among them by occasion: a model for choosing letterform voices by purpose rather than by mood words.",
+   "Constraint breeds invention in the seal. A few characters fitted into a small square, cut in relief (red characters) or intaglio (white characters), yield endlessly varied arrangements, and the small red impression acts both as a compositional accent and as a statement of authorship.",
+   "Learning by copying models. Calligraphers copy masters for years before developing a personal hand, so study of precedent is a discipline of understanding, not imitation for its own sake."
+  ],
+  "characteristics": [
+   "Variation in stroke thickness, ink density and speed, including dry-brush streaks ('flying white') where the brush runs short of ink.",
+   "Traditional formats (hanging scrolls, handscrolls, album leaves, paired couplets) with text in vertical columns read from right to left.",
+   "Seal impressions in red paste, square or irregular, with red characters on white or white characters on red.",
+   "Collectors' seals and colophons added over centuries, making the surface a record of ownership and response.",
+   "Contrast between the even, rounded, symmetrical strokes of seal script and the linked, rapid strokes of cursive.",
+   "In print, the Song or Ming typeface: thin horizontals, thick verticals and triangular stroke endings descended from carved woodblock letters."
+  ],
+  "practitioners": [
+   "Wang Xizhi",
+   "Yan Zhenqing",
+   "Huaisu",
+   "Su Shi",
+   "Mi Fu",
+   "Emperor Huizong of Song",
+   "Zhao Mengfu",
+   "Wu Changshuo",
+   "Qi Baishi"
+  ],
+  "works": [
+   "Wang Xizhi, Preface to the Orchid Pavilion Collection (353; the original is lost and the text survives in copies)",
+   "Yan Zhenqing, Draft of a Requiem for My Nephew (758)",
+   "Huaisu, Autobiography (777)",
+   "The Diamond Sutra from Dunhuang (868), the oldest known dated printed book"
+  ],
+  "technology": "Brush, ink stick ground on an inkstone, paper and silk; ink rubbings from stone inscriptions to spread models; seal stones cut with knives and printed in cinnabar paste. In type: woodblock printing, movable type, metal and photographic type, and digital fonts that need tens of thousands of glyphs.",
+  "cautions": [
+   "Characters are words. Using them as texture, tattoos or 'Asian' decoration without reading them risks nonsense or embarrassment; text in a design should be written or checked by a reader.",
+   "'Chop-suey' Latin fonts that imitate brush strokes are an Orientalist stereotype, not a reference to calligraphy.",
+   "A seal is a signature. Inventing pseudo-seals from random characters, or imitating an artist's or collector's seal, misrepresents identity; a seal for a brand should be designed with someone who reads and carves seal script.",
+   "Simplified or traditional characters is a regional and political choice (mainland China against Taiwan, Hong Kong and Macau). Choose for the audience, and set the language so fonts show the right regional glyph forms.",
+   "Japanese shodō and Korean seoye are related but distinct traditions; the Zen ensō circle belongs to Japanese Zen practice, not to Chinese calligraphy in general."
+  ],
+  "related": [
+   "hist.hangul-typography",
+   "hist.edo-woodblock-print",
+   "hist.chinese-nianhua",
+   "hist.arabic-calligraphy",
+   "hist.japanese-modernist-graphic-design"
+  ],
+  "tags": [
+   "chinese",
+   "china",
+   "calligraphy",
+   "seal",
+   "brush",
+   "letterforms",
+   "script",
+   "hanzi",
+   "typography",
+   "ink",
+   "traditional",
+   "heritage",
+   "cultural",
+   "stroke"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.chinese-nianhua",
+  "type": "history",
+  "name": "Chinese woodblock New Year prints (nianhua)",
+  "aka": [
+   "nianhua",
+   "New Year pictures"
+  ],
+  "period": {
+   "from": 1600,
+   "to": null,
+   "note": "Printed door gods and New Year images are recorded from the Song dynasty; regional woodblock workshops flourished from the late Ming and through the Qing; reshaped by 'new nianhua' campaigns after 1949; a living craft protected as heritage."
+  },
+  "places": [
+   "Yangliuqing (Tianjin)",
+   "Taohuawu (Suzhou)",
+   "Yangjiabu (Weifang)",
+   "Zhuxianzhen (Kaifeng)",
+   "Mianzhu (Sichuan)",
+   "China"
+  ],
+  "region": "east-asia",
+  "context": "At the Lunar New Year, households across China pasted fresh prints on gates, doors, walls, windows, kitchens and granaries, replacing the previous year's. Door gods, often the Tang generals Qin Shubao and Yuchi Gong, guarded entrances in mirrored pairs; the Kitchen God watched over the household; other prints wished for sons, harvests, wealth and long life, or showed scenes from operas and novels, farming calendars and topical events. Most were made by family workshops in market towns and villages and sold at rural fairs. Regional centres developed recognisable approaches: Yangliuqing near Tianjin printed outlines and painted colour and faces by hand, Taohuawu in Suzhou printed full colour from many blocks, and Yangjiabu in Shandong used bold, rustic colour. Much of the meaning rests on rebuses, pictures whose spoken names sound like auspicious words: a fish (yu) for surplus (yu), a bat (fu) for good fortune (fu). In the 1930s the modern woodcut movement championed by Lu Xun made the woodcut a political medium, artists in Yan'an in the 1940s adapted New Year print forms for Communist campaigns, and after 1949 the state's 'new nianhua' campaign replaced deities with socialist themes. Many old blocks were destroyed during the Cultural Revolution; since the 1980s the workshops have been revived and protected as intangible heritage.",
+  "principles": [
+   "Images with a ritual life. Nianhua were made to be pasted up, used for a year and replaced; renewal was part of their function. Designing for a known lifespan and occasion, instead of permanence, shapes material, colour and content.",
+   "Meaning through language. Rebuses depend on spoken Chinese, so a fish or a bat carries a wish only for those who hear the pun. The transferable lesson is to build visual wordplay from your own audience's language, not to lift another language's puns as symbols.",
+   "Format follows architecture. Mirrored door gods for double doors, long strips for lintels, small squares for granaries and stoves: each print fits a place in the house. Designing for the exact site of use is a lesson for signage, packaging and environmental graphics.",
+   "Mixed hand and print production. Printing outlines and painting colour by hand gave volume with variation, so each copy differs slightly. Semi-industrial processes can keep the warmth of handwork without pretending a reproduction is an original.",
+   "Legibility in dim rooms and at a distance. Strong outlines, saturated colour and frontal, symmetrical figures read clearly in low light and from across a courtyard."
+  ],
+  "characteristics": [
+   "Frontal, symmetrical figures: door gods in mirrored pairs, plump children, auspicious animals and plants.",
+   "Saturated reds, pinks, greens and yellows inside black outlines; flat colour with little modelling.",
+   "Dense compositions with little empty space, framed by borders and auspicious inscriptions.",
+   "Regional finishes: hand-painted faces and details in Yangliuqing, fully block-printed colour in Taohuawu, bold rustic colour in Yangjiabu.",
+   "Short auspicious phrases and couplets, often set into the image."
+  ],
+  "technology": "Pear-wood blocks cut by hand, one for each colour; water-based pigments printed by hand on local paper; registration by eye and guides; in some centres colour and faces were painted by hand over a printed outline.",
+  "cautions": [
+   "Door gods, the Kitchen God and other deities are religious and protective images in a living folk religion; do not turn them into decorative mascots.",
+   "Red-and-gold lanterns, firecrackers and zodiac animals in a pseudo-nianhua style are the marketing cliché of Lunar New Year. The festival is also Korea's Seollal and Vietnam's Tết, each with its own imagery; do not present all of it as Chinese.",
+   "Rebuses can turn against you: some sounds are inauspicious (four sounds like 'death' in Chinese, and giving a clock sounds like attending a funeral). Check meanings with speakers and readers.",
+   "Post-1949 new nianhua and Cultural Revolution prints carry political histories; nostalgic reuse can read as endorsement or as mockery.",
+   "Being informed means learning the occasion-bound formats and the logic of the rebus; costuming means using plump babies and carp as a generic 'Chinese' surface."
+  ],
+  "related": [
+   "hist.edo-woodblock-print",
+   "hist.shanghai-calendar-posters",
+   "hist.chinese-calligraphy-seal-carving",
+   "hist.taller-grafica-popular"
+  ],
+  "tags": [
+   "nianhua",
+   "chinese",
+   "china",
+   "new year",
+   "woodblock",
+   "printmaking",
+   "folk",
+   "traditional",
+   "festival",
+   "rebus",
+   "auspicious",
+   "vernacular",
+   "heritage",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.hangul-typography",
+  "type": "history",
+  "name": "Hangul and Korean typography",
+  "aka": [
+   "Hunminjeongeum",
+   "the Korean alphabet"
+  ],
+  "period": {
+   "from": 1443,
+   "to": null,
+   "note": "Created under King Sejong in 1443 and promulgated in 1446; living script."
+  },
+  "places": [
+   "Korea",
+   "Seoul",
+   "South Korea",
+   "North Korea"
+  ],
+  "region": "east-asia",
+  "context": "Until the fifteenth century Koreans wrote in Classical Chinese, which few outside the scholar elite could learn. King Sejong and scholars of his court created a new alphabet, completed in 1443 and promulgated in 1446 in the Hunminjeongeum ('the correct sounds for the instruction of the people'). Its companion explanation, the Hunminjeongeum Haerye (1446), describes the design: basic consonant shapes depict the speech organs that form them, further consonants add strokes, and vowels are built from a dot for heaven, a horizontal for earth and a vertical for humankind. Letters (jamo) are grouped into syllable blocks of an initial consonant, a vowel and an optional final. Many officials opposed the script, and Classical Chinese kept its prestige for centuries; Hangul, as it was named in the early twentieth century, was suppressed again under Japanese colonial rule and became a symbol of national identity. Korea also has a deep printing history: the Jikji (1377) is the oldest surviving book printed with movable metal type. Modern typography adapted Hangul to horizontal setting with spaces between words, popularised by the newspaper Dongnip Sinmun (1896). Type designers had to compose thousands of syllable blocks; Choi Jeong-ho drew foundational Myeongjo and Gothic faces, and in 1985 Ahn Sang-soo released a typeface that freed syllables from the square frame.",
+  "principles": [
+   "A designed writing system. Hangul's shapes follow a stated logic (articulation, added strokes, three primary vowel elements), so the system can be learnt quickly and extended consistently. Families of signs, icons or glyphs gain coherence when their derivation is systematic and explainable.",
+   "Modules within a block. Jamo change size and position with the syllable they build, so a Hangul typeface is a composition problem across thousands of combinations. Components in any modular system need contextual variants to keep the whole even in colour.",
+   "Square frame or open frame. Traditional faces fit each syllable into an equal square; out-of-frame designs let blocks vary in height and width. The square gives an even grid for setting beside Chinese characters; the open frame gives a livelier rhythm and a different texture.",
+   "Design as access. The script was made so that ordinary people could read and write, and its preface says so. Asking who a communication system lets in is a useful test of any design.",
+   "Mixed-script composition. Korean text often sets Hangul beside Latin letters, numerals and occasionally Chinese characters; matching visual size, weight and stroke contrast across scripts matters more than matching nominal point sizes."
+  ],
+  "characteristics": [
+   "Geometric components (circles, short strokes, verticals and horizontals) grouped into syllable blocks.",
+   "Two main typographic classes: Myeongjo or Batang, with brush-derived contrast and stroke endings, and Gothic or Dotum, largely monolinear.",
+   "Wide variation in block density, from two-letter syllables to complex ones with double finals, which type design has to even out.",
+   "Historically written in vertical columns from right to left; modern text is mostly horizontal, with spaces between words.",
+   "Out-of-frame faces with varied block shapes alongside square-frame faces."
+  ],
+  "practitioners": [
+   "King Sejong and the scholars of his court",
+   "Ju Si-gyeong (linguist who gave Hangul its modern name)",
+   "Choi Jeong-ho (type designer)",
+   "Ahn Sang-soo (designer)"
+  ],
+  "works": [
+   "Hunminjeongeum Haerye (1446)",
+   "Jikji (1377), printed with movable metal type",
+   "Dongnip Sinmun (1896), a newspaper printed in Hangul with spaces between words",
+   "Ahn Sang-soo's typeface (1985)"
+  ],
+  "technology": "Woodblock and movable metal type for early Hangul books; hot-metal and photographic type in the twentieth century; digital fonts that either include all 11,172 precomposed modern syllables or compose them from jamo.",
+  "cautions": [
+   "Hangul is not Chinese or Japanese, and 'Asian-looking' design that mixes scripts or motifs from different countries erases real differences.",
+   "Decorative Hangul by non-readers often assembles jamo into impossible syllables or meaningless strings; have Korean readers check any text.",
+   "The script carries national meaning tied to independence and resistance to colonial suppression; it is not just a fashionable texture borrowed from Korean pop culture.",
+   "North and South Korea differ in spelling, vocabulary and typographic norms, so text written for one can read as foreign in the other.",
+   "Fonts with incomplete syllable coverage show missing blocks as boxes or fall back to another face; test with real copy."
+  ],
+  "related": [
+   "hist.chinese-calligraphy-seal-carving",
+   "hist.ethiopic-script",
+   "hist.arabic-type-mechanisation",
+   "hist.japanese-modernist-graphic-design"
+  ],
+  "tags": [
+   "hangul",
+   "korean",
+   "korea",
+   "script",
+   "alphabet",
+   "typography",
+   "sejong",
+   "letterforms",
+   "writing system",
+   "modular",
+   "bilingual",
+   "cultural",
+   "heritage",
+   "traditional"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.indian-postindependence-modernism",
+  "type": "history",
+  "name": "Indian design modernism after independence (the India Report and NID)",
+  "period": {
+   "from": 1947,
+   "to": 1985,
+   "note": "From independence (1947) through the Eames India Report (1958) and the founding of the National Institute of Design in Ahmedabad (1961) into the 1970s and 1980s."
+  },
+  "places": [
+   "Ahmedabad",
+   "New Delhi",
+   "Bombay (Mumbai)",
+   "Calcutta (Kolkata)",
+   "Chandigarh",
+   "India"
+  ],
+  "region": "south-asia",
+  "context": "Independent India set out to industrialise and build national institutions, and the Nehru years made modernism part of that project: Le Corbusier's Chandigarh and Louis Kahn's Indian Institute of Management in Ahmedabad are its best-known buildings. Design entered the same agenda. With support from the Ford Foundation, the Government of India invited Charles and Ray Eames to study the country and advise on design training. After travelling widely they submitted The India Report (1958), which recommended an institute to prepare designers for India's needs during rapid change without losing the qualities of its own material culture. Its best-known passage holds up the lota, the everyday brass water vessel, as an object in which form, material, use and meaning had been refined over generations. The National Institute of Design was founded in Ahmedabad in 1961, with leading roles for Gira and Gautam Sarabhai, and an Industrial Design Centre followed at IIT Bombay in 1969. Alongside, the craft revival championed by Kamaladevi Chattopadhyay and the All India Handicrafts Board kept handwork central to the national image, and graphic designers served public-sector institutions, publishing and advertising in many scripts. Satyajit Ray worked as a commercial artist and book-cover designer in Calcutta before and alongside his films.",
+  "principles": [
+   "Learn from the objects people already use. The India Report asked designers to study the lota and other vernacular things to see how form, material, use and ritual fit together. Observation of everyday material culture is a sounder base for new work than an imported style; it fails when it slides into nostalgic copying of craft forms.",
+   "Building an institution is design work. The NID's curriculum, workshops and links to industry and craft shaped a national design culture for decades. A school, a standard or a public programme can outlast any single artefact and deserves the same care.",
+   "Modernism in many scripts. National communication in India has to work in Devanagari, Bengali, Tamil, Gujarati, Urdu, Latin and other scripts at once. Multi-script systems need each script designed on its own terms and then harmonised, not one script treated as the norm and the others fitted to it.",
+   "Craft and industry together. Indian modernism did not erase handwork: design schools, the handicrafts boards and the textile revival worked beside industry. Modernisation can include traditional makers as partners and clients, not only as sources.",
+   "Exhibitions as national communication. Exhibition design, such as the Eameses' Nehru: His Life and His India (1965), carried national narratives through objects, photographs and text at architectural scale."
+  ],
+  "characteristics": [
+   "Geometric symbols and logotypes for public-sector institutions, companies and government programmes.",
+   "Multi-script typography setting Devanagari, regional scripts and Latin in one layout.",
+   "Photography and documentation of crafts, textiles and vernacular objects in exhibitions and publications.",
+   "Exhibitions and displays as major national design media.",
+   "Book covers and advertising that join modernist layout to illustration and hand-drawn lettering."
+  ],
+  "practitioners": [
+   "Charles and Ray Eames",
+   "Gira Sarabhai",
+   "Gautam Sarabhai",
+   "Kamaladevi Chattopadhyay (craft advocate)",
+   "Satyajit Ray (as commercial artist and book-cover designer)"
+  ],
+  "works": [
+   "The India Report (Charles and Ray Eames, 1958)",
+   "National Institute of Design, Ahmedabad (founded 1961)",
+   "Nehru: His Life and His India (exhibition by Charles and Ray Eames, 1965)"
+  ],
+  "technology": "Letterpress and offset printing for publications and posters; metal and later photographic type in Indian scripts, whose conjunct letters and vowel signs demand large character sets; exhibition construction and photography for displays.",
+  "cautions": [
+   "Do not reduce Indian design to paisley, mandalas, elephants, henna or a generic 'Bollywood' palette. Indian modernism was as rigorous and forward-looking as any, and the 'exotic India' cliché denies it.",
+   "The story that Western designers 'brought design to India' erases long histories of Indian making and the Indian founders, teachers and students who shaped these institutions; credit them.",
+   "India has many languages and scripts, and its constitution lists 22 languages in the Eighth Schedule. Using Devanagari or Hindi to stand for all of India is a flattening with political weight.",
+   "Religious symbols such as Om, or images of deities, used in branding are sensitive and can provoke offence and protest.",
+   "Being informed means learning the method of observing vernacular objects and designing for many scripts; costuming means adding 'Indian' ornament to an otherwise unrelated design."
+  ],
+  "related": [
+   "hist.japanese-modernist-graphic-design",
+   "hist.brazilian-concrete-poetry-design",
+   "hist.indian-bazaar-chromolithography",
+   "hist.indian-film-posters",
+   "hist.south-asian-truck-art"
+  ],
+  "tags": [
+   "india",
+   "indian",
+   "modernism",
+   "nid",
+   "eames",
+   "india report",
+   "design education",
+   "postindependence",
+   "ahmedabad",
+   "craft",
+   "identity",
+   "multi-script",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "The India Report",
+     "author": "Charles Eames and Ray Eames",
+     "year": 1958
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.indian-film-posters",
+  "type": "history",
+  "name": "Hand-painted Indian cinema posters and hoardings",
+  "period": {
+   "from": 1931,
+   "to": 2005,
+   "note": "From the first Indian sound films (Alam Ara, 1931) to the spread of digitally printed vinyl in the late 1990s and 2000s; a few painters still work, increasingly for collectors and commissions."
+  },
+  "places": [
+   "Bombay (Mumbai)",
+   "Madras (Chennai)",
+   "Calcutta (Kolkata)",
+   "Hyderabad",
+   "Kerala",
+   "India"
+  ],
+  "region": "south-asia",
+  "context": "India has many film industries, in Hindi, Tamil, Telugu, Bengali, Malayalam, Kannada, Marathi and other languages, which together release some of the largest numbers of films in the world. For most of the twentieth century they were advertised with painted images: posters designed by studio artists and printed by lithography and offset in several sizes, and giant hoardings painted by hand on cloth, tin or board above cinemas and along roads. Painters worked fast from publicity stills, enlarging with grids and building glowing faces with practised shorthand, and workshops trained apprentices and turned out new hoardings for each week's releases. M. F. Husain, later one of India's best-known modern painters, began by painting cinema hoardings in Bombay. In Tamil Nadu and Andhra Pradesh painted cut-outs of stars grew to enormous size, and the same craft served politics when film stars such as M. G. Ramachandran and N. T. Rama Rao became chief ministers. Lettering was part of the art: titles were drawn by hand, often in two or three scripts on one poster, such as Devanagari, Urdu and Latin for Hindi films. From the late 1990s digitally printed vinyl replaced most painted hoardings, and many painters lost their trade. Neighbouring countries' cinemas had their own painted traditions, which should not be folded into this one.",
+  "principles": [
+   "Legibility at scale and speed. Faces, titles and colour had to read from moving traffic and across a street, so painters exaggerated contrast, scale and saturation. The lesson applies to any image seen in motion; the same exaggeration overwhelms content meant for close, slow reading.",
+   "Hierarchy can follow what the audience comes for. The star's face is the hook, and several stars are scaled by billing and box-office weight. What an audience actually seeks is not always what a client ranks first.",
+   "Title lettering as identity. Each film had its own drawn title, often in several scripts, shaped to carry genre and mood. Multi-script display lettering can be an identity in itself rather than a translation added afterwards.",
+   "Workshop craft at commercial speed. Grid enlargement, rehearsed brush shorthand and division of labour let workshops produce huge images every week; skill, not only budget, made the scale possible."
+  ],
+  "characteristics": [
+   "Collaged composition: several faces at different scales, action vignettes and dramatic lighting on skin.",
+   "Hand-drawn titles, often Devanagari, Urdu and Latin on the same poster, or Tamil, Telugu, Bengali and other scripts.",
+   "High-key, saturated colour with glows, rim lighting and vignettes.",
+   "Painted hoardings and cut-out figures at architectural scale above cinemas and along roads.",
+   "Visible brushwork and painterly shorthand for highlights, especially at hoarding scale."
+  ],
+  "practitioners": [
+   "M. F. Husain (cinema hoarding painter early in his career)"
+  ],
+  "technology": "Oil and enamel paint on cloth, tin or plywood for hoardings and cut-outs; posters painted as originals and printed by lithography and offset in several sheet sizes; grid enlargement from stills; replaced by digitally printed vinyl from the late 1990s.",
+  "cautions": [
+   "'Bollywood' is the Hindi industry in Mumbai, not Indian cinema as a whole; Tamil, Telugu, Malayalam, Bengali and other industries have their own histories and audiences.",
+   "Treating these posters as camp or ironic retro patronises a working craft. Credit painters where names are known, and consider commissioning living painters instead of imitating them with filters or generators.",
+   "Painted star faces carry personality rights; reproducing old posters or likenesses commercially needs permission.",
+   "Saturated colour and dancing figures used to signal 'India' is a stereotype; the posters' strength lay in genre-specific invention for particular films and audiences."
+  ],
+  "related": [
+   "hist.indian-bazaar-chromolithography",
+   "hist.thai-film-posters",
+   "hist.ghanaian-movie-posters",
+   "hist.south-asian-truck-art",
+   "hist.indian-postindependence-modernism"
+  ],
+  "tags": [
+   "indian",
+   "india",
+   "cinema",
+   "film poster",
+   "hand-painted",
+   "hoarding",
+   "billboard",
+   "bollywood",
+   "lettering",
+   "vernacular",
+   "popular",
+   "illustration",
+   "handmade",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.indian-bazaar-chromolithography",
+  "type": "history",
+  "name": "Indian calendar and bazaar art (chromolithography)",
+  "aka": [
+   "calendar art",
+   "bazaar art",
+   "god posters"
+  ],
+  "period": {
+   "from": 1880,
+   "to": null,
+   "note": "From the Calcutta art studios of the late nineteenth century and Raja Ravi Varma's lithographic press (1894) to the offset calendar industry of Sivakasi; living practice."
+  },
+  "places": [
+   "Calcutta (Kolkata)",
+   "Bombay (Mumbai)",
+   "Sivakasi",
+   "India"
+  ],
+  "region": "south-asia",
+  "context": "In the late nineteenth century, lithographic presses in Calcutta and Bombay began printing colour images of Hindu deities, mythological scenes and, increasingly, national and political figures for a mass market. Before them, Calcutta's Kalighat painters had sold quick watercolours to pilgrims, and the Battala presses had printed cheap relief images. The painter Raja Ravi Varma, trained in European academic oil painting, depicted gods and heroines of the epics with naturalistic bodies, drapery and landscape; his press, founded in Bombay in 1894, reproduced them as inexpensive chromolithographs, and his images shaped how deities were pictured across India. Through the twentieth century, prints and calendars bearing gods, saints, leaders and allegories such as Bharat Mata (Mother India) hung in homes, shops and offices, often given away by businesses with their names printed beneath. From the mid-century, presses in Sivakasi in Tamil Nadu, also a centre of matchbox and firework printing, became the hub of offset calendar production. Scholars have shown how these images took part in devotion, commerce and political struggle at once: the frontal, gazing deity invites darshan, the exchange of sight between worshipper and god, and colonial authorities at times banned prints they read as seditious.",
+  "principles": [
+   "The image's use decides its composition. Devotional prints face the viewer, centred and symmetrical, because they are looked at in worship rather than admired as pictures. Knowing how an image will be used (worshipped, glanced at, studied) is a sounder guide to composition than a style.",
+   "Advertising by patronage. A business that gave a calendar with a deity on it placed its name inside a household's devotion for a year. Association through a valued gift can be powerful, and becomes exploitative when sacred imagery is used only to sell.",
+   "Imported techniques, local taste. Academic realism, European lithography and later offset were reshaped by Indian iconography, colour and ornament. A borrowed technique can serve a local visual language instead of replacing it.",
+   "Mass reproduction makes canons. Cheap prints spread a few painters' versions of gods and heroes until they became the standard image. Designers working at scale should recognise that their pictures may fix how a subject is imagined."
+  ],
+  "characteristics": [
+   "Frontal, centred deities with haloes, rich ornament, jewellery and textiles, set in lush or celestial landscapes.",
+   "Saturated, glowing colour and soft modelling derived from academic oil painting.",
+   "Calendar pads and business names printed beneath the image, within framing borders.",
+   "Nationalist allegories and political leaders rendered in the same idiom as deities.",
+   "Prints embellished in some markets with glitter, embossing or applied fabric."
+  ],
+  "practitioners": [
+   "Raja Ravi Varma"
+  ],
+  "works": [
+   "Chromolithographs from the Ravi Varma Press (from 1894)"
+  ],
+  "technology": "Chromolithography from multiple stones, one for each colour, later replaced by offset printing; the Sivakasi presses printed calendars in very large runs, sold in bazaars or given away by businesses.",
+  "cautions": [
+   "Deity prints are objects of worship. Gods placed on doormats, footwear, swimwear, alcohol labels or disposable items have provoked protest; do not use sacred figures as decoration or novelty.",
+   "Western 'Indian kitsch' framing of god posters patronises a living devotional and commercial culture.",
+   "Nationalist and religious allegories such as Bharat Mata carry contested political meanings today; reuse can align a design with a political movement.",
+   "The genre's idealised, often fair-skinned figures carry assumptions about beauty, caste and colour that many critics question; reproduce them knowingly or not at all.",
+   "Being informed means learning how frontality, framing and the gift economy worked; costuming means borrowing gods and glitter to make a product look 'Indian'."
+  ],
+  "related": [
+   "hist.indian-film-posters",
+   "hist.shanghai-calendar-posters",
+   "hist.indian-postindependence-modernism",
+   "hist.chinese-nianhua"
+  ],
+  "tags": [
+   "indian",
+   "india",
+   "calendar art",
+   "bazaar",
+   "chromolithography",
+   "devotional",
+   "religious",
+   "ravi varma",
+   "sivakasi",
+   "popular",
+   "vernacular",
+   "printing",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Photos of the Gods: The Printed Image and Political Struggle in India",
+     "author": "Christopher Pinney",
+     "year": 2004
+    },
+    {
+     "title": "Gods in the Bazaar: The Economies of Indian Calendar Art",
+     "author": "Kajri Jain",
+     "year": 2007
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.south-asian-truck-art",
+  "type": "history",
+  "name": "South Asian truck art",
+  "aka": [
+   "Pakistani truck art"
+  ],
+  "period": {
+   "from": 1950,
+   "to": null,
+   "note": "Decorated carts, buses and vehicles are older; the elaborate truck-decoration industry, centred in Pakistan, expanded from the mid-twentieth century; living practice."
+  },
+  "places": [
+   "Pakistan",
+   "Karachi",
+   "Rawalpindi",
+   "Peshawar",
+   "India",
+   "Afghanistan"
+  ],
+  "region": "south-asia",
+  "context": "Goods across Pakistan, and much of India and Afghanistan, travel by road, and drivers spend weeks away from home. In Pakistan above all, trucks are rebuilt and decorated in specialist workshops: coach-builders add a tall wooden crown above the cab, painters cover panels with landscapes, birds, animals, portraits and calligraphy, metalworkers add steel and chrome, and others cut reflective tape and mirror into mosaics or hang chains and pendants from the bumpers. Owners and drivers commission the work as an expression of piety, protection, regional identity, wealth and longing: verses and prayers ask for safety, the winged Buraq from the account of the Prophet's night journey appears often, and Urdu couplets, jokes and children's names share space with film stars, cricketers and politicians. Regional workshop centres have their own manners. In India, painted trucks carry a vocabulary of their own, from 'Horn OK Please' on the tailboard to charms against the evil eye. Since the 2000s, truck art has also been painted onto souvenirs, fashion and exhibition pieces, and some truck painters now work for galleries and brands as well as for road clients.",
+  "principles": [
+   "Ornament as meaning. The decoration protects, prays, boasts, mourns and jokes; nothing is filler. Dense ornament can be a language when each part has a reason, and becomes noise when it is applied by someone who does not know what it says.",
+   "Made by a chain of trades. Coach-builders, painters, metalworkers and tape-cutters each add a layer to one vehicle. Collaborative making with distinct specialist contributions can reach a richness no single designer would.",
+   "Text and image as one surface. Verses, prayers and jokes in hand-drawn Nastaliq and other lettering sit among pictures and borders, carrying voice and humour. Lettering can be the most personal part of a design.",
+   "Designed for the road at night. Reflective tape, mirror, chrome and high-contrast colour make a truck visible in headlights, and bells and chains add sound. Visibility and safety shaped the aesthetic as much as taste did."
+  ],
+  "characteristics": [
+   "Whole surfaces covered: floral borders, geometric bands, painted panels and reflective-tape mosaics.",
+   "A tall decorated crown above the cab, and chains and pendants hanging from the front bumper.",
+   "Painted panels of landscapes, birds, animals, portraits and religious motifs; Urdu couplets and slogans on the tailboard.",
+   "Regional differences in the mix of carved wood, painted panels, reflective tape and metalwork.",
+   "In India, tailboard phrases such as 'Horn OK Please' and charms against the evil eye."
+  ],
+  "technology": "Enamel paint and brushwork, reflective vinyl tape cut into mosaics, mirror pieces, carved wood, steel, aluminium and chrome sheet, plastic, chains and bells, applied in workshops over weeks.",
+  "cautions": [
+   "Lifting truck art as a colourful pattern for fashion, homeware or branding, without truck artists and without knowing what its inscriptions say, turns a working culture into a souvenir surface.",
+   "Inscriptions often include Qur'anic verses and prayers. Do not copy text you cannot read, and do not put sacred text on products that will be thrown away or treated with disrespect.",
+   "'Kitsch' and 'exotic' framings condescend to working-class drivers and artisans, as does the military slang 'jingle truck'.",
+   "The art is bound up with the hardships of long-distance drivers; presenting it as cheerful decoration alone leaves out its longing and devotion.",
+   "Being informed means learning how meaning, collaboration and night visibility shape the surface; costuming means printing borrowed truck motifs on an unrelated product. Commissioning truck painters is better than imitating them."
+  ],
+  "related": [
+   "hist.jeepney-vernacular",
+   "hist.indian-film-posters",
+   "hist.arabic-calligraphy",
+   "hist.chicha-posters"
+  ],
+  "tags": [
+   "truck art",
+   "pakistan",
+   "south asian",
+   "decorated vehicles",
+   "vernacular",
+   "folk",
+   "hand-painted",
+   "ornament",
+   "lettering",
+   "maximal",
+   "dense",
+   "handmade",
+   "cultural",
+   "signage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "On Wings of Diesel: Trucks, Identity and Culture in Pakistan",
+     "author": "Jamal J. Elias",
+     "year": 2011
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.thai-film-posters",
+  "type": "history",
+  "name": "Hand-painted film posters in Thailand",
+  "period": {
+   "from": 1950,
+   "to": 2005,
+   "note": "Approximate: painted posters and cinema billboards were standard from the post-war decades until digital printing replaced them in the late 1990s and 2000s; a few painters continue."
+  },
+  "places": [
+   "Bangkok",
+   "Thailand"
+  ],
+  "region": "southeast-asia",
+  "context": "Thai cinema grew quickly after the Second World War. From the 1950s into the 1970s many Thai films were shot on 16 mm and shown with live voice performers dubbing the dialogue, and stars such as Mitr Chaibancha drew huge audiences in cities and at touring provincial screenings. Films, Thai and foreign, were advertised with painted images: posters painted by studio artists and printed in quantity, and large billboards painted by hand for the fronts of cinemas. Painters reinterpreted Hollywood, Hong Kong and Indian films for Thai audiences as freely as they illustrated Thai ones, inventing compositions and drawing Thai titles by hand, and they made genre cues (ghosts, action, romance, comedy) unmistakable through colour, expression and scale. From the late 1990s, digital printing and the decline of standalone cinemas ended most of this work, and surviving posters became collectors' items. Similar painted traditions existed across Southeast Asia, each with its own artists, scripts and audiences. Later Thai filmmakers have reworked the look of the period knowingly; Wisit Sasanatieng's film Tears of the Black Tiger (2000) is a well-known example.",
+  "principles": [
+   "Paint can promise what a still cannot. Painted posters exaggerated drama, combined scenes and heightened colour to sell an emotional experience. Illustration helps when story or genre matters more than documentary accuracy, and misleads when an audience needs to know exactly what it will get.",
+   "Localisation as authorship. Painters remade foreign films' posters for Thai viewers with new compositions and hand-drawn Thai titles. Adapting a design for a new audience can be a creative act, not only a translation of words.",
+   "Title lettering as part of the image. Hand-drawn Thai display letters, with outlines, shadows and dimensional effects, carried each film's identity; lettering designed with the picture reads as one statement.",
+   "Genre signals for a known audience. Colour, expression and layout told viewers at a glance whether a film was a ghost story, an action film or a romance. Conventions help when the audience shares them and confuse when it does not."
+  ],
+  "characteristics": [
+   "Collage of several scenes and characters at different scales, with dramatic expressions and layered depth.",
+   "Saturated colour, airbrush-like gradients and glowing highlights.",
+   "Hand-drawn Thai titles with outlines, drop shadows and dimensional effects.",
+   "Billboards painted at architectural scale for cinema fronts."
+  ],
+  "technology": "Paint and airbrush on board or canvas for poster originals, printed by offset; billboards painted by hand on large panels from small references; replaced by digital printing from the late 1990s.",
+  "cautions": [
+   "Treating these posters as exotic 'Asian B-movie' kitsch ignores a skilled commercial craft and its audiences.",
+   "Painted-poster traditions in Thailand, Indonesia, Malaysia, the Philippines, Myanmar and elsewhere differ; one 'Southeast Asian retro poster' look flattens them.",
+   "Thai script stacks vowels and tone marks around consonants and is usually written without spaces between words; it needs proper fonts and shaping, and Latin fonts imitating Thai shapes are a stereotype.",
+   "Buddha images and royal portraits carry strong religious, legal and social weight in Thailand; do not use them as decorative props.",
+   "Being informed means learning the localisation, genre signals and lettering craft; costuming means applying a 'vintage Thai poster' filter to unrelated content."
+  ],
+  "related": [
+   "hist.indian-film-posters",
+   "hist.ghanaian-movie-posters",
+   "hist.jeepney-vernacular",
+   "hist.cuban-poster-art"
+  ],
+  "tags": [
+   "thai",
+   "thailand",
+   "film poster",
+   "hand-painted",
+   "cinema",
+   "billboard",
+   "illustration",
+   "lettering",
+   "vernacular",
+   "popular",
+   "southeast asia",
+   "handmade",
+   "retro",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "interpretation",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "low",
+  "version": 1
+ },
+ {
+  "id": "hist.batik",
+  "type": "history",
+  "name": "Batik traditions of Java and the Malay world",
+  "aka": [
+   "batik tulis",
+   "batik cap"
+  ],
+  "period": {
+   "from": 1700,
+   "to": null,
+   "note": "Approximate: wax-resist cloth in Java is older, but the court and coastal batik traditions are well documented from the eighteenth and nineteenth centuries; Indonesian batik was inscribed on UNESCO's intangible heritage list in 2009; living practice."
+  },
+  "places": [
+   "Yogyakarta",
+   "Surakarta (Solo)",
+   "Pekalongan",
+   "Cirebon",
+   "Lasem",
+   "Java",
+   "Indonesia",
+   "Malaysia"
+  ],
+  "region": "southeast-asia",
+  "context": "Batik is a wax-resist method of patterning cloth: hot wax is drawn onto cotton or silk with a canting, a small copper reservoir pen, or stamped with a copper block (cap), and the cloth is dyed, rewaxed and dyed again before the wax is removed. In Java it became a highly developed art, worn as wrapped cloths, sarongs, head cloths and later shirts. The courts of Yogyakarta and Surakarta favoured indigo, brown soga dye and cream, with patterns tied to rank: certain designs, including some parang patterns, were restricted (larangan) to the royal family. On the north coast (pesisir), towns such as Pekalongan, Cirebon and Lasem, with Chinese, Arab, Indian and Dutch communities, made brightly coloured batik with flowers, birds and clouds. Batik accompanies life events: particular patterns are associated with weddings and other rites, babies are carried in batik slings, and batik cloth has a place in funerals. Hand-drawn batik tulis can take weeks or months; the stamped cap, introduced in the nineteenth century, made production faster. In independent Indonesia batik became national dress, and in 2009 UNESCO inscribed Indonesian batik on its Representative List of the Intangible Cultural Heritage of Humanity. Malaysia has its own batik traditions, particularly on its east coast, and claims over batik have caused friction between the two countries.",
+  "principles": [
+   "Pattern as social language. Who could wear a pattern, and on which occasion, was part of its meaning; ornament carried rank, region and life stage. Patterns in any culture can carry meanings their borrowers cannot see, which is a reason to ask before using them.",
+   "Process marks become qualities. Fine dotted fillings, the slight waver of a hand-drawn line and, in some cloths, the veining of cracked wax are valued signs of making. Letting a process show can add depth; faking those marks digitally while claiming the craft is deception.",
+   "Exchange shapes tradition. North-coast batik absorbed Chinese, Arab, Indian and European motifs and colours through trade. Traditions are rarely pure; describe a source accurately instead of inventing a single authentic origin.",
+   "Time and skill are visible. Batik tulis, cap and printed imitations differ in labour, price and meaning. Honest labelling of how something was made respects makers and buyers alike."
+  ],
+  "characteristics": [
+   "Repeating motifs with fine fill textures of dots and lines; geometric structures such as diagonal parang rows and four-lobed kawung.",
+   "Court palettes of indigo, soga brown and cream; vivid multicolour in north-coast batik.",
+   "Free-flowing flowers, birds and clouds in coastal styles, including the cloud motif associated with Cirebon.",
+   "Pattern visible on both faces of hand-drawn cloth waxed from both sides, unlike one-sided printed imitations.",
+   "In some styles, fine veining where dye entered cracks in the wax."
+  ],
+  "practitioners": [
+   "Iwan Tirta (batik designer)"
+  ],
+  "technology": "Copper canting pens and cap stamps; hot wax blends of beeswax, paraffin and resins; cotton or silk; natural dyes such as indigo and soga and later synthetic dyes; repeated cycles of waxing, dyeing and removing wax.",
+  "cautions": [
+   "Printed fabric with batik-like patterns is not batik. Calling it batik undermines makers' livelihoods and the meaning of the craft; say how a cloth was made.",
+   "Some patterns carried court restrictions and some belong to rites such as weddings or funerals; using a pattern without knowing its associations can be inappropriate.",
+   "Resist-dyeing exists in many cultures, and batik itself is claimed by both Indonesia and Malaysia; do not declare a single origin or merge distinct traditions.",
+   "The 'wax print' sold in West Africa is a European industrial imitation of batik with its own history; do not merge the two.",
+   "Batik is formal and national dress in Indonesia, not 'tropical' resort decoration. Being informed means learning its structures and meanings; costuming means using it as an exotic backdrop."
+  ],
+  "related": [
+   "hist.west-african-wax-print",
+   "hist.adinkra",
+   "hist.islamic-geometric-pattern",
+   "hist.indigenous-visual-protocols"
+  ],
+  "tags": [
+   "batik",
+   "indonesia",
+   "java",
+   "malaysia",
+   "textile",
+   "pattern",
+   "wax resist",
+   "craft",
+   "handmade",
+   "traditional",
+   "heritage",
+   "cultural",
+   "ornament",
+   "southeast asia"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.jeepney-vernacular",
+  "type": "history",
+  "name": "Filipino jeepney art and vernacular signage",
+  "period": {
+   "from": 1945,
+   "to": null,
+   "note": "From the conversion of surplus US military jeeps after the Second World War; living practice, now under pressure from vehicle modernisation."
+  },
+  "places": [
+   "Manila",
+   "Las Piñas",
+   "Cebu",
+   "Philippines"
+  ],
+  "region": "southeast-asia",
+  "context": "After the Second World War, surplus US military jeeps in the Philippines were stretched and rebuilt to carry passengers, and the jeepney became the most common public transport in the country's cities. Local body-builders such as Sarao Motors made stainless-steel bodies on reconditioned engines, and owners and drivers made each vehicle their own: chrome horses on the hood, extra mirrors, lights and horns, painted or airbrushed murals and stripes, the vehicle's name, family names, prayers, jokes and slogans, and images of the Santo Niño or the Virgin Mary. Decoration expressed identity and faith and also competed for passengers, while the route, painted along the sides and shown on a signboard at the windscreen, had to stay legible. Around the jeepneys, neighbourhood stores (sari-sari), eateries and barbershops relied on hand-painted signs by local sign painters with their own lettering styles, now largely replaced by printed tarpaulins. Since 2017 a national public-utility vehicle modernisation programme has sought to replace older jeepneys with new, standardised vehicles, prompting strikes by drivers' groups and debate over livelihoods and the loss of the jeepney's craft culture.",
+  "principles": [
+   "Distinctiveness within a standard form. Hundreds of similar vehicles on one road, each made recognisable by its owner's choices, show identity living in variations on a fixed type. A system can leave room for personal expression without losing its common form.",
+   "Essential information first. Route names and signboards stay legible amid dense ornament because riders need them; the rest becomes a personal canvas. A clear hierarchy between what must be read and what may be enjoyed keeps a busy surface usable.",
+   "Text as voice. Names, prayers, jokes and family dedications painted on vehicles make lettering personal and communal at once.",
+   "A design culture without designers. Body-builders, painters, chrome-smiths and sign painters form an ecosystem of skills; learning from it means crediting and working with those makers, not only photographing their work."
+  ],
+  "characteristics": [
+   "Stainless-steel and chrome bodywork, chrome horse ornaments on the hood, multiple mirrors, lights and horns.",
+   "Painted or airbrushed murals and stripes in bright colour along the body.",
+   "Hand-lettered vehicle names, slogans, prayers and route names on the body and signboards.",
+   "Religious images and devotional objects inside and on the vehicle.",
+   "Hand-painted shop signs with dimensional lettering, shadows and bright colour, increasingly replaced by printed tarpaulins."
+  ],
+  "practitioners": [
+   "Sarao Motors (jeepney body-builder)"
+  ],
+  "technology": "Rebuilt jeep chassis and later locally built bodies on reconditioned diesel engines; stainless steel and chrome; enamel paint and airbrush; hand lettering, now often vinyl stickers and digital printing on tarpaulin.",
+  "cautions": [
+   "Romanticising the jeepney as a colourful national symbol while its drivers face phase-out and debt leaves out the people who keep it running; acknowledge them when using the imagery.",
+   "Religious images on and in jeepneys express Catholic devotion; treat them with respect rather than as kitsch.",
+   "'Found typography' books and campaigns sometimes mock vernacular spelling or English; credit sign painters and do not treat their work as a joke.",
+   "The Philippines has many languages, regions and cultures, including Muslim and Indigenous communities; the jeepney is one part of its visual life, not the whole.",
+   "Being informed means learning how hierarchy, personal voice and collective craft work on a crowded surface; costuming means using chrome horses and airbrush as 'Filipino' decoration."
+  ],
+  "related": [
+   "hist.south-asian-truck-art",
+   "hist.chicha-posters",
+   "hist.thai-film-posters",
+   "hist.ghanaian-movie-posters"
+  ],
+  "tags": [
+   "jeepney",
+   "philippines",
+   "filipino",
+   "manila",
+   "vernacular",
+   "signage",
+   "hand-painted",
+   "lettering",
+   "decorated vehicles",
+   "transport",
+   "folk",
+   "street",
+   "handmade",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "interpretation",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.ghanaian-movie-posters",
+  "type": "history",
+  "name": "Ghanaian hand-painted movie posters",
+  "period": {
+   "from": 1985,
+   "to": 2000,
+   "note": "Approximate: the mobile video cinemas of the mid-1980s to the late 1990s; the practice faded with home video and digital printing, and some painters now work mainly for collectors."
+  },
+  "places": [
+   "Accra",
+   "Kumasi",
+   "Ghana"
+  ],
+  "region": "africa",
+  "context": "In the 1980s, video cassette players, televisions and portable generators let entrepreneurs in Ghana run mobile cinemas, or video clubs, that toured towns and villages and screened films in halls and open spaces: Hollywood action and horror, Hong Kong martial arts, Indian films and, increasingly, Ghanaian and Nigerian video features. To advertise each screening, operators commissioned local artists to paint posters, typically in oil or house paint on canvas made from stitched-together flour sacks, which could be rolled up and carried from town to town. Painters worked from the cassette cover, a viewing of the film or sometimes only its title, and freely invented scenes, monsters, weapons and gore that might never appear on screen, because spectacle drew crowds. Painters often signed their work with their own or their studio's name. In the late 1990s and 2000s, cheaper home video, television and digital printing ended most commissions. At the same time, Western collectors and galleries began buying the posters, which became prized as art, and some painters have since made posters for the collectors' market, including posters for films never shown in Ghana.",
+  "principles": [
+   "Reinterpretation as authorship. Painters translated a film into a promise, inventing images to sell an experience instead of reproducing official key art. A poster can be an imaginative response to its subject, though an audience misled too far stops trusting the medium.",
+   "Medium chosen for logistics. Flour-sack canvas was cheap, available, durable and could be rolled for touring operators. Material and format decisions that follow the real conditions of distribution often produce the most distinctive work.",
+   "Spectacle to compete for attention. Exaggerated scale, violence, creatures and saturated colour helped a poster win a crowded market square; the same intensity would be wrong for content that needs trust or calm.",
+   "Image first, text second. Titles were lettered by hand and the picture carried most of the message, which suited audiences who read the image instantly whatever the language of the film."
+  ],
+  "characteristics": [
+   "Oil or house paint on canvas made from stitched flour sacks, sometimes with visible seams.",
+   "Large, dramatic figures, creatures, weapons, blood and explosions, including scenes absent from the film.",
+   "Hand-lettered titles, sometimes altered or misspelt, with the painted signatures of artists or studios.",
+   "Films from Hollywood, Hong Kong, India, Nigeria and Ghana painted in the same exuberant manner.",
+   "Saturated colour and bold outlines that read from a distance outdoors."
+  ],
+  "technology": "Oil or house paint on stitched flour-sack canvas, painted in roadside studios to quick deadlines and rolled for transport between screenings; the touring operators who commissioned them owned the posters.",
+  "cautions": [
+   "The collectors' market often frames these posters as 'outsider art' or as comedy. Avoid mocking language such as 'bizarre' or 'so bad it's good'; they were skilled commercial work for knowing audiences.",
+   "Pastiche Ghanaian posters for Western brands or films, made without Ghanaian painters, take the look and leave out the livelihood; commission living painters instead.",
+   "Their gore and sexual imagery reflect a competitive advertising market; do not let one genre stand for 'African aesthetics'.",
+   "Ghana has many visual traditions, among them kente and adinkra cloth, figurative coffins and sign painting; movie posters are one of them, not a summary.",
+   "Being informed means learning the poster's freedom to reinterpret and its logistics-driven medium; costuming means applying a 'Ghana poster' style to an unrelated campaign."
+  ],
+  "related": [
+   "hist.indian-film-posters",
+   "hist.thai-film-posters",
+   "hist.chicha-posters",
+   "hist.adinkra",
+   "hist.drum-magazine"
+  ],
+  "tags": [
+   "ghana",
+   "ghanaian",
+   "movie poster",
+   "film poster",
+   "hand-painted",
+   "flour sack",
+   "vernacular",
+   "popular",
+   "illustration",
+   "video",
+   "accra",
+   "africa",
+   "handmade",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "interpretation",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.adinkra",
+  "type": "history",
+  "name": "Akan Adinkra symbols",
+  "period": {
+   "from": 1817,
+   "to": null,
+   "note": "The earliest securely dated surviving adinkra cloth was collected in Kumasi in 1817; the practice is older and its origin is told in different ways; living tradition."
+  },
+  "places": [
+   "Kumasi",
+   "Ntonso",
+   "Asante (Ashanti) Region",
+   "Ghana",
+   "Côte d'Ivoire"
+  ],
+  "region": "africa",
+  "context": "Adinkra are graphic symbols of the Akan peoples of Ghana and Côte d'Ivoire, best known from Asante cloth. Makers carve the symbols into pieces of calabash (gourd) fitted with small handles, dip them in a thick dark dye boiled from the bark of the badie tree with iron slag, and stamp them in grids across cotton cloth, often within squares ruled with a comb dipped in the same dye. Adinkra cloth has long been associated with funerals and memorials, where dark grounds of black, brown and brick red are worn, though lighter cloths are worn on other occasions. Each symbol is tied to a proverb, saying, historical event or idea: Gye Nyame ('except God') expresses the supremacy of God; Sankofa ('go back and fetch it') speaks of learning from the past; Dwennimmen, the ram's horns, joins humility and strength. Meanings are carried orally and vary between communities and sources; lists published since the colonial period, beginning with R. S. Rattray's ethnography of 1927, are widely copied, often without context. The town of Ntonso near Kumasi is a centre of production. A cloth collected in Kumasi in 1817 by the British envoy Thomas Bowdich is in the British Museum. Symbols also appear in architecture, metalwork, stools and pottery, in the emblems of Ghanaian institutions and in contemporary fashion, and they have been embraced across the African diaspora.",
+  "principles": [
+   "Symbols as doorways to spoken knowledge. A sign stands for a proverb whose meaning lives in the language and the community that uses it, not in the shape. Any symbol system is inseparable from the people who read it, so its shapes cannot be lifted into another context with their meaning intact.",
+   "Arrangement as message. Makers and wearers choose which symbols to combine and repeat, so the cloth as a whole says something about its occasion and its wearer. Composition can carry meaning through selection and sequence, not only through individual signs.",
+   "Occasion governs use. Cloth colour and choice of symbol depend on whether the event is a funeral, a memorial or a celebration; context is part of the design, a lesson for any work that serves a ritual or ceremony.",
+   "A living craft with makers. Adinkra is made today by named makers and workshops. Working with them, crediting them and paying them is the respectful route to learning from the tradition."
+  ],
+  "characteristics": [
+   "Compact, bold, largely symmetrical symbols built from curves, spirals, hearts, ladders, combs, knots and crossed forms.",
+   "Symbols stamped in repeated grids, often within squares ruled with a multi-toothed comb.",
+   "Dark mourning grounds of black, brown or brick red, and lighter grounds for other occasions.",
+   "Hand-stamped variation: dye density and edges change from one impression to the next.",
+   "Cloth sometimes assembled from strips joined with coloured embroidery."
+  ],
+  "works": [
+   "Adinkra cloth collected in Kumasi by Thomas Edward Bowdich in 1817 (British Museum)"
+  ],
+  "technology": "Calabash stamps carved by hand and fitted with small stick handles; a thick dye made by boiling badie bark with iron slag; cotton cloth, hand-woven or imported, stretched out for stamping; combs for ruling grid lines.",
+  "cautions": [
+   "Extracting adinkra as decoration (logos, tattoos, patterns, stock icon sets) without proverbs, context or makers reduces a philosophical language to 'African tribal icons'.",
+   "Several symbols carry religious meaning; Gye Nyame expresses the supremacy of God. Using it frivolously, or on products such as alcohol or underwear, may offend.",
+   "Meanings vary and online lists copy each other; verify with Akan sources and makers, and never invent new meanings to suit a brand story.",
+   "Ghana's copyright law includes provisions on folklore and its commercial use; check your obligations before using adinkra commercially.",
+   "Diaspora uses, such as Sankofa in African American institutions, are reclaimings by people connected to the tradition; they differ from extraction by brands with no such connection.",
+   "'Pan-African' pastiche that mixes adinkra with kente, Maasai beadwork or wax print flattens distinct cultures. Being informed means learning how symbol, proverb and occasion work together; costuming means scattering symbols as pattern."
+  ],
+  "related": [
+   "hist.west-african-wax-print",
+   "hist.indigenous-visual-protocols",
+   "hist.batik",
+   "hist.ghanaian-movie-posters"
+  ],
+  "tags": [
+   "adinkra",
+   "akan",
+   "asante",
+   "ghana",
+   "symbols",
+   "textile",
+   "stamping",
+   "proverbs",
+   "sankofa",
+   "traditional",
+   "heritage",
+   "cultural",
+   "handmade",
+   "africa"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Religion and Art in Ashanti",
+     "author": "R. S. Rattray",
+     "year": 1927,
+     "note": "a colonial-era ethnography whose lists of symbol meanings are widely copied"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.west-african-wax-print",
+  "type": "history",
+  "name": "West African wax-print textiles",
+  "aka": [
+   "Dutch wax",
+   "Ankara",
+   "wax hollandais"
+  ],
+  "period": {
+   "from": 1880,
+   "to": null,
+   "note": "Dutch firms industrialised a batik-like resin-resist print in the nineteenth century (Vlisco was founded in 1846); the West African trade grew from the late nineteenth century; living industry."
+  },
+  "places": [
+   "Helmond (Netherlands)",
+   "Manchester (UK)",
+   "Accra",
+   "Lomé",
+   "Lagos",
+   "Abidjan",
+   "Kinshasa",
+   "West Africa"
+  ],
+  "region": "africa",
+  "context": "In the nineteenth century, Dutch and British manufacturers developed machine methods of imitating Javanese batik, printing a resin resist onto both sides of cotton before dyeing, hoping to sell into the batik market of the Dutch East Indies. Javanese buyers largely preferred their own hand-made cloth, but the prints found eager markets in West Africa, carried by European trading houses; the often-told story that Gold Coast soldiers who had served in the Dutch colonial army brought the taste home is debated. Vlisco, founded in Helmond in 1846, became the best-known brand, and British firms produced competing wax prints. West African traders, above all market women such as the 'Nana Benz' of Lomé, who grew wealthy distributing cloth from the 1950s, decided what sold and named the designs, so that patterns came to carry proverbs, gossip, warnings and boasts. Wax print became the cloth of ceremonies, church groups, political commemoration and everyday elegance, tailored into styles that differ from country to country. After independence, factories in Ghana, Côte d'Ivoire and elsewhere joined production; today much cheaper cloth comes from China, and African designers increasingly create their own patterns. Artists such as Yinka Shonibare use the cloth to question ideas of authentic African identity.",
+  "principles": [
+   "Authenticity is made, not found. A cloth now read as quintessentially African was engineered in Europe for an Asian market and given its meanings by African buyers, traders and tailors. Value and identity can be created by the people who use a design, not only by those who make it.",
+   "Naming makes meaning. Designs acquire names and proverbs in the market, so a print can say something about marriage, rivalry, wealth or politics. Removing the names removes much of the meaning.",
+   "Users as co-designers. Traders' knowledge of local tastes decided which designs and colourways were produced and where; feedback from the people who sell and wear a product can shape it more than its designer's intent.",
+   "Cloth as a medium. Commemorative prints with portraits, slogans and anniversaries turned clothing into a broadcast surface; a garment can communicate like a poster when the community recognises its codes."
+  ],
+  "characteristics": [
+   "Bold, large-scale motifs (everyday objects, birds, abstract forms) in strong colour on both faces of the cloth.",
+   "Crackle, veining and slight misregistration from the resin-resist process, valued as signs of a genuine wax print.",
+   "Selvedges printed with the maker's name and claims of authenticity.",
+   "Commemorative prints bearing portraits, slogans, dates and emblems.",
+   "Cheaper 'fancy' prints, printed without the resist process, sold alongside true wax prints."
+  ],
+  "practitioners": [
+   "Vlisco (manufacturer, Helmond)",
+   "The 'Nana Benz' traders of Lomé",
+   "Yinka Shonibare (artist)"
+  ],
+  "works": [
+   "Yinka Shonibare, Nelson's Ship in a Bottle (2010), shown on the Fourth Plinth in Trafalgar Square"
+  ],
+  "technology": "Resin resist printed on both sides of cotton with engraved rollers, indigo dyeing, controlled cracking and partial removal of the resin, then further colours by block or roller; today also rotary-screen and digital printing, much of it outside Africa.",
+  "cautions": [
+   "Do not use wax print as the essence of 'African' design. Africa has many textile traditions, among them kente, adinkra, bogolanfini (mud cloth), adire, Kuba cloth and kanga, each with its own meanings.",
+   "The trade's history is colonial: European firms profited while African industry struggled. Consider who benefits when a non-African brand sells 'African print'.",
+   "Named designs carry messages, so a pattern chosen for a campaign may say something unintended to people who know its name. Manufacturers also hold rights in their designs, and counterfeiting is a live issue.",
+   "Wax print used as a costume for 'Africa' by brands without African designers or partners is a stereotype. Being informed means learning the history of trade, naming and use; costuming means wrapping a product in print to signal Africa."
+  ],
+  "related": [
+   "hist.batik",
+   "hist.adinkra",
+   "hist.drum-magazine",
+   "hist.ghanaian-movie-posters"
+  ],
+  "tags": [
+   "wax print",
+   "ankara",
+   "dutch wax",
+   "textile",
+   "pattern",
+   "west africa",
+   "vlisco",
+   "trade",
+   "colonial",
+   "fashion",
+   "authenticity",
+   "cultural",
+   "heritage",
+   "africa"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.drum-magazine",
+  "type": "history",
+  "name": "Drum magazine and 1950s South African photojournalism",
+  "aka": [
+   "The African Drum"
+  ],
+  "period": {
+   "from": 1951,
+   "to": 1965,
+   "note": "Founded in 1951 as The African Drum; its celebrated 'Drum decade' ran through the 1950s into the early 1960s; the title continued afterwards under other owners."
+  },
+  "places": [
+   "Johannesburg",
+   "Sophiatown",
+   "Cape Town",
+   "South Africa"
+  ],
+  "region": "africa",
+  "context": "The African Drum was founded in Cape Town in 1951 with Jim Bailey as its backer and was soon relaunched from Johannesburg under the editor Anthony Sampson. Its early pages of rural folklore failed to sell; readers in the townships wanted jazz, boxing, fashion, film, crime and politics, and Drum became the voice of an urban Black readership as apartheid tightened. Its writers, among them Henry Nxumalo, Can Themba, Es'kia Mphahlele, Lewis Nkosi, Bloke Modisane, Todd Matshikiza and Nat Nakasa, formed a generation central to South African literature. Its photographers, including Jürgen Schadeberg, Peter Magubane, Bob Gosani and Alf Kumalo, documented both the glamour of Sophiatown's music and street style and the violence of the state: the Defiance Campaign of 1952, the Treason Trial, the forced removals that destroyed Sophiatown from 1955, and Sharpeville in 1960. Investigations such as Nxumalo's 'Mr Drum Goes to Bethal' (1952), on forced farm labour, used undercover reporting and hidden cameras. The magazine mixed pin-up covers, sport and adverts, including adverts for skin lighteners, with exposés, and printed editions for West and East Africa. Censorship, bannings and exile scattered its writers in the 1960s; Nakasa and Themba died in exile. Its photographic archive is among the most important records of the period.",
+  "principles": [
+   "Design for the audience you serve, not the one you imagine. Drum succeeded when it moved from what outsiders thought Black readers should want to what urban readers actually lived. Testing assumptions against readers is as much a design decision as layout.",
+   "Photography as testimony. Large documentary photographs carried evidence that contradicted official accounts. Editorial design that gives evidential images room and clear captions serves truth-telling; decorative cropping can undercut it.",
+   "Glamour and protest in one publication. Entertainment drew readers who then met politics on the next spread. Mixing registers can widen reach, and needs editorial care so that serious material is not trivialised.",
+   "Vernacular modernity. Sophiatown's style, music and slang were a self-made urban culture under oppression; showing people as they presented themselves, not as types, is a lasting lesson for editorial imagery."
+  ],
+  "characteristics": [
+   "Black-and-white photojournalism dominating spreads, often with large single images.",
+   "Bold headlines and crowded tabloid cover lines with an energetic, popular tone.",
+   "Cover portraits of women, musicians and boxers.",
+   "Investigative photo-essays, some made with hidden cameras.",
+   "Advertising aimed at Black urban consumers, including products that reflected the era's colour politics."
+  ],
+  "practitioners": [
+   "Jim Bailey (proprietor)",
+   "Anthony Sampson (editor)",
+   "Henry Nxumalo",
+   "Can Themba",
+   "Es'kia Mphahlele",
+   "Jürgen Schadeberg",
+   "Peter Magubane",
+   "Bob Gosani",
+   "Alf Kumalo"
+  ],
+  "works": [
+   "Henry Nxumalo, 'Mr Drum Goes to Bethal' (1952)",
+   "Anthony Sampson, Drum: A Venture into the New Africa (1956)"
+  ],
+  "technology": "Magazine printing with halftone photographs; portable cameras, including concealed ones for investigations; tight deadlines and censorship shaped what could be printed.",
+  "cautions": [
+   "Sophiatown 'vintage' styling detached from the forced removals and violence of apartheid turns a destroyed community into retro fashion.",
+   "The magazine had white owners and editors and Black writers and photographers; credit the Black contributors who made it rather than centring its proprietors.",
+   "Skin-lightening and hair-straightening adverts from the period reflect harmful colourism; do not reproduce them as charming ephemera.",
+   "The photographs show real, identifiable people, some at moments of danger or grief; use them with attention to dignity, consent and the archive's rights.",
+   "Being informed means learning how the magazine listened to readers and let photographs testify; costuming means borrowing 1950s township style as a look."
+  ],
+  "related": [
+   "hist.west-african-wax-print",
+   "hist.ghanaian-movie-posters",
+   "hist.cuban-poster-art",
+   "hist.taller-grafica-popular"
+  ],
+  "tags": [
+   "drum magazine",
+   "south africa",
+   "sophiatown",
+   "johannesburg",
+   "photojournalism",
+   "editorial",
+   "magazine",
+   "apartheid",
+   "documentary",
+   "jazz",
+   "black-and-white",
+   "1950s",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Drum: A Venture into the New Africa",
+     "author": "Anthony Sampson",
+     "year": 1956
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.ethiopic-script",
+  "type": "history",
+  "name": "Ethiopic (Ge'ez) script and manuscript traditions",
+  "aka": [
+   "Ge'ez script",
+   "fidel",
+   "Ethiopic"
+  ],
+  "period": {
+   "from": 300,
+   "to": null,
+   "note": "Unvocalised Ge'ez inscriptions date from earlier Aksumite times; vowel marking appears by the fourth century CE; manuscript culture continues in the Ethiopian and Eritrean churches, and the script is in daily use for Amharic, Tigrinya and other languages."
+  },
+  "places": [
+   "Aksum",
+   "Tigray",
+   "Lalibela",
+   "Gondar",
+   "Addis Ababa",
+   "Ethiopia",
+   "Eritrea"
+  ],
+  "region": "africa",
+  "context": "The Ethiopic script, or fidel, developed in the kingdom of Aksum from the ancient South Arabian script. Early inscriptions wrote only consonants; by the fourth century CE, in the reign of King Ezana, under whom Aksum adopted Christianity, vowels were marked by modifying each consonant, making the script an abugida written from left to right. Each base letter appears in seven forms or 'orders', changed by added strokes, rings or shortened legs. Ge'ez became the liturgical language of the Ethiopian and Eritrean Orthodox Tewahedo churches, and the script now also writes Amharic, Tigrinya, Tigre and other languages. Monastic scribes produced Gospels, psalters, saints' lives and liturgical books on parchment with reed pens, binding them between wooden boards and carrying them in leather cases. Illuminations show saints, the Virgin Mary and equestrian saints in flat colour with bold outlines, and red ink marks holy names and section openings. The Garima Gospels, kept at the Abba Garima monastery, have been radiocarbon-dated to between the fourth and seventh centuries and are among the oldest illustrated Christian books. Healing scrolls made by church-trained scribes combine prayers with protective images. The first book printed in Ethiopic was a psalter published in Rome in 1513. Many manuscripts left Ethiopia through looting, notably after the British expedition to Maqdala in 1868.",
+  "principles": [
+   "A syllabic grid as a visual system. Base forms are modified by consistent marks (strokes, rings, changes in leg length) across a large character set. Coherent glyph families come from rules applied consistently, a lesson for type, icon and symbol design alike.",
+   "Punctuation and colour as structure. Word dividers of two dots and full stops of four give text a distinctive rhythm, and alternating red and black organises hierarchy without changes of size. Hierarchy can be built from colour and marks as well as from scale.",
+   "Books made for use and travel. Wooden boards, sewn bindings and leather carrying cases protected manuscripts in daily liturgy and on journeys; the object's design followed how it lived.",
+   "A living script for modern languages. Fonts and layouts have to serve several languages with different character needs and a long manuscript heritage at once, so design for Ethiopic starts from its readers, not from Latin conventions."
+  ],
+  "characteristics": [
+   "Upright, rounded letterforms with vertical legs ('feet'), fairly even height and a strong vertical rhythm.",
+   "Two-dot word dividers (፡) and four-dot full stops (።) in traditional texts.",
+   "Black text with red for holy names, headings and rubrics.",
+   "Manuscript paintings with frontal figures, large almond-shaped eyes, flat colour and bold outlines.",
+   "Interlaced and geometric bands framing text openings."
+  ],
+  "works": [
+   "The Garima Gospels (Abba Garima monastery; radiocarbon-dated to the fourth to seventh centuries)",
+   "The Ethiopic psalter printed in Rome by Johannes Potken (1513), the first printed book in the script"
+  ],
+  "technology": "Parchment, reed pens and inks from soot and plant materials; wooden boards and leather for bindings and carrying cases; later metal type, typewriters and, since the script entered Unicode in 1999, digital fonts.",
+  "cautions": [
+   "Manuscripts, icons and healing scrolls are sacred objects, many still in active church use; saints' images and protective scrolls are not decorative motifs.",
+   "Ethiopic is a living script read by millions. Random characters used as 'African' texture produce gibberish for those readers; have text written or checked by a reader.",
+   "Latin fonts drawn to imitate Ethiopic shapes are a stereotype, like faux-Greek or faux-Chinese lettering.",
+   "Script use is political: Afaan Oromo has been written in a Latin-based alphabet since 1991, and Somali also uses Latin script. Do not assume all Ethiopians or Eritreans write in Ethiopic, or represent the region by one script.",
+   "Many manuscripts in Western collections were looted, notably at Maqdala in 1868, and restitution debates are open. Being informed means learning the script's system; costuming means using its letters as an exotic surface."
+  ],
+  "related": [
+   "hist.arabic-calligraphy",
+   "hist.hangul-typography",
+   "hist.arabic-type-mechanisation",
+   "hist.chinese-calligraphy-seal-carving"
+  ],
+  "tags": [
+   "ethiopic",
+   "geez",
+   "ethiopia",
+   "eritrea",
+   "script",
+   "writing system",
+   "manuscript",
+   "illumination",
+   "calligraphy",
+   "religious",
+   "traditional",
+   "heritage",
+   "cultural",
+   "africa"
+  ],
+  "provenance": {
+   "kind": "interpretation",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.arabic-calligraphy",
+  "type": "history",
+  "name": "Arabic calligraphic scripts and manuscript illumination",
+  "aka": [
+   "khatt",
+   "Islamic calligraphy"
+  ],
+  "period": {
+   "from": 650,
+   "to": null,
+   "note": "From the earliest written Qur'ans of the seventh century, through Ibn Muqla's proportioned scripts in the tenth century, to living practice across the Arabic-script world."
+  },
+  "places": [
+   "Baghdad",
+   "Damascus",
+   "Cairo",
+   "Istanbul",
+   "Isfahan",
+   "Herat",
+   "Córdoba",
+   "Fez",
+   "Timbuktu"
+  ],
+  "region": "middle-east",
+  "context": "Arabic script carried the Qur'an, and copying it was a devotional act, so calligraphy became the most esteemed art across Islamic cultures; it also served poetry, chancery documents, coins, textiles, ceramics, metalwork and architecture, and was written by Arabic-speaking Christians as well as Muslims. Early Qur'ans were written on parchment in angular scripts now grouped as Kufic. In tenth-century Baghdad the vizier Ibn Muqla systematised proportioned writing, measuring letters by the rhombic dot of the reed pen and the height of the alif; Ibn al-Bawwab and later Yaqut al-Mustaʿsimi refined it. Rounded scripts took over: Naskh, compact and legible, for books and most later Qur'ans, and later the model for most Arabic type; Thuluth, large and stately, for headings and monumental inscriptions; Diwani, dense and interlaced, in the Ottoman chancery; Ruqʿah, plain and quick, for everyday writing; Nastaʿliq, hanging and sloping, for Persian and later Urdu; Maghribi in North Africa and al-Andalus, with distinct styles in West Africa. Calligraphers trained for years under masters and received a licence (ijaza) to sign their work. Illuminators added gold and lapis headpieces, chapter headings, verse markers and marginal medallions, and binders, marblers and painters worked beside them in court workshops from Baghdad and Cairo to Herat, Tabriz and Istanbul.",
+  "principles": [
+   "A proportional system from the tool. Measuring letters in rhombic dots of the pen and in alif heights gave a module derived from the instrument itself. Proportion grounded in the making tool tends to produce coherent forms, a lesson that carries into type design and lettering.",
+   "Scripts as a family of voices. Thuluth for headings, Naskh for text, Diwani for decrees, Ruqʿah for everyday notes: script followed function and register. Choosing letterform registers by purpose is more useful than choosing them by mood words.",
+   "Text as image without losing the text. Mirror compositions, calligrams, the Ottoman imperial monogram (tughra) and dense panels treat words as images while staying readable to those trained to read them. Ornament and legibility coexist when the maker reads the language.",
+   "Rhythm without word spaces. Elongated connecting strokes, stacking and ligatures let calligraphers justify lines and pace text by stretching letters rather than adding space; these tools behave very differently from Latin justification.",
+   "Mastery by apprenticeship. The ijaza system ties authority to long study under a master, so precedent is learnt through practice, not copied as surface."
+  ],
+  "characteristics": [
+   "Right-to-left connected letters with contextual forms, and dots and vowel marks layered above and below.",
+   "Contrast between angular Kufic, rounded Naskh and the sweeping verticals and curves of Thuluth.",
+   "Elongated horizontal strokes used for justification and emphasis.",
+   "Illuminated headpieces, chapter headings in gold, rosette verse markers and marginal medallions.",
+   "Calligraphic panels, imperial monograms and architectural inscriptions in tile, stone and stucco."
+  ],
+  "practitioners": [
+   "Ibn Muqla",
+   "Ibn al-Bawwab",
+   "Yaqut al-Mustaʿsimi",
+   "Mir Ali Tabrizi (traditionally credited with Nastaʿliq)",
+   "Şeyh Hamdullah",
+   "Hafız Osman",
+   "Hashem Muhammad al-Baghdadi",
+   "Hamid Aytaç"
+  ],
+  "works": [
+   "The Qur'an copied by Ibn al-Bawwab in Baghdad (1000–01), Chester Beatty Library, Dublin"
+  ],
+  "technology": "Reed pens (qalam) cut at an angle, soot-based inks, burnished paper or parchment, gold leaf and mineral pigments for illumination; leather bindings and marbled papers.",
+  "cautions": [
+   "Qur'anic verses, the name of God and the declaration of faith are sacred. Do not put them on floors, footwear, disposable packaging, clothing worn below the waist, alcohol or pork products, or use them as decorative texture.",
+   "Decorative Arabic by non-readers often uses random letters, disconnected forms or text reversed by software; the result can be nonsense, offensive or political. Have native readers write or check every line.",
+   "Crescents, onion domes and 'Arabian Nights' Latin fonts used to signal Arabic or Islamic culture are stereotypes that flatten Arab, Persian, Turkish, South Asian, African and Malay traditions.",
+   "Arabic script is not inherently religious: it writes poetry, signs, advertising and street art, and non-Muslims use it too. Do not treat all Arabic text as Islamic.",
+   "Europe's medieval and Renaissance pseudo-Kufic borders show how old the habit of using the script as ornament without reading it is. Being informed means learning proportion, register and rhythm; costuming means using letters as exotic pattern."
+  ],
+  "related": [
+   "hist.islamic-geometric-pattern",
+   "hist.arabic-type-mechanisation",
+   "hist.iranian-modern-graphic-design",
+   "hist.ethiopic-script",
+   "hist.chinese-calligraphy-seal-carving",
+   "hist.south-asian-truck-art"
+  ],
+  "tags": [
+   "arabic",
+   "calligraphy",
+   "kufic",
+   "naskh",
+   "thuluth",
+   "script",
+   "lettering",
+   "manuscript",
+   "illumination",
+   "islamic",
+   "middle east",
+   "traditional",
+   "heritage",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Islamic Calligraphy",
+     "author": "Sheila S. Blair",
+     "year": 2006
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.islamic-geometric-pattern",
+  "type": "history",
+  "name": "Islamic geometric pattern",
+  "aka": [
+   "girih",
+   "zellige",
+   "strapwork"
+  ],
+  "period": {
+   "from": 900,
+   "to": null,
+   "note": "Approximate: geometric ornament appears in the early Islamic centuries; complex star patterns develop from the tenth and eleventh centuries and continue across regions to the present."
+  },
+  "places": [
+   "Granada",
+   "Fez",
+   "Cairo",
+   "Damascus",
+   "Konya",
+   "Isfahan",
+   "Bukhara",
+   "Samarkand",
+   "Agra"
+  ],
+  "region": "middle-east",
+  "context": "Geometric pattern is one of the main modes of ornament in the arts of Islamic societies, alongside vegetal scrolls (the arabesque) and calligraphy, and it appears in architecture, woodwork, metalwork, manuscripts, textiles and carpets from Spain to Central and South Asia. Patterns are built with compass and straightedge from repeating units, usually on square or hexagonal grids, producing star polygons and rosettes of six, eight, ten, twelve or more points joined by interlacing bands. Workshops kept pattern scrolls such as the Topkapı Scroll, a roll of geometric designs for architecture made in the fifteenth or sixteenth century. Regions developed distinct materials and logics: cut glazed-tile mosaic (zellige) in Morocco and al-Andalus, as at the Alhambra; brick, stucco and tile in Iran and Central Asia; carved wood and inlaid stone in Mamluk Cairo; stone inlay in Mughal India. Studies of medieval Iranian tilework, notably at the Darb-i Imam shrine in Isfahan (1453), suggest that artisans used sets of standard tile shapes to generate highly complex patterns, some approaching quasi-periodic order. The Alhambra's tiles later fascinated M. C. Escher. Twentieth-century writers often read these patterns as cosmological symbols; many historians caution that the evidence points more to workshop practice, patronage and regional taste than to a single mystical meaning.",
+  "principles": [
+   "Generative rules, endless variation. A few geometric construction rules produce patterns that can grow to any size and fit many surfaces, a historical precedent for parametric and systematic design. The rules matter more than any single output.",
+   "Pattern as structure. Interlaced bands pass over and under, creating continuity and depth, and patterns adapt to domes, arches and borders with deliberate transitions. Pattern that responds to the form it covers reads as architecture; pattern pasted onto any surface reads as wallpaper.",
+   "Scale in nested orders. Large star systems read across a courtyard while smaller fills reward close looking. Designing for several viewing distances gives a surface lasting interest.",
+   "Material logic. Cut tile, carved stucco, brick bonding and wood joinery each shape what a pattern can be; copying the outline without the material loses the reason for the form.",
+   "Modes in conversation. Geometry, vegetal ornament and calligraphy are combined in hierarchies on one building or page; contrast between systems can organise a surface better than one system everywhere."
+  ],
+  "characteristics": [
+   "Star polygons and rosettes on repeating grids, linked by interlaced strapwork.",
+   "Rotational and mirror symmetry; repeat units that tile a surface without gaps.",
+   "Colour bound to material: glazed-tile blues, greens, whites, blacks and ochres; natural wood; white stucco.",
+   "Patterns filling panels, borders, doors, ceilings and domes, with resolved transitions at edges and corners.",
+   "Three-dimensional cellular vaulting (muqarnas) that carries geometric thinking into space."
+  ],
+  "works": [
+   "The Alhambra, Granada (mainly thirteenth and fourteenth centuries)",
+   "Darb-i Imam shrine, Isfahan (1453)",
+   "The Topkapı Scroll (Topkapı Palace Museum, Istanbul)"
+  ],
+  "technology": "Compass-and-straightedge construction, pattern scrolls and templates; cut glazed-tile mosaic, painted tile, carved stucco, brick, wood joinery and stone inlay; today also parametric software and laser cutting.",
+  "cautions": [
+   "'Islamic pattern' spans fourteen centuries and three continents. Moroccan zellige, Persian girih and Mughal inlay are different traditions, and a generic 'Moroccan' pattern in homeware erases those differences.",
+   "Geometric pattern is not sacred text, but it is closely associated with mosques; avoid mosque imagery in alcohol, gambling or nightclub branding, where many Muslims would find it offensive.",
+   "The idea that Islamic art avoids all images, and that geometry exists only because figures were forbidden, oversimplifies: figurative painting flourished at many Islamic courts.",
+   "'Sacred geometry' claims are often unsupported; do not invent mystical meanings for marketing.",
+   "'Arabian Nights' pastiche of arches, lanterns and star tiles is Orientalist décor. Being informed means learning the construction and material logic; costuming means dropping a star pattern behind a product to signal the Middle East."
+  ],
+  "related": [
+   "hist.arabic-calligraphy",
+   "hist.iranian-modern-graphic-design",
+   "hist.batik",
+   "hist.arabic-type-mechanisation"
+  ],
+  "tags": [
+   "islamic",
+   "geometric",
+   "pattern",
+   "girih",
+   "zellige",
+   "tessellation",
+   "tile",
+   "symmetry",
+   "ornament",
+   "alhambra",
+   "generative",
+   "traditional",
+   "heritage",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "The Topkapı Scroll: Geometry and Ornament in Islamic Architecture",
+     "author": "Gülru Necipoğlu",
+     "year": 1995
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.arabic-type-mechanisation",
+  "type": "history",
+  "name": "Arabic type and its mechanisation",
+  "period": {
+   "from": 1514,
+   "to": null,
+   "note": "From the first known book printed in Arabic movable type (dated 1514, with a Fano imprint) through Ottoman, Egyptian and Lebanese presses, hot metal, phototype and digital type; ongoing."
+  },
+  "places": [
+   "Fano",
+   "Rome",
+   "Istanbul",
+   "Cairo",
+   "Beirut",
+   "Karachi",
+   "Lahore"
+  ],
+  "region": "middle-east",
+  "context": "Arabic is a cursive script: letters join, change shape by position (isolated, initial, medial, final), form obligatory ligatures such as lam-alif, carry dots and optional vowel marks, and in calligraphy stack and shift above the baseline. Movable type, designed for separate Latin letters, forced compromises at every stage. The first Arabic types were made in Europe for scholarship, missions and trade: a book of hours with a Fano imprint (1514), and the types Robert Granjon cut for the Medici Oriental Press in Rome in the 1580s. In Istanbul, Ibrahim Müteferrika received permission to print in 1727 and issued his first book in 1729; Muhammad Ali's press at Bulaq in Cairo began in the 1820s. Metal fonts needed hundreds of sorts to approximate calligraphic Naskh. In the twentieth century Linotype and Monotype adapted Arabic to keyboards; in the 1950s the Lebanese publisher Kamel Mrowa worked with Linotype on a simplified Arabic with far fewer characters, speeding newspaper production but flattening the script onto one baseline. Nasri Khattar proposed a 'Unified Arabic' with a single form per letter. Urdu newspapers kept hand calligraphers for Nastaʿliq until Ahmed Mirza Jamil's digital Noori Nastaliq (1981). Unicode and OpenType shaping restored contextual forms and ligatures, and DecoType, led by Thomas Milo, built technology for calligraphic Naskh. Researchers such as Huda Smitshuijzen AbiFarès have documented this history.",
+  "principles": [
+   "Each machine leaves its mark on letterforms. Movable type, Linotype, phototype and digital type each imposed constraints that changed what Arabic type looked like. Knowing the constraint explains the forms, and frees today's designers to choose forms beyond it.",
+   "Simplification has a cost. Reducing glyphs increased speed and access but lost calligraphic richness. The right degree of simplification depends on use: a newspaper, a signage system and a book of poetry need different answers.",
+   "Bilingual systems are designed together. Arabic and Latin differ in proportions, rhythm and the relation of letter bodies to ascenders and descenders; harmonise visual size, weight and colour instead of scaling Arabic to Latin cap height.",
+   "Justification by extension, direction by mirroring. Arabic lines justify by stretching connecting strokes (kashida) as well as by spacing, and right-to-left layouts mirror reading order, navigation and alignment. Treating Arabic as reversed Latin breaks both."
+  ],
+  "characteristics": [
+   "Early European Arabic types that native readers often found awkward, beside Ottoman and Egyptian types closer to calligraphic Naskh.",
+   "Hot-metal simplified Arabic: one horizontal baseline, few ligatures, regularised widths.",
+   "Contemporary digital faces ranging from calligraphic Naskh to geometric, Kufic-inspired sans designs.",
+   "Digital Nastaʿliq for Urdu and Persian with diagonal, cascading baselines.",
+   "OpenType contextual alternates, ligatures and mark positioning in modern fonts."
+  ],
+  "practitioners": [
+   "Robert Granjon",
+   "Ibrahim Müteferrika",
+   "Kamel Mrowa",
+   "Nasri Khattar",
+   "Ahmed Mirza Jamil",
+   "Thomas Milo (DecoType)",
+   "Huda Smitshuijzen AbiFarès"
+  ],
+  "works": [
+   "The book of hours with a Fano imprint (1514), the first known book printed in Arabic movable type",
+   "Ibrahim Müteferrika's first printed book (1729)",
+   "Noori Nastaliq (Ahmed Mirza Jamil, 1981)"
+  ],
+  "technology": "Punches, matrices and metal sorts numbering in the hundreds; hot-metal line-casting keyboards; phototypesetting; Unicode with its bidirectional algorithm, and OpenType shaping for contextual forms, ligatures and mark positioning.",
+  "cautions": [
+   "Software that does not shape Arabic shows disconnected letters in reversed order. Check rendering in the actual tool (many layout programs need a right-to-left or world-ready text engine switched on) and have native readers proof every line.",
+   "Arabic, Persian and Urdu use one script with different letters, digit forms and conventions, and Persian needs the zero-width non-joiner. Choose fonts made for the language you are setting.",
+   "Latin fonts drawn to look 'Arabic' are a stereotype and no substitute for Arabic type.",
+   "The claim that religious authorities simply 'banned printing' in the Islamic world is contested and oversimplified; do not repeat it as an explanation.",
+   "Do not judge Arabic type by Latin norms such as x-height alignment. Being informed means designing from the script's own structure; costuming means borrowing a calligraphic look for unrelated content."
+  ],
+  "related": [
+   "hist.arabic-calligraphy",
+   "hist.iranian-modern-graphic-design",
+   "hist.hangul-typography",
+   "hist.ethiopic-script",
+   "hist.islamic-geometric-pattern"
+  ],
+  "tags": [
+   "arabic",
+   "type",
+   "typography",
+   "typesetting",
+   "printing",
+   "linotype",
+   "bilingual",
+   "rtl",
+   "script",
+   "nastaliq",
+   "technology",
+   "calligraphy",
+   "heritage",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Arabic Typography: A Comprehensive Sourcebook",
+     "author": "Huda Smitshuijzen AbiFarès",
+     "year": 2001
+    },
+    {
+     "title": "Arabic Type-Making in the Machine Age: The Influence of Technology on the Form of Arabic Type, 1908–1993",
+     "author": "Titus Nemeth",
+     "year": 2017
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.iranian-modern-graphic-design",
+  "type": "history",
+  "name": "Iranian modern graphic design (1960s–70s)",
+  "period": {
+   "from": 1960,
+   "to": 1979,
+   "note": "Formed in the 1960s and 1970s around Tehran's universities, publishers, festivals and cultural institutions; the generation that emerged then shaped Iranian design long after the 1979 revolution."
+  },
+  "places": [
+   "Tehran",
+   "Shiraz",
+   "Iran"
+  ],
+  "region": "middle-east",
+  "context": "In the 1960s and 1970s, oil revenue and state-led modernisation funded new cultural institutions in Iran: the Institute for the Intellectual Development of Children and Young Adults (Kanoon, founded 1965), with its children's books, films and libraries; national radio and television; the Shiraz Arts Festival (1967–77); and the Tehran International Film Festival in the 1970s. They commissioned posters, book covers, illustrations and identities from a new profession. Morteza Momayez, who studied at the University of Tehran's Faculty of Fine Arts and in Paris, became its central figure as designer and teacher. With contemporaries such as the illustrator Farshid Mesghali, he joined modernist reduction, informed by European and Japanese graphic design, to Persian sources: nastaʿliq and other calligraphic hands, miniature painting, Qajar-era imagery, coffeehouse painting and folk objects. In fine art, the Saqqakhaneh movement of the 1960s, including Charles Hossein Zenderoudi and Parviz Tanavoli, reworked folk religious imagery and script in parallel. Mesghali's illustrations for Samad Behrangi's The Little Black Fish (Kanoon, 1968) became famous, and he received the Hans Christian Andersen Award for illustration in 1974. After the 1979 revolution posters took on new political and religious idioms; Momayez kept teaching and helped found the Iranian Graphic Designers Society (1997), and later designers such as Reza Abedini extended the letter-centred poster.",
+  "principles": [
+   "Letters as the main image. Persian lettering, calligraphic or newly drawn, became the central material of many posters, working as text and form at once. A poster built from its own script's shapes can be specific to its culture without borrowed motifs.",
+   "Synthesis, not imitation. The strongest work translated miniature-painting space, folk ornament and calligraphy into a contemporary graphic language instead of copying either Persian tradition or European modernism.",
+   "Patrons build design cultures. Children's publishing, festivals and broadcasters gave designers sustained, ambitious commissions; institutions matter as much as individuals.",
+   "Children's books as serious design. Kanoon treated illustration and layout for children as an art, and that investment in children's visual culture shaped a generation of readers and designers."
+  ],
+  "characteristics": [
+   "Hand-drawn Persian lettering, both nastaʿliq and modernised geometric letterforms, integrated with images.",
+   "Strong, simplified imagery, often a single symbol, figure or silhouette, in limited palettes.",
+   "References to miniatures, Qajar portraits, tilework and folk objects reworked graphically.",
+   "The poster as the primary medium for film, theatre, festivals and exhibitions."
+  ],
+  "practitioners": [
+   "Morteza Momayez",
+   "Farshid Mesghali",
+   "Charles Hossein Zenderoudi and Parviz Tanavoli (Saqqakhaneh artists)",
+   "Reza Abedini (later generation)"
+  ],
+  "works": [
+   "Farshid Mesghali, illustrations for Samad Behrangi's The Little Black Fish (Kanoon, 1968)"
+  ],
+  "technology": "Offset lithography and screen printing for posters and books; hand-drawn display lettering alongside the limited Persian typefaces of the period; photomechanical reproduction.",
+  "cautions": [
+   "Iran is not Arab: Persian is a distinct language and culture, written in an extended Arabic script. Calling Iranian design 'Arabic' is a common and unwelcome error.",
+   "Carpets, miniatures and 'Thousand and One Nights' imagery used to signal Persia are Orientalist clichés.",
+   "Pre- and post-revolutionary imagery carries political meaning: the 1960s–70s programmes were also state image-making, and post-1979 posters carry ideological and religious content. Do not use either as aesthetic flavour.",
+   "Persian text needs correct shaping, the zero-width non-joiner and Persian digits; have it set or checked by Persian readers.",
+   "Being informed means learning how letters became the image and how tradition was translated; costuming means pasting nastaʿliq and miniature fragments onto unrelated work."
+  ],
+  "related": [
+   "hist.arabic-calligraphy",
+   "hist.arabic-type-mechanisation",
+   "hist.islamic-geometric-pattern",
+   "hist.cuban-poster-art",
+   "hist.japanese-modernist-graphic-design"
+  ],
+  "tags": [
+   "iranian",
+   "iran",
+   "persian",
+   "poster",
+   "graphic design",
+   "modernism",
+   "momayez",
+   "tehran",
+   "calligraphy",
+   "nastaliq",
+   "lettering",
+   "illustration",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.taller-grafica-popular",
+  "type": "history",
+  "name": "Taller de Gráfica Popular (Mexico)",
+  "aka": [
+   "TGP",
+   "People's Graphic Workshop"
+  ],
+  "period": {
+   "from": 1937,
+   "to": null,
+   "note": "Founded in Mexico City in 1937; most influential through the 1940s and 1950s; the workshop continued in reduced form afterwards."
+  },
+  "places": [
+   "Mexico City",
+   "Mexico"
+  ],
+  "region": "latin-america",
+  "context": "The Taller de Gráfica Popular was founded in Mexico City in 1937 by Leopoldo Méndez, Pablo O'Higgins and Luis Arenal, artists who had been active in the League of Revolutionary Writers and Artists (LEAR). In the years of Lázaro Cárdenas's reforms, the oil expropriation of 1938 and the struggle against fascism, it set out to make art for working people: posters, broadsides, leaflets, illustrated books and portfolios supporting unions, agrarian reform, literacy campaigns and anti-fascist causes. Members worked mainly in linocut and woodcut, which were cheap, fast and printable in quantity, and in lithography. They drew on José Guadalupe Posada's popular broadsides and satirical calaveras and on the social purpose of the muralists, and they discussed and approved work collectively. Members and collaborators included Alfredo Zalce, Ángel Bracho, Raúl Anguiano, Mariana Yampolsky and Elizabeth Catlett, the African American artist who joined in the 1940s and later became a Mexican citizen; Hannes Meyer, the former Bauhaus director, worked with the workshop on its publications in the 1940s. The portfolio Estampas de la Revolución Mexicana (1947) told the history of the Revolution in linocuts. The workshop's methods and politics influenced printmakers across Latin America and Chicano artists in the United States; Cold War pressures and internal divisions later reduced its role.",
+  "principles": [
+   "Collective authorship. Members debated content and approved prints together, so the workshop's voice was shared. Design as a social process can sharpen a message, though it can also flatten individual risk-taking.",
+   "Medium chosen for reach. Linocut and woodcut were cheap, quick to cut and easy to print in quantity, so a print could answer events within days. Choosing a process by audience, budget and speed is a lesson for activist and community work today.",
+   "Clarity for a broad audience. Strong figure–ground contrast, massed figures and short captions addressed readers of every level of literacy: the image carried the argument and the text named it.",
+   "Rooted in local popular graphics. The workshop built on Posada's broadsides rather than on imported avant-garde styles, speaking a visual language its audience already knew."
+  ],
+  "characteristics": [
+   "High-contrast black-and-white relief prints, sometimes with one or two colours.",
+   "Expressive carved lines and massed figures of workers and peasants, set against caricatured landlords, fascists and bosses.",
+   "Hand-cut lettering integrated with the image, carrying slogans and captions.",
+   "Skeleton satire (calaveras) in the tradition of Posada.",
+   "Posters, broadsides, book illustrations and portfolios produced in quantity on cheap paper."
+  ],
+  "practitioners": [
+   "Leopoldo Méndez",
+   "Pablo O'Higgins",
+   "Luis Arenal",
+   "Alfredo Zalce",
+   "Ángel Bracho",
+   "Raúl Anguiano",
+   "Mariana Yampolsky",
+   "Elizabeth Catlett",
+   "Hannes Meyer (publications)"
+  ],
+  "works": [
+   "Estampas de la Revolución Mexicana (portfolio of linocuts, 1947)"
+  ],
+  "technology": "Linoleum and wood blocks cut by hand and printed by hand or on presses; lithographic stones for some posters; cheap paper; posters pasted on walls and distributed through unions and organisations.",
+  "cautions": [
+   "The workshop's look is often borrowed as a 'revolutionary' or 'Mexican folk' style for restaurants, beer and fashion, emptying it of its politics.",
+   "Calaveras and Day of the Dead imagery belong to a living observance; turning them into Halloween costumes or generic 'Mexican' decoration trivialises it.",
+   "Sombreros, cacti, serapes and papel picado used to signal Mexico are stereotypes, not references to this tradition.",
+   "These were named artists in a political movement; credit individuals rather than calling the work anonymous folk art. Being informed means learning how purpose, medium and audience shaped the prints; costuming means applying a linocut texture to unrelated content."
+  ],
+  "related": [
+   "hist.cuban-poster-art",
+   "hist.mexico-68-identity",
+   "hist.chicha-posters",
+   "hist.chinese-nianhua",
+   "hist.drum-magazine"
+  ],
+  "tags": [
+   "mexico",
+   "mexican",
+   "printmaking",
+   "linocut",
+   "woodcut",
+   "poster",
+   "political",
+   "activism",
+   "collective",
+   "posada",
+   "folk",
+   "handmade",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.mexico-68-identity",
+  "type": "history",
+  "name": "Mexico 68 Olympic identity",
+  "period": {
+   "from": 1966,
+   "to": 1969,
+   "note": "Developed from 1966 for the Games of October 1968; Lance Wyman's Mexico City Metro identity followed in 1969."
+  },
+  "places": [
+   "Mexico City",
+   "Mexico"
+  ],
+  "region": "latin-america",
+  "context": "The 1968 Olympic Games in Mexico City were the first held in Latin America, and the government treated them as a showcase for a modern Mexico. The organising committee, chaired by the architect Pedro Ramírez Vázquez, created a comprehensive design programme led by the architect Eduardo Terrazas with the American graphic designer Lance Wyman and the British industrial designer Peter Murdoch. The MEXICO68 logotype merged the five Olympic rings with the numerals and repeated the letterforms in radiating parallel lines; its designers have cited pre-Hispanic sources, Wixárika (Huichol) yarn work and the Op Art of the 1960s. The system extended to posters, tickets, stamps, publications, uniforms and signage, to colour-coded venues and sports pictograms, and into the city itself, with lines painted on streets and plazas and the Ruta de la Amistad, a route of monumental sculptures conceived by Mathias Goeritz. The official slogan, 'Everything is possible in peace', came with a dove. On 2 October 1968, ten days before the opening, government forces killed protesting students and others at Tlatelolco; the number of dead is still disputed. Student protest graphics turned the Games' own imagery against the state. In 1969 Wyman designed the identity of the new Mexico City Metro, giving each station a pictogram so that riders who could not read could find their way.",
+  "principles": [
+   "Identity as environment. The logotype's lines extended into streets, buildings, clothing and objects, so the identity was experienced in space, not only seen on paper. A system with a strong generative element can scale from a stamp to a plaza.",
+   "Pictograms for multilingual and partly non-literate audiences. Olympic and Metro pictograms gave access to visitors and residents who could not read the signs' languages; such symbols work when they rest on things people actually recognise locally.",
+   "Colour coding at city scale. Colours tied to venues and routes helped people find their way across a vast city; coding works when it is consistent and few enough to remember.",
+   "Local sources, open questions. Drawing on Indigenous art made the identity specific to Mexico, and also raises the question of whose culture is used and who benefits; ask it at the start of any project that borrows.",
+   "Design is never outside politics. The same graphics projected the state's modernity and were turned against it by protesters; designers should expect their systems to be reused in ways they did not intend."
+  ],
+  "characteristics": [
+   "Kinetic, concentric parallel lines echoing the letterforms, with an Op Art vibration.",
+   "A bright palette used to code venues, events and routes.",
+   "Sports pictograms built from equipment and details of the body.",
+   "Display lettering derived from the multi-line logotype.",
+   "Graphics applied at architectural and urban scale, on pavements, buildings and a sculpture route."
+  ],
+  "practitioners": [
+   "Pedro Ramírez Vázquez",
+   "Eduardo Terrazas",
+   "Lance Wyman",
+   "Peter Murdoch",
+   "Mathias Goeritz (Ruta de la Amistad)"
+  ],
+  "works": [
+   "MEXICO68 logotype and design programme (1966–68)",
+   "Ruta de la Amistad sculpture route (1968)",
+   "Mexico City Metro identity and station pictograms (Lance Wyman, 1969)"
+  ],
+  "technology": "Offset and screen printing for posters and publications; paint applied to pavements and buildings; manufactured signage and street furniture; clothing, balloons and objects carrying the graphics.",
+  "cautions": [
+   "The identity's debt to Wixárika art is told mostly by its designers, and the communities' role is rarely recorded. When an identity draws on Indigenous art, seek permission, credit and benefit-sharing (see the record on Indigenous protocols).",
+   "Celebrating the identity as pure 'retro Olympic cool' erases Tlatelolco; its history includes the killing of protesters days before the Games.",
+   "Op Art lines are not shorthand for Mexico; each project needs its own sources rather than this one's surface.",
+   "Accounts that centre the foreign designers can erase the Mexican architects, designers and makers who led and built the programme. Being informed means learning the systematic, environmental thinking; costuming means borrowing the striped letters."
+  ],
+  "related": [
+   "hist.japanese-modernist-graphic-design",
+   "hist.taller-grafica-popular",
+   "hist.cuban-poster-art",
+   "hist.indigenous-visual-protocols",
+   "hist.brazilian-concrete-poetry-design"
+  ],
+  "tags": [
+   "mexico 68",
+   "mexico",
+   "olympics",
+   "identity",
+   "lance wyman",
+   "pictograms",
+   "wayfinding",
+   "signage",
+   "op art",
+   "system",
+   "environmental graphics",
+   "1960s",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.cuban-poster-art",
+  "type": "history",
+  "name": "Cuban poster art (ICAIC and OSPAAAL)",
+  "period": {
+   "from": 1959,
+   "to": 1991,
+   "note": "From the founding of the film institute ICAIC (1959) and of OSPAAAL (1966) to the economic crisis of the early 1990s, when production fell sharply; poster-making continues on a smaller scale."
+  },
+  "places": [
+   "Havana",
+   "Cuba"
+  ],
+  "region": "latin-america",
+  "context": "After the 1959 revolution, Cuba's new state institutions commissioned posters on a large scale. The film institute ICAIC, founded in 1959, produced posters for Cuban and foreign films, screen-printed by hand in small runs for cinemas. Freed from the commercial need to sell stars, its designers interpreted films through metaphor, illustration and lettering; among them were Eduardo Muñoz Bachs, René Azcuy, Antonio Fernández Reboiro, Alfredo Rostgaard, Raúl Martínez and Antonio Pérez (Ñiko). The Organization of Solidarity with the Peoples of Asia, Africa and Latin America (OSPAAAL), founded after the Tricontinental Conference held in Havana in 1966, produced posters supporting liberation movements and campaigns around the world, often with text in Spanish, English, French and Arabic, and distributed many of them folded inside its magazine Tricontinental. Other agencies made posters for domestic campaigns. Screen printing suited short runs, scarce materials and the conditions of the US trade embargo. The posters drew on pop art, psychedelia, Op Art and Polish posters while developing their own voice. After the Soviet Union collapsed, the economic crisis of the 1990s cut paper and ink supplies and production fell sharply. Alberto Korda's 1960 photograph of Che Guevara, reworked by many artists, became one of the most reproduced images in the world, often far from its original meaning.",
+  "principles": [
+   "Interpretation over illustration. ICAIC posters caught a film's idea through metaphor instead of showing stars or scenes. A poster can be an interpretive essay, though audiences used to literal key art may need more clues.",
+   "Constraint shapes style. Screen printing's flat, opaque colours, few separations and small runs produced bold, economical images; constraints accepted fully can yield a coherent voice.",
+   "Designing for audiences across languages. OSPAAAL posters relied on strong symbols and carried text in four languages to circulate internationally; the image does most of the work when readers do not share a language.",
+   "Context changes meaning. The same image can mean solidarity in one setting and oppression or commerce in another; designers working with political imagery should know how it travels."
+  ],
+  "characteristics": [
+   "Flat, saturated screen-printed colour, often in only a few colours.",
+   "Bold illustration with pop, psychedelic and Op Art influences, and symbolic rather than literal imagery.",
+   "Hand-drawn or custom lettering integrated with the image, film titles often drawn as part of the picture.",
+   "OSPAAAL posters with stark symbols (fists, weapons, maps, portraits) and text in four languages."
+  ],
+  "practitioners": [
+   "Eduardo Muñoz Bachs",
+   "René Azcuy",
+   "Antonio Fernández Reboiro",
+   "Alfredo Rostgaard",
+   "Raúl Martínez",
+   "Antonio Pérez (Ñiko)"
+  ],
+  "works": [
+   "OSPAAAL's magazine Tricontinental, which distributed posters folded inside its issues",
+   "Alberto Korda, Guerrillero Heroico (photograph of Che Guevara, 1960), widely reworked in posters"
+  ],
+  "technology": "Hand screen printing in small runs with flat, opaque inks for film posters; OSPAAAL posters largely printed by offset for wide distribution; limited paper and ink, especially after 1991.",
+  "cautions": [
+   "'Revolutionary chic' turns Che Guevara's image and Cuban political graphics into merchandise; for many Cubans, including exiles, these images stand for repression and loss as well as revolution.",
+   "The posters were made within a one-party state with censorship; neither romanticise them as pure idealism nor dismiss them as mere propaganda, and respect the designers' craft.",
+   "Vintage posters, cigars and classic cars used to signal Cuba are tourist clichés.",
+   "Many posters circulate without credit; name the designers. Being informed means learning interpretive concept, colour economy and multilingual design; costuming means using screen-print texture and a raised fist as 'revolutionary' styling."
+  ],
+  "related": [
+   "hist.taller-grafica-popular",
+   "hist.mexico-68-identity",
+   "hist.iranian-modern-graphic-design",
+   "hist.drum-magazine",
+   "hist.thai-film-posters"
+  ],
+  "tags": [
+   "cuba",
+   "cuban",
+   "poster",
+   "screen printing",
+   "silkscreen",
+   "film poster",
+   "icaic",
+   "ospaaal",
+   "political",
+   "solidarity",
+   "1960s",
+   "latin america",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.brazilian-concrete-poetry-design",
+  "type": "history",
+  "name": "Brazilian concrete poetry and modernist design",
+  "aka": [
+   "poesia concreta",
+   "Noigandres"
+  ],
+  "period": {
+   "from": 1952,
+   "to": 1982,
+   "note": "From the founding of the Noigandres group (1952) and the concrete art of the 1950s, through the design school ESDI (1963), to Aloísio Magalhães's death in 1982."
+  },
+  "places": [
+   "São Paulo",
+   "Rio de Janeiro",
+   "Recife",
+   "Brazil"
+  ],
+  "region": "latin-america",
+  "context": "Postwar Brazil pursued rapid industrialisation and built a new capital, Brasília, inaugurated in 1960. In São Paulo and Rio, artists took up concrete art; Max Bill won a major prize at the first São Paulo Bienal in 1951, and his rational, geometric approach was influential. In 1952 the poets Augusto de Campos, Haroldo de Campos and Décio Pignatari founded the Noigandres group in São Paulo, named after a word in Ezra Pound's Cantos. Their concrete poetry treated words as material, arranging them in space and using typography, colour and wordplay so that sound, shape and meaning worked together; their 'Pilot Plan for Concrete Poetry' (1958) set out the programme, and contact with Eugen Gomringer linked them to concrete poetry in Europe. In Rio, the Neo-Concrete movement of 1959, including Ferreira Gullar, Lygia Clark, Lygia Pape, Hélio Oiticica and Amilcar de Castro, answered with a more sensory, participatory art, and de Castro redesigned the newspaper Jornal do Brasil. Design grew alongside: Alexandre Wollner, trained at the Ulm school, and Geraldo de Barros were early modernist designers, and the Escola Superior de Desenho Industrial (ESDI) opened in Rio in 1963. Aloísio Magalhães, from Recife, created identities such as the symbol for Rio de Janeiro's fourth centenary (1965), designed banknotes and later led national heritage institutions, arguing that Brazil's popular and vernacular making belonged in its idea of culture. The military dictatorship of 1964–85 shaped all of this work.",
+  "principles": [
+   "Words as material. Concrete poems use space, size, repetition and fragmentation so a text is seen, heard and read at once ('verbivocovisual' was the poets' term). Typography that carries meaning through arrangement is a transferable skill; it fails when the arrangement ignores the language's own sounds and puns.",
+   "White space as structure. The page's emptiness becomes part of the poem, directing reading paths that need not be linear.",
+   "Rationalism adapted. Swiss and Ulm methods were adopted and then argued with; the Neo-Concrete response and Magalhães's attention to vernacular making show modernism changed by local conditions rather than copied.",
+   "Design as cultural policy. Magalhães connected identity design to heritage and national culture, treating design as a way to value what a country already makes."
+  ],
+  "characteristics": [
+   "Sans-serif, often lowercase type arranged in grids, constellations and permutations with extensive white space.",
+   "Words fragmented, repeated, mirrored or combined to make new meanings.",
+   "Colour used structurally, as in poems that assign colours to different voices.",
+   "Geometric, modular identity symbols built on clear constructions.",
+   "Newspaper and book design with asymmetric layouts and generous margins."
+  ],
+  "practitioners": [
+   "Augusto de Campos",
+   "Haroldo de Campos",
+   "Décio Pignatari",
+   "Lygia Pape",
+   "Amilcar de Castro",
+   "Alexandre Wollner",
+   "Geraldo de Barros",
+   "Aloísio Magalhães"
+  ],
+  "works": [
+   "'Pilot Plan for Concrete Poetry' (Noigandres, 1958)",
+   "Augusto de Campos, poetamenos (1953)",
+   "Décio Pignatari, beba coca cola (1957)",
+   "Aloísio Magalhães, symbol for the fourth centenary of Rio de Janeiro (1965)"
+  ],
+  "technology": "Letterpress and offset printing of poems, journals and posters; newspaper production for the Jornal do Brasil redesign; security printing for banknotes.",
+  "cautions": [
+   "Brazilian design is not carnival colour, samba and tropical leaves; tropical exoticism ignores this rigorous, experimental tradition.",
+   "Concrete poems depend on Portuguese sounds and puns; imitating their layout in another language without equivalent wordplay is pastiche.",
+   "This modernism was centred in elite institutions in São Paulo and Rio; Afro-Brazilian and Indigenous makers appear in its history mostly as sources rather than authors, a gap worth noticing.",
+   "Much of the work was made under the military dictatorship, for clients that included the state, so its context is not neutral. Being informed means learning how arrangement makes meaning; costuming means scattering lowercase words across a page."
+  ],
+  "related": [
+   "hist.japanese-modernist-graphic-design",
+   "hist.indian-postindependence-modernism",
+   "hist.mexico-68-identity",
+   "hist.cuban-poster-art"
+  ],
+  "tags": [
+   "brazil",
+   "brazilian",
+   "concrete poetry",
+   "noigandres",
+   "modernism",
+   "typography",
+   "white space",
+   "experimental",
+   "identity",
+   "aloisio magalhaes",
+   "sao paulo",
+   "rio de janeiro",
+   "cultural",
+   "heritage"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "Concrete Poetry: A World View",
+     "author": "Mary Ellen Solt (editor)",
+     "year": 1968
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ },
+ {
+  "id": "hist.chicha-posters",
+  "type": "history",
+  "name": "Peruvian chicha posters",
+  "aka": [
+   "carteles chicha",
+   "afiches chicha"
+  ],
+  "period": {
+   "from": 1970,
+   "to": null,
+   "note": "Approximate: chicha music (Andean cumbia) grew among Andean migrants in Lima from the late 1960s; fluorescent screen-printed concert posters developed from the 1970s and 1980s; living practice."
+  },
+  "places": [
+   "Lima",
+   "Huancayo",
+   "Peru"
+  ],
+  "region": "latin-america",
+  "context": "From the mid-twentieth century, mass migration from the Andes transformed Lima, and migrants built new urban cultures in its expanding neighbourhoods. Chicha music, a fusion of Andean huayno with Colombian cumbia and electric guitars, became their soundtrack; bands such as Los Shapis and singers such as Chacalón drew huge crowds. Promoters advertised concerts with posters screen-printed by small family workshops, many with roots in Huancayo and the central highlands: fluorescent inks on white or black paper, bold hand-drawn letters and little or no imagery, pasted in long repeated rows on walls along busy roads. The posters had to be cheap, quick to produce and visible from a passing bus. For decades Lima's establishment disparaged chicha music and its culture as vulgar, and 'chicha' became slang for anything informal or tacky. From the 2000s, the style and its makers gained new recognition, notably through Elliot Túpac, who grew up around his family's printing workshop and carried chicha lettering into murals and galleries. The look then spread into fashion, advertising and even official campaigns, prompting debate about who profits when a once-scorned popular aesthetic becomes fashionable.",
+  "principles": [
+   "Maximum visibility at minimum cost. Fluorescent ink and huge letters win attention on a crowded street for very little money. Constraint-driven choices can produce a strong, coherent style; copied without the constraint, they become decoration.",
+   "Lettering as the image. Band names, dates and venues drawn at huge size in contrasting letter styles carry the whole poster. Type-only design can be loud and lively when scale, weight and colour do the work of pictures.",
+   "Hierarchy for readers in motion. The headline act is largest, then the date and venue, then supporting acts, an order readable at speed from a bus.",
+   "Repetition as presence. Rows of identical posters along a wall multiply their impact; the single sheet is designed to work as a pattern as well as alone."
+  ],
+  "characteristics": [
+   "Fluorescent pink, yellow, green and orange inks on white or black paper, often with gradients made by blending inks on the screen.",
+   "Hand-drawn block letters in several styles within one poster: heavy, condensed, rounded and outlined.",
+   "Little or no imagery; dense text arranged in horizontal bands.",
+   "Posters pasted in long repeated rows along walls."
+  ],
+  "practitioners": [
+   "Elliot Túpac"
+  ],
+  "technology": "Screen printing with fluorescent inks, often with split-fountain gradients; hand-drawn artwork for each poster; cheap paper; wheat-paste on public walls.",
+  "cautions": [
+   "Brands and middle-class design that adopt chicha aesthetics while the printers and communities who made it stay uncredited repeat an old inequality; commission chicha printers and artists.",
+   "'Chicha' has carried class and racial prejudice against Andean migrants in Peru; using the style as a 'fun, tacky' joke repeats that prejudice.",
+   "Chicha posters do not represent all of Peru or Andean culture; avoid Inca, llama and textile clichés alongside them.",
+   "The fluorescent palette is a printing choice made in a context, not a cultural colour scheme to apply. Being informed means learning the logic of cost, speed and visibility; costuming means a neon type treatment labelled 'Peruvian'."
+  ],
+  "related": [
+   "hist.taller-grafica-popular",
+   "hist.jeepney-vernacular",
+   "hist.ghanaian-movie-posters",
+   "hist.cuban-poster-art",
+   "hist.south-asian-truck-art"
+  ],
+  "tags": [
+   "chicha",
+   "peru",
+   "peruvian",
+   "lima",
+   "poster",
+   "screen printing",
+   "fluorescent",
+   "lettering",
+   "hand-lettered",
+   "vernacular",
+   "popular",
+   "music",
+   "street",
+   "cultural"
+  ],
+  "provenance": {
+   "kind": "interpretation",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
+  },
+  "confidence": "medium",
+  "version": 1
+ },
+ {
+  "id": "hist.indigenous-visual-protocols",
+  "type": "history",
+  "name": "Indigenous visual cultures: protocols, not motifs",
+  "period": {
+   "from": 1990,
+   "to": null,
+   "note": "Indigenous visual traditions are ancient and living. This record covers the protocols for working with them that Indigenous communities, courts, legislatures and arts bodies have set out since the late twentieth century."
+  },
+  "places": [
+   "Australia",
+   "Aotearoa New Zealand",
+   "United States",
+   "Canada",
+   "Latin America",
+   "Sápmi",
+   "Pacific Islands",
+   "Worldwide"
+  ],
+  "region": "global",
+  "context": "Indigenous visual cultures, among them the art of Aboriginal and Torres Strait Islander peoples, Māori carving, weaving and tā moko, the arts of First Nations and Native American peoples, Sámi duodji and the work of many other peoples, are distinct systems of knowledge, law, kinship and relationship to land, not a shared 'tribal' style. Many images and designs belong to particular clans, families or individuals and carry obligations; some are sacred or restricted by gender, initiation or ceremony and are not to be seen or reproduced outside them. In many Aboriginal communities, names and images of people who have died are avoided for a time, so publications carry warnings. Colonisation suppressed these cultures and took their objects; commercial copying continues. Communities and courts have responded. In Australia's 'carpets case' (Milpurrurru v Indofurn, 1994), a court awarded damages, including for cultural harm, to Aboriginal artists whose designs were copied onto imported carpets. The United States' Indian Arts and Crafts Act (1990) prohibits misrepresenting goods as Indian-made, and New Zealand's Haka Ka Mate Attribution Act 2014 requires the haka Ka Mate to be attributed to its composer, Te Rauparaha of Ngāti Toa Rangatira. Article 31 of the UN Declaration on the Rights of Indigenous Peoples (2007) affirms the right to maintain, control, protect and develop cultural heritage and traditional cultural expressions. Arts bodies publish protocols for Indigenous cultural and intellectual property, and Indigenous-owned art centres represent artists on their own terms.",
+  "principles": [
+   "Start with relationships, not references. Involve Indigenous designers, artists and communities from the brief onward, with real decision-making power. Consultation late in a project is not collaboration, and a reference image found online is not permission.",
+   "Consent from the right people. Free, prior and informed consent has to come from those with authority over the specific knowledge, often custodians, families or community organisations, not from any one Indigenous person. A refusal is a complete answer.",
+   "Attribution and benefit. Name the artists, clans and nations, and agree on payment, royalties and where and for how long work may be used. Cultural rights do not expire the way copyright does, so agreements should allow for continuing obligations.",
+   "Restricted knowledge stays restricted. Some imagery is sacred, secret, gender-restricted or tied to ceremony and place; outsiders may not recognise it, which is why asking comes before designing.",
+   "Self-determination in representation. Indigenous people decide how their cultures appear, and contemporary Indigenous design is not frozen in the past. Commissioning Indigenous designers, studios and art centres is the most direct route.",
+   "Specificity over generality. Name the people or nation (for example Yolŋu, Warlpiri, Ngāi Tahu, Diné, Haida), never 'Aboriginal style' or 'tribal'.",
+   "The lesson transfers. Consent, attribution, benefit and cultural safety apply to any community's heritage, Indigenous or not, and are a sound default whenever a design draws on someone else's culture."
+  ],
+  "characteristics": [
+   "Visual forms that encode relationships to land, ancestors, kin and law, with rights belonging to specific groups.",
+   "Distinctions between public, restricted and sacred imagery; public imagery can still carry obligations.",
+   "Cultural warnings in publications and media about images and names of people who have died.",
+   "Contemporary Indigenous art and design in painting, digital media, fashion, architecture and typography, often led by Indigenous-owned studios and art centres.",
+   "Legal and policy instruments (protocols, authenticity and attribution laws, international declarations) that govern use."
+  ],
+  "practitioners": [
+   "Papunya Tula Artists (Aboriginal-owned art company, founded 1972)",
+   "Harold Thomas (designer of the Australian Aboriginal flag)",
+   "Terri Janke (lawyer and author on Indigenous cultural and intellectual property)"
+  ],
+  "works": [
+   "Australian Aboriginal flag (Harold Thomas, 1971); its copyright, long held by Thomas, was transferred to the Commonwealth of Australia in 2022"
+  ],
+  "cautions": [
+   "Never extract motifs, such as dot painting, kōwhaiwhai, formline, Diné weaving patterns or tā moko, as decoration. Indigenous visual languages are not style packs, and imitating them without rights harms artists and communities.",
+   "Generated or imitated 'Indigenous-style' imagery misleads buyers and undercuts artists; Australia's consumer regulator has taken court action against sellers of fake Aboriginal art.",
+   "Sacred items such as feathered war bonnets, which in Plains nations are earned honours, are not costumes; tā moko carries genealogy and belongs to its wearer and community.",
+   "Pan-Indigenous mash-ups (dreamcatchers, totem poles, dot painting and feathers combined) erase distinct nations and turn living cultures into one exotic theme.",
+   "Check community protocols about images and names of people who have died, and include cultural warnings where they are expected.",
+   "Do not use Indigenous words, names or place names as brand names without consent; language is cultural property too.",
+   "Romantic or 'spiritual' stereotypes, and images that show Indigenous people only in the past, deny their present. Being informed means following protocols and working with communities; costuming means wearing their imagery."
+  ],
+  "related": [
+   "hist.adinkra",
+   "hist.batik",
+   "hist.mexico-68-identity",
+   "hist.west-african-wax-print"
+  ],
+  "tags": [
+   "indigenous",
+   "first nations",
+   "aboriginal",
+   "maori",
+   "native american",
+   "protocols",
+   "consent",
+   "appropriation",
+   "sacred",
+   "tribal",
+   "dot painting",
+   "cultural",
+   "heritage",
+   "traditional"
+  ],
+  "provenance": {
+   "kind": "source",
+   "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+   "sources": [
+    {
+     "title": "Meggs' History of Graphic Design",
+     "author": "Philip B. Meggs and Alston W. Purvis"
+    },
+    {
+     "title": "United Nations Declaration on the Rights of Indigenous Peoples",
+     "author": "United Nations General Assembly",
+     "year": 2007
+    },
+    {
+     "title": "Protocols for using First Nations Cultural and Intellectual Property in the Arts",
+     "author": "Australia Council for the Arts",
+     "year": 2019
+    },
+    {
+     "title": "True Tracks: Respecting Indigenous Knowledge and Culture",
+     "author": "Terri Janke",
+     "year": 2021
+    }
+   ]
+  },
+  "confidence": "high",
+  "version": 1
+ }
+]
