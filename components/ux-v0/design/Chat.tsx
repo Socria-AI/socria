@@ -33,6 +33,9 @@ export interface ChatProps {
   /** the model the person chose for the designer: automatic, Sonnet or Opus (lib/ux-v0/design/routing.ts) */
   engine: Engine;
   onEngine: (e: Engine) => void;
+  /** what the person hands the designer with the next request, exactly as it is (a collection item, an element) */
+  given?: { id: string; name: string }[];
+  onUngive?: (id: string) => void;
 }
 
 /** The model a turn was made with, in a few words: "Opus 5.5 · high effort", and why. */
@@ -124,6 +127,14 @@ export function Chat(p: ChatProps) {
             </button>
           </div>
         )}
+        {p.given?.map((g) => (
+          <div key={g.id} className="dx-chip is-given" title="Goes to the designer with your next request, exactly as it is">
+            Giving “{g.name}”
+            <button type="button" onClick={() => p.onUngive?.(g.id)} aria-label={`Do not give “${g.name}”`}>
+              ×
+            </button>
+          </div>
+        ))}
         {p.hasArtboards && !p.busy && (
           <div className="dx-quick">
             <button type="button" onClick={() => p.onQuick('variations')}>

@@ -9,13 +9,17 @@ import { emptyState } from '@/lib/ux-v0/design/doc';
 import { DesignWorkspace } from '@/components/ux-v0/design/DesignWorkspace';
 import { CompanyApp } from '@/components/ux-v0/company/CompanyApp';
 import { SystemsApp } from '@/components/ux-v0/systems/SystemsApp';
+import { ReviewRoom } from '@/components/ux-v0/design/ReviewRoom';
 
 const cfg = (window as any).__HARNESS__ ?? {};
 const base = makeProject('create', cfg.name ?? 'Harness design');
 const project: DesignProject = cfg.project ?? { ...base, medium: 'design', design: cfg.design ?? emptyState(cfg.kind ?? 'poster', cfg.format ?? 'a3', cfg.brief ?? ''), ...(cfg.companyId ? { companyId: cfg.companyId } : {}), ...(cfg.systemLink ? { systemLink: cfg.systemLink } : {}) };
 (window as any).__PROJECT_ID__ = project.id;
 createRoot(document.getElementById('root')!).render(
-  cfg.page === 'systems' ? (
+  cfg.page === 'review' ? (
+    // a design shared for review, as a reviewer opens it by its link (the check answers /api/ux-v0/review/open)
+    <ReviewRoom token={cfg.token ?? 'qa-token-0123456789abcdef'} />
+  ) : cfg.page === 'systems' ? (
     // the design-system manager on its own (systems are kept in this browser; no account here)
     <SystemsApp signedIn={false} initialId={cfg.systemId ?? null} onExit={() => ((window as any).__EXITED__ = true)} onOpenProject={(id) => ((window as any).__OPENED__ = id)} onNewProject={(kind, rec) => ((window as any).__NEW__ = { kind, id: rec.id, name: rec.name })} />
   ) : cfg.page === 'company' ? (

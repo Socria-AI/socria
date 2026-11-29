@@ -153,7 +153,7 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     ok: true,
     mode: 'write',
     system: designSystem(),
-    user: writeUser({ words, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
+    user: writeUser({ words, taste: list(b.taste, 16, 300), references: list(b.references, 6, 600), material: list(b.material, 6, 7000), selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
     images: [...(pic ? [pic] : []), ...shown.map((x: { src: string }) => x.src)],
     tier: need.tier,
     why: need.why.join('; '),

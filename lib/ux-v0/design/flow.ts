@@ -54,6 +54,11 @@ export interface WriteBody {
   /** a request the workspace made for a known kind of work, and how many formats at once (routing reads these) */
   kind_of?: 'remix' | 'batch' | 'branch';
   formats?: number;
+  /** what was learnt of the person's taste across projects (memory.ts memoryLines), and the references they brought */
+  taste?: string[];
+  references?: string[];
+  /** material the person chose for this request, exactly as it is: collection items, elements picked to remix */
+  material?: string[];
 }
 
 export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
@@ -92,6 +97,11 @@ export interface Request {
   /** a request for a known kind of work (a remix, a batch of formats, a branch), and how many formats */
   kindOf?: 'remix' | 'batch' | 'branch';
   formats?: number;
+  /** what was learnt of the person's taste across projects, and the references they brought, in words */
+  taste?: string[];
+  references?: string[];
+  /** material the person chose for this request (collections.ts itemMaterial, snippets.ts snippetMaterial) */
+  material?: string[];
 }
 
 export type Outcome =
@@ -133,6 +143,9 @@ function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): Wri
     ...(r.engine && r.engine !== 'auto' ? { engine: r.engine } : {}),
     ...(r.kindOf ? { kind_of: r.kindOf } : {}),
     ...(r.formats ? { formats: r.formats } : {}),
+    ...(r.taste?.length ? { taste: r.taste } : {}),
+    ...(r.references?.length ? { references: r.references } : {}),
+    ...(r.material?.length ? { material: r.material } : {}),
     ...extra,
   };
 }

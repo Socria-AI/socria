@@ -231,31 +231,8 @@ export function browserBench(assets: () => Promise<Map<string, string>>, brand?:
       for (const id of ids.slice(0, 12)) {
         const a = doc.artboards.find((x) => x.id === id);
         if (!a) continue;
-        const m = await measureOffscreen(a, doc.tokens, map);
-        if (m?.issues.length) out[id] = issuesSaid(m.issues);
-        // the contrast of its words, measured on the picture (a still sheet: one that moves is measured as it rests)
-        if (m?.texts.length) {
-          const px = await artboardPixels(a, doc.tokens, map);
-          const low = px ? contrastFacts(m.texts, px) : [];
-          if (low.length) out[id] = [...(out[id] ?? []), ...low.map(contrastSaid)];
-        }
-        // a web page is opened as it will be on a phone, and what does not fit there is said (a page that scrolls:
-        // an app screen is a window of one size, and is not asked to be another)
-        if (a.medium === 'web' && a.width > 700 && (a.format === 'web-page' || a.height >= a.width * 1.5) && !a.locked) {
-          const narrow = await measureNarrow(a, doc.tokens, map);
-          if (narrow && narrow.width > 390 + 4) out[id] = [...(out[id] ?? []), `on a phone, measured: opened 390 px wide, the page is ${narrow.width} px wide, so it scrolls sideways${narrow.over.length ? ` (what runs past the screen begins with “${narrow.over[0]}”)` : ''}; under @media (max-width: 720px) stack its columns and step its type down until nothing is wider than the screen`];
-        }
-        // against the place it is made for: a platform's interface, a sheet's trim, a picture's pixels, motion
-        if (m && !a.locked) {
-          const place = [...placementFacts(a, m.texts), ...resolutionFacts(a, m.images), ...motionFacts(a)];
-          if (place.length) out[id] = [...(out[id] ?? []), ...place];
-        }
-        // against its brand: colours, faces, and the protected logo as it is drawn (a locked artboard is not re-judged)
-        const ctx = brand?.();
-        if (ctx && m && !a.locked) {
-          const off = await brandOf(a, doc.tokens, map, ctx, m.images);
-          if (off.length) out[id] = [...(out[id] ?? []), ...off.slice(0, 8).map(brandSaid)];
-        }
+        const r = await measureArtboard(a, doc, map, brand?.() ?? null);
+        if (r.facts.length) out[id] = r.facts;
       }
       return out;
     },
@@ -276,4 +253,35 @@ export async function deckFact(doc: DesignDoc, of: DesignArtboard, assets: Reado
   }
   const r = repeatedLayout(sig);
   return r ? repetitionSaid(r) : null;
+}
+
+/**
+ * One artboard measured as drawn: what the look and the preflight are told (its words cut or run past the edge, the
+ * contrast of its words on the picture, a web page opened on a phone, what its place asks of it, its brand), with the
+ * boxes of its words and pictures. One measurement, used by both, so the person and the designer read the same facts.
+ */
+export async function measureArtboard(a: DesignArtboard, doc: DesignDoc, map: Map<string, string>, ctx: BrandContext | null): Promise<{ facts: string[]; texts: TextBox[]; images: ImageBox[]; measured: boolean }> {
+  const facts: string[] = [];
+  const m = await measureOffscreen(a, doc.tokens, map);
+  if (m?.issues.length) facts.push(...issuesSaid(m.issues));
+  // the contrast of its words, measured on the picture (a still sheet: one that moves is measured as it rests)
+  if (m?.texts.length) {
+    const px = await artboardPixels(a, doc.tokens, map);
+    const low = px ? contrastFacts(m.texts, px) : [];
+    if (low.length) facts.push(...low.map(contrastSaid));
+  }
+  // a web page is opened as it will be on a phone, and what does not fit there is said (a page that scrolls: an app
+  // screen is a window of one size, and is not asked to be another)
+  if (a.medium === 'web' && a.width > 700 && (a.format === 'web-page' || a.height >= a.width * 1.5) && !a.locked) {
+    const narrow = await measureNarrow(a, doc.tokens, map);
+    if (narrow && narrow.width > 390 + 4) facts.push(`on a phone, measured: opened 390 px wide, the page is ${narrow.width} px wide, so it scrolls sideways${narrow.over.length ? ` (what runs past the screen begins with “${narrow.over[0]}”)` : ''}; under @media (max-width: 720px) stack its columns and step its type down until nothing is wider than the screen`);
+  }
+  // against the place it is made for: a platform's interface, a sheet's trim, a picture's pixels, motion
+  if (m && !a.locked) facts.push(...placementFacts(a, m.texts), ...resolutionFacts(a, m.images), ...motionFacts(a));
+  // against its brand: colours, faces, and the protected logo as it is drawn (a locked artboard is not re-judged)
+  if (ctx && m && !a.locked) {
+    const off = await brandOf(a, doc.tokens, map, ctx, m.images);
+    if (off.length) facts.push(...off.slice(0, 8).map(brandSaid));
+  }
+  return { facts, texts: m?.texts ?? [], images: m?.images ?? [], measured: !!m };
 }

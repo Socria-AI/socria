@@ -1096,6 +1096,53 @@ create table if not exists ux_v0_systems (
 
 create index if not exists ux_v0_systems_user_updated_idx on ux_v0_systems (user_id, updated_at desc);
 
+-- ux_v0_reviews: a SocriaUX design shared for review, one row per round (lib/ux-v0/review-server.ts). Owned by the
+-- designer who shared it (user_id). The artboards as they were shared are kept with it (snapshot: pictures included;
+-- boards: the same without pictures). Its link is never stored: only the SHA-256 of the derived token (token_hash),
+-- for lookup; nonce is what the token is derived from, so the owner can copy it again and replacing it ends the old.
+create table if not exists ux_v0_reviews (
+  id text primary key,
+  user_id text not null,
+  project_id text not null,
+  name text not null default '',
+  round integer not null default 1,
+  by_name text,
+  message text not null default '',
+  snapshot jsonb not null,
+  boards jsonb not null,
+  nonce text not null,
+  token_hash text not null,
+  created_at bigint not null,
+  closed_at bigint
+);
+create unique index if not exists ux_v0_reviews_token_idx on ux_v0_reviews (token_hash);
+create index if not exists ux_v0_reviews_owner_idx on ux_v0_reviews (user_id, project_id, created_at desc);
+
+-- ux_v0_review_notes: what reviewers leave on a round — a comment, a revision request or an approval, at a point of
+-- an artboard (x, y in its pixels) or on it as a whole, about a decision when they say which. Keyed to the round's
+-- owner (user_id), so it goes with their account; a signed-in reviewer's account is noted (author_user) so theirs
+-- reaches what they wrote too. A reviewer without an account proves a note is theirs with a key whose hash is kept.
+create table if not exists ux_v0_review_notes (
+  id text primary key,
+  user_id text not null,
+  review_id text not null,
+  artboard text not null,
+  x real,
+  y real,
+  kind text not null,
+  decision text,
+  body text not null default '',
+  author text not null,
+  author_user text,
+  author_key_hash text,
+  created_at bigint not null,
+  resolved_at bigint,
+  reply text
+);
+create index if not exists ux_v0_review_notes_review_idx on ux_v0_review_notes (review_id, created_at);
+create index if not exists ux_v0_review_notes_owner_idx on ux_v0_review_notes (user_id);
+create index if not exists ux_v0_review_notes_author_idx on ux_v0_review_notes (author_user) where author_user is not null;
+
 -- ux_v0_usage: every SocriaUX v0 model call's tokens and price, summed per
 -- person, project and UTC day (lib/ux-v0/usage-server.ts). The daily caps
 -- read it; bump_ux_v0_usage adds to it in one statement.
