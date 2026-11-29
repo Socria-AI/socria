@@ -3,9 +3,10 @@
 //
 // Every object shares one frame: a handle to move it by (its top bar), what kind of thing it is (glyph and word, never
 // colour alone), its title, and a control to open or close it. Closed, an object is a compact summary; open, it is the
-// thing itself, worked on in place: an exchange's whole reply, a question's resolution, a decision to accept, a
-// composed artifact, live (its controls move, its tables take typing). Any object can be asked about — the question goes to the assistant with the object
-// as its "this", and the answer appears beside it.
+// thing itself, worked on in place: a question's resolution, a decision to accept, a composed artifact, live (its
+// controls move, its tables take typing). Nothing here holds a box to type a question into: "Ask about this" selects
+// the object and hands the question to the one Omnibox, with the object as its "this"; the answer is composed on the
+// canvas. (An exchange card exists only for a consented study's conversation-only condition, its control.)
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -17,9 +18,9 @@ import { ExchangeSources, NodeSources } from '../sources/SourceBadge';
 import { useSources } from '../sources/state';
 import { standingOf } from '@/lib/new-logos/sources';
 import { displayTitle, type Conversation } from '@/lib/new-logos/convo';
-import { excerpt, exchangesOf, type Exchange } from '@/lib/new-logos/canvas';
+import { excerpt, type Exchange } from '@/lib/new-logos/canvas';
 import { Prose } from '../Prose';
-import { Glyph, Menu, nodeHref, typeLabel, when } from '../ui';
+import { Glyph, Menu, nodeHref, typeLabel } from '../ui';
 import { useNL } from '../state';
 import { RepPreview, useRepPreview } from '../represent/RepPreview';
 
@@ -63,39 +64,6 @@ export function CardFrame({
       <div className="nl-card-title">{title}</div>
       {children}
       {foot ? <div className="nl-card-foot">{foot}</div> : null}
-    </div>
-  );
-}
-
-/** A question to the assistant, asked from inside an object. */
-export function InlineAsk({ placeholder, onAsk, disabled, autoFocus }: { placeholder: string; onAsk: (text: string) => void; disabled?: boolean; autoFocus?: boolean }) {
-  const [text, setText] = useState('');
-  const go = () => {
-    const t = text.trim();
-    if (!t || disabled) return;
-    onAsk(t);
-    setText('');
-  };
-  return (
-    <div className="nl-ask nl-cv-noDrag">
-      <textarea
-        rows={2}
-        value={text}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        autoFocus={autoFocus}
-        disabled={disabled}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            go();
-          }
-        }}
-      />
-      <button type="button" className="nl-btn is-primary is-small" disabled={disabled || !text.trim()} onClick={go}>
-        Ask
-      </button>
     </div>
   );
 }
@@ -150,7 +118,6 @@ export function ExchangeCard({
   streaming,
   note,
   onToggle,
-  onAsk,
   onKeep,
   onRetry,
   busy,
@@ -162,22 +129,19 @@ export function ExchangeCard({
   streaming?: string | null;
   note?: { text: string; retry: boolean } | null;
   onToggle: () => void;
-  onAsk: (text: string) => void;
   onKeep: (type: NodeType, which: 'ask' | 'reply') => void;
   onRetry?: () => void;
   busy: boolean;
   /** the documents it draws on: attached to its question, cited in its replies */
   docs?: { doc_id: string; name: string; passages: string[] }[];
 }) {
-  const [asking, setAsking] = useState(false);
   const reply = ex.replies.map((r) => r.content).join('\n\n');
   const thought = !ex.replies.length && ex.ask?.via === 'thought';
-  const at = ex.ask?.at ?? ex.replies[0]?.at;
   const title = ex.ask ? excerpt(ex.ask.content, 120) || 'Untitled' : 'From the assistant';
   return (
     <CardFrame
       type="exchange"
-      kicker={`${thought ? 'Thought' : 'Exchange'}${at ? ` · ${when(at)}` : ''}`}
+      kicker={thought ? 'Thought' : 'Exchange'}
       title={title}
       open={open}
       onToggle={onToggle}
@@ -186,9 +150,6 @@ export function ExchangeCard({
         <Menu label="Exchange actions">
           {(close) => (
             <>
-              <button type="button" role="menuitem" onClick={() => (close(), setAsking(true))}>
-                Ask about this
-              </button>
               {(['knowledge', 'question', 'decision', 'artifact'] as NodeType[]).map((t) => (
                 <button key={t} type="button" role="menuitem" disabled={!reply && t !== 'question'} onClick={() => (close(), onKeep(t, reply ? 'reply' : 'ask'))}>
                   Keep as {typeLabel(t).toLowerCase()}
@@ -223,9 +184,6 @@ export function ExchangeCard({
           ) : null}
         </div>
       ) : null}
-      {asking || (open && !busy && !note) ? (
-        <InlineAsk placeholder={asking ? 'Ask about this exchange' : 'Ask a follow-up'} onAsk={(t) => (setAsking(false), onAsk(t))} disabled={busy} autoFocus={asking} />
-      ) : null}
     </CardFrame>
   );
 }
@@ -236,22 +194,21 @@ export function NodeCard({
   node,
   open,
   onToggle,
-  onAsk,
-  busy,
+  onPoint,
   linked,
   extra,
 }: {
   node: NodeRow;
   open: boolean;
   onToggle: () => void;
-  onAsk?: (text: string) => void;
+  /** "Ask about this": the object selected, the Omnibox ready for the question */
+  onPoint?: () => void;
   busy?: boolean;
   linked?: boolean;
   extra?: ReactNode;
 }) {
   const { nodeAction, nodes, say } = useNL();
   const { refs } = useSources();
-  const [asking, setAsking] = useState(false);
   const [addingSource, setAddingSource] = useState(false);
   const myRefs = refs.filter((r) => r.node_id === node.id);
   const saveRef = useRef(nodeAction);
@@ -298,8 +255,8 @@ export function NodeCard({
                   Add a source…
                 </button>
               ) : null}
-              {onAsk ? (
-                <button type="button" role="menuitem" onClick={() => (close(), setAsking(true))}>
+              {onPoint ? (
+                <button type="button" role="menuitem" onClick={() => (close(), onPoint())}>
                   Ask about this
                 </button>
               ) : null}
@@ -403,42 +360,40 @@ export function NodeCard({
           {extra}
         </div>
       )}
-      {asking ? <InlineAsk placeholder={`Ask about “${node.title}”`} onAsk={(t) => (setAsking(false), onAsk?.(t))} disabled={busy} autoFocus /> : null}
     </CardFrame>
   );
 }
 
 // ── a conversation, on an objective's canvas ──
 
+/** A conversation inside an objective: its picture (what was composed on its canvas), never its transcript. Asking
+ *  about it is done in the one Omnibox with it selected; its canvas opens for the whole of it. */
 export function ConversationCard({
   node,
   conv,
   open,
   onToggle,
-  streaming,
+  composing,
   note,
-  onAsk,
-  busy,
+  onPoint,
 }: {
   node: NodeRow;
   conv: Conversation | undefined;
   open: boolean;
   onToggle: () => void;
-  streaming: { ask: string; text: string } | null;
+  /** a turn being composed onto it now */
+  composing?: boolean;
   note: string | null;
-  onAsk: (text: string) => void;
-  busy: boolean;
+  onPoint?: () => void;
 }) {
-  const exchanges = conv ? exchangesOf(conv.messages) : [];
-  const last = exchanges[exchanges.length - 1];
   const title = conv ? displayTitle(conv.title) : 'Conversation unavailable';
-  // a conversation represented is shown by its picture, not its words
+  // a conversation is shown by its picture, not its words
   const rep = useRepPreview(conv?.id, conv?.updatedAt ?? 0);
-  const pictured = !!rep && rep.items.length > 0 && !streaming;
+  const pictured = !!rep && rep.items.length > 0;
   return (
     <CardFrame
       type="conversation"
-      kicker={`Conversation · ${exchanges.length} exchange${exchanges.length === 1 ? '' : 's'}${conv ? ` · ${when(conv.updatedAt)}` : ''}`}
+      kicker="Conversation"
       title={title}
       open={open}
       onToggle={onToggle}
@@ -446,54 +401,39 @@ export function ConversationCard({
         conv ? (
           <Menu label="Conversation actions">
             {(close) => (
-              <Link href={`/new-logos/c/${encodeURIComponent(conv.id)}`} role="menuitem" className="nl-menu-link" onClick={close}>
-                Open its canvas
-              </Link>
+              <>
+                {onPoint ? (
+                  <button type="button" role="menuitem" onClick={() => (close(), onPoint())}>
+                    Ask about this
+                  </button>
+                ) : null}
+                <Link href={`/new-logos/c/${encodeURIComponent(conv.id)}`} role="menuitem" className="nl-menu-link" onClick={close}>
+                  Open its canvas
+                </Link>
+              </>
             )}
           </Menu>
         ) : null
       }
     >
-      {pictured ? (
-        <div className={`nl-card-body${open ? ' nl-cv-scroll' : ''}`}>
-          <RepPreview rep={rep!} max={open ? 8 : 3} />
-          {open && conv ? (
-            <Link className="nl-btn is-quiet is-small" href={`/new-logos/c/${encodeURIComponent(conv.id)}`}>
-              Open its canvas
-            </Link>
-          ) : null}
-        </div>
-      ) : !open ? (
-        last ? (
-          <div className="nl-card-summary">{excerpt(last.replies.map((r) => r.content).join(' ') || last.ask?.content || '', 180)}</div>
-        ) : null
-      ) : (
-        <div className="nl-card-body nl-cv-scroll">
-          {exchanges.slice(-3).map((e) => (
-            <div key={e.key} className="nl-card-mini">
-              {e.ask ? <div className="nl-card-ask">{e.ask.content}</div> : null}
-              {e === last && !streaming ? <Prose text={e.replies.map((r) => r.content).join('\n\n')} /> : <div className="nl-card-summary">{excerpt(e.replies.map((r) => r.content).join(' '), 200)}</div>}
-            </div>
-          ))}
-          {streaming ? (
-            <div className="nl-card-mini">
-              <div className="nl-card-ask">{streaming.ask}</div>
-              {streaming.text ? <Prose text={streaming.text} streaming /> : <p className="nl-hint nl-typing">Thinking</p>}
-            </div>
-          ) : null}
-          {conv ? (
-            <Link className="nl-btn is-quiet is-small" href={`/new-logos/c/${encodeURIComponent(conv.id)}`}>
-              Open its canvas
-            </Link>
-          ) : null}
-        </div>
-      )}
+      <div className={`nl-card-body${open ? ' nl-cv-scroll' : ''}`}>
+        {pictured ? <RepPreview rep={rep!} max={open ? 8 : 3} /> : null}
+        {composing ? (
+          <div className="nl-composing" role="status" aria-label="Composing">
+            <span className="nl-rwork" aria-hidden="true" />
+          </div>
+        ) : null}
+        {open && conv ? (
+          <Link className="nl-btn is-quiet is-small" href={`/new-logos/c/${encodeURIComponent(conv.id)}`}>
+            Open its canvas
+          </Link>
+        ) : null}
+      </div>
       {note ? (
         <div className="nl-card-note" role="status">
           {note}
         </div>
       ) : null}
-      {open && conv ? <InlineAsk placeholder="Continue this conversation" onAsk={onAsk} disabled={busy} /> : null}
     </CardFrame>
   );
 }

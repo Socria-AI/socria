@@ -9,7 +9,7 @@
 // Pure: no I/O.
 
 import type { ArtifactOp } from './artifact-ops';
-import type { RepOp } from './representation-ops';
+import { plotRevision, readEquation, type RepOp } from './representation-ops';
 import { REL_KINDS, clip, type HypothesisStatus, type RelKind, type RepKind } from './representation';
 
 export interface ModelTurn {
@@ -162,7 +162,7 @@ const KIND_SYN: Record<string, RepKind> = table({
 });
 const OP_SYN: Record<string, RepOp['op'] | 'set' | 'assess'> = table({
   add: 'add', create: 'add', new: 'add', insert: 'add',
-  update: 'update', edit: 'update', revise: 'update', rewrite: 'update', rename: 'update', reword: 'update',
+  update: 'update', edit: 'update', revise: 'update', rewrite: 'update', rename: 'update', reword: 'update', extend: 'update', evolve: 'update',
   status: 'status', reassess: 'status', rate: 'status', weigh: 'status',
   assess: 'assess', evaluate: 'assess', judge: 'assess',
   answer: 'answer', resolve: 'answer',
@@ -282,6 +282,15 @@ export function normalizeOp(raw: unknown): RepOp[] {
       }
       if (set.basis !== undefined) set.basis = BASIS_SYN[key(set.basis)] ?? set.basis;
       const out: RepOp[] = [{ op: 'update', id, set }];
+      // a model component it made, revised in place (the representation evolves rather than gaining another): a plot's
+      // series and axes, an equation's relationship. Refused there when the component is the person's.
+      if (Array.isArray(set.series) || Array.isArray(set.exprs)) {
+        const data = plotRevision(set);
+        if (data) out.push({ op: 'model', ops: [{ op: 'update', id, data }] });
+      } else if (typeof set.expr === 'string' && set.expr.trim() && !/[<>]/.test(set.expr)) {
+        const e = readEquation(set.expr);
+        out.push({ op: 'model', ops: [{ op: 'update', id, data: { ...(e.name ? { name: e.name, params: e.params } : {}), expr: e.expr.slice(0, 500) } }] });
+      }
       // a status sent with an update is a status change
       if (set.status !== undefined) {
         const s = STATUS_SYN[key(set.status)];

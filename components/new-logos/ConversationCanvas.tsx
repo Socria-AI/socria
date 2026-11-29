@@ -1,31 +1,35 @@
 'use client';
 // components/new-logos/ConversationCanvas.tsx — A CONVERSATION, AS AN EVOLVING REPRESENTATION OF THE PROBLEM.
 //
-// What is said here is not answered with a message. The Smart Omnibox reads it first: an instruction about the
-// workspace ("group these", "turn this into a graph", "connect pricing to revenue", "/table …") runs through the
-// operation engine at once; anything else — a question, a thought, an instruction only reasoning can carry out — is a
-// turn for the representation intelligence (POST /api/new-logos/represent), which changes the conversation's
-// REPRESENTATION (lib/new-logos/representation.ts): the question, what is known, the possibilities, what is still
-// unknown, people and things, measures, timelines, steps, documents, a live model. Each turn revises what is there
-// rather than adding a reply; the person changes it directly too, with no question asked; every change can be undone.
-// (components/new-logos/engine/useWorkspace.tsx holds all of that, shared with an objective's space.)
+// The canvas is not a container for a conversation: it is where the reasoning happens. What is said here is never
+// answered with a message. The Smart Omnibox reads it first: an instruction about the workspace ("group these", "turn
+// this into a graph", "connect pricing to revenue", "/table …") runs through the operation engine at once; anything
+// else — a question, a thought, an instruction only reasoning can carry out — is a turn for the representation
+// intelligence (POST /api/new-logos/represent), which COMPOSES the answer on the canvas out of native components
+// (lib/new-logos/representation.ts): variables to move, equations and curves the engine computes, points, regions and
+// reference curves, metrics, comparisons, timelines, steps, diagrams, possibilities and relations, and words only where
+// nothing else carries the meaning. The person's question is not shown back to them; there is no reply card, no
+// follow-up box inside anything, no timestamps on the canvas: one Omnibox. Each turn evolves what is there; the person
+// changes it directly too; every change can be undone. (components/new-logos/engine/useWorkspace.tsx holds all of
+// that, shared with an objective's space.)
 //
 // The conversation's data is unchanged: one ordered list of messages in the canonical conversation, read and written
-// through the existing API, so the other interface shows the same thread — each turn's record, built from the items, is
-// saved as its reply. What the other interface said and the representation has not taken in yet appears as exchanges,
-// compact, until the next turn takes them in. Before the representation's table exists, turns are answered as
-// exchanges, as before.
+// through the existing API, so the other interface shows the same thread — each turn's record, built from the
+// components, is saved as its reply. That history lives apart from the canvas, in the History drawer. What the other
+// interface said and the canvas has not taken in yet waits there (the next turn takes it in, or the person composes it
+// onto the canvas from the drawer). Before the workspaces' table exists on the database, the canvas is kept on this
+// device and composed exactly the same way (lib/new-logos/device-record.ts). Only a consented study's
+// conversation-only condition answers in words, as its control.
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RELATION_LABEL, type NodeRow, type NodeType, type RelationKind } from '@/lib/new-logos/model';
+import { RELATION_LABEL, type NodeType, type RelationKind } from '@/lib/new-logos/model';
 import { displayTitle, failureText, newConversationId, newMessage, placementOf, titleFromMessage, type StoredMessage } from '@/lib/new-logos/convo';
-import { DEFAULT_SIZE, exchangeRef, exchangesOf, excerpt, factLines, nodeRef, placeMissing, placeNear, type Exchange } from '@/lib/new-logos/canvas';
+import { DEFAULT_SIZE, exchangeRef, exchangesOf, excerpt, nodeRef, placeMissing, placeNear, type Exchange } from '@/lib/new-logos/canvas';
 import { isRepRef } from '@/lib/new-logos/rep-layout';
 import { useNL } from './state';
 import { starterComposition, type Starter } from '@/lib/new-logos/primitives';
-import { artifactFacts } from '@/lib/new-logos/context';
 import { askMessage, docIdsIn, reply, saveAsk, type About } from './ask';
 import { Omnibox, type Mention } from './sources/Omnibox';
 import { mentionContext } from './sources/mentions';
@@ -116,12 +120,14 @@ export function ConversationCanvas({ id }: { id: string }) {
     busy,
     working: working ? { text: working.text, stop: () => abort.current?.abort() } : null,
   });
-  // a consented study's conversation-only version answers in words, without the picture (outside the study: as usual)
+  // only a consented study's conversation-only condition (its control) answers in words; everyone else, always on the canvas
   const study = useStudy();
-  const repMode = WS.R.setup !== false && studyFlags(study.state.condition).picture;
+  const repMode = studyFlags(study.state.condition).picture;
   const taken = useMemo(() => new Set(WS.R.rep.turns), [WS.R.rep.turns]);
-  /** exchanges drawn: before the representation exists, all; then only what it has not taken in (said elsewhere) */
-  const shownExchanges = useMemo(() => (repMode ? exchanges.filter((e) => !(e.ask?.id && (taken.has(e.ask.id) || working?.key === e.ask.id))) : exchanges), [repMode, exchanges, taken, working]);
+  /** what was said elsewhere and is not on the canvas yet: kept in the History drawer, never drawn as exchanges */
+  const untaken = useMemo(() => (repMode ? exchanges.filter((e) => !!e.ask?.id && !taken.has(e.ask.id) && working?.key !== e.ask.id) : []), [repMode, exchanges, taken, working]);
+  /** exchanges drawn: only in the study's conversation-only condition */
+  const shownExchanges = useMemo(() => (repMode ? [] : exchanges), [repMode, exchanges]);
 
   const exchangeOfMessage = useCallback((mid: string | undefined) => (mid ? exchanges.find((e) => e.ask?.id === mid || e.replies.some((r) => r.id === mid)) : undefined), [exchanges]);
 
@@ -234,7 +240,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   thinkRef.current = (t, a, r, _k, task) => void turn(t, a, r, task);
 
   /** The representation intelligence takes the turn in: the picture changes; its record is saved as the reply. */
-  async function represent(mine: StoredMessage, about: About | undefined, srcRefs: string[], before: StoredMessage[], placed: boolean, selection: string[] = [], task?: AskTask) {
+  async function represent(mine: StoredMessage, about: About | undefined, srcRefs: string[], before: StoredMessage[], placed: boolean, selection: string[] = [], task?: AskTask, takingIn = false) {
     const ctrl = new AbortController();
     abort.current = ctrl;
     setWorking((w) => w ?? { key: mine.id as string, text: 'Working it into the picture', first: false, at: centre() });
@@ -255,8 +261,9 @@ export function ConversationCanvas({ id }: { id: string }) {
     if (res.ok) {
       WS.nearRef.current = res.near;
       if (res.entry) WS.engine.record(res.entry.summary, res.entry.id, 'ai');
-      // the turn in words, as the conversation's reply: what the other interface shows
-      await appendTurns(convId, [newMessage('assistant', res.record, Date.now())]);
+      // the turn in words, as the conversation's reply: what the other interface shows (said elsewhere and only now
+      // composed here, it already has its reply there)
+      if (!takingIn) await appendTurns(convId, [newMessage('assistant', res.record, Date.now())]);
       WS.setNote({ summary: res.entry?.summary ?? 'Nothing needed changing.', undoable: !!res.entry, alternatives: res.alternatives });
       if (res.commands.length) await WS.runFromModel(res.commands);
       // what changed, brought into view together (only if it is not already)
@@ -264,7 +271,6 @@ export function ConversationCanvas({ id }: { id: string }) {
       if (touched.length) window.setTimeout(() => setFocus({ ref: touched[0], refs: touched, nonce: Date.now(), ifHidden: true }), 160);
       return;
     }
-    if (res.setup === false) return void answer(mine.id as string, [...before, mine], placed);
     if (res.status === 499) return WS.setNote({ summary: 'Stopped. Your words are kept.', failed: { retry: () => void represent(mine, about, srcRefs, before, placed, selection, task) } });
     WS.setNote({ summary: res.error || failureText(res.status), failed: { retry: () => void represent(mine, about, srcRefs, before, placed, selection, task) } });
   }
@@ -327,12 +333,20 @@ export function ConversationCanvas({ id }: { id: string }) {
     if (live) await link(r.node.id, live.id, 'derived_from');
   }
 
-  const aboutExchange = (ex: Exchange): About => ({ label: excerpt(ex.ask?.content ?? ex.replies[0]?.content ?? '', 80) || 'an exchange', of: `the conversation “${title}”`, lines: factLines(ex.replies.map((r) => r.content).join('\n'), 8) });
-  const aboutNode = (n: NodeRow): About => ({
-    label: n.title,
-    of: `the conversation “${title}”`,
-    lines: n.type === 'artifact' ? artifactFacts(n) : [`A ${typeLabel(n.type).toLowerCase()}${n.type === 'decision' ? ` (${n.state})` : n.type === 'question' ? ` (${n.state})` : ''}`, ...factLines(String((n.content as Record<string, unknown>).body ?? (n.content as Record<string, unknown>).rationale ?? n.description ?? ''), 6)],
-  });
+  /** "Ask about this": what it is about is selected, and the one Omnibox takes the question (nothing is typed inside an object). */
+  const pointAt = (ref: string) => {
+    WS.select([ref]);
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('.nl-omni textarea')?.focus(), 0);
+  };
+
+  /** What was said elsewhere, composed onto the canvas now. Its replies are already in the conversation: nothing is added there. */
+  function takeIn() {
+    if (busy || !untaken.length) return;
+    const last = untaken[untaken.length - 1].ask as StoredMessage;
+    const i = messages.findIndex((m) => m.id === last.id);
+    setHistory(false);
+    void represent(last, undefined, [], messages.slice(0, Math.max(0, i)), !!live, [], undefined, true);
+  }
 
   // ── what is drawn ──
   const hideRef = (ref: string) => WS.hidden.has(ref);
@@ -356,7 +370,6 @@ export function ConversationCanvas({ id }: { id: string }) {
               note={notes[ex.key] ?? null}
               busy={busy}
               onToggle={() => L.setItem(ref, { open: !open })}
-              onAsk={(t) => void turn(t, aboutExchange(ex), [])}
               onKeep={(t, which) => void keep(t, ex, which)}
               onRetry={() => retry(ex)}
               docs={exchangeDocs(messages, ex)}
@@ -375,20 +388,19 @@ export function ConversationCanvas({ id }: { id: string }) {
           label: `${typeLabel(n.type)}: ${n.title}`,
           connectable: true,
           className: WS.classOf(ref),
-          content: <NodeCard node={n} open={open} busy={busy} onToggle={() => L.setItem(ref, { open: !open })} onAsk={(t) => void turn(t, aboutNode(n), [ref])} />,
+          content: <NodeCard node={n} open={open} busy={busy} onToggle={() => L.setItem(ref, { open: !open })} onPoint={() => pointAt(ref)} />,
         };
       }),
     ...src.objects.filter((o) => !hideRef(o.ref)).map((o) => ({ ...o, className: `${o.className ?? ''} ${WS.classOf(o.ref)}` })),
   ];
-  // the first question, while it is being taken in: shown where it was asked, at once
+  // the first answer, while it is being composed: a quiet mark where it will appear (the question is not shown back)
   if (working?.first && !WS.R.rep.items.length) {
     objects.push({
       ref: 'r:pending_turn',
-      width: 420,
-      label: `Being taken in: ${working.text}`,
+      width: 220,
+      label: 'Composing',
       content: (
-        <div className="nl-r is-question is-pending">
-          <p className="nl-r-text">{local.find((m) => m.id === working.key)?.content ?? conv?.messages.find((m) => m.id === working.key)?.content ?? ''}</p>
+        <div className="nl-composing" role="status" aria-label="Composing">
           <span className="nl-rwork" aria-hidden="true" />
         </div>
       ),
@@ -409,7 +421,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   ];
   const shown = useMemo(() => {
     const items = { ...layout.items, ...WS.tilePlaces };
-    if (working?.first && !WS.R.rep.items.length) items['r:pending_turn'] = { x: Math.round(working.at.x - 210), y: Math.round(working.at.y - 40) };
+    if (working?.first && !WS.R.rep.items.length) items['r:pending_turn'] = { x: Math.round(working.at.x - 110), y: Math.round(working.at.y - 20) };
     return { ...layout, items };
   }, [layout, WS.tilePlaces, working, WS.R.rep.items.length]);
 
@@ -430,7 +442,7 @@ export function ConversationCanvas({ id }: { id: string }) {
     <WorkspaceFrame
       omnibox={
         <Omnibox
-          placeholder={repMode ? (WS.R.rep.items.length || shownExchanges.length ? 'Ask, add what you know, or say what to do. / for commands, @ to point at anything' : 'Ask anything, or describe what you are working through') : exchanges.length ? 'Ask, or type @ to bring in a source or anything in the workspace' : 'Ask anything. Type @ to bring in a source'}
+          placeholder={repMode ? (WS.R.rep.items.length || untaken.length ? 'Ask, add what you know, or say what to do. / for commands, @ to point at anything' : 'Ask anything, or describe what you are working through') : exchanges.length ? 'Ask, or type @ to bring in a source or anything in the workspace' : 'Ask anything. Type @ to bring in a source'}
           busy={busy}
           autoFocus={isNew && !messages.length}
           conversationId={created ? convId : undefined}
@@ -469,9 +481,16 @@ export function ConversationCanvas({ id }: { id: string }) {
       }
       tools={
         created || exchanges.length ? (
-          <button type="button" className="nl-btn is-quiet is-small" aria-expanded={history} onClick={() => setHistory((h) => !h)}>
-            History
-          </button>
+          <>
+            {untaken.length ? (
+              <button type="button" className="nl-btn is-quiet is-small nl-untaken" onClick={() => setHistory(true)} title="Said in the other interface and not composed onto the canvas yet">
+                {untaken.length} not on the canvas
+              </button>
+            ) : null}
+            <button type="button" className="nl-btn is-quiet is-small" aria-expanded={history} onClick={() => setHistory((h) => !h)}>
+              History
+            </button>
+          </>
         ) : null
       }
       drawer={
@@ -480,6 +499,9 @@ export function ConversationCanvas({ id }: { id: string }) {
             <RepHistory
               log={WS.R.log}
               messages={messages}
+              untaken={untaken.map((e) => e.ask?.id as string)}
+              onTakeIn={busy ? undefined : takeIn}
+              onDevice={WS.R.setup === false}
               onClose={() => setHistory(false)}
               onReplay={() => (setHistory(false), WS.replay())}
               onBack={(entryId) =>
@@ -553,7 +575,7 @@ export function ConversationCanvas({ id }: { id: string }) {
           empty={
             <div>
               <p>Ask anything in the box below.</p>
-              <p className="nl-hint">What you ask becomes a picture of the problem you can work on: possibilities, what is known, what is missing, models. Double-click anywhere to add something of your own; type / for commands.</p>
+              <p className="nl-hint">The answer is built here, as something to work with: quantities to move, curves, comparisons, timelines, possibilities. Double-click anywhere to add something of your own; type / for commands.</p>
             </div>
           }
         />

@@ -64,3 +64,7 @@ export * as Xf from '../../lib/new-logos/engine/transforms';
 export * as RepSvc from '../../lib/new-logos/representation-service';
 export { memoryRepresentationStore } from '../../lib/new-logos/representation-store';
 export * as Space from '../../lib/new-logos/space';
+// composed, never replied: the composition checks, and the record kept on the device before storage exists
+export * as CompCheck from '../../lib/new-logos/composition-check';
+export * as Device from '../../lib/new-logos/device-record';
+export * as Prompt from '../../lib/new-logos/represent-prompt';

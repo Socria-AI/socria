@@ -13,11 +13,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RELATION_LABEL, type NodeRow, type RelationKind } from '@/lib/new-logos/model';
 import { childrenOf } from '@/lib/new-logos/ops';
 import { displayTitle, failureText, newConversationId, newMessage, titleFromMessage } from '@/lib/new-logos/convo';
-import { DEFAULT_SIZE, excerpt, factLines, nodeRef, placeMissing, placeNear } from '@/lib/new-logos/canvas';
+import { DEFAULT_SIZE, excerpt, nodeRef, placeMissing, placeNear } from '@/lib/new-logos/canvas';
 import { useNL } from './state';
 import { starterComposition, type Starter } from '@/lib/new-logos/primitives';
-import { artifactFacts } from '@/lib/new-logos/context';
-import { askMessage, reply, saveAsk, type About } from './ask';
+import { askMessage, saveAsk, type About } from './ask';
+import { composeInto } from './represent/composeInto';
 import { Omnibox } from './sources/Omnibox';
 import { mentionContext } from './sources/mentions';
 import { useCanvasSources } from './sources/useCanvasSources';
@@ -41,11 +41,12 @@ export function ObjectiveCanvas({ id }: { id: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [creator, setCreator] = useState<{ at: { x: number; y: number }; screen: { x: number; y: number } } | null>(null);
   const [connecting, setConnecting] = useState<{ from: string; to: string; screen: { x: number; y: number } } | null>(null);
-  const [streams, setStreams] = useState<Record<string, { ask: string; text: string }>>({});
+  // conversations a turn is being composed onto now (shown quietly on their cards)
+  const [composing, setComposing] = useState<Record<string, true>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ at: { x: number; y: number }; text: string } | null>(null);
   const [focus, setFocus] = useState<{ ref: string; nonce: number } | null>(null);
-  const busy = !!pending || Object.keys(streams).length > 0;
+  const busy = !!pending || Object.keys(composing).length > 0;
   const measured = useRef<Record<string, { w: number; h: number }>>({});
   // this objective's own components (thoughts, tables, models…), grouped, connected, transformed — the same layer as a
   // conversation's space; a question asked here starts a conversation in it
@@ -113,14 +114,6 @@ export function ObjectiveCanvas({ id }: { id: string }) {
 
   // ── asking ──
   const deps = { appendTurns, placed: true, passages: (q: { docIds: string[]; query: string }) => passages(q) };
-  const aboutNode = (n: NodeRow): About => {
-    const c = n.content as Record<string, unknown>;
-    return {
-      label: n.type === 'conversation' ? displayTitle(conversations.get(n.conversation_id ?? '')?.title) : n.title,
-      of: `the objective “${objective?.title ?? ''}”`,
-      lines: n.type === 'artifact' ? artifactFacts(n) : [`A ${typeLabel(n.type).toLowerCase()}${n.type === 'decision' || n.type === 'question' ? ` (${n.state})` : ''}`, ...factLines(String(c.body ?? c.rationale ?? c.outcome ?? n.description ?? ''), 6)],
-    };
-  };
 
   /** A new conversation in this objective, begun with `text`, placed at a point or beside an object. */
   async function askNew(text: string, opts: { at?: { x: number; y: number }; from?: string; about?: About; attachments?: unknown[]; sourceIds?: string[] }) {
@@ -144,62 +137,50 @@ export function ObjectiveCanvas({ id }: { id: string }) {
     const ref = nodeRef(placed.node.id);
     L.setItem(ref, { x: Math.round(at.x), y: Math.round(at.y), open: true, ...(opts.from ? { from: opts.from } : {}) });
     setFocus({ ref, nonce: Date.now() });
-    // the conversation's first turn: a representation of it (its card shows it), as on the conversation's own canvas
-    const res = await fetch('/api/new-logos/represent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ conversationId: convId, message: { id: mine.id, content: mine.content }, history: [], ...(opts.about ? { about: opts.about } : {}), sourceIds: opts.sourceIds ?? [] }),
-    }).catch(() => null);
-    const j = res ? await res.json().catch(() => null) : null;
-    if (res?.ok && j?.ok) {
-      await appendTurns(convId, [newMessage('assistant', String(j.record ?? ''), Date.now())]);
-      return;
-    }
-    // before the representations' table exists: answered as before
-    if (j?.setup === false) return void (await stream(convId, text, [mine], opts.about));
-    setNotes((n) => ({ ...n, [convId]: typeof j?.error === 'string' && j.error ? j.error : failureText(res?.status ?? 0) }));
-  }
-  thinkRef.current = (t, a, r) => {
-    const srcRefs = r.filter((x) => x.startsWith('s:'));
-    const asMentions = mentionsOf(r, sources, nodes);
-    void (asMentions.length ? mentionContext(asMentions, t, { sources, nodes, passages }) : Promise.resolve({ attachments: [] as unknown[], about: undefined as About | undefined })).then((ctx) =>
-      askNew(t, { at: centre(), about: mergeAbout(a, ctx.about), attachments: ctx.attachments, sourceIds: srcRefs.map((x) => x.slice(2)) })
-    );
-  };
-
-  /** Continue a conversation that is on this canvas. */
-  async function askIn(n: NodeRow, text: string) {
-    const convId = n.conversation_id;
-    const conv = convId ? conversations.get(convId) : undefined;
-    if (busy || !convId || !conv) return;
-    const mine = askMessage(text, undefined, Date.now());
-    setStreams((s) => ({ ...s, [convId]: { ask: text, text: '' } }));
-    const saved = await saveAsk(deps, convId, mine);
-    if (!saved.ok) {
-      setStreams((s) => {
-        const next = { ...s };
-        delete next[convId];
-        return next;
-      });
-      return say(saved.note);
-    }
-    await stream(convId, text, [...conv.messages, mine], undefined);
+    // the conversation's first turn, composed onto its canvas (its card shows the picture), as on its own canvas
+    await compose(convId, { message: { id: mine.id, content: mine.content }, history: [], ...(opts.about ? { about: opts.about } : {}), sourceIds: opts.sourceIds ?? [] });
   }
 
-  async function stream(convId: string, text: string, hist: Parameters<typeof reply>[2], about: About | undefined) {
+  /** A turn composed onto a conversation's canvas; its record saved as the conversation's reply. */
+  async function compose(convId: string, body: Record<string, unknown>) {
     setNotes((n) => {
       const next = { ...n };
       delete next[convId];
       return next;
     });
-    setStreams((s) => ({ ...s, [convId]: { ask: text, text: '' } }));
-    const res = await reply(deps, convId, hist, about, (t) => setStreams((s) => ({ ...s, [convId]: { ask: text, text: t } })));
-    setStreams((s) => {
-      const next = { ...s };
+    setComposing((c) => ({ ...c, [convId]: true }));
+    const r = await composeInto(convId, body);
+    setComposing((c) => {
+      const next = { ...c };
       delete next[convId];
       return next;
     });
-    if (!res.ok) setNotes((n) => ({ ...n, [convId]: res.note }));
+    if (r.ok) await appendTurns(convId, [newMessage('assistant', r.record, Date.now())]);
+    else setNotes((n) => ({ ...n, [convId]: r.error || failureText(r.status) }));
+  }
+  thinkRef.current = (t, a, r) => {
+    const srcRefs = r.filter((x) => x.startsWith('s:'));
+    // a conversation selected on its own: the question continues it, composed onto its canvas
+    const others = r.filter((x) => !x.startsWith('s:'));
+    const conv = others.length === 1 ? nodes.find((n) => n.type === 'conversation' && nodeRef(n.id) === others[0]) : undefined;
+    if (conv) return void askIn(conv, t, a, srcRefs.map((x) => x.slice(2)));
+    const asMentions = mentionsOf(r, sources, nodes);
+    // asked about one object: the new conversation sits beside it, joined by an "asked about" line
+    const from = others.length === 1 && others[0].startsWith('n:') ? others[0] : undefined;
+    void (asMentions.length ? mentionContext(asMentions, t, { sources, nodes, passages }) : Promise.resolve({ attachments: [] as unknown[], about: undefined as About | undefined })).then((ctx) =>
+      askNew(t, { ...(from ? { from } : { at: centre() }), about: mergeAbout(a, ctx.about), attachments: ctx.attachments, sourceIds: srcRefs.map((x) => x.slice(2)) })
+    );
+  };
+
+  /** Continue a conversation that is on this canvas (selected, asked in the Omnibox): composed onto its canvas. */
+  async function askIn(n: NodeRow, text: string, about?: About, sourceIds: string[] = []) {
+    const convId = n.conversation_id;
+    const conv = convId ? conversations.get(convId) : undefined;
+    if (busy || !convId || !conv) return;
+    const mine = askMessage(text, about, Date.now());
+    const saved = await saveAsk(deps, convId, mine);
+    if (!saved.ok) return say(saved.note);
+    await compose(convId, { message: { id: mine.id, content: mine.content }, history: conv.messages.slice(-40).map((m) => ({ id: m.id, role: m.role, content: m.content })), ...(about ? { about } : {}), sourceIds });
   }
 
   async function createAt(type: Makeable, text: string, at: { x: number; y: number }, starter: Starter = 'text') {
@@ -225,6 +206,12 @@ export function ObjectiveCanvas({ id }: { id: string }) {
       </main>
     );
 
+  /** "Ask about this": selected, and the one Omnibox takes the question (nothing is typed inside an object). */
+  const pointAt = (ref: string) => {
+    WS.select([ref]);
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('.nl-omni textarea')?.focus(), 0);
+  };
+
   // ── what is drawn ──
   const card = (n: NodeRow, isLinked: boolean): CanvasObject => {
     const ref = nodeRef(n.id);
@@ -237,7 +224,7 @@ export function ObjectiveCanvas({ id }: { id: string }) {
         width: widthOf(n),
         label: `Conversation: ${displayTitle(conversations.get(convId)?.title)}`,
         connectable: true,
-        content: <ConversationCard node={n} conv={conversations.get(convId)} open={open} onToggle={toggle} streaming={streams[convId] ?? null} note={notes[convId] ?? null} busy={busy} onAsk={(t) => void askIn(n, t)} />,
+        content: <ConversationCard node={n} conv={conversations.get(convId)} open={open} onToggle={toggle} composing={!!composing[convId]} note={notes[convId] ?? null} onPoint={() => pointAt(ref)} />,
       };
     }
     return {
@@ -246,7 +233,7 @@ export function ObjectiveCanvas({ id }: { id: string }) {
       label: `${typeLabel(n.type)}: ${n.title}`,
       connectable: true,
       className: isLinked ? 'is-linked' : undefined,
-      content: <NodeCard node={n} open={open} linked={isLinked} busy={busy} onToggle={toggle} onAsk={(t) => void askNew(t, { from: ref, about: aboutNode(n) })} />,
+      content: <NodeCard node={n} open={open} linked={isLinked} busy={busy} onToggle={toggle} onPoint={() => pointAt(ref)} />,
     };
   };
   const objects: CanvasObject[] = [

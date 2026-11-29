@@ -133,7 +133,7 @@ export async function assistantTurn(
 ): Promise<Result<Applied & { before: Representation }>> {
   if (!WORKSPACE_KEY_RE.test(key) || !key.startsWith('c:')) return fail('invalid', 'Which conversation?');
   if (!(await store.owns(userId, key))) return notYours(key);
-  const all: RepOp[] = [...(ctx.alsoTaken ?? []).map((message): RepOp => ({ op: 'turn', message })), { op: 'turn', message: ctx.turn }, ...ops];
+  const all = turnOps(ops, ctx);
   for (let attempt = 0; attempt < 3; attempt++) {
     const at = await read(store, userId, key);
     const tctx = { by: 'ai' as const, at: ctx.at, turn: ctx.turn, ...(ctx.read ? { read: ctx.read } : {}) };
@@ -149,6 +149,20 @@ export async function assistantTurn(
 }
 
 export { EMPTY_RECORD };
+
+/**
+ * A turn taken in where the workspaces' table does not exist yet: the same operations and rules, applied to the
+ * representation the page holds, and nothing written (the page keeps the result on the device until storage exists).
+ * The conversation itself is saved as always; only its picture waits.
+ */
+export function localTurn(held: RepRecord, ops: RepOp[], ctx: { at: number; turn: string; read?: string; alsoTaken?: string[] }): Applied & { before: Representation; all: RepOp[] } {
+  const all = turnOps(ops, ctx);
+  const { record, result, entry } = commit(held, all, { by: 'ai', at: ctx.at, turn: ctx.turn, ...(ctx.read ? { read: ctx.read } : {}) });
+  return { loaded: { record, version: 0 }, entry, result, before: held.rep, all };
+}
+
+/** A turn's operations with the messages it takes in marked first (so they are not shown again as waiting). */
+export const turnOps = (ops: readonly RepOp[], ctx: { turn: string; alsoTaken?: string[] }): RepOp[] => [...(ctx.alsoTaken ?? []).map((message): RepOp => ({ op: 'turn', message })), { op: 'turn', message: ctx.turn }, ...ops];
 
 // ── scenarios, history, restoring ────────────────────────────────────
 

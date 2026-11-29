@@ -6,6 +6,11 @@
 // possibilities stacked in a column to its right; the answer, open questions, caveats and any model below. An open
 // question about a possibility sits by that possibility. A later question starts below what is there.
 //
+// A composed answer has no question on the canvas (the person's own words are never repeated back), so each turn's
+// components are arranged around its LEAD: the visual it builds (a curve, a 3D view, a diagram, a comparison, a
+// timeline, steps), else its answer, goal or decision. Beside a visual, what controls it sits at its left, what it
+// measures and the relations behind it at its right, the few words below: one composition, not a column of cards.
+//
 // The positions are canvas layout (r:<item id>), saved with the rest of the canvas — presentation, never part of the
 // representation itself. Pure: no I/O.
 
@@ -55,8 +60,12 @@ export function estimateSize(it: RepItem): { w: number; h: number } {
       return { w, h: 28 + it.events.length * 44 };
     case 'sequence':
       return { w, h: 36 + it.steps.reduce((n, s) => n + lines(s.text) * 20 + 10, 0) };
-    case 'equation':
-      return { w, h: it.prim.h || 120 };
+    case 'equation': {
+      // a long relationship gets the width it needs to be read whole (never clipped)
+      const d = it.prim.type === 'equation' ? it.prim.data : null;
+      const chars = d ? d.name.length + d.expr.length + 3 : 0;
+      return { w: Math.min(620, Math.max(w, Math.round(80 + chars * 9.5))), h: it.prim.h || 120 };
+    }
     case 'variable':
       return { w, h: 92 };
     case 'plot':
@@ -102,6 +111,31 @@ const SIDES: Record<RepKind, Side[]> = {
   media: ['left', 'below'],
   space: ['below', 'right'],
 };
+
+/** The kinds a turn's composition is arranged around, in order of preference. */
+const VISUAL_LEADS: RepKind[] = ['plot', 'space', 'diagram', 'matrix', 'timeline', 'sequence'];
+/** Sides of a visual each kind takes: controls at its left, what it measures at its right, words below. */
+const SIDES_BY_VISUAL: Partial<Record<RepKind, Side[]>> = {
+  variable: ['left', 'below'],
+  equation: ['right', 'below'],
+  metric: ['right', 'below'],
+  statement: ['below', 'right'],
+  assumption: ['below', 'left'],
+  caveat: ['below', 'left'],
+  unknown: ['below', 'right'],
+  hypothesis: ['right', 'below'],
+  observation: ['left', 'below'],
+  entity: ['above', 'left'],
+};
+
+/** What a batch of new components is arranged around: the visual it builds, else its answer, goal or decision. */
+export function leadOf(items: readonly RepItem[]): RepItem | null {
+  for (const k of VISUAL_LEADS) {
+    const v = items.find((i) => i.kind === k);
+    if (v) return v;
+  }
+  return items.find((i) => i.kind === 'statement' && i.role === 'answer') ?? items.find((i) => i.kind === 'goal' || i.kind === 'decision') ?? items[0] ?? null;
+}
 
 /** Places on one side of an anchor, in reading order: a column to the right or left, rows below or above. */
 function* spotsBeside(a: Box, s: { w: number; h: number }, side: Side): Generator<{ x: number; y: number }> {
@@ -153,16 +187,22 @@ export function placeRep(
   const boxes: Box[] = Object.entries(layout.items).map(([ref, it]) => ({ x: it.x, y: it.y, ...sizeOf(ref) }));
   const free = (b: Box) => !boxes.some((o) => b.x < o.x + o.w + GAP / 2 && o.x < b.x + b.w + GAP / 2 && b.y < o.y + o.h + GAP / 2 && o.y < b.y + b.h + GAP / 2);
   const placed = (id: string) => !!next.items[repRef(id)];
-  for (const it of rep.items) {
-    if (!want.has(it.id) || placed(it.id)) continue;
+  // the turn's lead first; what has nothing else to sit beside is arranged around it
+  const batch = rep.items.filter((it) => want.has(it.id) && !placed(it.id));
+  const lead = leadOf(batch);
+  const order = lead ? [lead, ...batch.filter((it) => it !== lead)] : batch;
+  for (const it of order) {
+    if (placed(it.id)) continue;
     const ref = repRef(it.id);
     const size = sizeOf(ref);
     let spot: { x: number; y: number } | null = null;
-    const anchor = anchorFor(rep, it.id, nearMap, placed);
+    const anchor = anchorFor(rep, it.id, nearMap, placed) ?? (lead && lead !== it && placed(lead.id) ? lead.id : null);
     if (anchor) {
       const at = next.items[repRef(anchor)];
       const a = { x: at.x, y: at.y, ...sizeOf(repRef(anchor)) };
-      for (const side of SIDES[it.kind]) {
+      const anchorKind = itemById(rep, anchor)?.kind;
+      const sides = (anchorKind && VISUAL_LEADS.includes(anchorKind) ? SIDES_BY_VISUAL[it.kind] : undefined) ?? SIDES[it.kind];
+      for (const side of sides) {
         for (const p of spotsBeside(a, size, side))
           if (free({ ...p, ...size })) {
             spot = p;

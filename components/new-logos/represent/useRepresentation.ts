@@ -7,13 +7,20 @@
 // a turn (POST /api/new-logos/represent); reversed through the log. The person's changes are saved one batch at a
 // time, on the version held: a batch refused because the representation changed meanwhile (the assistant's turn
 // landing) is made again on the newer state and sent again, so nothing the person did is lost or applied twice.
+//
+// Before the workspaces' table exists on the database, the record is kept on this device (lib/new-logos/device-record.ts)
+// and changed here by the same pure functions: a question is still composed onto the canvas (the route checks the
+// turn against the representation sent with it and returns its operations), and undo, redo and restoring work as
+// they do once it is stored. Nothing is ever answered as a message instead.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY_REPRESENTATION, sanitizeRepresentation, type Changes, type Representation } from '@/lib/new-logos/representation';
 import { deltaOf, materialise, sanitizeScenarios, type Scenario } from '@/lib/new-logos/scenarios';
 import { applyRepOps, type RepOp } from '@/lib/new-logos/representation-ops';
 import { coalesce, type ArtifactOp } from '@/lib/new-logos/artifact-ops';
-import type { LogLine } from '@/lib/new-logos/representation-service';
+import { logLines, type LogLine } from '@/lib/new-logos/representation-service';
+import type { RepRecord } from '@/lib/new-logos/representation-ops';
+import { devicePerson, deviceRestore, deviceTurn, deviceUndo, loadDevice, saveDevice } from '@/lib/new-logos/device-record';
 
 export interface TurnAnswer {
   ok: true;
@@ -42,7 +49,7 @@ export interface RepApi {
   restore: (entryId: string) => Promise<{ ok: boolean; entry?: { id: string; summary: string } | null; error?: string }>;
   version: number;
   log: LogLine[];
-  /** null until known; false when the database has no table for it yet */
+  /** null until known; false when the database has no table for it yet (the record is then kept on this device) */
   setup: boolean | null;
   loaded: boolean;
   /** items changed by the latest batch, for a quiet mark that fades */
@@ -91,6 +98,30 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
   const [fresh, setFresh] = useState(NO_FRESH);
   const cur = useRef({ rep: base, version });
   cur.current = { rep: base, version };
+  // the record kept on this device while the database has no table for it (null once it is stored there)
+  const device = useRef<RepRecord | null>(null);
+  const keep = useCallback(
+    (rec: RepRecord) => {
+      device.current = rec;
+      setRep(rec.rep);
+      setVersion(0);
+      setLog(logLines(rec.log));
+      cur.current = { rep: rec.rep, version: 0 };
+      saveDevice(key, rec);
+    },
+    [key]
+  );
+  const onDevice = useCallback(() => {
+    if (!device.current) {
+      device.current = loadDevice(key);
+      setScenarios([]);
+      scRef.current = [];
+      activeRef.current = null;
+      setActiveState(null);
+    }
+    setSetup(false);
+    return device.current;
+  }, [key]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const url = '/api/new-logos/representations';
 
@@ -116,8 +147,16 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
   const load = useCallback(async () => {
     const res = await fetch(`${url}?key=${encodeURIComponent(key)}`, { cache: 'no-store' }).catch(() => null);
     const j = res ? await res.json().catch(() => null) : null;
-    if (j?.setup === false) setSetup(false);
-    else if (j?.ok) {
+    if (j?.setup === false) {
+      // held on this device until storage exists
+      device.current = null;
+      const rec = onDevice();
+      setRep(rec.rep);
+      setVersion(0);
+      setLog(logLines(rec.log));
+      cur.current = { rep: rec.rep, version: 0 };
+    } else if (j?.ok) {
+      device.current = null;
       take(j);
       setSetup(true);
       // the scenario looked at last time, if it is still there
@@ -133,7 +172,7 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
       }
     }
     setLoaded(true);
-  }, [url, key, take]);
+  }, [url, key, take, onDevice]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -165,6 +204,14 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
   const change = useCallback<RepApi['change']>(
     (ops, summary, opts) => {
       const at = Date.now();
+      if (device.current) {
+        const made = devicePerson(device.current, ops, at, summary);
+        if (made.entry) {
+          keep(made.record);
+          mark({ added: made.result?.changes.added, revised: made.result?.changes.revised });
+        }
+        return Promise.resolve({ ok: true, entry: made.entry ? { id: made.entry.id, summary: made.entry.summary } : null });
+      }
       const scenario = opts?.original ? null : activeRef.current;
       // shown at once
       const local = applyLocal(ops, at, scenario, cur.current.rep, scRef.current);
@@ -199,13 +246,20 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
       queue.current = p.catch(() => undefined);
       return p;
     },
-    [url, key, take, load, mark, applyLocal]
+    [url, key, take, load, mark, applyLocal, keep]
   );
 
   /** A scenario action, or a restore: sent on the version held, taken back whole. */
   const post = useCallback(
     async (path: string, body: Record<string, unknown>) => {
       await queue.current;
+      if (device.current) {
+        if (path !== 'restore' || typeof body.entry !== 'string') return { ok: false, error: 'Scenarios are kept once workspace storage is set up on this database.' };
+        const made = deviceRestore(device.current, body.entry, Date.now());
+        if (!made) return { ok: false, error: 'That moment is no longer in the history.' };
+        if (made.entry) keep(made.record);
+        return { ok: true, entry: made.entry ? { id: made.entry.id, summary: made.entry.summary } : null };
+      }
       for (let attempt = 0; attempt < 3; attempt++) {
         const res = await fetch(`${url}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, version: cur.current.version, ...body }) }).catch(() => null);
         const j = res ? await res.json().catch(() => null) : null;
@@ -221,7 +275,7 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
       }
       return { ok: false, error: 'Changed elsewhere meanwhile. Try again.' };
     },
-    [url, key, take]
+    [url, key, take, keep]
   );
   const scenarioAction = useCallback<RepApi['scenarioAction']>((a) => post('scenarios', a), [post]);
   const restore = useCallback<RepApi['restore']>((entryId) => post('restore', { entry: entryId }), [post]);
@@ -229,6 +283,15 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
   const undo = useCallback<RepApi['undo']>(
     async (entryId) => {
       await queue.current;
+      if (device.current) {
+        const before = device.current.rep;
+        const made = deviceUndo(device.current, entryId, Date.now());
+        if (!made) return { ok: false, error: 'That change is no longer in the history.' };
+        keep(made.record);
+        const after = made.record.rep;
+        mark({ revised: after.items.filter((i) => before.items.some((b) => b.id === i.id && JSON.stringify(b) !== JSON.stringify(i))).map((i) => i.id), added: after.items.filter((i) => !before.items.some((b) => b.id === i.id)).map((i) => i.id) });
+        return { ok: true, summary: made.entry?.summary, entry: made.entry?.id };
+      }
       const res = await fetch(`${url}/undo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, entry: entryId }) }).catch(() => null);
       const j = res ? await res.json().catch(() => null) : null;
       if (res?.ok && j?.ok) {
@@ -240,27 +303,49 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
       }
       return { ok: false, error: typeof j?.error === 'string' ? j.error : 'Not undone. Try again.' };
     },
-    [url, key, take, mark]
+    [url, key, take, mark, keep]
   );
 
   const turn = useCallback<RepApi['turn']>(
     async (body, signal) => {
       try {
         if (!key.startsWith('c:')) return { ok: false, status: 400, error: 'Questions to the assistant are asked in a conversation.' };
-        const res = await fetch('/api/new-logos/represent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conversationId: key.slice(2), ...(activeRef.current ? { scenario: activeRef.current } : {}), ...body }), signal });
-        const j = await res.json().catch(() => null);
-        if (res.ok && j?.ok) {
-          take(j);
-          mark(j.changes);
-          return { ok: true, record: String(j.record ?? ''), entry: j.entry ?? null, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [] };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const held = device.current;
+          const res = await fetch('/api/new-logos/represent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ conversationId: key.slice(2), ...(activeRef.current && !held ? { scenario: activeRef.current } : {}), ...body, ...(held ? { local: { representation: held.rep } } : {}) }),
+            signal,
+          });
+          const j = await res.json().catch(() => null);
+          if (res.ok && j?.ok) {
+            if (held && j.persisted === false && j.local && Array.isArray(j.local.ops)) {
+              // composed against what this device holds: the same operations applied to its record (history, undo)
+              const made = deviceTurn(device.current ?? held, j.local.ops, { at: Number(j.local.at) || Date.now(), turn: String(j.local.turn ?? ''), ...(typeof j.local.read === 'string' ? { read: j.local.read } : {}) });
+              keep(made.record);
+              const entry = made.entry ? { id: made.entry.id, summary: made.entry.summary, read: made.entry.read ?? '' } : null;
+              mark(j.changes);
+              return { ok: true, record: String(j.record ?? ''), entry, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [] };
+            }
+            device.current = null;
+            take(j);
+            mark(j.changes);
+            return { ok: true, record: String(j.record ?? ''), entry: j.entry ?? null, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [] };
+          }
+          // no table for it yet: composed again against what this device holds (never answered as a message)
+          if (j?.setup === false && !held) {
+            onDevice();
+            continue;
+          }
+          return { ok: false, status: res.status, error: typeof j?.error === 'string' ? j.error : '' };
         }
-        if (j?.setup === false) setSetup(false);
-        return { ok: false, status: res.status, error: typeof j?.error === 'string' ? j.error : '', ...(j?.setup === false ? { setup: false as const } : {}) };
+        return { ok: false, status: 503, error: 'The canvas could not be composed just now. Your message is kept; try again.' };
       } catch (e) {
         return { ok: false, status: (e as Error)?.name === 'AbortError' ? 499 : 0, error: '' };
       }
     },
-    [key, take, mark]
+    [key, take, mark, keep, onDevice]
   );
 
   // edits of the model come quickly (a slider dragged): each is shown at once, and a burst is saved as one change
@@ -280,6 +365,14 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
         b.done = [];
         b.timer = null;
         if (!batch.length) return;
+        if (device.current) {
+          const made = devicePerson(device.current, [{ op: 'model', ops: batch }], Date.now(), 'Changed the model');
+          if (made.entry) {
+            keep(made.record);
+            for (const f of done) f({ id: made.entry.id, summary: made.entry.summary });
+          }
+          return;
+        }
         // sent as the person's change, made again on a newer state if need be (the change path does that)
         const run = async () => {
           for (let attempt = 0; attempt < 3; attempt++) {
@@ -304,7 +397,7 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
         queue.current = queue.current.then(run, run);
       }, 450);
     },
-    [url, key, load, take, applyLocal]
+    [url, key, load, take, applyLocal, keep]
   );
 
   return { rep, base, scenarios, active, setActive, scenarioAction, restore, version, log, setup, loaded, fresh, load, change, undo, turn, modelEdit };

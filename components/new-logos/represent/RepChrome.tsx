@@ -94,8 +94,14 @@ export function Working({ text, onStop }: { text: string; onStop?: () => void })
 }
 
 /** Every change, newest first, each reversible back to before it; then the conversation's words, in order. */
-export function RepHistory({ log, messages, onBack, onClose, onReplay }: { log: LogLine[]; messages: StoredMessage[]; onBack: (entryId: string) => void; onClose: () => void; onReplay?: () => void }) {
+/**
+ * The history, apart from the canvas: what changed and who changed it (each can be gone back to), and the
+ * conversation in words, as the other interface shows it. What was said there and is not composed onto the canvas
+ * yet is marked, and can be composed onto it from here.
+ */
+export function RepHistory({ log, messages, onBack, onClose, onReplay, untaken = [], onTakeIn, onDevice }: { log: LogLine[]; messages: StoredMessage[]; onBack: (entryId: string) => void; onClose: () => void; onReplay?: () => void; untaken?: string[]; onTakeIn?: () => void; onDevice?: boolean }) {
   const undone = new Set(log.flatMap((l) => l.undoes ?? []));
+  const waiting = new Set(untaken);
   return (
     <aside className="nl-ws-drawer nl-cv-ui" aria-label="History">
       <div className="nl-panel-title">
@@ -105,6 +111,19 @@ export function RepHistory({ log, messages, onBack, onClose, onReplay }: { log: 
         </button>
       </div>
       <div className="nl-cv-scroll nl-rhist">
+        {untaken.length ? (
+          <div className="nl-rhist-wait">
+            <span>
+              {untaken.length === 1 ? 'One message' : `${untaken.length} messages`} from the other interface not on the canvas yet.
+            </span>
+            {onTakeIn ? (
+              <button type="button" className="nl-btn is-quiet is-small" onClick={onTakeIn}>
+                Compose onto the canvas
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {onDevice ? <p className="nl-hint nl-rhist-device">Kept on this device until workspace storage is set up on the database.</p> : null}
         {onReplay && log.length > 1 ? (
           <button type="button" className="nl-btn is-quiet is-small nl-rhist-replay" onClick={onReplay}>
             Step through it on the canvas
@@ -132,8 +151,12 @@ export function RepHistory({ log, messages, onBack, onClose, onReplay }: { log: 
           <summary>The conversation, in words ({messages.length})</summary>
           <ol>
             {messages.map((m, k) => (
-              <li key={m.id ?? k} className={`is-${m.role}`}>
-                <div className="nl-hint">{m.role === 'user' ? 'You' : 'Recorded'}{m.at ? ` · ${when(m.at)}` : ''}</div>
+              <li key={m.id ?? k} className={`is-${m.role}${m.id && waiting.has(m.id) ? ' is-waiting' : ''}`}>
+                <div className="nl-hint">
+                  {m.role === 'user' ? 'You' : 'Recorded'}
+                  {m.at ? ` · ${when(m.at)}` : ''}
+                  {m.id && waiting.has(m.id) ? ' · not on the canvas yet' : ''}
+                </div>
                 {m.role === 'user' ? <p>{m.content}</p> : <Prose text={m.content} />}
               </li>
             ))}

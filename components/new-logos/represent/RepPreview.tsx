@@ -1,11 +1,12 @@
 'use client';
 // components/new-logos/represent/RepPreview.tsx — A CONVERSATION'S REPRESENTATION, IN SMALL: where the conversation is
-// shown inside another workspace (an objective's canvas, its card). Its question, then the few items that matter most
-// — the answer, what is known, the possibilities with their standing, what is still open — each marked as it is on
+// shown inside another workspace (an objective's canvas, its card). The few components that matter most — the answer,
+// what is known, the possibilities with their standing, the measures, what is still open — each marked as it is on
 // its own canvas; the whole picture is a click away. Read only: it is changed where it lives.
 
 import { useEffect, useState } from 'react';
 import { KIND_WORD, STATUS_WORD, sanitizeRepresentation, type RepItem, type Representation } from '@/lib/new-logos/representation';
+import { deviceRep } from '@/lib/new-logos/device-record';
 
 const ORDER: RepItem['kind'][] = ['statement', 'observation', 'hypothesis', 'metric', 'unknown', 'caveat', 'timeline', 'sequence', 'equation', 'variable', 'plot', 'matrix', 'entity', 'document', 'diagram', 'media', 'space'];
 
@@ -15,8 +16,13 @@ export function useRepPreview(convId: string | null | undefined, nonce = 0): Rep
     if (!convId) return;
     let gone = false;
     void fetch(`/api/new-logos/representations?key=${encodeURIComponent(`c:${convId}`)}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => !gone && j?.ok && setRep(sanitizeRepresentation(j.representation)))
+      .then((r) => r.json().catch(() => null))
+      .then((j) => {
+        if (gone) return;
+        if (j?.ok) setRep(sanitizeRepresentation(j.representation));
+        // no table for it yet: the picture this device holds
+        else if (j?.setup === false) setRep(deviceRep(`c:${convId}`));
+      })
       .catch(() => {});
     return () => {
       gone = true;
@@ -25,14 +31,12 @@ export function useRepPreview(convId: string | null | undefined, nonce = 0): Rep
   return rep;
 }
 
+/** A conversation's picture in brief: what was composed, never the question asked (the card's title names it). */
 export function RepPreview({ rep, max = 5 }: { rep: Representation; max?: number }) {
-  const questions = rep.items.filter((i) => i.kind === 'question');
-  const q = questions[questions.length - 1];
   const rest = rep.items.filter((i) => i.kind !== 'question').sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
   const shown = rest.slice(0, max);
   return (
     <div className="nl-rprev">
-      {q ? <p className="nl-rprev-q">{q.text}</p> : null}
       <ul>
         {shown.map((it) => (
           <li key={it.id} className={`is-${it.kind}${it.kind === 'hypothesis' ? ` is-${it.status}` : ''}`}>

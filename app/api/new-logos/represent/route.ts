@@ -1,6 +1,6 @@
 // app/api/new-logos/represent/route.ts
-// POST { conversationId, message: { id, content }, history?, about?, sourceIds?, docIds? }
-//   → { representation, version, log, entry, record, changes, near, alternatives }
+// POST { conversationId, message: { id, content }, history?, about?, sourceIds?, docIds?, local?: { representation } }
+//   → { representation, version, log, entry, record, changes, near, alternatives, persisted }
 //
 // THE REPRESENTATION INTELLIGENCE. What the person says on a conversation's canvas is not answered with a message: it
 // changes the conversation's REPRESENTATION (lib/new-logos/representation.ts). This reads the turn with what the
@@ -15,6 +15,16 @@
 // counted against the month's conversations as the chat route counts it, the trial's tokens (Sleep Mode), each call
 // metered. A second attempt after an unreadable answer is ours, uncounted. Nothing is saved from an answer that
 // leaves the representation empty.
+//
+// THE ANSWER IS COMPOSED, NEVER A REPLY. What comes back is checked as a composition (composition-check.ts): the
+// person's question restated as a component is dropped, long lines keep their first sentence with the rest moved into
+// detail, and an answer that describes in words what should be built (quantities answered in prose; a stack of
+// sentences with no structure) is asked for once more, composed (ours, uncounted; the first stands if the second is
+// no better). There is no reply to fall back to.
+//
+// BEFORE THE WORKSPACES' TABLE EXISTS the turn is still composed: the page sends the representation it holds
+// (`local`), the same rules apply to it, nothing is written, and the page keeps the result on the device
+// (`persisted: false`). The conversation's messages are saved through the conversation API as always.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { contextOf } from '@/lib/new-logos/reasoning';
@@ -38,11 +48,12 @@ import { supabaseRepresentationStore } from '@/lib/new-logos/representation-stor
 import { supabaseSourceStore } from '@/lib/new-logos/source-store-supabase';
 import { passagesFor } from '@/lib/new-logos/source-ops';
 import { outlineOf } from '@/lib/new-logos/sources';
-import { briefOf, clip, recordOf } from '@/lib/new-logos/representation';
+import { briefOf, clip, recordOf, sanitizeRepresentation } from '@/lib/new-logos/representation';
 import { applyRepOps, valuesOf } from '@/lib/new-logos/representation-ops';
 import { readModelOutput } from '@/lib/new-logos/represent-model';
 import { REPAIR_NOTE, REPRESENT_SYSTEM, representUser, type TurnContext } from '@/lib/new-logos/represent-prompt';
-import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, logLines } from '@/lib/new-logos/representation-service';
+import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, localTurn, logLines } from '@/lib/new-logos/representation-service';
+import { better, checkComposition, composeNote } from '@/lib/new-logos/composition-check';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -92,16 +103,22 @@ export const POST = withMeter(async function POST(req: NextRequest) {
 
   const store = supabaseRepresentationStore();
   const key = `c:${convId}`;
+  // the representation the page holds, sent when the workspaces' table does not exist yet (checked like any other)
+  const sent = obj(b.local);
   let loaded;
+  let local = false;
   try {
     if (!(await store.owns(userId, key))) return NextResponse.json({ ok: false, error: 'This conversation is not on this account.', code: 'conversation_unknown' }, { status: 404 });
     const r = await loadRepresentation(store, userId, key);
     if (!r.ok) return NextResponse.json({ ok: false, error: r.error.message, code: r.error.code }, { status: statusOf(r.error.code) });
     loaded = r.value;
   } catch (e) {
-    if (e instanceof NlSetupError) return NextResponse.json({ ok: false, setup: false, error: 'Representations are not set up on this database yet.', code: 'setup' }, { status: 503 });
-    throw e;
+    if (!(e instanceof NlSetupError)) throw e;
+    if (!sent) return NextResponse.json({ ok: false, setup: false, error: 'Representations are not set up on this database yet.', code: 'setup' }, { status: 503 });
+    loaded = { record: { rep: sanitizeRepresentation(sent.representation), log: [] }, version: 0 };
+    local = true;
   }
+  if (local && scenario) return NextResponse.json({ ok: false, setup: false, error: 'Scenarios are kept once workspace storage is set up.', code: 'setup' }, { status: 503 });
   const sc = scenario ? (loaded.record.scenarios ?? []).find((x) => x.id === scenario) : undefined;
   if (scenario && !sc) return NextResponse.json({ ok: false, error: 'That scenario is no longer here.', code: 'not_found' }, { status: 404 });
   const rep = sc ? materialise(loaded.record.rep, sc) : loaded.record.rep;
@@ -170,7 +187,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     // by tier (lib/model-router.ts), as the other aux routes choose
     const routed = chooseAuxModel(tierOf(userId, plan), 'standard', process.env, process.env.OPENAI_MODEL_LOGOS_REPRESENT || process.env.OPENAI_MODEL_LOGOS || LOGOS_MODEL);
     const warn = (from: string, to: string, why: string) => console.warn('new-logos represent: %s refused (%s); asking %s', from, why, to);
-    const ask = (previous?: string) => (model: string) =>
+    const ask = (previous?: string, note: string = REPAIR_NOTE) => (model: string) =>
       openai.chat.completions.create(
         {
           model,
@@ -180,7 +197,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
           messages: [
             { role: 'system', content: REPRESENT_SYSTEM },
             { role: 'user', content: user },
-            ...(previous !== undefined ? [{ role: 'assistant' as const, content: previous.slice(0, 8000) || '(nothing)' }, { role: 'user' as const, content: REPAIR_NOTE }] : []),
+            ...(previous !== undefined ? [{ role: 'assistant' as const, content: previous.slice(0, 8000) || '(nothing)' }, { role: 'user' as const, content: note }] : []),
           ],
         },
         { timeout: Math.max(8000, DEADLINE_MS - (Date.now() - started)), maxRetries: 0 }
@@ -201,7 +218,32 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'The assistant’s answer could not be used. Your message is kept; try again.', code: 'model' }, { status: 502 });
     }
 
-    const r = await assistantTurn(store, userId, key, turn.ops, { at: Date.now(), turn: msgId, read: turn.read, alsoTaken: alsoTaken.slice(-40), ...(scenario ? { scenario } : {}) });
+    // the answer as a composition: echoes dropped, long lines into detail; a gap asked for once more, composed
+    const checkOf = (t: typeof turn) => checkComposition(t.ops, { said, read: t.read, rep, commands: t.commands });
+    let checked = checkOf(turn);
+    if (checked.gaps.length && Date.now() - started < DEADLINE_MS - 15_000) {
+      try {
+        const again = await uncounted(() => firstAccepted([first.model], ask(text, composeNote(checked.gaps)), warn));
+        const second = readModelOutput(again.result.choices?.[0]?.message?.content ?? '');
+        if (usable(second)) {
+          const c2 = checkOf(second);
+          if (better(c2, checked)) {
+            turn = second;
+            checked = c2;
+          }
+        }
+      } catch (e) {
+        // the first answer stands; only the week's tokens running out is said as such
+        if (sleepAnswer(e)) throw e;
+        console.warn('new-logos represent: composing again failed; the first answer stands');
+      }
+    }
+    if (checked.gaps.length) console.warn('new-logos represent: composed with gaps (%s)', checked.gaps.map((g) => g.kind).join(', '));
+    if (usable({ ...turn, ops: checked.ops })) turn = { ...turn, ops: checked.ops };
+
+    const tctx = { at: Date.now(), turn: msgId, read: turn.read, alsoTaken: alsoTaken.slice(-40) };
+    const held = local ? localTurn({ rep, log: [] }, turn.ops, tctx) : null;
+    const r = held ? { ok: true as const, value: held } : await assistantTurn(store, userId, key, turn.ops, { ...tctx, ...(scenario ? { scenario } : {}) });
     if (!r.ok) return NextResponse.json({ ok: false, error: r.error.message, code: r.error.code }, { status: statusOf(r.error.code) });
     if (willCharge && limitOf(plan, 'chats') !== null) {
       // atomic: two first turns racing for the month's last conversation cannot both be counted within it
@@ -223,6 +265,9 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       skipped: result.skipped.length,
       alternatives: turn.alternatives,
       commands: turn.commands,
+      persisted: !local,
+      // kept on the device: the page applies the same operations to the record it holds (its history, its undo)
+      ...(held ? { local: { ops: held.all, at: tctx.at, turn: msgId, read: turn.read } } : {}),
     });
   } catch (e) {
     // the week's last tokens taken by another request first: said as Sleep Mode, never as a failure

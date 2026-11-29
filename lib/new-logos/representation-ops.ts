@@ -209,6 +209,15 @@ export function readEquation(s: string): { name: string; params: string[]; expr:
   return { name: '', params: [], expr: s.trim() };
 }
 
+/** A plot's series and axes as the assistant writes them, made into the primitive's data, for revising a plot it
+ *  made (a series added, a reference curve, a point): only the axes it names are changed. */
+export function plotRevision(o: Record<string, unknown>): Record<string, unknown> | null {
+  const d = modelData('plot', o, { primitives: [], variables: [] } as unknown as Composition);
+  if (!d) return null;
+  const data = d.data as { series: unknown; x: unknown; y: unknown };
+  return { series: data.series, ...(obj(o.x) || num(o.xMin) !== null ? { x: data.x } : {}), ...(obj(o.y) || num(o.yMin) !== null ? { y: data.y } : {}) };
+}
+
 /** The data of a model item, from the plain fields the assistant writes (or a full primitive, from this interface). */
 function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Composition): { data: Record<string, unknown>; variable?: Record<string, unknown> } | null {
   const prim = obj(o.prim);
@@ -268,7 +277,9 @@ function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Compositio
         }
         if (!so || typeof so.expr !== 'string' || !so.expr.trim()) continue;
         const e = readEquation(so.expr);
-        series.push({ id: `s${series.length + 1}`, kind: 'fn', expr: (e.name === 'y' || /^f$/.test(e.name) ? e.expr : so.expr).trim().slice(0, 300), label: clip(so.label, 40), style: series.length === 0 ? 'solid' : series.length === 1 ? 'dashed' : 'dotted' });
+        // a style asked for (a dashed reference curve at the starting values, against which a shift shows), else by order
+        const style = so.style === 'solid' || so.style === 'dashed' || so.style === 'dotted' ? so.style : series.length === 0 ? 'solid' : series.length === 1 ? 'dashed' : 'dotted';
+        series.push({ id: `s${series.length + 1}`, kind: 'fn', expr: (e.name === 'y' || /^f$/.test(e.name) ? e.expr : so.expr).trim().slice(0, 300), label: clip(so.label, 40), style });
         if (series.length >= 8) break;
       }
       if (!series.length) return null;

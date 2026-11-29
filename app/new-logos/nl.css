@@ -5788,3 +5788,38 @@ path.nl-cv-line {
   color: var(--nl-text);
   font-weight: 600;
 }
+
+/* ── composed, never replied: the quiet mark while an answer is composed, and what waits in the history ── */
+.nl-composing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 10px 14px;
+}
+.nl-card-body .nl-composing {
+  justify-content: flex-start;
+  padding: 6px 0;
+  min-height: 0;
+}
+.nl-untaken {
+  font-variant-numeric: tabular-nums;
+}
+.nl-rhist-wait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0 0 10px;
+  border: 1px solid var(--nl-line);
+  border-radius: var(--nl-radius);
+  font-size: 12.5px;
+}
+.nl-rhist-device {
+  margin: 0 0 10px;
+}
+.nl-rhist-words li.is-waiting {
+  border-left: 2px solid var(--nl-line-strong);
+  padding-left: 8px;
+}

@@ -119,6 +119,14 @@ console.log('=== signed out, and before the migration ===');
   script(FIRST);
   const t = await turn({ conversationId: 'lg_pre', message: { id: 'm_pre1', content: 'Why?' } });
   ok('a turn answers setup:false (503) and asks no model', t.status === 503 && t.json.setup === false && calls().length === 0, JSON.stringify(t.json));
+  // the page then sends the picture it holds on the device: the turn is composed all the same, never a reply
+  script(FIRST);
+  const held = await turn({ conversationId: 'lg_pre', message: { id: 'm_pre1', content: 'Why did she cheat on her boyfriend to get with me?' }, local: { representation: { items: [], relations: [], variables: [], turns: [] } } });
+  ok('before the migration, a turn with the picture the device holds is composed (never answered as a message)', held.status === 200 && held.json.ok && held.json.persisted === false && held.json.representation.items.length === 6 && calls().length === 1, JSON.stringify(held.json).slice(0, 300));
+  ok('…nothing is written to the database, and the operations come back for the device to apply', db.rows('nl_representations').length === 0 && Array.isArray(held.json.local?.ops) && held.json.local.ops[0]?.op === 'turn' && held.json.local.turn === 'm_pre1');
+  const onDevice = X.Device.deviceTurn({ rep: X.Rep.sanitizeRepresentation({}), log: [] }, held.json.local.ops, { at: held.json.local.at, turn: held.json.local.turn, read: held.json.local.read });
+  ok('…applied on the device, the same picture, with a history entry to undo', JSON.stringify(onDevice.record.rep.items.map((i) => i.id)) === JSON.stringify(held.json.representation.items.map((i) => i.id)) && onDevice.entry !== null && X.Device.deviceUndo(onDevice.record, onDevice.entry.id, t0 + 5)?.record.rep.items.length === 0);
+  ok('…the scenario of a held picture is refused, not lost', (await turn({ conversationId: 'lg_pre', scenario: 'sc_abcd', message: { id: 'm_pre1', content: 'x' }, local: { representation: {} } })).json.setup === false);
 }
 
 let entry1;
@@ -132,19 +140,19 @@ console.log('\n=== a first turn: a representation, not a reply ===');
   const t = await turn({ conversationId: 'lg_rel', message: { id: 'm_ask1', content: said }, history: [{ id: 'm_ask1', role: 'user', content: said }] });
   ok('the turn is taken in (fenced, with a trailing comma)', t.status === 200 && t.json.ok, JSON.stringify(t.json).slice(0, 300));
   const rep = t.json.representation;
-  ok('the representation holds what was asked for', rep.items.length === 7 && rep.relations.length === 2 && rep.items.filter((i) => i.kind === 'hypothesis').length === 3);
+  ok('the representation holds what was asked for, without the person’s question repeated back', rep.items.length === 6 && !X.Rep.itemById(rep, 'q_main') && rep.relations.length === 2 && rep.items.filter((i) => i.kind === 'hypothesis').length === 3);
   ok('…the person’s message taken in', rep.turns.includes('m_ask1'));
   ok('…kept per person and conversation, at version 1', t.json.version === 1 && db.rows('nl_representations').length === 1 && db.rows('nl_representations')[0].user_id === 'una');
   ok('the record for the conversation is built from the items: possibilities marked as such', /\*\*Possibilities\*\* \(not established\)/.test(t.json.record) && /What would help/.test(t.json.record));
   ok('how the turn was read, and the change in words', t.json.entry.read === 'interpersonal: why she left her partner for him' && /Added .*3 possibilities/.test(t.json.entry.summary), JSON.stringify(t.json.entry));
-  ok('where new items belong is said for the canvas', t.json.near.some(([id, n]) => id === 'h_attraction' && n === 'q_main'));
+  ok('nothing is placed beside the dropped echo', !t.json.near.some(([, n]) => n === 'q_main'));
   ok('other views are offered, quietly', t.json.alternatives.length === 1 && t.json.alternatives[0].label === 'As a timeline');
   const c = calls()[0];
-  ok('one model call: JSON, the representation instructions, within a time limit', calls().length === 1 && c.response_format?.type === 'json_object' && /You maintain a REPRESENTATION/.test(c.messages[0].content) && globalThis.__logosOptions[0]?.timeout > 0);
+  ok('one model call: JSON, the representation instructions, within a time limit', calls().length === 1 && c.response_format?.type === 'json_object' && /COMPOSING THE CANVAS/.test(c.messages[0].content) && globalThis.__logosOptions[0]?.timeout > 0);
   ok('…told the representation is empty and what the person says', /The representation is empty/.test(userOf(c)) && userOf(c).includes(said));
   entry1 = t.json.entry.id;
   const g = await getRep('lg_rel');
-  ok('reading it back gives the same, with the log in words (never before-images)', g.json.version === 1 && g.json.representation.items.length === 7 && g.json.log.length === 1 && !('before' in g.json.log[0]));
+  ok('reading it back gives the same, with the log in words (never before-images)', g.json.version === 1 && g.json.representation.items.length === 6 && g.json.log.length === 1 && !('before' in g.json.log[0]));
 }
 
 let v2;
@@ -169,7 +177,7 @@ console.log('\n=== a second turn revises ===');
   const t = await turn({ conversationId: 'lg_rel', message: { id: 'm_ask2', content: said }, history });
   ok('the second turn is taken in', t.status === 200, JSON.stringify(t.json).slice(0, 300));
   const rep = t.json.representation;
-  ok('one observation added; the rest revised in place', rep.items.length === 8 && X.Rep.itemById(rep, 'h_unhappy').status === 'stronger' && X.Rep.itemById(rep, 'u_long').answer === 'Months, by her account.');
+  ok('one observation added; the rest revised in place', rep.items.length === 7 && X.Rep.itemById(rep, 'h_unhappy').status === 'stronger' && X.Rep.itemById(rep, 'u_long').answer === 'Months, by her account.');
   ok('the record is the change', /\*\*Revised\*\*/.test(t.json.record) && !/Attraction to you/.test(t.json.record), t.json.record);
   const u = userOf(calls()[0]);
   ok('the assistant is told what is there, with ids and standings', /h_attraction · possibility \(open\) · "Attraction to you"/.test(u) && /u_long · open question/.test(u), u.slice(0, 600));
@@ -181,7 +189,7 @@ console.log('\n=== what the person changes, and undo ===');
 {
   as('una');
   const stale = await ops('lg_rel', { ops: [{ op: 'status', id: 'h_avoid', status: 'ruled_out', because: 'She talked to him first.' }], version: 1 });
-  ok('a change made on a stale version is refused, with the current state to merge', stale.status === 409 && stale.json.code === 'conflict' && stale.json.version === v2 && stale.json.representation.items.length === 8);
+  ok('a change made on a stale version is refused, with the current state to merge', stale.status === 409 && stale.json.code === 'conflict' && stale.json.version === v2 && stale.json.representation.items.length === 7);
   const mine = await ops('lg_rel', { ops: [{ op: 'status', id: 'h_avoid', status: 'ruled_out', because: 'She talked to him first.' }, { op: 'add', item: { id: 'h_mine', kind: 'hypothesis', text: 'She wanted a way out anyway' } }], version: v2 });
   ok('the person’s changes apply on the version they saw', mine.status === 200 && X.Rep.itemById(mine.json.representation, 'h_avoid').status === 'ruled_out' && X.Rep.itemById(mine.json.representation, 'h_mine').by === 'person');
   ok('…and are logged in words', /Ruled out ‘Avoiding a hard conversation’/.test(mine.json.entry.summary), mine.json.entry.summary);
@@ -266,7 +274,7 @@ console.log('\n=== answers that cannot be used ===');
   await putConv({ id: 'lg_bad', title: 'Bad', messages: [{ id: 'm_b1', at: t0, role: 'user', content: 'What is 2 + 2?' }], updatedAt: t0, base: null, known: false });
   script('Four, obviously.', JSON.stringify({ read: { kind: 'factual' }, ops: [{ op: 'add', id: 'q', kind: 'question', text: 'What is 2 + 2?' }, { op: 'add', id: 'a', kind: 'answer', basis: 'known', text: '4.' }] }));
   const t = await turn({ conversationId: 'lg_bad', message: { id: 'm_b1', content: 'What is 2 + 2?' } });
-  ok('an unreadable answer is asked for once more, and the second is used', t.status === 200 && calls().length === 2 && t.json.representation.items.length === 2 && t.json.record === '4.', JSON.stringify(t.json).slice(0, 200));
+  ok('an unreadable answer is asked for once more, and the second is used (the question it repeated left out)', t.status === 200 && calls().length === 2 && t.json.representation.items.length === 1 && t.json.record === '4.', JSON.stringify(t.json).slice(0, 200));
   ok('…the second ask shows what was sent and asks for the object', calls()[1].messages.length === 4 && /could not be read/.test(calls()[1].messages[3].content));
   await putConv({ id: 'lg_bad2', title: 'Bad 2', messages: [{ id: 'm_b2', at: t0, role: 'user', content: 'Hello?' }], updatedAt: t0, base: null, known: false });
   script('No JSON here.', '{"ops": [{"op": "add", "kind": "question"}]}');
@@ -277,6 +285,62 @@ console.log('\n=== answers that cannot be used ===');
   ok('a model that is down: a neutral failure that names no provider, nothing saved', t3.status >= 500 && !/openai|gpt|model_not_found/i.test(JSON.stringify(t3.json)) && !db.rows('nl_representations').some((r) => r.key === 'c:lg_bad2'), JSON.stringify(t3.json));
   ok('a message that is too long is refused before any model', (await turn({ conversationId: 'lg_bad2', message: { id: 'm_b3', content: 'x'.repeat(12_001) } })).status === 413);
   ok('a malformed turn is refused', (await turn({ conversationId: 'lg bad', message: { id: 'm_b3', content: 'x' } })).status === 400 && (await turn({ conversationId: 'lg_bad2', message: { id: '', content: 'x' } })).status === 400);
+}
+
+console.log('\n=== composed, never described: a question about quantities gets the relationship itself ===');
+{
+  as('una');
+  const said = 'What are the shifters of demand?';
+  await putConv({ id: 'lg_dem', title: 'Demand', messages: [{ id: 'm_d1', at: t0, role: 'user', content: said }], updatedAt: t0, base: null, known: false });
+  // the first answer describes in words what should be built; the second builds it
+  const inWords = {
+    read: { kind: 'factual', goal: 'what shifts demand' },
+    ops: [
+      { op: 'add', id: 'q_dem', kind: 'question', text: 'What are the shifters of demand?' },
+      { op: 'add', id: 's_dem', kind: 'statement', role: 'answer', basis: 'known', text: 'Demand shifts when income, the prices of related goods, tastes, expectations or the number of buyers change. A change in the good’s own price moves along the curve instead of shifting it, which is the distinction most students miss.' },
+    ],
+  };
+  const built = {
+    read: { kind: 'factual', goal: 'what shifts demand', show: 'move each shifter and watch the curve move' },
+    ops: [
+      { op: 'add', id: 'v_income', kind: 'variable', name: 'income', value: 30, min: 0, max: 60, text: 'Income' },
+      { op: 'add', id: 'v_sub', kind: 'variable', name: 'psub', value: 10, min: 0, max: 20, text: 'Price of a substitute' },
+      { op: 'add', id: 'v_taste', kind: 'variable', name: 'taste', value: 0, min: -20, max: 20, text: 'Tastes' },
+      { op: 'add', id: 'v_price', kind: 'variable', name: 'price', value: 40, min: 0, max: 100, text: 'Price' },
+      { op: 'add', id: 'e_qd', kind: 'equation', expr: 'Qd = 60 + 0.5 * income + psub + taste - price', text: 'Quantity demanded' },
+      {
+        op: 'add', id: 'p_dem', kind: 'plot', text: 'Demand', x: { min: 0, max: 140, label: 'Quantity' }, y: { min: 0, max: 140, label: 'Price' },
+        series: [
+          { expr: '60 + 0.5*income + psub + taste - x', label: 'Demand' },
+          { expr: '60 + 0.5*30 + 10 + 0 - x', label: 'Demand at the start', style: 'dashed' },
+          { kind: 'point', x: 'Qd', y: 'price', label: 'Now' },
+        ],
+      },
+      { op: 'add', id: 'm_qd', kind: 'metric', text: 'Quantity demanded', expr: 'Qd' },
+      { op: 'add', id: 's_along', kind: 'statement', role: 'answer', basis: 'known', text: 'A change in price moves along the curve; anything else shifts it.' },
+      { op: 'add', id: 'a_line', kind: 'assumption', text: 'Demand drawn as a straight line', status: 'held' },
+    ],
+  };
+  script(JSON.stringify(inWords), JSON.stringify(built));
+  const t = await turn({ conversationId: 'lg_dem', message: { id: 'm_d1', content: said }, history: [{ id: 'm_d1', role: 'user', content: said }] });
+  const rep = t.json.representation;
+  ok('an answer that only describes quantities in words is asked for once more, composed', t.status === 200 && calls().length === 2 && /quantities that change together/.test(calls()[1].messages.at(-1).content) && calls()[1].messages.at(-2).role === 'assistant', JSON.stringify(t.json).slice(0, 300));
+  const plot = X.Rep.itemById(rep, 'p_dem');
+  const series = plot?.prim?.data?.series ?? [];
+  ok('…and the canvas holds the relationship: the shifters as variables, a live curve, a dashed reference, a point on the curve', ['income', 'psub', 'taste', 'price'].every((n) => rep.variables.some((v) => v.name === n)) && series.length === 3 && series[1].style === 'dashed' && series[2].kind === 'point');
+  ok('…no question repeated back, words to one line', !rep.items.some((i) => i.kind === 'question') && rep.items.filter((i) => i.kind === 'statement').every((i) => i.text.split(/\s+/).length <= 20));
+  ok('…the quantity is the engine’s to compute, never the assistant’s number', X.RepOps.valuesOf(rep).values.Qd === 60 + 15 + 10 + 0 - 40);
+  // a second answer no better than the first: the first stands, its echo dropped and its long line moved into detail
+  await putConv({ id: 'lg_dem2', title: 'Demand 2', messages: [{ id: 'm_d2', at: t0, role: 'user', content: said }], updatedAt: t0, base: null, known: false });
+  script(JSON.stringify(inWords), JSON.stringify(inWords));
+  const t2 = await turn({ conversationId: 'lg_dem2', message: { id: 'm_d2', content: said } });
+  const s2 = X.Rep.itemById(t2.json.representation, 's_dem');
+  ok('a second answer no better: the first stands, without the echo, its first sentence on the canvas and the rest in detail', t2.status === 200 && calls().length === 2 && !X.Rep.itemById(t2.json.representation, 'q_dem') && /^Demand shifts when income/.test(s2?.text ?? '') && !/most students/.test(s2.text) && /most students miss/.test(s2.detail ?? ''), JSON.stringify(s2));
+  // a feeling is never pushed into a model
+  await putConv({ id: 'lg_feel', title: 'Feel', messages: [{ id: 'm_f1', at: t0, role: 'user', content: 'Prices keep rising and I feel awful about money.' }], updatedAt: t0, base: null, known: false });
+  script(JSON.stringify({ read: { kind: 'emotional', goal: 'be heard' }, ops: [{ op: 'add', id: 's_care', kind: 'statement', role: 'support', text: 'That sounds exhausting, and it makes sense to feel worn down.' }] }));
+  const t3 = await turn({ conversationId: 'lg_feel', message: { id: 'm_f1', content: 'Prices keep rising and I feel awful about money.' } });
+  ok('an emotional turn is not asked again for a model, even with quantity words in it', t3.status === 200 && calls().length === 1);
 }
 
 console.log('\n=== what is selected, contradictions, and assessing what is marked ===');

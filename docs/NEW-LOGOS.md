@@ -553,7 +553,11 @@ The form follows the question:
 - "Why would she cheat on her boyfriend?" becomes the people involved, what the person said they saw, two to four
   possibilities that would explain it, and the two or three open questions that would tell them apart;
 - a pricing question becomes a live model: variables, an equation, a plot and the number asked about;
-- a question with a plain answer becomes the question and one statement, and nothing else.
+- "What are the shifters of demand?" becomes a demand curve whose shifters are controls, a dashed reference curve at
+  the starting values, a point on the curve at the current price, and one line saying which change moves along the
+  curve and which shifts it (see "The canvas is the answer", below);
+- a question with a plain answer becomes one statement, and nothing else. The person's own question is never
+  repeated back as a component.
 
 ### The components
 
@@ -618,10 +622,91 @@ from the components it changed (`recordOf`), is saved as the reply. So the exist
 conversation as an ordinary thread. There is one conversation, in the existing table; the components are kept beside
 it, keyed by the conversation, never as a second copy of its messages.
 
-- Turns made in the existing interface are taken into the representation at the next turn on the canvas.
-- Exchanges already taken in are not drawn again.
-- Before the migration (below), or when the representation cannot be set up, a conversation's canvas answers with
-  exchanges as before.
+- Turns made in the existing interface are taken into the representation at the next turn on the canvas. Until then
+  they wait in the History drawer, marked, and can be composed onto the canvas from there. They are never drawn as
+  exchanges.
+- Before the migration (below), the canvas is composed in the same way and kept on the device
+  (`lib/new-logos/device-record.ts`). Nothing is answered with an exchange.
+
+## The canvas is the answer: composed, never replied
+
+The canvas does not hold a conversation. It is where the reasoning happens. A question is never answered with a
+message, a markdown card, a reply bubble or an exchange. The representation intelligence builds the answer out of
+native, editable components:
+
+- variables to move;
+- equations, curves and metrics that the engine computes live;
+- points, regions and dashed reference curves;
+- comparisons, timelines, steps and diagrams;
+- possibilities and relations.
+
+Words appear only where no component can carry the meaning.
+
+### The audit: where a conversational reply was the default
+
+| Where | What it did | Now |
+| --- | --- | --- |
+| `ConversationCanvas.represent()` | Fell back to a streamed chat reply in an Exchange card whenever `nl_representations` was missing (`setup: false`). On a database without that table, every question became an Exchange. | No fallback. Without the table, the turn is composed against the picture the device holds (`local`). |
+| `ConversationCanvas` `repMode` / `shownExchanges` | Drew every Exchange before storage existed, and afterwards every message from the other interface not yet taken in. | No Exchange is drawn. Untaken messages wait in the History drawer, with a quiet "N not on the canvas" control. |
+| `ExchangeCard`, `NodeCard`, `ConversationCard` (`canvas/Cards.tsx`) | Embedded follow-up boxes ("Ask a follow-up", "Ask about …", "Continue this conversation"), "Exchange · time" headers, transcripts of asks and replies. | `InlineAsk` is removed. "Ask about this" selects the object and focuses the one Omnibox. A conversation card shows its picture, never its transcript or a timestamp. |
+| `ObjectiveCanvas` `askNew` / `askIn` | Streamed chat replies into conversation cards, with the same `setup: false` fallback. | Both compose onto the conversation's canvas (`represent/composeInto.ts`). A selected conversation is continued; a selected node starts a conversation beside it. |
+| `REPRESENT_SYSTEM` | Asked for "the question, as the person would say it" and defaulted a factual answer to "the question and one statement". Native models were reserved for quantitative questions. | Rewritten to compose first (below). It never asks for the person's question as a component. |
+| The pending first turn | Showed the person's question as a large card while waiting. | A quiet "Composing" mark. |
+| `RepPreview` | Led with the question. | Shows the components only. |
+
+The one exception is a consented study's conversation-only condition. As the study's control, it still answers in
+words. No one outside the study sees it.
+
+### How a turn is composed
+
+1. **What to show.** The model reads what the person needs to see or do (`read.show`). It then builds the components
+   that show it, and adds words last.
+   - The prompt gives the vocabulary for live components: variables (sliders, dials, switches), equations, and plot
+     series of every kind (curves, points, regions, paths and dashed references), metrics, matrices, timelines,
+     sequences and diagrams.
+   - Its examples cover economics, physics, finance, history, software choices, biology, relationships and distress.
+     They show the range; none of them is a template.
+2. **Movement along versus shift.** This is a general rule, not an economics template. When a question turns on what
+   moves a relationship:
+   - each factor is a variable inside the curve's expression;
+   - a dashed copy at the starting values shows where the curve was;
+   - the variable on the axis gets a point that moves along the live curve.
+3. **Checked in code** (`lib/new-logos/composition-check.ts`, whatever the subject):
+   - an added question that restates what the person just said is dropped, with its relations;
+   - a long line keeps its first sentence, and the rest moves into the component's detail (progressive disclosure);
+   - a **gap** is either a question about quantities answered in words alone, or a stack of five or more sentences
+     with no structure. A gap is asked for once more, composed (`composeNote`). This retry is ours and uncounted. The
+     first answer stands if the second is no better (`better`).
+   - Emotional, interpersonal, creative and philosophical turns are never pushed into a model.
+4. **It evolves.** A later turn sets variables. It also revises a plot it made (an `update` with `series`) or an
+   equation (an `update` with `expr`), rather than adding a second one (`plotRevision`, `represent-model.ts`). It never
+   revises the person's own components.
+5. **Laid out as one composition** (`rep-layout.ts`, `leadOf`). Each turn's components are arranged around its lead:
+   the visual it builds, otherwise its answer, goal or decision. Controls sit to the left of a visual, measures and
+   relations to its right, and words below. Long equations get the width they need.
+
+### History, apart from the canvas
+
+The conversation itself is unchanged: one list of messages, saved through the existing API, with each turn's record
+as its reply. The History drawer shows three things:
+
+- the log of changes, each with a way back;
+- the conversation in words;
+- what was said elsewhere and is not on the canvas yet.
+
+None of it is drawn on the canvas.
+
+### Before storage exists: kept on the device
+
+When the database has no `nl_representations` table, the workspace's record (representation and log) is kept in this
+browser (`device-record.ts`), as the canvas layout already is (`canvas/useLayout.ts`).
+
+- The page sends the picture it holds with each turn (`local`).
+- The route checks the turn against that picture and writes nothing (`persisted: false`). It returns the operations,
+  and the page applies them with the same pure functions (`localTurn`, `deviceTurn`).
+- Undo, redo and restore work as they do once the record is stored. Scenarios wait for storage.
+- The History drawer says the picture is kept on this device. Another device does not see it until the scripts are
+  run. There, the conversation's messages wait in History.
 
 ## Workspaces and their components
 
@@ -1458,8 +1543,8 @@ each workspace's components (`workspaceRepresentations`).
 **To enable organisation on a database, run `supabase/schema.sql`, then `supabase/rls.sql`.** Both are idempotent.
 Until then, New Logos lists and continues every conversation, and shows a neutral notice that objectives and the other
 node types are not set up yet. The routes answer `{ setup: false }` and write nothing. A database that has the earlier
-tables but not `nl_representations` keeps working as before: conversations answer with exchanges, and an objective's
-space shows its nodes, until the scripts are run again.
+tables but not `nl_representations` still composes every turn onto the canvas. The picture is kept on the device that
+made it, and an objective's space shows its nodes, until the scripts are run again.
 
 The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. The gate is off unless switched on.
 
@@ -1522,14 +1607,27 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
   - the limits of a document, a batch and the log;
   - the interactive model sharing one scope; a factual question kept small;
   - the assistant's answer read leniently (fences, trailing commas, cut-off answers, bare arrays, synonyms).
-- `test/new-logos-represent-route.test.mjs` (58 checks), through the real routes with the fake database:
-  - signed out, and before the migration;
+- `test/new-logos-represent-route.test.mjs` (83 checks), through the real routes with the fake database:
+  - signed out, and before the migration. A turn sent with the device's picture is composed without writing
+    anything, and its operations give the same picture on the device;
+  - a question about quantities answered in words is asked for once more, composed, and the demand-shifters
+    composition is checked end to end. A second answer that is no better leaves the first standing, without its echo
+    and with its long line moved into detail. An emotional turn is never pushed into a model;
   - a first turn becoming a representation and a record, not a reply; a second turn revising it;
   - the person's own batches, races refused with the current state, and undo;
   - an objective's workspace, and another account seeing nothing;
   - turns made elsewhere, what is pointed at, and documents' passages taken in;
   - answers that cannot be used leaving nothing saved;
   - the same gates as every route that asks a model for the person.
+- `test/new-logos-composed.test.mjs` (44 checks), composed and never replied:
+  - the echoed question dropped, a further question kept, and the person's own question never touched;
+  - lines cut to their first sentence with the rest moved into detail;
+  - gaps judged by the shape of the answer, never its subject;
+  - a plot and an equation revised in place, never the person's;
+  - the device record: turns, the person's changes, undo, redo and restore, storage limits, and the same picture as
+    the route's local turn;
+  - a composition laid out around its visual;
+  - the prompt's contract.
 - `test/new-logos-engine.test.mjs` (95 checks), the operation engine:
   - groups in the layout: nesting, collapse, move whole, ungroup without deleting, and exact inverses;
   - plain English read deterministically, including compound instructions;
