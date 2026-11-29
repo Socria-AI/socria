@@ -15,10 +15,20 @@
 // Everything else runs on Claude Sonnet 5.5 (the Messages API, lib/ux-v0/ask.ts):
 // the economy tier at low effort, the premium tier at medium.
 //
+// DEEP. Work that asks for the most — an identity, a brand's development, experimental design, a complex
+// transformation (a redesign from a picture, a remix of several designs, many formats at once), intensive
+// creative reasoning — runs on the DEEP tier: Claude Opus 5.5. Only the stages in DEEP_STAGES may be routed there,
+// and only when the call asks for it: the design request reads its own complexity in code
+// (lib/ux-v0/design/routing.ts) or the person chooses Opus. The effort follows the same reading (a call's `want`
+// effort), unless the deployment pins one for the tier. A deep call that a budget would not hold, or whose model
+// the provider does not serve to this account, is made on the premium tier, and said.
+//
 //   SOCRIAUX_ROUTING          tiered (default) | single: single runs every stage on the economy model
 //   SOCRIAUX_QUESTION_MODEL   the questioning stages (DISCOVER, STUDIO_QUESTIONS); default gpt-6-luna
 //   SOCRIAUX_ECONOMY_MODEL    default claude-sonnet-5-5
 //   SOCRIAUX_PREMIUM_MODEL    default claude-sonnet-5-5 (gpt-6.1-sol runs the premium tier on Sol, as before)
+//   SOCRIAUX_DEEP_MODEL       default claude-opus-5-5
+//   SOCRIAUX_DEEP_EFFORT      reasoning effort for the deep tier, pinned (default: the call's own reading, else medium)
 //   SOCRIAUX_ECONOMY_EFFORT   reasoning effort for the economy tier (default: low for Claude, the model's own otherwise)
 //   SOCRIAUX_PREMIUM_EFFORT   reasoning effort for the premium tier (default: medium for Claude and for Sol, which
 //                             the evaluation found as good as high at about 80% of the cost and 60% of the time,
@@ -53,6 +63,8 @@ export const SOL = 'gpt-6.1-sol';
 const IS_SOL = /^gpt-6\.1-sol(?:[-:.]|$)/i;
 /** Claude Sonnet 5.5: every stage but the questions, unless the environment says otherwise. */
 export const SONNET = 'claude-sonnet-5-5';
+/** Claude Opus 5.5: the deep tier — identity, brand, experimental and complex work (see DEEP at the head). */
+export const OPUS = 'claude-opus-5-5';
 /** The questions: the discovery conversation and the studio's next creative question. */
 export const QUESTION_MODEL = 'gpt-6-luna';
 const IS_CLAUDE = /^claude-/i;
@@ -112,10 +124,13 @@ const ladderFor = (m: string): string[] => (IS_CLAUDE.test(m) ? [m] : [...(LADDE
 
 // ── routing ──────────────────────────────────────────────────────────
 
-export type Tier = 'economy' | 'premium';
-export const TIERS: readonly Tier[] = ['economy', 'premium'];
+export type Tier = 'economy' | 'premium' | 'deep';
+export const TIERS: readonly Tier[] = ['economy', 'premium', 'deep'];
 export const DEFAULT_ECONOMY_MODEL = SONNET;
 export const DEFAULT_PREMIUM_MODEL = SONNET;
+export const DEFAULT_DEEP_MODEL = OPUS;
+/** The stages a call may ask to run on the deep tier: the designer writing (a design, a remix, a batch, a review). */
+export const DEEP_STAGES: readonly CallKind[] = ['design-write'];
 /** The stages that ask the designer something: on the question model, whatever their tier. */
 export const QUESTION_STAGES: readonly CallKind[] = ['discover', 'studio-questions'];
 
@@ -174,6 +189,7 @@ export function routingMode(env: Env = process.env): 'legacy' | 'single' | 'tier
 }
 
 export function tierModel(tier: Tier, env: Env = process.env): string {
+  if (tier === 'deep') return modelEnv(env.SOCRIAUX_DEEP_MODEL) ?? DEFAULT_DEEP_MODEL;
   return tier === 'premium' ? modelEnv(env.SOCRIAUX_PREMIUM_MODEL) ?? DEFAULT_PREMIUM_MODEL : modelEnv(env.SOCRIAUX_ECONOMY_MODEL) ?? DEFAULT_ECONOMY_MODEL;
 }
 
@@ -186,21 +202,31 @@ export function questionModel(env: Env = process.env): string {
  * The model, API and effort for one stage. `want` is the call's own judgement of its tier (a complex
  * refinement asks for premium); a tier set for the stage in the environment overrides it.
  */
-export function routeFor(stage: CallKind, want: { tier?: Tier } = {}, env: Env = process.env): Route {
+export function routeFor(stage: CallKind, want: { tier?: Tier; effort?: Effort } = {}, env: Env = process.env): Route {
   const mode = routingMode(env);
   if (mode === 'legacy') {
     const model = socriauxModel(env);
     return { stage, tier: STAGE_TIER[stage], model, api: socriauxApi(env), effort: socriauxEffort(env), ladder: ladderFor(model), source: 'legacy' };
   }
   const set = (env[`SOCRIAUX_TIER_${stageKey(stage)}`] ?? '').trim().toLowerCase();
-  const tier: Tier = mode === 'single' ? 'economy' : (TIERS as readonly string[]).includes(set) ? (set as Tier) : want.tier ?? STAGE_TIER[stage];
+  let tier: Tier = mode === 'single' ? 'economy' : (TIERS as readonly string[]).includes(set) ? (set as Tier) : want.tier ?? STAGE_TIER[stage];
+  // only the stages that may think deepest are ever routed there; anything else asking for it is premium work
+  if (tier === 'deep' && !DEEP_STAGES.includes(stage)) tier = 'premium';
   const own = modelEnv(env[`SOCRIAUX_MODEL_${stageKey(stage)}`]);
   const model = own ?? (QUESTION_STAGES.includes(stage) ? questionModel(env) : tierModel(tier, env));
   const forced = (env.SOCRIAUX_API ?? '').trim().toLowerCase();
   const api: Api = IS_CLAUDE.test(model) ? 'anthropic' : forced === 'chat' || forced === 'responses' ? forced : IS_SOL.test(model) ? 'responses' : 'chat';
-  const fallbackEffort: Effort | undefined = IS_SOL.test(model) ? 'medium' : IS_CLAUDE.test(model) ? (tier === 'premium' ? 'medium' : 'low') : undefined;
-  const effort = effortEnv(tier === 'premium' ? env.SOCRIAUX_PREMIUM_EFFORT : env.SOCRIAUX_ECONOMY_EFFORT) ?? effortEnv(env.SOCRIAUX_EFFORT) ?? fallbackEffort;
+  const fallbackEffort: Effort | undefined = IS_SOL.test(model) ? 'medium' : IS_CLAUDE.test(model) ? (tier === 'economy' ? 'low' : 'medium') : undefined;
+  // a pinned effort is the deployment's; otherwise the call's own reading of what it needs; otherwise the tier's default
+  const pinned = effortEnv(tier === 'deep' ? env.SOCRIAUX_DEEP_EFFORT : tier === 'premium' ? env.SOCRIAUX_PREMIUM_EFFORT : env.SOCRIAUX_ECONOMY_EFFORT) ?? effortEnv(env.SOCRIAUX_EFFORT);
+  const wanted = want.effort && (IS_CLAUDE.test(model) || IS_SOL.test(model)) ? want.effort : undefined;
+  const effort = pinned ?? wanted ?? fallbackEffort;
   return { stage, tier, model, api, effort, ladder: ladderFor(model), source: own ? 'stage' : mode === 'single' ? 'single' : 'tier' };
+}
+
+/** The stage on the premium tier: where a deep call goes when a budget would not hold it or its model is not served. */
+export function premiumRoute(stage: CallKind, effort?: Effort, env: Env = process.env): Route {
+  return routeFor(stage, { tier: 'premium', ...(effort ? { effort } : {}) }, { ...env, [`SOCRIAUX_TIER_${stageKey(stage)}`]: 'premium' });
 }
 
 /**
@@ -210,10 +236,13 @@ export function routeFor(stage: CallKind, want: { tier?: Tier } = {}, env: Env =
 export function socriauxProviders(env: Env = process.env): { stages: { stage: CallKind; model: string; provider: 'anthropic' | 'openai'; keyed: boolean }[]; missing: ('anthropic' | 'openai')[]; claudeModels: string[] } {
   const keyed = (p: 'anthropic' | 'openai') => !!(p === 'anthropic' ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY);
   const stages = routingTable(env).map((r) => ({ stage: r.stage, model: r.model, provider: providerOf(r.model), keyed: keyed(providerOf(r.model)) }));
+  // the deep tier is no stage's default, but a design may be routed there: its model is needed too
+  const deep = routingMode(env) === 'tiered' ? tierModel('deep', env) : null;
+  const all = deep ? [...stages, { stage: DEEP_STAGES[0], model: deep, provider: providerOf(deep), keyed: keyed(providerOf(deep)) }] : stages;
   return {
     stages,
-    missing: [...new Set(stages.filter((s) => !s.keyed).map((s) => s.provider))],
-    claudeModels: [...new Set(stages.filter((s) => s.provider === 'anthropic').map((s) => s.model))],
+    missing: [...new Set(all.filter((s) => !s.keyed).map((s) => s.provider))],
+    claudeModels: [...new Set(all.filter((s) => s.provider === 'anthropic').map((s) => s.model))],
   };
 }
 

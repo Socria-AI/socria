@@ -419,6 +419,11 @@ export async function askJson(openai: OpenAI, ladder: string[], o: AskOptions, h
   const userContent: any = o.images?.length
     ? [{ type: 'text', text: o.user }, ...o.images.map((im) => ({ type: 'image_url', image_url: { url: im.url, detail: im.detail } }))]
     : o.user;
+  // the answer's shape: its schema held strictly where the call has one (as the Responses API and Claude hold it), plain
+  // JSON otherwise; a model that refuses the schema is asked again in plain JSON (below)
+  const shapeOf = (strict: boolean): Record<string, unknown> =>
+    o.plainText ? {} : strict && o.format ? { response_format: { type: 'json_schema', json_schema: { name: o.format.name, schema: o.format.schema, strict: true } } } : { response_format: { type: 'json_object' } };
+  let strictShape = !!o.format;
   const make = async (model: string) => {
     beforeDeadline();
     attempts++;
@@ -429,7 +434,7 @@ export async function askJson(openai: OpenAI, ladder: string[], o: AskOptions, h
         temperature: o.temperature ?? 0.5,
         max_tokens: o.maxTokens,
         ...(effort ? { reasoning_effort: effort } : {}),
-        ...(o.plainText ? {} : { response_format: { type: 'json_object' } }),
+        ...shapeOf(strictShape),
         messages: [
           { role: 'system', content: o.system },
           { role: 'user', content: userContent },
@@ -441,7 +446,16 @@ export async function askJson(openai: OpenAI, ladder: string[], o: AskOptions, h
     ));
     return limit(readChat(res, markFirst, told(model)));
   };
-  const { result, model } = await firstAccepted(ladder, make, warn, also);
+  let got: Awaited<ReturnType<typeof firstAccepted<any>>>;
+  try {
+    got = await firstAccepted(ladder, make, warn, also);
+  } catch (e) {
+    if (!strictShape || !schemaRefused(e)) throw e;
+    console.warn('ux-v0 %s: %s refused the answer\'s schema; asking again in plain JSON', o.label, ladder[0]);
+    strictShape = false;
+    got = await firstAccepted(ladder, make, warn, also);
+  }
+  const { result, model } = got;
   const raw = (result as any).choices?.[0]?.message?.content ?? '';
   const finish = (result as any).choices?.[0]?.finish_reason;
   const incomplete = finish === 'length' || finish === 'content_filter' ? String(finish) : null;

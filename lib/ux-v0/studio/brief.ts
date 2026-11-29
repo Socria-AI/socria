@@ -136,10 +136,12 @@ export function normalizePalette(v: unknown): Palette | null {
   const name = s(r.name, 40);
   // colours the person changed themselves are theirs, in their order (the brief says when the ink may not read)
   if (r.edited === true) {
-    const own = [...new Set((Array.isArray(r.colours) ? r.colours : []).map(hex).filter((c): c is string => !!c))].slice(0, 5);
+    const own = [...new Set((Array.isArray(r.colours) ? r.colours : Array.isArray(r.colors) ? r.colors : []).map(hex).filter((c): c is string => !!c))].slice(0, 5);
     return own.length >= 3 && name ? { name, note: s(r.note, 160), colours: own, edited: true } : null;
   }
-  const colours = readableOrder(Array.isArray(r.colours) ? r.colours : [r.ground, r.ink, r.accent, ...(Array.isArray(r.support) ? r.support : [])]);
+  // (colours, or colors: the same list, whichever spelling the model wrote — a palette is never lost to a spelling)
+  const listed = Array.isArray(r.colours) ? r.colours : Array.isArray(r.colors) ? r.colors : null;
+  const colours = readableOrder(listed ?? [r.ground, r.ink, r.accent, ...(Array.isArray(r.support) ? r.support : [])]);
   if (!colours || !name) return null;
   return { name, note: s(r.note, 160), colours };
 }
@@ -156,7 +158,7 @@ export function normalizeTypePair(v: unknown): TypePair | null {
 
 export function normalizeMood(v: unknown): Mood | null {
   const r = o(v);
-  const colours = readableOrder(Array.isArray(r.colours) ? r.colours : []);
+  const colours = readableOrder(Array.isArray(r.colours) ? r.colours : Array.isArray(r.colors) ? r.colors : []);
   const display = faceNamed(r.display);
   const name = s(r.name, 40);
   if (!colours || !display || !name) return null;

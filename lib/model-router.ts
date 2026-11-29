@@ -72,6 +72,8 @@ export const PRICES: Record<string, { input: number; cached: number | null; outp
   'gpt-6.1-sol': { input: 2, cached: 0.1, output: 10 },
   // Anthropic's published price; a cache write costs 1.25 times the input price, added where the usage says so
   'claude-sonnet-5-5': { input: 2, cached: 0.1, output: 10 },
+  // Claude Opus 5.5: the deep tier (lib/ux-v0/model.ts), at Anthropic's published price
+  'claude-opus-5-5': { input: 4, cached: 0.2, output: 20 },
 };
 
 /** What a call costs, in US$, by its usage; null for a model with no published price. */

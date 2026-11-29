@@ -180,7 +180,7 @@ sec('the brief, as the designer reads it');
   st = S.addNote(st, 'No band photos', NOW + 42);
   st = refine(st, raw({ ready: true, brief: { kind: 'a gig poster', content: 'Low Tide\nSaturday 12 April\nThe Boiler Room', feel: 'intrigue, but not cold', tentative: ['a tide line as the image'], avoid: ['band photos'] } })).st;
   const text = S.designBriefOf(S.startMaking(st, NOW + 50));
-  ok('their idea in quotes; what they settled (a skip left to SocriaUX); their notes, the later holding', /^In their words: “A poster for “Low Tide”/.test(text) && /- The feeling \(“Should it convey the sound, or create intrigue\?”\): Intrigue, but not cold/.test(text) && /- The venue[^\n]*: left to SocriaUX/.test(text) && /the later one holds\):\n- No band photos/.test(text), text);
+  ok('their idea in quotes; what they settled (a skip left to SocriaUX); their notes, the later holding', /^In their words, as they first said it: “A poster for “Low Tide”/.test(text) && /- The feeling \(“Should it convey the sound, or create intrigue\?”\): Intrigue, but not cold/.test(text) && /- The venue[^\n]*: left to SocriaUX/.test(text) && /the later one holds\):\n- No band photos/.test(text), text);
   ok('their words to set, exactly; SocriaUX’s reading marked as not theirs; their pick as taste; what to avoid', /Words to set, exactly as given:\nLow Tide\nSaturday 12 April\nThe Boiler Room/.test(text) && /SocriaUX’s own reading, not confirmed by them[^\n]*\n- a tide line as the image/.test(text) && /Colours they picked \(Tidal\): #0f2a2e, #efe6d4, #e0a458/.test(text) && /Avoid:\n- band photos/.test(text) && /left to SocriaUX’s judgement/.test(text), text);
   ok('kept within what the designer’s memory holds', text.length <= 4000);
   const made = S.startMaking(st, NOW + 50);

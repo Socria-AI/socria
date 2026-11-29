@@ -54,6 +54,7 @@ import { SystemBadge } from '../systems/SystemBadge';
 import { useLinkedSystem } from '../systems/useLinkedSystem';
 import { FORMATS, formatOf, sizeLabel } from '@/lib/ux-v0/design/formats';
 import { frameDoc } from '@/lib/ux-v0/design/frame';
+import { engineOf, type Engine } from '@/lib/ux-v0/design/routing';
 import { artboardHtml, artboardPicture, artboardsPdf, artboardsPrintPdf, artboardSvg, artboardsZip, download, embeddedFonts, fileName, motionFrames, motionVideo, motionZip, videoType, walkthroughHtml } from '@/lib/ux-v0/design/export';
 import { moves } from '@/lib/ux-v0/design/production';
 import { carrying, changeWords, type Dependent } from '@/lib/ux-v0/design/dependents';
@@ -231,6 +232,23 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   const [writing, setWriting] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  // the model the person chose for the designer (automatic, Sonnet or Opus): remembered in this browser for the project
+  const engineKey = `sx-engine:${project.id}`;
+  const [engine, setEngineState] = useState<Engine>(() => {
+    try {
+      return engineOf(typeof localStorage !== 'undefined' ? localStorage.getItem(engineKey) : null);
+    } catch {
+      return 'auto';
+    }
+  });
+  const setEngine = (e: Engine) => {
+    setEngineState(e);
+    try {
+      localStorage.setItem(engineKey, e);
+    } catch {
+      /* a private window: chosen for now only */
+    }
+  };
   const abort = useRef<AbortController | null>(null);
   const transport = useMemo(() => routeTransport(project.id), [project.id]);
   // what every artboard is checked against: the brand's colours and faces, its protected logos, what was allowed here
@@ -277,7 +295,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       // a review of the identity itself is also told what the system's own values show (measured: lib/ux-v0/dsi/audit.ts)
       const ofSystem = brand?.audit.length && (cur.current.guidelinesOf || /\b(identity|brand|system|palette|tokens?|inconsisten\w*|consisten\w*|audit)\b/i.test(words)) ? brand.audit.slice(0, 6) : [];
       const told = [...(deck ? [deck] : []), ...ofSystem];
-      const out = await runReview(st, { words, artboards: ids, system: brand ? { name: brand.name, rules: brand.rules } : null, company: more.company, library: more.library, ...(told.length ? { facts: { [first.id]: told } } : {}) }, transport, bench, { signal: ctl.signal });
+      const out = await runReview(st, { words, artboards: ids, system: brand ? { name: brand.name, rules: brand.rules } : null, company: more.company, library: more.library, engine, ...(told.length ? { facts: { [first.id]: told } } : {}) }, transport, bench, { signal: ctl.signal });
       abort.current = null;
       setBusy(null);
       if (out.kind === 'failed') {
@@ -333,7 +351,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         }
         if (shownNow.length) tell(`Shown to the designer: ${shownNow.map((x) => x.name).join(' and ')}.`);
       }
-      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
+      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
         parse: parseHtml,
         signal: ctl.signal,
         onDraft: (doc, ans) => {
@@ -856,6 +874,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
           names={Object.fromEntries(s.doc.artboards.map((a) => [a.id, a.name]))}
           hasArtboards={!!count}
           signedIn={signedIn}
+          engine={engine}
+          onEngine={setEngine}
         />
         <div ref={stage} className="dx-stage">
           {!shown.artboards.length && !busy && (

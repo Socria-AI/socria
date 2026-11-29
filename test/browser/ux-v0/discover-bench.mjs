@@ -23,7 +23,30 @@ const S = await import(pathToFileURL(join(ROOT, 'test/.tmp/studio-under-test.mjs
 const OUT = process.env.DISCOVER_OUT || `${OUTROOT}discover-bench/`;
 const EX = join(OUT, 'exchange');
 mkdirSync(EX, { recursive: true });
-const only = process.argv[2] ?? '';
+// --live: each plan request is answered by the question model itself, through SocriaUX's own call path (askRouted on
+// routeFor('studio-questions'): GPT-6 Luna by default, its JSON schema enforced, as the route asks it), with
+// OPENAI_API_KEY; each answer is kept with what it cost and how long it took (use-<key>.json)
+const LIVE = process.argv.includes('--live');
+const only = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? '';
+const V = LIVE ? await import(pathToFileURL(join(ROOT, 'test/.tmp/ux-v0-under-test.mjs')).href) : null;
+const live = { calls: 0, cost: 0, ms: [], models: new Set(), failed: 0 };
+async function askLive(user) {
+  const { default: OpenAI } = await import('openai');
+  const route = V.routeFor('studio-questions');
+  // (Node's own fetch: it goes through the environment's HTTPS proxy where one is set, with NODE_USE_ENV_PROXY=1)
+  // wrapped as the route wraps it (lib/openai-usage.ts tracked: each call shaped for its model's family — a reasoning
+  // model's cap as max_completion_tokens, no sampling settings — and a refused parameter adapted)
+  const { tracked } = await import(pathToFileURL(join(ROOT, 'test/.tmp/openai-usage.mjs')).href);
+  const client = tracked(new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'sk-proxy-injected', maxRetries: 0, timeout: 60000, fetch: globalThis.fetch }), 'ux-v0/studio-questions');
+  const t0 = Date.now();
+  const asked = await V.askRouted(client, route, { system: S.discoverSystem(), user, maxTokens: V.MAX_TOKENS['studio-questions'], temperature: 0.6, format: V.formatFor('studio-questions'), label: 'bench/studio-questions' }, null);
+  const ms = Date.now() - t0;
+  live.calls++;
+  live.cost += asked.usage?.cost ?? 0;
+  live.ms.push(ms);
+  live.models.add(asked.model);
+  return { raw: asked.raw, usage: asked.usage, model: asked.model, effort: asked.effort, ms, incomplete: asked.incomplete ?? null };
+}
 const NOW = 1_800_000_000_000;
 
 /** A person: their idea, and what they do next each time (words for the lead consideration, { pick: n }, { note }). */
@@ -65,9 +88,22 @@ for (const sc of SCENARIOS) {
     const ans = join(EX, `ans-${k}.json`);
     if (!existsSync(ans)) {
       writeFileSync(join(EX, `req-${k}.md`), user);
-      pending.push({ key: k, scenario: sc.id });
-      r.waiting = k;
-      break;
+      if (!LIVE) {
+        pending.push({ key: k, scenario: sc.id });
+        r.waiting = k;
+        break;
+      }
+      try {
+        const got = await askLive(user);
+        writeFileSync(ans, got.raw);
+        writeFileSync(join(EX, `use-${k}.json`), JSON.stringify({ model: got.model, effort: got.effort, ms: got.ms, usage: got.usage, incomplete: got.incomplete }, null, 1));
+      } catch (e) {
+        live.failed++;
+        writeFileSync(join(EX, `err-${k}.txt`), String(e?.message ?? e));
+        pending.push({ key: k, scenario: sc.id, error: String(e?.message ?? e).slice(0, 200) });
+        r.waiting = k;
+        break;
+      }
     }
     let parsed = null;
     try {
@@ -131,12 +167,24 @@ for (const sc of SCENARIOS) {
   if (r.ended === 'made') lines.push(`\n<details><summary>Brief handed to the designer</summary>\n\n\`\`\`\n${S.designBriefOf(st)}\n\`\`\`\n</details>\n`);
   else lines.push(`\n_(waiting for the model’s plan: ${r.waiting})_\n`);
   console.log(`${sc.id}: ${r.rounds.join(' → ') || 'waiting'}${r.waiting ? ' … waiting' : ''} (raised ${r.raised}, aids ${r.aids.join(',') || 'none'}, repeated ${r.repeated}, open at Generate ${r.openAtGenerate})`);
-  writeFileSync(join(OUT, `brief-${sc.id}.txt`), S.designBriefOf(st));
+  // the brief handed to the designer keeps every word the person gave: their idea, their answers, their notes, verbatim
+  const handed = S.designBriefOf(st);
+  const theirs = [sc.words, ...sc.replies.filter((x) => typeof x === 'string' && !S.wantsMake(x)), ...sc.replies.filter((x) => typeof x === 'object' && x.note).map((x) => x.note)];
+  r.lost = theirs.filter((w) => !handed.includes(w.trim()));
+  r.handedChars = handed.length;
+  writeFileSync(join(OUT, `brief-${sc.id}.txt`), handed);
   writeFileSync(join(OUT, `state-${sc.id}.json`), JSON.stringify(st, null, 1));
 }
 
 writeFileSync(join(OUT, 'transcripts.md'), lines.join('\n'));
 writeFileSync(join(OUT, 'report.json'), JSON.stringify({ at: new Date().toISOString(), scenarios: report }, null, 1));
 writeFileSync(join(OUT, 'pending.json'), JSON.stringify(pending, null, 1));
+if (LIVE) {
+  const ms = [...live.ms].sort((a, b) => a - b);
+  const q = (f) => (ms.length ? ms[Math.min(ms.length - 1, Math.floor(f * ms.length))] : 0);
+  const sum = { calls: live.calls, failed: live.failed, models: [...live.models], costUsd: Math.round(live.cost * 1e5) / 1e5, msMedian: q(0.5), msP90: q(0.9), lostWords: Object.fromEntries(Object.entries(report).map(([k, v]) => [k, v.lost ?? []])) };
+  writeFileSync(join(OUT, 'live.json'), JSON.stringify(sum, null, 1));
+  console.log(`live: ${sum.calls} calls on ${sum.models.join(', ')}, ${sum.failed} failed, US$${sum.costUsd} in all, ${sum.msMedian} ms median, ${sum.msP90} ms at the 90th percentile`);
+}
 console.log(`\n${pending.length} waiting: ${EX}`);
 for (const p of pending) console.log(`  ${p.key} (${p.scenario})`);

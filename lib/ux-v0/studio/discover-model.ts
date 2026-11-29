@@ -80,7 +80,8 @@ const strings = (v: unknown, n: number, len: number) => (Array.isArray(v) ? v : 
 export function normalizeSpaceContext(v: unknown): SpaceContext | null {
   const r = v && typeof v === 'object' ? (v as Record<string, any>) : {};
   const mode = r.mode === 'unsure' || (CREATIVE_MODES as readonly string[]).includes(r.mode) ? (r.mode as SpaceContext['mode']) : null;
-  const prompt = clip(r.prompt, 2000);
+  // their idea as they wrote it: whole (the brief handed to the designer keeps up to 6,000 characters of it)
+  const prompt = clip(r.prompt, 6000);
   if (!mode || !prompt) return null;
   const modules = (Array.isArray(r.modules) ? r.modules : []).slice(0, 16).map((m: any) => ({
     id: moduleId(m?.id),
@@ -148,7 +149,7 @@ export function discoverSystem(): string {
     'Read every change in context. If they hate minimalism, nothing minimal comes back. If they trust your judgement, raise nothing more. If they change their mind, the latest holds: update the brief, move the old preference to avoid, rewrite the superseded answer, keep every unrelated decision. A long story or an analogy is rich material: take its meaning. An answer that says something other than what was asked (the pieces of a campaign given when you asked about its voice) still settles that consideration: put what it says where it belongs in the brief, decide the asked point yourself from everything they said, and rewrite that answer in answers only if leaving it would mislead (\"Pieces: a few posters and Instagram posts — voice left to SocriaUX\"). \"Not sure\", \"idk\" or \"whatever\" is the same as a skip. A skipped consideration is settled by you: never raise it again. If the person brought pictures, they are attached: use what you actually see; never pretend to see what is not there.',
     '',
     '# Visual considerations (optional, rare)',
-    'Many people cannot describe what they want in design terms, but recognise it when they see it. When seeing differences would help more than reading about them, make a consideration visual:',
+    'Many people cannot describe what they want in design terms, but recognise it when they see it. When seeing differences would help more than reading about them, make a consideration visual. When they say they do not know or cannot put it into words — which colours, what style, what lettering — or describe the atmosphere with a word that pictures settle better than sentences (dreamy, premium, chaotic, warm), that is exactly when to show: palettes for colour, type for lettering, moods for a style or a feeling — rather than asking them to describe what they just said they cannot:',
     '- palettes: when colour is a meaningful open choice for this work. Three or four palettes designed for this brief (never generic), each 3–5 colours as #rrggbb: ground first, then an ink that reads on it at 4.5:1 or better, then an accent, then support colours; a short name and a note on how the colours relate.',
     '- type: when lettering carries much of the personality (a logo, a type-led poster) and it is open. Three pairings from the FONT LIBRARY only: a display face and a body face that sets text, each a distinct personality that suits this work (compare character, scale, weight, how expressive), with a short name and a note on how it feels. "sample" is the work’s own name or a word from what they said.',
     '- moods: when the atmosphere is open and words alone will not get there. Three or four genuinely different readings of THIS brief: each a short name, a note saying what it would look and feel like, 3–4 colours (ground, readable ink, accent, support) and a display face from the library. "sample" as for type.',

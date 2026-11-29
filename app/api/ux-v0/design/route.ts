@@ -8,8 +8,9 @@
 // draws it in a sandboxed frame with no network (lib/ux-v0/design/frame.ts). This route reads what the browser sends
 // into the designer's call (lib/ux-v0/design/request.ts, held to shapes and sizes there), asks the model through the
 // shared stage runner (sign-in, budgets, concurrency, the call log, cancellation) and passes the answer on as it
-// comes. A short, exact change goes to the economy tier; a design, a change of feel or a look, the premium or the
-// look's own. Nothing is stored here.
+// comes. Which model and how hard it thinks is read from the request in code (lib/ux-v0/design/routing.ts): an
+// exact change on Sonnet at low effort, a design or a change of feel on Sonnet, identity, experimental and complex
+// work on Opus — or the person's own choice of Sonnet or Opus. Nothing is stored here.
 
 import { NextRequest } from 'next/server';
 import { withMeter } from '@/lib/token-meter';
@@ -50,10 +51,11 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       maxTokens: review ? Math.min(MAX_TOKENS['design-write'], 4000) : MAX_TOKENS[look ? 'design-look' : 'design-write'],
       temperature: look || review ? 0.3 : 0.7,
       ...(r.images.length ? { images: r.images.map((url) => ({ url, detail: 'high' as const })), extraChars: 8000 * r.images.length } : {}),
-      ...(look ? {} : { tier: r.tier }),
+      // which model and how hard it thinks: read from the request (lib/ux-v0/design/routing.ts), or the person's choice
+      ...(look ? {} : { tier: r.tier, effort: r.effort }),
       cacheScope: 'design',
       plainText: true,
     },
-    finish: (asked) => ({ body: { text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: r.tier } }),
+    finish: (asked) => ({ body: { text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: asked.tier ?? r.tier, effort: asked.effort, engine: r.engine, why: r.reasons } }),
   });
 });

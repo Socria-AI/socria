@@ -102,6 +102,8 @@ export interface DesignTurn {
   selection?: { artboard: string; element: string | null; label: string } | null;
   /** a review's findings (designer turns), each applied or set aside by the person */
   findings?: DesignFinding[];
+  /** which model made it, at what effort and why (designer turns; lib/ux-v0/design/routing.ts) — said, never hidden */
+  made?: { model: string; tier?: string; effort?: string; why?: string[]; notice?: string };
 }
 
 export interface DesignComment {
@@ -189,6 +191,8 @@ export const MAX_TOKENS_CSS = 60_000;
 export const MAX_ARTBOARDS = 40;
 export const MAX_VERSIONS = 80;
 export const MAX_TURNS = 120;
+/** The brief kept in a project's memory: discovery's whole brief (lib/ux-v0/studio/discover.ts designBriefOf), never cut short. */
+export const BRIEF_MAX = 12_000;
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -326,6 +330,20 @@ export function normalizeDesignState(v: unknown): DesignState | null {
         const findings = normalizeFindings(o.findings);
         return findings.length ? { findings } : {};
       })()),
+      ...((() => {
+        const m = obj(o.made);
+        const model = str(m.model, 60);
+        if (!model || !/^[a-z0-9][a-z0-9.\-:]{1,60}$/i.test(model)) return {};
+        return {
+          made: {
+            model,
+            ...(str(m.tier, 12) ? { tier: str(m.tier, 12) } : {}),
+            ...(str(m.effort, 12) ? { effort: str(m.effort, 12) } : {}),
+            ...(Array.isArray(m.why) ? { why: list(m.why, 8, 120) } : {}),
+            ...(str(m.notice, 400) ? { notice: str(m.notice, 400) } : {}),
+          },
+        };
+      })()),
     } as DesignTurn;
   });
   const m = obj(r.memory);
@@ -350,7 +368,8 @@ export function normalizeDesignState(v: unknown): DesignState | null {
     versions,
     at,
     turns,
-    memory: { brief: str(m.brief, 4000), decisions: list(m.decisions, 30, 300), rejected: list(m.rejected, 30, 300), ...((() => {
+    // the brief as discovery wrote it, whole: the person's words, every settled question, their notes, picks and refusals
+    memory: { brief: str(m.brief, BRIEF_MAX), decisions: list(m.decisions, 30, 300), rejected: list(m.rejected, 30, 300), ...((() => {
       const pins = normalizePins(m.pins);
       const allowed = normalizePins(m.allowed);
       return { ...(pins ? { pins } : {}), ...(allowed ? { allowed } : {}) };

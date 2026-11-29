@@ -187,7 +187,7 @@ function project(c: Pick<WriteContext, 'kind' | 'format' | 'memory' | 'system' |
   return [
     ...companyLines(c.company),
     ...section('The project', [
-      c.memory.brief && `Brief, in the person's words: ${cut(c.memory.brief, 2400)}`,
+      c.memory.brief && `Brief, in the person's words (whole, as discovery wrote it):\n${cut(c.memory.brief, 12000)}`,
       `It is ${/^[aeiou]/i.test(c.kind) ? 'an' : 'a'} ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
       c.memory.decisions.length ? `Decided, and still holds: ${c.memory.decisions.join(' · ')}` : '',
       c.memory.rejected.length ? `Turned down (do not bring back): ${c.memory.rejected.join(' · ')}` : '',
@@ -282,7 +282,7 @@ export function lookUser(c: LookContext): string {
       'Fix only what is really wrong in the pictures with precise <edit>s, or answer <ok/>.',
     ]),
     ...section('The project', [
-      c.memory.brief && `Brief: ${cut(c.memory.brief, 1200)}`,
+      c.memory.brief && `Brief: ${cut(c.memory.brief, 3000)}`,
       c.memory.decisions.length ? `Decided: ${c.memory.decisions.join(' · ')}` : '',
       c.memory.pins?.faces?.length ? `Typefaces the person said to keep — use only these: ${c.memory.pins.faces.join(', ')}` : '',
       c.memory.pins?.colours?.length ? `Colours the person said to keep — use only these, their tints and shades: ${c.memory.pins.colours.join(', ')}` : '',

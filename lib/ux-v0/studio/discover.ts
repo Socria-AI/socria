@@ -338,7 +338,7 @@ export function spaceContextOf(st: StudioState, env: { systemName?: string } = {
   return {
     mode: st.modeBy === 'unsure' ? 'unsure' : isCreative(st.mode) ? st.mode : 'graphic',
     system: env.systemName ? env.systemName.slice(0, 80) : null,
-    prompt: st.prompt.slice(0, 2000) || 'Something to design',
+    prompt: st.prompt.slice(0, 6000) || 'Something to design',
     modules: sp.modules.map((m) => ({
       id: m.id,
       topic: m.topic,
@@ -376,6 +376,7 @@ const linesOf = (label: string, xs: readonly string[]) => (xs.length ? `${label}
 export function designBriefOf(st: StudioState): string {
   const b = st.brief ?? readerBrief(st);
   const sp = spaceOf(st);
+  const open = sp.modules.filter((m) => m.status === 'open').map((m) => `- ${m.topic} (“${m.question}”)`);
   const considered = sp.modules
     .filter((m) => m.status !== 'open')
     .map((m) => `- ${m.topic} (“${m.question}”): ${m.status === 'skipped' ? 'left to SocriaUX' : `${m.answer?.pick !== null ? 'they picked ' : ''}${m.answer?.text ?? ''}`}`);
@@ -385,7 +386,7 @@ export function designBriefOf(st: StudioState): string {
     b.chosen.mood ? `Mood they picked (${b.chosen.mood.name}): ${b.chosen.mood.note}; its colours ${b.chosen.mood.colours.join(', ')}; its face ${b.chosen.mood.display}` : '',
   ].filter(Boolean);
   const text = [
-    `In their words: “${st.prompt.trim().slice(0, 600)}”`,
+    `In their words, as they first said it: “${st.prompt.trim().slice(0, 6000)}”`,
     considered.length ? `What they settled in the brief:\n${considered.join('\n')}` : '',
     sp.notes.length ? `What they added in their own words (where these disagree, the later one holds):\n${sp.notes.map((n) => `- ${n.text}`).join('\n')}` : '',
     b.kind ? `What it is: ${b.kind}` : '',
@@ -399,10 +400,13 @@ export function designBriefOf(st: StudioState): string {
     linesOf('Picked from what SocriaUX showed them — a picture of their taste, not a layout to copy', chosen),
     linesOf('Avoid', b.avoid),
     linesOf('References', b.references),
+    linesOf('Still unclear, by SocriaUX’s reading', b.open),
+    open.length ? `Still open (they left these to SocriaUX, or have not answered yet):\n${open.join('\n')}` : '',
   ]
     .filter(Boolean)
     .join('\n');
-  return text.slice(0, 4000);
+  // whole: what the person said is never cut to fit (the project keeps up to 12,000 characters of it)
+  return text.slice(0, 12_000);
 }
 
 /** The work's name, from what was said: the words to set, a brand, or what it is about. */

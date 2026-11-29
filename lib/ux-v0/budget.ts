@@ -11,6 +11,9 @@
 //   SOCRIAUX_MONTHLY_USD     per person per calendar month   (default 20.00)
 //   SOCRIAUX_PROJECT_USD     per project, all time           (default 5.00)
 //   SOCRIAUX_OPERATION_USD   the most one call may cost      (default 0.40)
+//   SOCRIAUX_DEEP_OPERATION_USD the most one deep call (Opus: identity, experimental, complex work) may cost
+//                            (default 1.00: its worst case — the whole answer cap and reasoning room at Opus's price —
+//                            is about US$0.55 at high effort; a design measured in use costs a fraction of that)
 //   SOCRIAUX_ORG_DAILY_USD   per organisation (a Clerk organisation: a club, a class, a studio) per UTC day
 //                            (default 0: no organisation limit)
 //   SOCRIAUX_ORG_MONTHLY_USD per organisation per calendar month (default 0: none)
@@ -28,7 +31,7 @@
 
 import { REASONING_ROOM, traitsOf, effortFor } from '../model-params';
 import { costOf } from '../model-router';
-import { MAX_TOKENS, economyRoute, isClaude, reasoningRoomFor, type Route } from './model';
+import { MAX_TOKENS, economyRoute, isClaude, premiumRoute, reasoningRoomFor, type Route } from './model';
 
 type Env = Record<string, string | undefined>;
 
@@ -37,6 +40,8 @@ export interface Budgets {
   monthlyUsd: number;
   projectUsd: number;
   operationUsd: number;
+  /** the most one deep call may cost (the deep tier's own: lib/ux-v0/model.ts DEEP) */
+  deepOperationUsd: number;
   /** the organisation's limits, 0 for none */
   orgDailyUsd: number;
   orgMonthlyUsd: number;
@@ -57,6 +62,7 @@ export function budgets(env: Env = process.env): Budgets {
     monthlyUsd: usd(env.SOCRIAUX_MONTHLY_USD, 20),
     projectUsd: usd(env.SOCRIAUX_PROJECT_USD, 5),
     operationUsd: usd(env.SOCRIAUX_OPERATION_USD, 0.4),
+    deepOperationUsd: usd(env.SOCRIAUX_DEEP_OPERATION_USD, 1),
     orgDailyUsd: usd(env.SOCRIAUX_ORG_DAILY_USD, 0),
     orgMonthlyUsd: usd(env.SOCRIAUX_ORG_MONTHLY_USD, 0),
     warnAt: Number.isFinite(warn) && warn > 0 && warn <= 1 ? warn : 0.8,
@@ -93,8 +99,9 @@ export type BudgetDecision =
 const money = (n: number) => `US$${n.toFixed(2)}`;
 
 /**
- * Whether a call may be made, and on which model. A budget already spent stops it; a premium call that
- * would take a budget past its limit, or cost more than one operation may, is made on the economy model.
+ * Whether a call may be made, and on which model. A budget already spent stops it; a deep call that would take
+ * a budget past its limit, or cost more than one operation may, is made on the premium tier (Opus → Sonnet), and a
+ * premium call that still would, on the economy tier. Each step is said.
  */
 export function decide(route: Route, inputChars: number, spent: Spent, b: Budgets = budgets(), env: Env = process.env, images = 0): BudgetDecision {
   const over = [
@@ -108,21 +115,35 @@ export function decide(route: Route, inputChars: number, spent: Spent, b: Budget
   let chosen = route;
   let downgraded: string | null = null;
   let estimate = worstCost(route, inputChars, images);
-  if (route.tier === 'premium' && estimate != null) {
-    const room = Math.min(
-      b.dailyUsd - spent.day,
-      b.monthlyUsd - spent.month,
-      b.projectUsd - spent.project,
-      spent.org && b.orgDailyUsd > 0 ? b.orgDailyUsd - spent.org.day : Infinity,
-      spent.org && b.orgMonthlyUsd > 0 ? b.orgMonthlyUsd - spent.org.month : Infinity
-    );
-    const why = estimate > b.operationUsd ? `it could cost up to ${money(estimate)}, more than one change may (${money(b.operationUsd)})` : estimate > room ? `it could take the budget past its limit (${money(room)} left)` : '';
+  const room = Math.min(
+    b.dailyUsd - spent.day,
+    b.monthlyUsd - spent.month,
+    b.projectUsd - spent.project,
+    spent.org && b.orgDailyUsd > 0 ? b.orgDailyUsd - spent.org.day : Infinity,
+    spent.org && b.orgMonthlyUsd > 0 ? b.orgMonthlyUsd - spent.org.month : Infinity
+  );
+  const tooMuch = (e: number | null, cap = b.operationUsd) => (e == null ? '' : e > cap ? `it could cost up to ${money(e)}, more than one change may (${money(cap)})` : e > room ? `it could take the budget past its limit (${money(room)} left)` : '');
+  // the deep tier steps down to the premium tier first (the same effort, as far as it goes), then as below
+  if (chosen.tier === 'deep') {
+    const why = tooMuch(estimate, b.deepOperationUsd);
     if (why) {
-      const economy = economyRoute(route.stage, env);
-      if (economy.model !== route.model || economy.effort !== route.effort) {
+      const premium = premiumRoute(chosen.stage, chosen.effort, env);
+      if (premium.model !== chosen.model || premium.effort !== chosen.effort) {
+        chosen = premium;
+        estimate = worstCost(premium, inputChars, images);
+        downgraded = `Made on ${premium.model} rather than ${route.model}: ${why}.`;
+      }
+    }
+  }
+  if (chosen.tier === 'premium' && estimate != null) {
+    const why = tooMuch(estimate);
+    if (why) {
+      const economy = economyRoute(chosen.stage, env);
+      if (economy.model !== chosen.model || economy.effort !== chosen.effort) {
+        const was = chosen;
         chosen = economy;
         estimate = worstCost(economy, inputChars, images);
-        downgraded = economy.model === route.model ? `Made on the economy tier (${economy.model} at ${economy.effort ?? 'its own'} effort): ${why}.` : `Made on the economy model (${economy.model}): ${why}.`;
+        downgraded = `${downgraded ? `${downgraded} ` : ''}${economy.model === was.model ? `Made on the economy tier (${economy.model} at ${economy.effort ?? 'its own'} effort): ${why}.` : `Made on the economy model (${economy.model}): ${why}.`}`;
       }
     }
   }

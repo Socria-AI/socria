@@ -32,3 +32,5 @@ export * as production from '@/lib/ux-v0/design/production';
 export * as dependents from '@/lib/ux-v0/design/dependents';
 export * as exporting from '@/lib/ux-v0/design/export';
 export * as typefaces from '@/lib/ux-v0/design/typefaces';
+export * as routing from '@/lib/ux-v0/design/routing';
+export * as discover from '@/lib/ux-v0/studio/discover';
