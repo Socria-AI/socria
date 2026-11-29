@@ -43,13 +43,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import OpenAI from 'openai';
 import { auth } from '@clerk/nextjs/server';
 import { cacheKey } from '../model-router';
-import { failureOf } from '../model-params';
+import { failureOf, type Effort } from '../model-params';
 import { tracked } from '../openai-usage';
 import { enforceRateLimit } from '../rate-limit';
 import { meterFor, sleepAnswer, sleepGate } from '../sleep-server';
 import { aborted, askRouted, timedOut, type Asked, type AskProgress } from './ask';
 import { budgets } from './budget';
-import { economyRoute, providerOf, reasoningRoomFor, type Tier } from './model';
+import { economyRoute, premiumRoute, providerOf, reasoningRoomFor, type Tier } from './model';
+import { modelAvailability } from './availability-server';
 import type { JsonFormat } from './schemas';
 import { logLine, shortHash, usageFields, type OperationRecord, type Outcome } from './telemetry';
 import type { CallKind } from './types';
@@ -70,8 +71,10 @@ export interface StagePrompt {
   temperature: number;
   format?: JsonFormat;
   images?: { url: string; detail: 'low' | 'high' }[];
-  /** the tier this call asks for (a complex change asks for premium); the stage's own when unset */
+  /** the tier this call asks for (a complex change asks for premium, identity work for deep); the stage's own when unset */
   tier?: Tier;
+  /** the reasoning effort the call's own reading asks for (lib/ux-v0/design/routing.ts); a deployment's pinned effort wins */
+  effort?: Effort;
   /** characters to add to the estimate for what is not text (an image) */
   extraChars?: number;
   /** the part of the prompt that is the same for every project, for the provider's cache key */
@@ -265,11 +268,12 @@ async function execute(req: NextRequest, ctx: StageContext, s: Stage, op: string
     await Promise.resolve();
     tell({ type: 'progress', phase: 'checking' });
     const p = s.prompt;
-    const [g, sleep] = await Promise.all([
-      gate(ctx.userId, ctx.projectId, s.stage, p.system.length + p.user.length + (p.extraChars ?? 0), p.tier ? { tier: p.tier } : {}, Date.now(), ctx.orgId),
+    const [gated, sleep] = await Promise.all([
+      gate(ctx.userId, ctx.projectId, s.stage, p.system.length + p.user.length + (p.extraChars ?? 0), { ...(p.tier ? { tier: p.tier } : {}), ...(p.effort ? { effort: p.effort } : {}) }, Date.now(), ctx.orgId),
       sleepGate(req, ctx.userId),
     ]);
-    if (!g.ok) return { answer: { status: 429, body: { error: g.error, limit: true } }, record: record('limited', 'budget or daily cap') };
+    if (!gated.ok) return { answer: { status: 429, body: { error: gated.error, limit: true } }, record: record('limited', 'budget or daily cap') };
+    let g = gated;
     budget = g.budget;
     if (sleep.refuse) {
       const body = await sleep.refuse.json().catch(() => ({ error: 'SocriaUX is resting for now.' }));
@@ -279,6 +283,15 @@ async function execute(req: NextRequest, ctx: StageContext, s: Stage, op: string
     if (controller.signal.aborted) throw Object.assign(new Error('Request was aborted.'), { name: 'APIUserAbortError' });
     // each provider's key: a route whose provider has none is not configured; a fallback whose provider has none is not offered
     const keyed = (model: string) => !!(providerOf(model) === 'anthropic' ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY);
+    // a deep call whose model the provider does not serve to this account (or whose provider has no key here) is made
+    // on the premium tier, and said; an availability that could not be checked is not taken for a missing model
+    if (g.route.tier === 'deep') {
+      const served = keyed(g.route.model) ? await modelAvailability(g.route.model) : { state: 'unavailable' as const, why: 'its provider has no key on this deployment' };
+      if (served.state === 'unavailable') {
+        const premium = premiumRoute(s.stage, g.route.effort);
+        g = { ...g, route: premium, downgraded: `${g.downgraded ? `${g.downgraded} ` : ''}Made on ${premium.model} rather than ${g.route.model}: ${served.why}.` };
+      }
+    }
     if (!keyed(g.route.model)) return { answer: { status: 500, body: { error: `The model for this step (${g.route.model}) is not configured on this deployment.` } }, record: record('failed', 'provider key missing') };
     const economy = economyRoute(s.stage);
     // the OpenAI client is made only where it can be asked (its constructor refuses a missing key); a Claude call uses Anthropic's

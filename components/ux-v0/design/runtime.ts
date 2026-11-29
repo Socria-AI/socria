@@ -24,13 +24,22 @@ export const parseHtml = (html: string) => new DOMParser().parseFromString(html,
 export function routeTransport(projectId: string): Transport {
   return {
     async send(body: WriteBody, onText, signal): Promise<Sent> {
-      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown> }>(
+      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown>; tier?: string; effort?: string; why?: string[]; notice?: string }>(
         '/api/ux-v0/design',
         { ...body, projectId },
         { signal, onText, operationId: operationId(body.mode === 'look' ? 'design-look' : 'design'), timeoutMs: 300_000 }
       );
       if (!r.ok) return { ok: false, error: r.error, ...(r.cancelled ? { cancelled: true } : {}), ...(r.signIn ? { signIn: true } : {}), ...(r.limit ? { limit: true } : {}) };
-      return { ok: true, text: String(r.data.text ?? ''), model: r.data.model ?? null, usage: r.data.usage ?? null };
+      return {
+        ok: true,
+        text: String(r.data.text ?? ''),
+        model: r.data.model ?? null,
+        usage: r.data.usage ?? null,
+        tier: typeof r.data.tier === 'string' ? r.data.tier : null,
+        effort: typeof r.data.effort === 'string' ? r.data.effort : null,
+        why: Array.isArray(r.data.why) ? r.data.why.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
+        notice: typeof r.data.notice === 'string' ? r.data.notice : null,
+      };
     },
   };
 }

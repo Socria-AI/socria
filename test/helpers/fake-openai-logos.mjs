@@ -96,7 +96,7 @@ export default class OpenAI {
           if ((g.__logosSlow ?? []).includes(p.model) && opts?.timeout) throw Object.assign(new Error('Request timed out.'), { name: 'APIConnectionTimeoutError' });
           if ((g.__logosHang ?? []).includes(p.model)) await hang(opts);
           // a streamed JSON call (SocriaUX's routes, lib/ux-v0/ask.ts): the next scripted answer, in deltas, its usage last
-          if (p.stream && p.response_format?.type === 'json_object') {
+          if (p.stream && (p.response_format?.type === 'json_object' || p.response_format?.type === 'json_schema')) {
             if ((g.__logosRefuse ?? []).includes(p.model))
               throw Object.assign(new Error(`The model \`${p.model}\` does not exist or you do not have access to it.`), { status: 404, code: 'model_not_found' });
             const next = (g.__logosScript ??= []).shift();

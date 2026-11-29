@@ -9,8 +9,10 @@ import { normalizeDesignState, normalizeDoc, type DesignArtboard } from './doc';
 import { DEFAULT_FORMAT, formatOf } from './formats';
 import type { EarlierVersion } from './history';
 import { designSystem, focusFor, lookUser, reviewUser, writeUser, type CompanyTold } from './prompts';
+import { engineOf, readDesignNeed, type Engine } from './routing';
+import type { Effort } from '../../model-params';
 
-export type Tier = 'economy' | 'premium';
+export type Tier = 'economy' | 'premium' | 'deep';
 
 /** How much a request needs, from its words (see the head of this file). */
 export function requestTier(words: string, hasArtboards: boolean): { tier: Tier; why: string } {
@@ -64,7 +66,7 @@ export const wordsOfHtml = (html: string) =>
     .slice(0, 400);
 
 export type ReadRequest =
-  | { ok: true; mode: 'write' | 'look' | 'review'; system: string; user: string; images: string[]; tier: Tier; why: string }
+  | { ok: true; mode: 'write' | 'look' | 'review'; system: string; user: string; images: string[]; tier: Tier; why: string; effort: Effort; engine: Engine; reasons: string[] }
   | { ok: false; error: string };
 
 /** The company as the browser sent it, held to its shape and size. */
@@ -122,8 +124,12 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, boards.length).map(picture);
     if (!boards.length || pictures.length !== boards.length || pictures.some((p) => !p)) return { ok: false, error: 'The artboards and their pictures are needed.' };
     // a review is judgement about the whole: premium work; a look at what was just made is not
-    if (b.mode === 'review') return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets, others: doc.artboards.filter((a) => !boards.includes(a)).map((a) => a.name).slice(0, 24) }), images: pictures as string[], tier: 'premium', why: 'a review' };
-    return { ok: true, mode: 'look', system: designSystem(), user: lookUser({ made: text(b.made, 400) || 'a change', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory }), images: pictures as string[], tier: 'economy', why: 'a look at the render' };
+    const engine = engineOf(b.engine);
+    if (b.mode === 'review') {
+      const need = readDesignNeed({ mode: 'review', words, artboards: doc.artboards.length, selected: false, shown: 0, engine });
+      return { ok: true, mode: 'review', system: designSystem(), user: reviewUser({ made: '', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory, system, company, assets, others: doc.artboards.filter((a) => !boards.includes(a)).map((a) => a.name).slice(0, 24) }), images: pictures as string[], tier: need.tier, why: need.why.join('; '), effort: need.effort, engine, reasons: need.why };
+    }
+    return { ok: true, mode: 'look', system: designSystem(), user: lookUser({ made: text(b.made, 400) || 'a change', words, artboards: boards, tokens: doc.tokens, measured, memory: state.memory }), images: pictures as string[], tier: 'economy', why: 'a look at the render', effort: 'low', engine, reasons: ['a look at the render'] };
   }
 
   const s = obj(b.selection);
@@ -139,15 +145,20 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     .slice(0, 2)
     .map((x: any) => ({ id: text(x?.id, 40), name: text(x?.name, 120) || 'picture', src: picture(x?.src) }))
     .filter((x: { id: string; src: string | null }): x is { id: string; name: string; src: string } => /^[\w-]{1,40}$/.test(x.id) && !!x.src && assets.some((a: { id: string }) => a.id === x.id));
-  // (looking at a picture and designing from it is judgement about the whole, whatever the words)
-  const t = shown.length ? { tier: 'premium' as const, why: 'a design from a picture shown' } : requestTier(words, doc.artboards.length > 0);
+  // which model and how hard it thinks, read from the request (lib/ux-v0/design/routing.ts); looking at a picture and
+  // designing from it is judgement about the whole, whatever the words
+  const kindAsked = b.kind_of === 'remix' || b.kind_of === 'batch' || b.kind_of === 'branch' ? (b.kind_of as 'remix' | 'batch' | 'branch') : null;
+  const need = readDesignNeed({ mode: 'write', words, artboards: doc.artboards.length, selected: !!selection, shown: shown.length + (pic ? 1 : 0), kind: kindAsked, formats: Math.max(0, Math.min(40, Math.round(Number(b.formats) || 0))), engine: engineOf(b.engine) });
   return {
     ok: true,
     mode: 'write',
     system: designSystem(),
     user: writeUser({ words, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
     images: [...(pic ? [pic] : []), ...shown.map((x: { src: string }) => x.src)],
-    tier: t.tier,
-    why: t.why,
+    tier: need.tier,
+    why: need.why.join('; '),
+    effort: need.effort,
+    engine: need.engine,
+    reasons: need.why,
   };
 }

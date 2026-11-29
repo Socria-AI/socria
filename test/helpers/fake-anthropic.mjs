@@ -17,6 +17,15 @@ const hang = (opts) =>
 export default class Anthropic {
   constructor(o = {}) {
     globalThis.__claudeKey = o.apiKey;
+    // the models endpoint: a model in globalThis.__claudeUnserved is answered as not found (404), as Anthropic does
+    // for a model this account cannot use; every other model is served
+    this.models = {
+      retrieve: async (id) => {
+        (globalThis.__claudeLookups ??= []).push(id);
+        if ((globalThis.__claudeUnserved ?? []).includes(id)) throw Object.assign(new Error(`model: ${id}`), { status: 404 });
+        return { id, type: 'model', display_name: id };
+      },
+    };
     this.messages = {
       create: async (body, opts) => {
         const g = globalThis;

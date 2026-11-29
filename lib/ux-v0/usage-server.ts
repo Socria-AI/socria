@@ -36,6 +36,7 @@ import 'server-only';
 import { supabaseAdmin } from '../supabase';
 import { budgets, decide, type Budgets, type Spent } from './budget';
 import { dailyCaps, routeFor, type Route, type Tier } from './model';
+import type { Effort } from '../model-params';
 import type { OperationRecord } from './telemetry';
 import type { CallKind, Usage } from './types';
 
@@ -130,7 +131,7 @@ export type Gate = { ok: true; route: Route; downgraded: string | null; warning:
  * case. Answers with the route to use, or why not. `inputChars` is the prompt's length (system and user), for
  * the estimate.
  */
-export async function gate(userId: string, projectId: string, stage: CallKind, inputChars: number, want: { tier?: Tier } = {}, now = Date.now(), orgId: string | null = null): Promise<Gate> {
+export async function gate(userId: string, projectId: string, stage: CallKind, inputChars: number, want: { tier?: Tier; effort?: Effort } = {}, now = Date.now(), orgId: string | null = null): Promise<Gate> {
   const [caps, spent] = await Promise.all([underCaps(userId, stage, now), spentFor(userId, projectId, now, orgId)]);
   if (!caps.ok) return caps;
   const route = routeFor(stage, want);

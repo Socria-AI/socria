@@ -20,6 +20,7 @@ import { mergePins, pinNotes, pinsFrom } from './pins';
 import type { Parse } from './elements';
 import { parseAnswer, type Answer } from './protocol';
 import { requestTier } from './request';
+import type { Engine } from './routing';
 import { unservedFaces } from './frame';
 import { unsupportedClaims } from './production';
 
@@ -48,9 +49,14 @@ export interface WriteBody {
   shown?: { id: string; name: string; src: string }[];
   /** the company the project belongs to, as the designer is told of it (lib/ux-v0/company) */
   company?: unknown;
+  /** the model the person chose for the designer: automatic (read from the request), Sonnet or Opus (lib/ux-v0/design/routing.ts) */
+  engine?: Engine;
+  /** a request the workspace made for a known kind of work, and how many formats at once (routing reads these) */
+  kind_of?: 'remix' | 'batch' | 'branch';
+  formats?: number;
 }
 
-export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
+export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
 
 export interface Transport {
   send(body: WriteBody, onText: (delta: string, reset?: boolean) => void, signal?: AbortSignal): Promise<Sent>;
@@ -81,6 +87,11 @@ export interface Request {
    * around): each a picture the project or the library holds, as a data address, two at most.
    */
   shown?: { id: string; name: string; src: string }[];
+  /** the model the person chose: automatic, Sonnet or Opus */
+  engine?: Engine;
+  /** a request for a known kind of work (a remix, a batch of formats, a branch), and how many formats */
+  kindOf?: 'remix' | 'batch' | 'branch';
+  formats?: number;
 }
 
 export type Outcome =
@@ -100,6 +111,10 @@ export interface Looked {
 
 const now = () => Date.now();
 
+/** Which model made a turn, at what effort and why, as the route said it (absent when it did not say). */
+const madeOf = (sent: { model?: string | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null }): Pick<DesignTurn, 'made'> =>
+  sent.model ? { made: { model: sent.model, ...(sent.tier ? { tier: sent.tier } : {}), ...(sent.effort ? { effort: sent.effort } : {}), ...(sent.why?.length ? { why: sent.why } : {}), ...(sent.notice ? { notice: sent.notice } : {}) } } : {};
+
 function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): WriteBody {
   return {
     mode: 'write',
@@ -115,6 +130,9 @@ function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): Wri
     answering: r.answering ?? null,
     system: r.system ?? null,
     ...(r.company ? { company: r.company } : {}),
+    ...(r.engine && r.engine !== 'auto' ? { engine: r.engine } : {}),
+    ...(r.kindOf ? { kind_of: r.kindOf } : {}),
+    ...(r.formats ? { formats: r.formats } : {}),
     ...extra,
   };
 }
@@ -210,7 +228,7 @@ export async function runRequest(
 
   // a question, and nothing made: asked as a question
   if (applied.question && !applied.touched.length && !applied.removed.length && !applied.tokensChanged) {
-    const turn: DesignTurn = { id: newId('t'), role: 'designer', text: [answer.say, applied.question.text].filter(Boolean).join('\n\n'), at: at + 1, options: applied.question.options };
+    const turn: DesignTurn = { id: newId('t'), role: 'designer', text: [answer.say, applied.question.text].filter(Boolean).join('\n\n'), at: at + 1, options: applied.question.options, ...madeOf(sent) };
     return { kind: 'question', state: { ...s0, memory, turns: [...s0.turns, person, turn] }, turn, question: applied.question, usage };
   }
 
@@ -271,6 +289,7 @@ export async function runRequest(
     ...(s1.at !== s0.at ? { version: s1.at } : {}),
     touched: [...new Set([...applied.touched, ...applied.made])],
     ...(failed.length ? { failed } : {}),
+    ...madeOf(sent),
   };
   return { kind: 'done', state: { ...s1, turns: [...s1.turns, person, turn] }, turn, applied, looked, usage };
 }
@@ -327,7 +346,7 @@ export type ReviewOutcome = { kind: 'done'; state: DesignState; turn: DesignTurn
  */
 export async function runReview(
   s0: DesignState,
-  r: { words: string; artboards: string[]; system?: Request['system']; company?: unknown; library?: Request['library']; facts?: Record<string, string[]> },
+  r: { words: string; artboards: string[]; system?: Request['system']; company?: unknown; library?: Request['library']; facts?: Record<string, string[]>; engine?: Engine },
   t: Transport,
   b: Bench,
   o: { signal?: AbortSignal; now?: number; onPhase?: (p: 'writing' | 'looking' | 'fixing') => void }
@@ -344,7 +363,7 @@ export async function runReview(
   }
   o.onPhase?.('looking');
   const measured = mergeFacts(withFaces(await b.measure(s0.doc, ids).catch(() => ({})), s0.doc, ids), pinFacts(s0.doc, ids, s0.memory.pins), claimFacts(s0.doc, ids, givenOf(s0, words, r.company)), r.facts ?? {});
-  const sent = await t.send(bodyOf(s0, { words, system: r.system ?? null, company: r.company, library: r.library }, { mode: 'review', artboards: ids, pictures, measured }), () => {}, o.signal);
+  const sent = await t.send(bodyOf(s0, { words, system: r.system ?? null, company: r.company, library: r.library, engine: r.engine }, { mode: 'review', artboards: ids, pictures, measured }), () => {}, o.signal);
   if (!sent.ok) return { kind: 'failed', error: sent.error, cancelled: sent.cancelled, signIn: sent.signIn, limit: sent.limit };
   const answer = parseAnswer(sent.text);
   // (a review changes nothing: only what it found is read, and only about artboards it was shown)
@@ -356,7 +375,7 @@ export async function runReview(
       .map((f) => ({ ...f, element: f.element && artboardOf(s0.doc, f.artboard)?.html.includes(`data-sx="${f.element}"`) ? f.element : null }))
   );
   const person: DesignTurn = { id: newId('t'), role: 'person', text: words, at, selection: { artboard: ids[0], element: null, label: `“${artboardOf(s0.doc, ids[0])?.name ?? 'the design'}”` } };
-  const turn: DesignTurn = { id: newId('t'), role: 'designer', text: answer.say || (findings.length ? 'Here is what I see.' : 'I found nothing that needs changing.'), at: at + 1, ...(findings.length ? { findings } : {}) };
+  const turn: DesignTurn = { id: newId('t'), role: 'designer', text: answer.say || (findings.length ? 'Here is what I see.' : 'I found nothing that needs changing.'), at: at + 1, ...(findings.length ? { findings } : {}), ...madeOf(sent) };
   return { kind: 'done', state: { ...s0, turns: [...s0.turns, person, turn] }, turn, findings, usage: sent.usage ? [sent.usage] : [] };
 }
 

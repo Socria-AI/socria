@@ -215,7 +215,7 @@ export interface Usage {
   cost: number | null;
   /** the stage and tier the call was routed to, and its reasoning effort (lib/ux-v0/model.ts routeFor) */
   stage?: CallKind;
-  tier?: 'economy' | 'premium';
+  tier?: 'economy' | 'premium' | 'deep';
   effort?: string;
   /** the operation's time on the server, from its arrival to its answer (ms, measured) */
   ms?: number;
@@ -490,8 +490,10 @@ export interface StageSpend {
   calls: number;
   /** US$, as the provider reported it (measured) */
   cost: number;
-  /** of those calls, how many ran on the premium model */
+  /** of those calls, how many ran on the premium model (the deep tier counted here too) */
   premium: number;
+  /** of those, how many ran on the deep tier (Opus) */
+  deep?: number;
   /** the time they took on the server (ms, measured; from when it was recorded) */
   ms?: number;
 }
@@ -753,7 +755,7 @@ export function normalizeUsage(v: unknown): Usage | null {
     ...(typeof r.reasoning === 'number' && r.reasoning > 0 ? { reasoning: num(r.reasoning, 0, 1e8, 0) } : {}),
     cost: typeof r.cost === 'number' && Number.isFinite(r.cost) && r.cost >= 0 ? r.cost : null,
     ...((CALL_KINDS as readonly string[]).includes(r.stage as string) ? { stage: r.stage as CallKind } : {}),
-    ...(r.tier === 'economy' || r.tier === 'premium' ? { tier: r.tier } : {}),
+    ...(r.tier === 'economy' || r.tier === 'premium' || r.tier === 'deep' ? { tier: r.tier } : {}),
     ...(typeof r.effort === 'string' && /^[a-z]{2,8}$/.test(r.effort) ? { effort: r.effort } : {}),
     ...(typeof r.ms === 'number' && r.ms > 0 ? { ms: num(r.ms, 0, 6e5, 0) } : {}),
   };
@@ -1267,7 +1269,7 @@ export function addUsage(t: UsageTotals, u: Usage | null): UsageTotals {
   if (u.stage) {
     const was = t.byStage?.[u.stage] ?? { calls: 0, cost: 0, premium: 0 };
     const ms = (was.ms ?? 0) + (u.ms ?? 0);
-    out.byStage = { ...(t.byStage ?? {}), [u.stage]: { calls: was.calls + 1, cost: round(was.cost + (u.cost ?? 0)), premium: was.premium + (u.tier === 'premium' ? 1 : 0), ...(ms ? { ms } : {}) } };
+    out.byStage = { ...(t.byStage ?? {}), [u.stage]: { calls: was.calls + 1, cost: round(was.cost + (u.cost ?? 0)), premium: was.premium + (u.tier === 'premium' || u.tier === 'deep' ? 1 : 0), ...(u.tier === 'deep' || was.deep ? { deep: (was.deep ?? 0) + (u.tier === 'deep' ? 1 : 0) } : {}), ...(ms ? { ms } : {}) } };
   }
   return out;
 }

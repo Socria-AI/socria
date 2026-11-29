@@ -725,7 +725,9 @@ sec('proof that nobody gave; a page that is a page');
     const rq = RQ.readDesignRequest(body, pic);
     ok('pictures shown with a request reach the designer as pictures: two at most, in order', rq.ok && rq.images.length === 2 && rq.images.every((u) => u === img), rq.ok ? rq.images.length : rq.error);
     ok('…and it is told which they are, to look at them, and that a real screenshot is never redrawn to stand for itself', rq.ok && /Shown to you with this message: picture 1 is asset:img1 \(workspace\.png\); picture 2 is asset:img2 \(map\.png\)\. Look at them before you answer/.test(rq.user) && /never redrawn to stand for itself/.test(rq.user) && /a design to consider, not the product as it is/.test(rq.user), rq.ok ? rq.user.slice(0, 700) : '');
-    ok('…a design from a picture shown is premium work, whatever the words', rq.ok && rq.tier === 'premium' && /picture shown/.test(rq.why));
+    ok('…a redesign from a picture shown is the deep tier\'s work (a complex transformation), and said so', rq.ok && rq.tier === 'deep' && /a redesign from a picture/.test(rq.why), rq.ok ? rq.why : rq.error);
+    const plain = RQ.readDesignRequest({ ...body, words: 'Build the post around this photograph.' }, pic);
+    ok('…a picture to look at, without a redesign, is premium work at high effort', plain.ok && plain.tier === 'premium' && plain.effort === 'high' && /a picture to look at/.test(plain.why), plain.ok ? [plain.tier, plain.why] : plain.error);
     const stray = RQ.readDesignRequest({ ...body, shown: [{ id: 'nope', name: 'x', src: img }, { id: 'img1', name: 'workspace.png', src: 'https://example.com/a.png' }] }, pic);
     ok('a picture the project does not hold, or one that is not picture data, is not shown', stray.ok && stray.images.length === 0 && !/Shown to you/.test(stray.user));
     const sel = RQ.readDesignRequest({ ...body, doc: { artboards: [{ id: 'ab1', name: 'Screen', format: 'desktop-screen', width: 1440, height: 900, medium: 'web', html: '<p data-sx="e1">x</p>', x: 0, y: 0 }], tokens: '' }, selection: { artboard: 'ab1', element: null, label: 'artboard “Screen”' }, picture: img, shown: [body.shown[0]] }, pic);
@@ -772,6 +774,59 @@ sec('the same words on other artboards');
   const r = DP.changeWords(doc, deps, 'Come out sharper.', parse);
   ok('changed where the person chose: the words, and nothing else', r.changed.join() === 'Story' && /<h2 data-sx="e2">Come out sharper\.<\/h2>/.test(r.doc.artboards[1].html) && /Think for yourself, and more/.test(r.doc.artboards[1].html));
   ok('the approved artboard is left exactly as it was, and said', r.left.join() === 'Banner' && r.doc.artboards[2].html === doc.artboards[2].html && r.doc.artboards[3] === doc.artboards[3]);
+}
+
+console.log('\n=== which model a design runs on, and how hard it thinks (routing.ts) ===');
+{
+  const RT = T.routing;
+  const need = (words, o = {}) => RT.readDesignNeed({ mode: 'write', words, artboards: 1, selected: false, shown: 0, ...o });
+  const id = need('Develop a visual identity for a bakery: a wordmark, a palette and how it lives on bags');
+  ok('identity development goes to Opus (the deep tier), with the reason said', id.tier === 'deep' && id.why.includes('brand or identity development'), id);
+  const exp = need('Something experimental: break the grid, three distinct directions');
+  ok('experimental work exploring several directions: Opus at high effort', exp.tier === 'deep' && exp.effort === 'high' && exp.why.length >= 2, exp);
+  const edit = need('Make the headline smaller', { selected: true });
+  ok('an exact change to something selected: Sonnet\'s economy tier at low effort', edit.tier === 'economy' && edit.effort === 'low', edit);
+  const fresh = RT.readDesignNeed({ mode: 'write', words: 'A poster for a lecture on bridges', artboards: 0, selected: false, shown: 0 });
+  ok('a new design: Sonnet (premium) at medium effort', fresh.tier === 'premium' && fresh.effort === 'medium', fresh);
+  const set = need('A campaign: six posts and a story for the opening');
+  ok('a set of several pieces: Sonnet at high effort', set.tier === 'premium' && set.effort === 'high', set);
+  ok('a remix of several designs, many formats at once, a redesign from a picture: deep', need('combine these', { kind: 'remix' }).tier === 'deep' && need('make these', { kind: 'batch', formats: 5 }).tier === 'deep' && need('redesign this screen', { shown: 1 }).tier === 'deep');
+  const sonnet = need('Develop a visual identity for a bakery', { engine: 'sonnet' });
+  ok('the person chose Sonnet: never routed to Opus, said as chosen', sonnet.tier === 'premium' && sonnet.why[0] === 'Sonnet, as chosen', sonnet);
+  const opus = need('Make the headline smaller', { selected: true, engine: 'opus' });
+  ok('the person chose Opus: deep even for a small change, said as chosen', opus.tier === 'deep' && opus.why[0] === 'Opus, as chosen', opus);
+  const rv = RT.readDesignNeed({ mode: 'review', words: 'Is the identity consistent?', artboards: 6, selected: false, shown: 0 });
+  ok('a review is premium, at high effort for a set or an identity', rv.tier === 'premium' && rv.effort === 'high', rv);
+  ok('anything else asked for the engine reads as automatic', RT.engineOf('gpt-6.1-sol') === 'auto' && RT.engineOf('opus') === 'opus');
+  // the request reader carries it all to the route
+  const RQ = T.request;
+  const pic = () => null;
+  const r = RQ.readDesignRequest({ mode: 'write', words: 'A rebrand: explore three distinct identities for a ferry company', doc: { artboards: [], tokens: '' } }, pic);
+  ok('the request read: deep, its effort and its reasons for the route', r.ok && r.tier === 'deep' && ['medium', 'high'].includes(r.effort) && r.reasons.length >= 2 && r.engine === 'auto', r.ok ? { t: r.tier, e: r.effort, w: r.reasons } : r);
+  const r2 = RQ.readDesignRequest({ mode: 'write', words: 'A rebrand for a ferry company', engine: 'sonnet', doc: { artboards: [], tokens: '' } }, pic);
+  ok('…and the person\'s choice of Sonnet holds', r2.ok && r2.tier === 'premium' && r2.engine === 'sonnet');
+}
+
+console.log('\n=== the whole brief, from discovery to the designer ===');
+{
+  const D = T.discover;
+  const long = 'We are a small ferry company on the Clyde, running three boats between Gourock, Kilcreggan and Helensburgh since 1952. ' + 'People ride it to commute, to see the hills from the water, and sometimes just for the crossing itself. '.repeat(8) + 'We want posters for the stations that make people feel the twenty minutes on the water are the best part of their day. Keep our green and the old timetable lettering, but nothing nostalgic or twee.';
+  const brief = { kind: 'a set of station posters', purpose: 'make the crossing feel like the best part of the day', audience: 'commuters and day visitors', content: 'Twenty minutes on the water.\nGourock · Kilcreggan · Helensburgh', feel: 'brisk, salt air, quietly proud', explicit: ['keep our green', 'the old timetable lettering'], implied: ['printed large on station walls'], tentative: ['a horizon line across every poster'], avoid: ['nostalgic', 'twee', 'a lifebuoy'], references: ['the 1960s Caledonian MacBrayne timetables'], open: ['how many posters'], chosen: { palette: { name: 'Clyde morning', colours: ['#e9efe9', '#123d2c', '#f2b134', '#8fb4c3'], note: 'their green with a morning sky', edited: false } } };
+  const space = { modules: [
+    { id: 'm1', topic: 'Who it is for', question: 'Who passes these posters?', kind: 'text', lead: false, options: [], placeholder: '', aid: null, status: 'answered', answer: { text: 'Mostly commuters at 7am, half asleep, and tourists in summer', pick: null, at: 1 } },
+    { id: 'm2', topic: 'Lettering', question: 'Which part of the old timetables matters?', kind: 'text', lead: false, options: [], placeholder: '', aid: null, status: 'answered', answer: { text: 'The tall condensed numerals, not the decorative borders', pick: null, at: 2 } },
+    { id: 'm3', topic: 'Scale', question: 'How many posters?', kind: 'text', lead: false, options: [], placeholder: '', aid: null, status: 'open', answer: null },
+  ], notes: [{ id: 'n1', text: 'Not blue. Everyone does the sea in blue.', at: 3 }, { id: 'n2', text: 'Actually a little blue in the sky is fine, just not the water.', at: 4 }], change: '' };
+  const state = { ...T.emptyStudio('graphic', long), prompt: long, brief, space };
+  const text = D.designBriefOf(state);
+  const must = [long, 'Mostly commuters at 7am, half asleep, and tourists in summer', 'The tall condensed numerals, not the decorative borders', 'Not blue. Everyone does the sea in blue.', 'Actually a little blue in the sky is fine, just not the water.', 'Twenty minutes on the water.', 'brisk, salt air, quietly proud', 'nostalgic', 'twee', 'a lifebuoy', '#123d2c', 'Clyde morning', 'the 1960s Caledonian MacBrayne timetables', 'How many posters?'];
+  const missing = must.filter((m) => !text.includes(m));
+  ok('every word the person gave, every settled answer, every note, refusal and pick reaches the brief — verbatim, and the open question too', !missing.length && long.length > 1000, missing);
+  const user = T.prompts.writeUser({ words: 'Make the first poster', selection: null, answering: null, kind: 'poster', format: 'a3', memory: { brief: text, decisions: [], rejected: [] }, system: null, assets: [], comments: [], turns: [], tokens: '', artboards: [], focus: [], words_of: {}, measured: {} });
+  const lost = must.filter((m) => !user.includes(m));
+  ok('…and the designer\'s message carries that whole brief, nothing cut', !lost.length, lost);
+  const kept = T.doc.normalizeDesignState({ doc: { artboards: [], tokens: '' }, turns: [], memory: { brief: text, decisions: [], rejected: [] }, comments: [], assets: [], kind: 'poster', format: 'a3', versions: [] });
+  ok('a project keeps the whole brief in its memory', kept.memory.brief === text.slice(0, T.doc.BRIEF_MAX) && kept.memory.brief.includes(long));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

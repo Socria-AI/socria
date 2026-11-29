@@ -130,7 +130,7 @@ console.log('\n=== critique ===');
   const out = await post('critique', { projectId: 'uxv0_p1', selection: elementSel, comment: 'Is this CTA prominent enough?', kind: 'generated', name: 'Halcyon', viewport: 'mobile' }, A, [REASONING]);
   ok('a signed-in comment gets reasoning', out.status === 200 && out.json?.reasoning?.read, J(out.json));
   ok('the gate held the issue without evidence back as a question', out.json.reasoning.issues.length === 1 && out.json.reasoning.questions.some((q) => /cheap/.test(q)));
-  ok('one model call, JSON, the configured model', out.calls.length === 1 && out.calls[0].response_format?.type === 'json_object' && out.calls[0].model === 'gpt-6-luna');
+  ok('one model call, JSON, the configured model', out.calls.length === 1 && out.calls[0].response_format?.type === 'json_schema' && out.calls[0].response_format?.json_schema?.strict === true && out.calls[0].model === 'gpt-6-luna');
   const user = J(out.calls[0].messages);
   ok('the model is told the measured facts and the selection', user.includes('3.09:1') && user.includes('Book a table'));
   ok('an element sends no image', !user.includes('image_url'));
@@ -1013,6 +1013,35 @@ console.log('\n=== the designer: a design written as HTML, streamed ===');
   ok('streamed: the answer arrives as text events, then the whole answer', text === ANSWER && result?.status === 200 && result.body.text === ANSWER, J(lines.map((l) => l.type)));
   const logged = db.rows('ux_v0_calls').filter((r) => r.user_id === U);
   ok('each call is logged on its stage, priced', logged.some((r) => r.stage === 'design-write') && logged.some((r) => r.stage === 'design-look') && logged.every((r) => typeof r.cost_usd === 'number'), J(logged.map((r) => r.stage)));
+
+  // Sonnet for everyday work, Opus for identity, experimental and complex work; the person may choose; said either way
+  const empty = { artboards: [], tokens: '' };
+  const idw = await post('design', { projectId: P, words: 'Develop a visual identity for a ferry company: three distinct directions, each a wordmark and a poster', doc: empty }, U, [ANSWER]);
+  const ic = idw.calls[0];
+  ok('identity work with several directions runs on Opus (the deep tier), at high effort, its reasons said', idw.status === 200 && ic?.model === 'claude-opus-5-5' && ic.output_config?.effort === 'high' && idw.json.tier === 'deep' && idw.json.why?.includes('brand or identity development') && idw.json.usage?.model === 'claude-opus-5-5', J({ m: ic?.model, e: ic?.output_config, t: idw.json.tier, w: idw.json.why }));
+  ok('…priced at Opus\'s own price', typeof idw.json.usage?.cost === 'number' && idw.json.usage.cost > 0, J(idw.json.usage));
+  const chosen = await post('design', { projectId: P, words: 'Develop a visual identity for a ferry company', engine: 'sonnet', doc: empty }, U, [ANSWER]);
+  ok('the person chose Sonnet: the same request runs on Sonnet, said as chosen', chosen.calls[0]?.model === 'claude-sonnet-5-5' && chosen.json.tier === 'premium' && chosen.json.engine === 'sonnet' && chosen.json.why?.[0] === 'Sonnet, as chosen', J({ m: chosen.calls[0]?.model, j: chosen.json.why }));
+  const small = await post('design', { projectId: P, words: 'Make the headline smaller', engine: 'opus', doc, selection: { artboard: 'ab1', element: 'e1', label: 'h1' } }, U, [ANSWER]);
+  ok('the person chose Opus: even an exact change runs on Opus', small.calls[0]?.model === 'claude-opus-5-5' && small.json.tier === 'deep', J(small.calls[0]?.model));
+  ok('a client cannot name a model: an unknown engine is read as automatic', (await post('design', { projectId: P, words: 'Make the headline smaller', engine: 'gpt-6.1-sol', doc, selection: { artboard: 'ab1', element: 'e1', label: 'h1' } }, U, [ANSWER])).calls[0]?.model === 'claude-sonnet-5-5');
+  // a deep model the provider does not serve to this account: made on Sonnet, and said (the models endpoint asked, not the call)
+  process.env.SOCRIAUX_DEEP_MODEL = 'claude-opus-5-5-unserved';
+  globalThis.__claudeUnserved = ['claude-opus-5-5-unserved'];
+  globalThis.__claudeLookups = [];
+  const unserved = await post('design', { projectId: P, words: 'Something experimental for the ferry: break the grid', doc: empty }, U, [ANSWER]);
+  ok('a deep model the account cannot use is looked up, then the design is made on Sonnet, and the person is told', globalThis.__claudeLookups.includes('claude-opus-5-5-unserved') && unserved.calls.length === 1 && unserved.calls[0]?.model === 'claude-sonnet-5-5' && /rather than claude-opus-5-5-unserved/.test(unserved.json.notice ?? ''), J({ m: unserved.calls.map((c) => c.model), n: unserved.json.notice }));
+  delete process.env.SOCRIAUX_DEEP_MODEL;
+  delete globalThis.__claudeUnserved;
+  // cost-aware: a deep call that could cost more than one deep change may is made on Sonnet, and said
+  process.env.SOCRIAUX_DEEP_OPERATION_USD = '0.05';
+  const capped = await post('design', { projectId: P, words: 'Develop a visual identity for a ferry company: three distinct directions', doc: empty }, U, [ANSWER]);
+  ok('a deep call past the deep per-change limit steps down to Sonnet, the estimate and the limit said', capped.calls[0]?.model === 'claude-sonnet-5-5' && /Made on claude-sonnet-5-5 rather than claude-opus-5-5: it could cost up to US\$/.test(capped.json.notice ?? ''), J({ m: capped.calls[0]?.model, n: capped.json.notice }));
+  delete process.env.SOCRIAUX_DEEP_OPERATION_USD;
+  process.env.SOCRIAUX_DEEP_EFFORT = 'low';
+  const pinned = await post('design', { projectId: P, words: 'Develop a visual identity for a ferry company: three distinct directions', doc: empty }, U, [ANSWER]);
+  ok('a deployment that pins the deep tier\'s effort is obeyed over the request\'s own reading', pinned.calls[0]?.model === 'claude-opus-5-5' && pinned.calls[0]?.output_config?.effort === 'low', J(pinned.calls[0]?.output_config));
+  delete process.env.SOCRIAUX_DEEP_EFFORT;
   delete process.env.ANTHROPIC_API_KEY;
 }
 

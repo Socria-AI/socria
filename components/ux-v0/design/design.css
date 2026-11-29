@@ -1237,3 +1237,32 @@ a.dx-badge {
   border-radius: 2px;
   cursor: pointer;
 }
+
+/* which model made a designer turn, and why: said under it, small */
+.dx-made {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--dx-mute, rgba(28, 27, 24, 0.58));
+}
+.dx-made-note {
+  color: #8a4a12;
+}
+/* the person's choice of model for the designer */
+.dx-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.dx-engine-k {
+  color: var(--dx-mute, rgba(28, 27, 24, 0.58));
+}
+.dx-engine select {
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid var(--dx-rule, rgba(28, 27, 24, 0.16));
+  border-radius: 6px;
+  background: #fff;
+}

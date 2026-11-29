@@ -8,6 +8,7 @@
 // A review's findings are shown under the turn that made them, by kind (a technical defect is not a matter of taste,
 // a creative opportunity is): each is applied or set aside by the person, one at a time. Nothing is applied for them.
 
+import { ENGINES, ENGINE_LABEL, engineOf, type Engine } from '@/lib/ux-v0/design/routing';
 import { useEffect, useRef, useState } from 'react';
 import { FINDING_KINDS, FINDING_LABEL, type DesignFinding, type DesignTurn } from '@/lib/ux-v0/design/doc';
 
@@ -29,6 +30,16 @@ export interface ChatProps {
   names: Record<string, string>;
   hasArtboards: boolean;
   signedIn: boolean;
+  /** the model the person chose for the designer: automatic, Sonnet or Opus (lib/ux-v0/design/routing.ts) */
+  engine: Engine;
+  onEngine: (e: Engine) => void;
+}
+
+/** The model a turn was made with, in a few words: "Opus 5.5 · high effort", and why. */
+const MODEL_NAME: Record<string, string> = { 'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-5-5': 'Sonnet 5.5', 'gpt-6-luna': 'Luna' };
+function madeLine(m: NonNullable<DesignTurn['made']>): string {
+  const name = MODEL_NAME[m.model] ?? m.model;
+  return `${name}${m.effort && m.effort !== 'default' ? ` · ${m.effort} effort` : ''}${m.why?.length ? ` — ${m.why.slice(0, 3).join('; ')}` : ''}`;
 }
 
 const PHASE: Record<string, string> = { writing: 'Designing', looking: 'Looking at the result', fixing: 'Correcting what it saw', reviewing: 'Reviewing the design' };
@@ -76,6 +87,12 @@ export function Chat(p: ChatProps) {
               </ul>
             ) : null}
             {t.findings?.length ? <Findings findings={t.findings} busy={!!p.busy} names={p.names} onFinding={p.onFinding} /> : null}
+            {t.role === 'designer' && t.made ? (
+              <p className="dx-made" title={t.made.notice ?? undefined}>
+                {madeLine(t.made)}
+                {t.made.notice ? <span className="dx-made-note"> {t.made.notice}</span> : null}
+              </p>
+            ) : null}
             {t.options?.length && t === last && !p.busy ? (
               <div className="dx-options">
                 {t.options.map((o) => (
@@ -143,6 +160,16 @@ export function Chat(p: ChatProps) {
           <button type="button" className="dx-btn dx-ghost" onClick={() => file.current?.click()} disabled={!p.signedIn}>
             Add pictures
           </button>
+          <label className="dx-engine" title="Automatic reads each request: Sonnet for everyday work, Opus for identity, experimental and complex work. Opus costs about twice as much.">
+            <span className="dx-engine-k">Model</span>
+            <select aria-label="Model" value={p.engine} onChange={(e) => p.onEngine(engineOf(e.target.value))} disabled={!!p.busy}>
+              {ENGINES.map((e) => (
+                <option key={e} value={e}>
+                  {ENGINE_LABEL[e]}
+                </option>
+              ))}
+            </select>
+          </label>
           {p.busy ? (
             <button type="button" className="dx-btn" onClick={p.onCancel}>
               Stop

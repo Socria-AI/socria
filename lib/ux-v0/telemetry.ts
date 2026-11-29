@@ -31,7 +31,7 @@ export interface OperationRecord {
   provider: 'openai' | 'anthropic' | 'none';
   model: string | null;
   api: 'chat' | 'responses' | 'anthropic' | null;
-  tier: 'economy' | 'premium' | null;
+  tier: 'economy' | 'premium' | 'deep' | null;
   effort: string | null;
   input: number;
   cached: number;
@@ -68,7 +68,7 @@ export function normalizeRecord(v: unknown): OperationRecord | null {
     provider: r.provider === 'openai' || r.provider === 'anthropic' ? r.provider : 'none',
     model: word(r.model, 60),
     api: r.api === 'chat' || r.api === 'responses' || r.api === 'anthropic' ? r.api : null,
-    tier: r.tier === 'economy' || r.tier === 'premium' ? r.tier : null,
+    tier: r.tier === 'economy' || r.tier === 'premium' || r.tier === 'deep' ? r.tier : null,
     effort: word(r.effort, 12),
     input: num(r.input),
     cached: num(r.cached),
