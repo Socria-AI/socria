@@ -54,7 +54,7 @@ export function parseStep(text: string): ParsedStep {
 }
 
 /** Why a value changed, as a likely cause (never claimed as proven). */
-function causeOf(prev: E, next: E): string | undefined {
+function causeOf(prev: E, next: E, equation = false): string | undefined {
   try {
     const diff = simplify(sub(next, prev));
     // a sign flipped on one term: the difference is twice (minus) a term of the previous step
@@ -63,7 +63,7 @@ function causeOf(prev: E, next: E): string | undefined {
       if (sameExpr(diff, mul(num(-2), t)).same === true) return `A sign looks wrong: the term ${show(t)} has changed sign.`;
       if (sameExpr(diff, neg(t)).same === true) return `A term seems to have been dropped: ${show(t)}.`;
     }
-    if (diff.k === 'num') return `An arithmetic slip: the two differ by ${show(diff)}.`;
+    if (diff.k === 'num') return equation ? 'An arithmetic slip in this step (a number moved or combined wrongly).' : `An arithmetic slip: the two differ by ${show(diff)}.`;
     // a term lost in multiplying out: the difference is (minus) one term of the expanded step before
     const expanded = expand(prev);
     for (const t of expanded.k === 'add' ? expanded.ts : [expanded]) if (sameExpr(diff, neg(t)).same === true) return `A term seems to have been lost in multiplying out: ${show(t)}.`;
@@ -81,7 +81,7 @@ function equationDiff(s: ParsedStep): E {
 }
 
 /** Check a line of working, step by step. The first invalid step is where it went wrong. */
-export function checkSteps(texts: string[], opts: { variable?: string } = {}): { checks: StepCheck[]; firstError: number | null } {
+export function checkSteps(texts: string[], opts: { variable?: string; /** say the solutions themselves (off by default: checking is not answering) */ reveal?: boolean } = {}): { checks: StepCheck[]; firstError: number | null } {
   const checks: StepCheck[] = [];
   const steps: (ParsedStep | null)[] = texts.map((t) => {
     try {
@@ -131,14 +131,15 @@ export function checkSteps(texts: string[], opts: { variable?: string } = {}): {
           const gained = after.filter((v) => !before.some((u) => close(u, v)));
           const lost = before.filter((v) => !after.some((u) => close(u, v)));
           if (!gained.length && !lost.length) return checks.push({ index: i, status: 'valid', certainty: 'verified', message: 'The same solutions as the step before.' });
-          if (gained.length && !lost.length) return fail({ index: i, status: 'invalid', certainty: 'verified', message: `This step gains a solution the step before does not have (${x} = ${gained.map(round).join(', ')}): squaring both sides, or multiplying by something with ${x} in it, can do that.` });
-          if (lost.length && !gained.length) return fail({ index: i, status: 'invalid', certainty: 'verified', message: `This step loses a solution (${x} = ${lost.map(round).join(', ')}): dividing by something that can be zero does that.` });
-          return fail({ index: i, status: 'invalid', certainty: 'verified', message: `The solutions change: before, ${x} = ${before.map(round).join(', ') || 'none'}; now, ${x} = ${after.map(round).join(', ') || 'none'}.`, cause: causeOf(a, b) });
+          const show_ = (vs: number[]) => (opts.reveal ? ` (${x} = ${vs.map(round).join(', ')})` : '');
+          if (gained.length && !lost.length) return fail({ index: i, status: 'invalid', certainty: 'verified', message: `This step gains a solution the step before does not have${show_(gained)}: squaring both sides, or multiplying by something with ${x} in it, can do that.` });
+          if (lost.length && !gained.length) return fail({ index: i, status: 'invalid', certainty: 'verified', message: `This step loses a solution${show_(lost)}: dividing by something that can be zero does that.` });
+          return fail({ index: i, status: 'invalid', certainty: 'verified', message: opts.reveal ? `The solutions change: before, ${x} = ${before.map(round).join(', ') || 'none'}; now, ${x} = ${after.map(round).join(', ') || 'none'}.` : 'This equation is not satisfied by the same values as the one before: something done here was not done equally to both sides.', cause: causeOf(a, b, true) });
         }
       }
       const r = sameExpr(a, b);
       if (r.same === true) return checks.push({ index: i, status: 'valid', certainty: 'verified', message: 'An equivalent equation.' });
-      return fail({ index: i, status: 'invalid', certainty: 'verified', message: 'This equation is not equivalent to the one before.', cause: causeOf(a, b) });
+      return fail({ index: i, status: 'invalid', certainty: 'verified', message: 'This equation is not equivalent to the one before.', cause: causeOf(a, b, true) });
     }
     if (s.kind === 'equation' && prev.kind === 'expression') return checks.push({ index: i, status: 'unverified', message: 'An equation after an expression: checked from here.' });
     return checks.push({ index: i, status: 'unverified', message: 'Compared with the step before, this could not be checked.' });

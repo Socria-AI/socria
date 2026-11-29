@@ -262,6 +262,34 @@ function PlotProps({ p, comp, upd }: { p: PrimitiveOf<'plot'>; comp: Composition
               <CommitInput className="nl-in is-mono" aria-label="Point x" value={s.x} onCommit={(v) => patch(s.id, { x: v })} />
               <CommitInput className="nl-in is-mono" aria-label="Point y" value={s.y} onCommit={(v) => patch(s.id, { y: v })} />
             </div>
+          ) : s.kind === 'area' ? (
+            <div className="nl-insp-grid">
+              <CommitInput className="nl-in is-mono" aria-label="Upper function of x" value={s.top} onCommit={(v) => patch(s.id, { top: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="Lower function of x" value={s.bottom} onCommit={(v) => patch(s.id, { bottom: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="From x" value={s.from} onCommit={(v) => patch(s.id, { from: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="To x" value={s.to} onCommit={(v) => patch(s.id, { to: v })} />
+            </div>
+          ) : s.kind === 'param' ? (
+            <div className="nl-insp-grid">
+              <CommitInput className="nl-in is-mono" aria-label="x of t" value={s.x} onCommit={(v) => patch(s.id, { x: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="y of t" value={s.y} onCommit={(v) => patch(s.id, { y: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="From t" value={s.t0} onCommit={(v) => patch(s.id, { t0: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="To t" value={s.t1} onCommit={(v) => patch(s.id, { t1: v })} />
+            </div>
+          ) : s.kind === 'path' ? (
+            <div className="nl-hint">{s.pts.map((q) => `(${q.x}, ${q.y})`).join(' → ')}</div>
+          ) : s.kind === 'bars' ? (
+            <div className="nl-hint">
+              {s.ys.length} bars from x = {s.start}
+              {s.hi.length ? `; marked by ${s.hi.join(', ')}` : ''}
+            </div>
+          ) : s.kind === 'field' ? (
+            <div className="nl-insp-grid">
+              <CommitInput className="nl-in is-mono" aria-label="dy/dx as a function of x and y" value={s.f} onCommit={(v) => patch(s.id, { f: v })} />
+              <span />
+              <CommitInput className="nl-in is-mono" aria-label="Starting x" placeholder="x0" value={s.x0} onCommit={(v) => patch(s.id, { x0: v })} />
+              <CommitInput className="nl-in is-mono" aria-label="Starting y" placeholder="y0" value={s.y0} onCommit={(v) => patch(s.id, { y0: v })} />
+            </div>
           ) : (
             (() => {
               const t = tables.find((x) => x.id === s.table);

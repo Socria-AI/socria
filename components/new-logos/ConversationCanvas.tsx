@@ -69,7 +69,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   const [creator, setCreator] = useState<{ at: { x: number; y: number }; screen: { x: number; y: number }; types: Makeable[] } | null>(null);
   const [connecting, setConnecting] = useState<{ from: string; to: string; screen: { x: number; y: number } } | null>(null);
   const [history, setHistory] = useState(false);
-  const [focus, setFocus] = useState<{ ref: string; nonce: number; ifHidden?: boolean; refs?: string[] } | null>(null);
+  const [focus, setFocus] = useState<{ ref: string; nonce: number; ifHidden?: boolean; refs?: string[]; top?: boolean } | null>(null);
   const [placing, setPlacing] = useState(false);
   const busy = !!streaming || !!working;
   const abort = useRef<AbortController | null>(null);
@@ -100,6 +100,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   // ── turns: the representation intelligence, or (before its table exists) a reply as before ──
   const deps = useCallback((placed: boolean) => ({ appendTurns, placed, passages: (q: { docIds: string[]; query: string }) => passages(q) }), [appendTurns, passages]);
   const thinkRef = useRef<(text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction', task?: AskTask) => void>(() => {});
+  const beginRef = useRef<(text: string) => Promise<string | false | true>>(async () => true);
   const WS = useWorkspace({
     wsKey: `c:${convId}`,
     enabled: !isNew || created,
@@ -108,8 +109,10 @@ export function ConversationCanvas({ id }: { id: string }) {
     measured,
     exchanges: exchanges.map((e) => ({ key: e.key, text: excerpt(e.ask?.content ?? e.replies[0]?.content ?? '', 80) })),
     think: (t, a, r, k, task) => thinkRef.current(t, a, r, k, task),
+    begin: (t) => beginRef.current(t),
     setFocus,
     openHistory: () => setHistory(true),
+    drawerOpen: history,
     busy,
     working: working ? { text: working.text, stop: () => abort.current?.abort() } : null,
   });
@@ -157,6 +160,29 @@ export function ConversationCanvas({ id }: { id: string }) {
 
   // ── sources placed here (a reference to the library's record each) ──
   const src = useCanvasSources({ layout, setItem: L.setItem, sizeOf, centre, conversationId: created ? convId : undefined, focusOn: (ref) => setFocus({ ref, nonce: Date.now() }) });
+
+  /** A new conversation begun by an instruction carried out here (a model, a computation): the person's words are
+   *  saved as its first message, so the conversation exists, and nothing is asked of the assistant. */
+  async function begin(text: string): Promise<string | false | true> {
+    if (created || conv) return true;
+    const mine = askMessage(text, undefined, Date.now(), []);
+    setLocal((l) => [...l, mine]);
+    const saved = await saveAsk(deps(false), convId, mine, { title: titleFromMessage(text) });
+    setLocal((l) => l.filter((m) => m.id !== mine.id));
+    if (!saved.ok) {
+      say(saved.note);
+      return false;
+    }
+    setCreated(true);
+    window.history.replaceState(null, '', `/new-logos/c/${encodeURIComponent(convId)}`);
+    if (setup && (container || question)) {
+      const r = await createNode({ type: 'conversation', conversationId: convId, parentId: container?.id ?? null });
+      if (r.ok && r.node && question) await link(r.node.id, question.id, 'investigates');
+    }
+    // the message's id: the change made from it takes it in (so it is not shown again, waiting)
+    return mine.id as string;
+  }
+  beginRef.current = begin;
 
   /** A turn begun: the person's message saved first (never lost), then the representation (or a reply) asked for. */
   async function turn(text: string, partAbout: About | undefined, refs: string[], task?: AskTask) {

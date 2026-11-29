@@ -234,7 +234,7 @@ function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Compositio
         max = max !== null && max > min ? max : Math.max(min + 1, value + span);
       }
       const step = num(o.step);
-      const boolean = o.kind === 'boolean' || o.kind === 'toggle';
+      const boolean = o.kind === 'boolean' || o.kind === 'toggle' || o.control === 'toggle' || o.type === 'boolean';
       const exists = comp.variables.some((v) => v.name === name);
       return {
         data: { variable: name, kind: boolean ? 'toggle' : o.control === 'number' ? 'number' : 'slider', options: [] },
@@ -259,10 +259,16 @@ function modelData(kind: ModelKind, o: Record<string, unknown>, comp: Compositio
       const series: PlotSeries[] = [];
       for (const s of raw) {
         const so = typeof s === 'string' ? { expr: s } : obj(s);
+        // points, shaded regions, parametric curves and paths, written as the primitive writes them (checked there)
+        if (so && ['point', 'area', 'param', 'path', 'bars', 'field'].includes(String(so.kind))) {
+          series.push({ ...(so as Record<string, unknown>), id: `s${series.length + 1}` } as unknown as PlotSeries);
+          if (series.length >= 8) break;
+          continue;
+        }
         if (!so || typeof so.expr !== 'string' || !so.expr.trim()) continue;
         const e = readEquation(so.expr);
         series.push({ id: `s${series.length + 1}`, kind: 'fn', expr: (e.name === 'y' || /^f$/.test(e.name) ? e.expr : so.expr).trim().slice(0, 300), label: clip(so.label, 40), style: series.length === 0 ? 'solid' : series.length === 1 ? 'dashed' : 'dotted' });
-        if (series.length >= 4) break;
+        if (series.length >= 8) break;
       }
       if (!series.length) return null;
       const x = obj(o.x) ?? {};
@@ -524,6 +530,7 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         const k = indexOf(id);
         const it = rep.items[k];
         if (!it || it.kind !== 'unknown') return skip(index, 'only an open question takes an answer');
+        if (ai && it.id.startsWith('u_pr_')) return skip(index, 'a practice problem is the student’s to answer');
         const answer = clip(op.answer, REP_LIMITS.answer, true);
         if (!answer) return skip(index, 'no answer');
         if (answer === it.answer) return;

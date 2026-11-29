@@ -349,7 +349,7 @@ export function excerpt(text: string, n = 140): string {
   const line =
     (text || '')
       .split('\n')
-      .map((l) => l.replace(/^#+\s*|^[-*+]\s+|^\d+[.)]\s+|^>\s*/, '').replace(/[*_`$]/g, '').trim())
+      .map((l) => l.replace(/^#+\s*|^[-*+]\s+|^\d+[.)]\s+|^>\s*/, '').replace(/\$\$([^$]*)\$\$/g, '$1').replace(/\$(?!\d)([^$\n]+?)\$/g, '$1').replace(/[*_`]/g, '').trim())
       .find(Boolean) ?? '';
   return line.length > n ? `${line.slice(0, n - 1).trimEnd()}…` : line;
 }

@@ -87,7 +87,7 @@ export interface CanvasProps {
    * centre the camera on this object (changes of `nonce` repeat it); `ifHidden`: only when it is not already in view;
    * `refs`: bring all of these into view together (what a change touched), zooming out only as far as they need
    */
-  focus?: { ref: string; nonce: number; ifHidden?: boolean; refs?: string[] } | null;
+  focus?: { ref: string; nonce: number; ifHidden?: boolean; refs?: string[]; top?: boolean } | null;
   empty?: ReactNode;
   /** fit everything into view now (changes repeat it) */
   fitNonce?: number;
@@ -213,7 +213,13 @@ export function Canvas(p: CanvasProps) {
       const inView = (vv: View) => u.x * vv.k + vv.x >= 0 && u.r * vv.k + vv.x <= el.clientWidth && u.y * vv.k + vv.y >= TOP_INSET && u.b * vv.k + vv.y <= bottom;
       if (p.focus.ifHidden && inView(v)) return;
       const centred = { k: v.k, x: Math.round(el.clientWidth / 2 - ((u.x + u.r) / 2) * v.k), y: Math.round(TOP_INSET + (bottom - TOP_INSET) / 2 - ((u.y + u.b) / 2) * v.k) };
-      commitView(inView(centred) ? centred : fitInto(many, el.clientWidth, el.clientHeight - BOTTOM_BAND));
+      if (inView(centred)) return commitView(centred);
+      const f = fitInto(many, el.clientWidth, el.clientHeight - BOTTOM_BAND);
+      if (f.k >= 0.8 || !p.focus.top) return commitView(f);
+      // a whole model, too much to fit at a legible size: its top, at a size that can be read, and the rest below
+      const k = Math.max(0.8, Math.min(1, v.k));
+      const wide = (u.r - u.x) * k > el.clientWidth - 48;
+      commitView({ k, x: Math.round(wide ? 24 - u.x * k : el.clientWidth / 2 - ((u.x + u.r) / 2) * k), y: Math.round(TOP_INSET + 8 - u.y * k) });
       return;
     }
     const b = boxOf(p.focus.ref);

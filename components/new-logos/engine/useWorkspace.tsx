@@ -57,8 +57,12 @@ export interface WorkspaceOpts {
   /** a question, a thought, or an instruction for the intelligence layer, with what it is about (the refs: what is
    *  selected or named), and, for an analytical request, what kind of answer is wanted */
   think: (text: string, about: About | undefined, refs: string[], kind: 'question' | 'instruction', task?: AskTask) => void;
-  setFocus: (f: { ref: string; nonce: number; ifHidden?: boolean; refs?: string[] }) => void;
+  /** a workspace not yet kept (a new conversation): make it exist, from the words that began it, before a change */
+  begin?: (text: string) => Promise<string | false | true>;
+  setFocus: (f: { ref: string; nonce: number; ifHidden?: boolean; refs?: string[]; top?: boolean }) => void;
   openHistory: () => void;
+  /** a drawer (the history) is open where the inspector would sit: one panel at a time */
+  drawerOpen?: boolean;
   /** the page is waiting for the assistant */
   busy: boolean;
   working?: { text: string; stop?: () => void } | null;
@@ -213,7 +217,7 @@ export function useWorkspace(o: WorkspaceOpts) {
         case 'select':
           return select(u.refs);
         case 'focus':
-          return o.setFocus({ ref: u.ref, nonce: Date.now() });
+          return o.setFocus({ ref: u.ref, ...(u.refs?.length ? { refs: u.refs } : {}), ...(u.top ? { top: true } : {}), nonce: Date.now() });
         case 'filter':
           return setFilter(u.refs ? { refs: new Set(u.refs), label: u.label ?? '' } : null);
         case 'navigate':
@@ -487,7 +491,19 @@ export function useWorkspace(o: WorkspaceOpts) {
       const c: WorkspaceCtx = { ...ctx, mentions: [...m, ...pointed], ...(pointing && !sel.length ? { selection: [pointing.ref] } : {}) };
       const r = interpret(text, c);
       setPointing(null);
-      if (r.kind === 'plan') return void runPlan(r.plan);
+      if (r.kind === 'plan') {
+        // a new conversation is kept first (its first message is these words), then the change is made in it
+        if (!o.enabled && o.begin && (r.plan.rep?.length || r.plan.scenario || r.plan.layout)) {
+          const plan = r.plan;
+          void o.begin(text).then((made) => {
+            if (!made) return;
+            // the message is taken in only with the change made in answer to it (the server refuses it alone)
+            void runPlan(typeof made === 'string' && plan.rep?.length ? { ...plan, rep: [{ op: 'turn', message: made } as never, ...plan.rep] } : plan);
+          });
+          return;
+        }
+        return void runPlan(r.plan);
+      }
       if (r.kind === 'unclear') {
         const cands = (r.candidates ?? []).map((ref) => ({ ref, label: catalogue(c).find((t) => t.ref === ref)?.label ?? ref }));
         return setNote({ summary: cands.length ? `${r.why} Which one?` : r.why, ...(cands.length ? { candidates: cands } : {}) });
@@ -849,7 +865,7 @@ export function useWorkspace(o: WorkspaceOpts) {
           }}
         />
       ) : null}
-      {selItem && !focusItem && !menu ? (
+      {selItem && !focusItem && !menu && !o.drawerOpen ? (
         <RepInspector
           item={selItem}
           rep={V}

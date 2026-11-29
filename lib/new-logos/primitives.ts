@@ -120,7 +120,18 @@ export type LineStyle = 'solid' | 'dashed' | 'dotted';
 export type PlotSeries =
   | { id: string; kind: 'fn'; expr: string; label: string; style: LineStyle }
   | { id: string; kind: 'table'; table: string; x: string; y: string; label: string; mark: 'line' | 'points'; style: LineStyle }
-  | { id: string; kind: 'point'; x: string; y: string; label: string };
+  | { id: string; kind: 'point'; x: string; y: string; label: string }
+  /** the region between two functions of x over an interval (an integral, a surplus, an area between curves) */
+  | { id: string; kind: 'area'; top: string; bottom: string; from: string; to: string; label: string }
+  /** a curve (x(t), y(t)) for t over an interval: a trajectory, a circle, a polar curve */
+  | { id: string; kind: 'param'; x: string; y: string; t0: string; t1: string; label: string; style: LineStyle }
+  /** points joined in order, closed or not, with an arrowhead at the end when asked (a shape, a vector) */
+  | { id: string; kind: 'path'; pts: { x: string; y: string }[]; closed: boolean; arrow: boolean; label: string; style: LineStyle }
+  /** bars at x = start, start + 1, …, each as high as its expression; the bars whose index `hi` names stand out
+   *  (an array being sorted, a probability distribution, a histogram) */
+  | { id: string; kind: 'bars'; ys: string[]; start: number; hi: string[]; label: string }
+  /** the slope field of dy/dx = f(x, y), and the solution through (x0, y0) when both are given */
+  | { id: string; kind: 'field'; f: string; x0: string; y0: string; label: string };
 export interface PlotData {
   x: { min: number; max: number; label: string };
   y: { min: number; max: number; label: string; auto: boolean };
@@ -345,6 +356,20 @@ function sanitizeData(type: PrimitiveType, raw: unknown): DataOf[PrimitiveType] 
           series.push({ id, kind: 'table', table: s.table, x: goodItemId(s.x) ? s.x : '', y: goodItemId(s.y) ? s.y : '', label, mark: pick(s.mark, ['line', 'points'] as const, 'points'), style });
         } else if (s.kind === 'point') {
           series.push({ id, kind: 'point', x: exprText(s.x), y: exprText(s.y), label });
+        } else if (s.kind === 'area') {
+          series.push({ id, kind: 'area', top: exprText(s.top), bottom: exprText(s.bottom) || '0', from: exprText(s.from), to: exprText(s.to), label });
+        } else if (s.kind === 'param') {
+          series.push({ id, kind: 'param', x: exprText(s.x), y: exprText(s.y), t0: exprText(s.t0) || '0', t1: exprText(s.t1) || '1', label, style });
+        } else if (s.kind === 'path') {
+          const pts = arr(s.pts).map(obj).slice(0, 24).map((q) => ({ x: exprText(q.x), y: exprText(q.y) }));
+          if (pts.length < 2) continue;
+          series.push({ id, kind: 'path', pts, closed: s.closed === true, arrow: s.arrow === true, label, style });
+        } else if (s.kind === 'bars') {
+          const ys = arr(s.ys).slice(0, 41).map(exprText);
+          if (!ys.length) continue;
+          series.push({ id, kind: 'bars', ys, start: finite(s.start) ? Math.round(s.start as number) : 0, hi: arr(s.hi).slice(0, 3).map(exprText).filter(Boolean), label });
+        } else if (s.kind === 'field') {
+          series.push({ id, kind: 'field', f: exprText(s.f), x0: exprText(s.x0), y0: exprText(s.y0), label });
         } else {
           series.push({ id, kind: 'fn', expr: exprText(s.expr), label, style });
         }

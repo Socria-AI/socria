@@ -45,6 +45,11 @@ export * as Units from '../../lib/new-logos/math/units';
 export * as Linalg from '../../lib/new-logos/math/linalg';
 export * as Stats from '../../lib/new-logos/math/stats';
 export * as Verify from '../../lib/new-logos/math/verify';
+export * as Models from '../../lib/new-logos/models/templates';
+export * as Chem from '../../lib/new-logos/models/chemistry';
+export * as Alg from '../../lib/new-logos/models/algorithms';
+export * as Practice from '../../lib/new-logos/practice';
+export * as MathCmd from '../../lib/new-logos/engine/math-commands';
 // the unified operation engine: spatial groups, placement, commands, intent, references, transformations
 export * as Groups from '../../lib/new-logos/groups';
 export * as RepLayout from '../../lib/new-logos/rep-layout';

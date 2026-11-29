@@ -8,6 +8,8 @@
 // collapse them") become several steps, run as one change. What is not an instruction is a question or a thought for
 // the intelligence layer; an instruction this cannot read is passed to it too, never guessed at.
 // Pure: no I/O.
+import { tryParse } from '../expr';
+import { tidyMath } from './math-commands';
 
 export interface Step {
   command: string;
@@ -159,7 +161,83 @@ const REASONING_RULES: Rule[] = [
   { re: /^(?:check|assess|evaluate|reassess)(?: whether| if)? (.+?) still holds?$|^(?:check|assess|reassess)(?: what| everything)? (?:is |was )?(?:marked|affected|flagged)(?: to reconsider)?$|^(?:check|assess|evaluate) (?:the )?(?:knock-on|downstream) (?:effects|implications)$/i, make: (m) => ({ command: 'assess', args: { targets: m[1] ?? '' } }) },
 ];
 
+const NUM = '-?\\d+(?:\\.\\d+)?';
+const SELECTED = /^(?:this|it|that|them|these|the function|this function|the equation|this equation|the selected one)$/i;
+/** Whether words read as mathematics (an expression or an equation), not as a sentence that happens to fit. */
+export function looksMath(words: string | undefined): boolean {
+  if (!words) return false;
+  if (SELECTED.test(words.trim())) return true;
+  const t = tidyMath(words);
+  if (/\b[a-z]{3,}\b/i.test(t.replace(/\b(?:sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|ln|log|log10|log2|sqrt|cbrt|abs|pi|floor|ceil|min|max)\b/gi, ''))) return false;
+  return t.split(/(?<![<>!=])=(?!=)/).every((side) => !!tryParse(side.trim()).ast);
+}
+const mathOr = (words: string | undefined, step: Step): Step | null => (looksMath(words) ? step : null);
+/** Quantitative reasoning in everyday words: models of what a course studies, and the computation engine. */
+const MATH_RULES: Rule[] = [
+  // living models
+  { re: /^what (?:happens|would happen) (?:to (?:the market )?)?if (?:the )?government (?:taxes|puts a tax on|imposes a tax on|places a tax on) (sellers|buyers|producers|consumers)(?: by| of)? \$?(\d+(?:\.\d+)?)(?: (?:per unit|a unit|each))?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', tax: Number(m[2]), on: /buyers|consumers/i.test(m[1]) ? 'buyers' : 'sellers' } }) },
+  { re: /^(?:(?:build|make|create|show|set up|draw|give) )?(?:me )?(?:(?:an?|the) )?(?:interactive )?(?:supply[- ]and[- ]demand|demand[- ]and[- ]supply|market)(?: model| diagram| graph| curves?)?(?: with an? \$?(\d+(?:\.\d+)?) (?:per[- ]unit )?tax)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', ...(m[1] ? { tax: Number(m[1]) } : {}) } }) },
+  { re: /^(?:(?:build|make|create|show|set up|draw) )?(?:me )?(?:(?:an?|the) )?(?:ad[- ]?as|aggregate demand(?: and|[- ])aggregate supply|aggregate supply and demand|aggregate demand and supply)(?: model| diagram)?$/i, make: () => ({ command: 'model-of', args: { model: 'adas' } }) },
+  { re: /^what (?:happens|would happen) (?:if|when) the central bank (?:raises|increases|lifts|cuts|lowers|reduces) (?:the )?(?:interest )?rates?$/i, make: () => ({ command: 'model-of', args: { model: 'adas', shock: 'rate' } }) },
+  { re: /^(?:explore|show|model|what happens with|what if there is)(?: me)? (?:a )?(?:change in )?fiscal (?:policy|stimulus|expansion|contraction)(?: change)?$/i, make: () => ({ command: 'model-of', args: { model: 'adas', shock: 'spending' } }) },
+  { re: /^show (?:me )?how (?:the )?acceleration changes (?:when|as|if) (?:the )?force (?:increases|changes|grows|rises)$|^(?:build|show|make)(?: me)? newton'?s second law$/i, make: () => ({ command: 'model-of', args: { model: 'newton' } }) },
+  { re: new RegExp(`^(?:(?:build|make|create|simulate|show|model) )?(?:me )?(?:(?:an?|the|this) )?projectile(?: motion)?(?: model| simulation)?(?: (?:launched )?at (${NUM}) ?(?:degrees|°))?(?: (?:at|with) (${NUM}) ?m\\/s)?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'projectile', ...(m[1] ? { angle: Number(m[1]) } : {}), ...(m[2] ? { v0: Number(m[2]) } : {}) } }) },
+  { re: /^(?:help me understand |show me |explain |build |model )?related rates?(?: (?:using|with) (?:a )?ladder(?: sliding down a wall)?)?$|ladder sliding (?:down|along|away from) (?:a|the) wall/i, make: (m) => ({ command: 'model-of', args: { model: 'ladder', reveal: /solution|solve|answer/i.test(m.input ?? '') } }) },
+  { re: /^(?:(?:build|make|create|set up|show|draw) )?(?:me )?(?:(?:an?|the) )?(?:simply[- ]supported )?beam(?: with an? (?:point )?load)?(?: problem| model)?$|^(?:build|make|draw)(?: me)? (?:a )?free[- ]body diagram (?:for|of) a (?:simply[- ]supported )?beam$/i, make: () => ({ command: 'model-of', args: { model: 'beam' } }) },
+  { re: /^(?:solve|find the reactions? (?:for|of|on)) (?:the |this )?beam$/i, make: () => ({ command: 'model-of', args: { model: 'beam', solve: true } }) },
+  { re: /^(?:(?:build|make|create|show) )?(?:me )?(?:(?:an?|the) )?(?:resistor|resistive|dc) (?:network|circuit)$|^(?:find the )?equivalent resistance(?: of resistors in series and parallel)?$|^resistors in (?:series and parallel|parallel and series)$/i, make: () => ({ command: 'model-of', args: { model: 'resistors' } }) },
+  { re: /^(?:build|make|create|show)(?: me)?(?: an?| the)? logic (?:circuit|gates?)(?: for)? (.+)$|^(?:make |build |show )?(?:a )?truth table (?:for|of) (.+)$/i, make: (m) => ({ command: 'model-of', args: { model: 'logic', expr: m[1] ?? m[2] } }) },
+  { re: /^(?:show|visuali[sz]e)(?: me)? (?:what )?(?:a |this |the )?(?:2x2 |2×2 )?matrix (?:does|transformation)(?: to the plane)?$|^(?:(?:build|make|show) )?(?:me )?(?:(?:a|the) )?linear (?:transformation|map)$/i, make: () => ({ command: 'model-of', args: { model: 'linear-map' } }) },
+  { re: /^(?:(?:build|make|show|work out|explore) )?(?:me )?(?:(?:a|the) )?(?:present value|net present value|npv|annuity|discounted cash flows?)(?: model| calculation)?$/i, make: () => ({ command: 'model-of', args: { model: 'money' } }) },
+  { re: /^balance(?: the)?(?: chemical)?(?: equation| reaction)?:? (.+(?:->|→|=>|=).+)$/i, make: (m) => ({ command: 'model-of', args: { model: 'reaction', equation: m[1] } }) },
+  // practice: problems at the right level, checked by the engine
+  { re: /^(?:(?:i (?:want|would like|'d like) to |let me |can i |help me )?(?:practi[sc]e)|(?:give|set) me (?:a |an |some )?(?:practice )?(?:problems?|questions?|exercises?)(?: (?:on|about|in|for))?|(?:quiz|test) me(?: on)?) ?(.*?)\??$/i, make: (m) => ({ command: 'practice', args: { topic: m[1].replace(/^(?:on|some|more|the|a|an)\s+/i, '').replace(/\s*(?:problems?|questions?|exercises?)$/i, '').trim() } }) },
+  { re: /^(?:another(?: one)?|(?:the )?next (?:one|problem|question)|one more|give me another(?: one)?|more practice)\.?$/i, make: () => ({ command: 'practice', args: {} }) },
+  { re: /^(?:my answer is|answer:|i got|i get)\s*(.+)$/i, make: (m) => ({ command: 'practice-answer', args: { answer: m[1] } }) },
+  { re: /^(?:(?:can i have |give me |i need |could i get )?an? hint|hint please|help me with this one)\??$/i, make: () => ({ command: 'practice-hint', args: {} }) },
+  { re: /^(?:show|give|tell)(?: me)? (?:the )?(?:worked )?(?:solution|answer)(?: to (?:this|the practice problem|it))?$|^i give up$/i, make: () => ({ command: 'practice-solution', args: {} }) },
+  { re: /^(?:how am i doing|(?:show )?(?:my )?(?:practice )?progress|what should i practi[sc]e next|where are my gaps|what are my (?:weak spots|gaps))\??$/i, make: () => ({ command: 'practice-progress', args: {} }) },
+  // algorithms, traced
+  { re: /^(?:(?:trace|show|run|step through|visuali[sz]e|animate|demonstrate|walk (?:me )?through) )?(?:me )?(?:(?:a|an|the) )?(bubble|insertion|selection) ?sort(?:ing)?(?: (?:on|of|for|with|applied to))?(?: (?:the )?(?:list|array|values|numbers))?:? ?((?:-?\d+(?:\.\d+)?[\s,;]*){2,})?$/i, make: (m) => ({ command: 'model-of', args: { model: 'sort', algorithm: m[1].toLowerCase(), values: m[2] ?? '5, 2, 9, 1, 6, 3' } }) },
+  { re: /^sort (?:the (?:list|array|values|numbers) )?((?:-?\d+(?:\.\d+)?[\s,;]*){2,}) (?:with|using|by) (?:a |an )?(bubble|insertion|selection) ?sort$/i, make: (m) => ({ command: 'model-of', args: { model: 'sort', algorithm: m[2].toLowerCase(), values: m[1] } }) },
+  { re: /^how does (bubble|insertion|selection) ?sort work\??$/i, make: (m) => ({ command: 'model-of', args: { model: 'sort', algorithm: m[1].toLowerCase(), values: '5, 2, 9, 1, 6, 3' } }) },
+  { re: /^(?:(?:trace|show|run|step through|visuali[sz]e|animate|demonstrate|walk (?:me )?through) )?(?:me )?(?:(?:a|the) )?binary search(?: for)? (-?\d+(?:\.\d+)?) (?:in|among|within) (?:the (?:list|array|values|numbers) )?((?:-?\d+(?:\.\d+)?[\s,;]*){2,})$/i, make: (m) => ({ command: 'model-of', args: { model: 'search', find: Number(m[1]), values: m[2] } }) },
+  { re: /^(?:(?:trace|show|run|step through) )?(?:me )?(?:(?:a|the) )?binary search (?:of |on |in |through )?(?:the (?:list|array|values|numbers) )?((?:-?\d+(?:\.\d+)?[\s,;]*){2,}) for (-?\d+(?:\.\d+)?)$/i, make: (m) => ({ command: 'model-of', args: { model: 'search', find: Number(m[2]), values: m[1] } }) },
+  // probability
+  { re: /^(?:(?:build|make|show|draw|plot|explore|give) )?(?:me )?(?:(?:an?|the) )?binomial(?: distribution| model| probabilities| probability)?(?: (?:with|for) n ?= ?(\d+)(?:,? (?:and )?p ?= ?(0?\.\d+|1|0))?)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'binomial', ...(m[1] ? { n: Number(m[1]) } : {}), ...(m[2] ? { p: Number(m[2]) } : {}) } }) },
+  { re: new RegExp(`^(?:(?:build|make|show|draw|plot|explore|give) )?(?:me )?(?:(?:an?|the) )?(?:normal|gaussian|bell) (?:distribution|curve|model)(?: (?:with|for) (?:mean|mu|μ) ?=? ?(${NUM})(?:,? (?:and )?(?:sd|standard deviation|sigma|σ) ?=? ?(${NUM}))?)?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'normal', ...(m[1] ? { mu: Number(m[1]) } : {}), ...(m[2] ? { sigma: Number(m[2]) } : {}) } }) },
+  // differential equations
+  { re: new RegExp(`^(?:(?:show|draw|plot|sketch|make|build) )?(?:me )?(?:(?:the|a) )?(?:slope|direction) field (?:for|of) (?:dy\\s*\\/\\s*d[xt]\\s*=\\s*|y'\\s*=\\s*)?(.+?)(?:,? (?:through|starting at|from) \\(?(${NUM}),\\s*(${NUM})\\)?)?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'ode', f: m[1], ...(m[2] ? { x0: Number(m[2]), y0: Number(m[3]) } : {}) } }) },
+  { re: new RegExp(`^(?:solve|show|explore|model) (?:the )?(?:differential equation |ode )?(?:dy\\s*\\/\\s*d([xt])|y')\\s*=\\s*(.+?)(?:,? (?:with|given|where) y\\(\\s*(${NUM})\\s*\\)\\s*=\\s*(${NUM}))?$`, 'i'), make: (m) => ({ command: 'model-of', args: { model: 'ode', f: m[2], ...(m[1] === 't' ? { var: 't' } : {}), ...(m[3] ? { x0: Number(m[3]), y0: Number(m[4]) } : {}) } }) },
+  // circuits over time, accounting
+  { re: /^(?:(?:build|make|show|model|simulate) )?(?:me )?(?:(?:an?|the) )?rc (?:circuit|charging|time constant)(?: model)?$|^(?:how does |show me how )?a capacitor charges?\??$/i, make: () => ({ command: 'model-of', args: { model: 'rc' } }) },
+  { re: /^(?:(?:build|make|show|work out|explore|calculate) )?(?:me )?(?:(?:a|the) )?(?:straight[- ]line )?depreciation(?: schedule| model| of an asset)?$/i, make: () => ({ command: 'model-of', args: { model: 'depreciation' } }) },
+  { re: /^(?:(?:build|make|show|explore|set up) )?(?:me )?(?:(?:a|an|the) )?(?:accounting equation|balance sheet)(?: model)?$/i, make: () => ({ command: 'model-of', args: { model: 'accounting' } }) },
+  // the computation engine
+  { re: /^(?:(?:find|work out|what is|what's|show) )?(?:me )?the derivative(?: of (.+?))?(?: and (plot|graph) (?:it|them|both))?$/i, make: (m) => mathOr(m[1] ?? 'this', { command: 'differentiate', args: { expr: m[1] ?? 'this', ...(m[2] ? { plot: true } : {}) } }) },
+  { re: /^differentiate (.+?)(?: with respect to ([a-z]))?(?: and (plot|graph) (?:it|them|both))?$/i, make: (m) => mathOr(m[1], { command: 'differentiate', args: { expr: m[1], ...(m[2] ? { by: m[2] } : {}), ...(m[3] ? { plot: true } : {}) } }) },
+  { re: /^(?:find |work out |what is |what's )?(?:the )?(?:integral|antiderivative|anti-derivative) of (.+?)(?: (?:from|between) (.+?) (?:to|and) (.+?))?$/i, make: (m) => mathOr(m[1], { command: 'integrate', args: { expr: m[1], ...(m[2] ? { lo: m[2], hi: m[3] } : {}) } }) },
+  { re: /^integrate (.+?)(?: (?:from|between) (.+?) (?:to|and) (.+?))?$/i, make: (m) => mathOr(m[1], { command: 'integrate', args: { expr: m[1], ...(m[2] ? { lo: m[2], hi: m[3] } : {}) } }) },
+  { re: /^(?:find |show |shade |what is )?(?:me )?the area under (.+?) (?:from|between) (.+?) (?:to|and) (.+?)$/i, make: (m) => ({ command: 'integrate', args: { expr: m[1], lo: m[2], hi: m[3] } }) },
+  { re: /^(?:find |what is |what's )?(?:the )?limit of (.+?) as ([a-z]) (?:approaches|goes to|tends to|->|→) (.+?)(?: from (?:the )?(left|right|above|below))?$/i, make: (m) => mathOr(m[1], { command: 'limit', args: { expr: m[1], var: m[2], at: m[3], ...(m[4] ? { side: /left|below/i.test(m[4]) ? 'left' : 'right' } : {}) } }) },
+  { re: /^show (?:me )?what happens (?:to (.+?) )?(?:when|as) ([a-z]) (?:approaches|goes to|gets close to|tends to) (.+?)(?: from (?:the )?(left|right))?$/i, make: (m) => ({ command: 'limit', args: { expr: m[1] ?? 'this', var: m[2], at: m[3], ...(m[4] ? { side: m[4].toLowerCase() } : {}) } }) },
+  { re: /^solve (.+?)(?: for ([a-z][a-z0-9_]*))?$/i, make: (m) => mathOr(m[1], { command: 'solve', args: { equation: m[1], ...(m[2] ? { for: m[2] } : {}) } }) },
+  { re: /^(simplify|expand|factor|factorise|factorize|multiply out) (.+)$/i, make: (m) => mathOr(m[2], { command: 'rewrite', args: { how: /^(?:expand|multiply)/i.test(m[1]) ? 'expand' : /^factor/i.test(m[1]) ? 'factor' : 'simplify', expr: m[2] } }) },
+  { re: /^(?:find|where are|show|what are)(?: me)? (?:the |its )?(roots|zeros|zeroes|extrema|turning points|maxim(?:a|um)|minim(?:a|um)|critical points|stationary points|inflection points|points of inflection)(?: of (.+?))?$/i, make: (m) => mathOr(m[2] ?? 'this', { command: 'features', args: { expr: m[2] ?? 'this' } }) },
+  { re: new RegExp(`^(?:find |draw |show |what is )?(?:me )?(?:the )?tangent(?: line)?(?: to (.+?))? at (?:x\\s*=\\s*)?(${NUM})$`, 'i'), make: (m) => ({ command: 'tangent', args: { expr: m[1] ?? 'this', at: Number(m[2]) } }) },
+  { re: /^(?:show |build |find |give me )?(?:the |a )?(?:taylor|maclaurin) (?:polynomials?|series|expansion|approximation)(?: of degree (\d+))? (?:of|for) (.+?)(?: (?:about|around|at|centred at|centered at) (?:x\s*=\s*)?(-?[\d.]+))?(?: (?:of|to|up to) degree (\d+))?$/i, make: (m) => ({ command: 'taylor', args: { expr: m[2], ...(m[3] ? { at: Number(m[3]) } : {}), ...(m[1] || m[4] ? { degree: Number(m[1] ?? m[4]) } : {}) } }) },
+  { re: /^(?:show |draw |find )?(?:me )?(?:a |the )?(left|right|midpoint|trapezoid(?:al)?)? ?riemann sums? (?:of|for) (.+?) (?:from|between) (.+?) (?:to|and) (.+?)(?: with (\d+) (?:rectangles|pieces|intervals|subintervals|strips))?$/i, make: (m) => ({ command: 'riemann', args: { expr: m[2], lo: m[3], hi: m[4], ...(m[1] ? { rule: m[1].toLowerCase().replace(/al$/, '') } : {}), ...(m[5] ? { n: Number(m[5]) } : {}) } }) },
+  { re: /^convert (-?[\d.,]+)\s*(.+?) (?:to|into|in) (.+)$/i, make: (m) => ({ command: 'convert', args: { value: Number(m[1].replace(/,/g, '')), from: m[2].trim(), to: m[3].trim() } }) },
+  { re: /^(?:check|verify|look over|mark) (?:my |this |the )?(?:work|working|answer|solution|steps|derivation)(?: without giving (?:me )?the answer)?(?:\s*:\s*(.+))?$|^(?:explain )?why (?:is )?my (?:derivative|answer|working|step) (?:is )?wrong(?:\s*:\s*(.+))?$/i, make: (m) => ({ command: 'check-work', args: { steps: m[1] ?? m[2] ?? '' } }) },
+  { re: /^make (?:the |its |these )?(?:coefficients|constants|numbers|parameters) (?:adjustable|into sliders|variables|live|draggable)$|^(?:add sliders|let me adjust the coefficients)$/i, make: () => ({ command: 'parametrise', args: {} }) },
+  { re: /^(?:run|fit|do|perform)(?: a| the)? (?:linear )?regression(?: on (?:this|these|the data|the table|it))?$/i, make: () => ({ command: 'regression', args: {} }) },
+  { re: /^(?:find |what is |what's )?(?:the )?(determinant|inverse|eigenvalues|rref|reduced row echelon form) of (\[.+\])$|^(row reduce|reduce) (\[.+\])$/i, make: (m) => ({ command: 'matrix-op', args: { op: /det/i.test(m[1] ?? '') ? 'det' : /inverse/i.test(m[1] ?? '') ? 'inverse' : /eigen/i.test(m[1] ?? '') ? 'eigen' : 'rref', matrix: m[2] ?? m[4] } }) },
+  { re: /^(?:find |what is |what are |describe |summari[sz]e )?(?:the )?(?:mean|median|mode|standard deviation|variance|summary statistics|spread|quartiles)(?: and (?:the )?(?:mean|median|mode|standard deviation|variance|spread))? (?:of|for) ((?:-?[\d.]+[\s,;]+){1,}-?[\d.]+)$/i, make: (m) => ({ command: 'describe-data', args: { data: m[1] } }) },
+  { re: /^(?:graph|plot|draw|sketch)(?: the)?(?: graph of)?(?: the)?(?: function)? (.+)$/i, make: (m) => mathOr(m[1], { command: 'graph', args: { expr: /^(?:it|this|that|this function|the function)$/i.test(m[1]) ? 'this' : m[1] } }) },
+];
+
 const RULES: Rule[] = [
+  ...MATH_RULES,
   ...REASONING_RULES,
   // history
   { re: /^undo (?:everything|all(?: of (?:that|it))?|all (?:the|my) changes|all that) (?:i|we)(?:'ve| have)? (?:just )?(?:did|done|made|changed)$/i, make: () => ({ command: 'undo', args: { burst: true } }) },
@@ -260,7 +338,10 @@ export function readClause(raw: string): Step | Step[] | null {
   if (!t) return null;
   for (const r of RULES) {
     const m = r.re.exec(t);
-    if (m) return r.make(m);
+    if (!m) continue;
+    // a rule can decline what it matched (words that only look like its pattern): the next rule is tried
+    const made = r.make(m);
+    if (made) return made;
   }
   return null;
 }
@@ -272,6 +353,16 @@ export function readClause(raw: string): Step | Step[] | null {
 export function readIntent(text: string): Reading {
   const t = text.trim();
   if (!t) return { kind: 'question' };
+  // a quantitative request is read whole first: "find the derivative and plot it", "check my work: a; b; c" are one
+  // instruction, not clauses to split
+  const whole = clean(t);
+  for (const r of MATH_RULES) {
+    const m = r.re.exec(whole);
+    if (m) {
+      const made = r.make(m);
+      if (made) return { kind: 'steps', steps: Array.isArray(made) ? made : [made] };
+    }
+  }
   // a question is a question, even when it starts like an instruction ("show me why…" is asked, not done)
   const parts = clauses(t);
   const steps: Step[] = [];

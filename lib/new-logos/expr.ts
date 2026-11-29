@@ -12,6 +12,8 @@
 //
 // Pure: no I/O.
 
+import { binomialCdf, binomialPmf, choose, normalCdf, normalPdf, poissonPmf } from './math/stats';
+
 export const EXPR_LIMITS = { length: 500, nodes: 400, depth: 48, callDepth: 24, steps: 20_000 } as const;
 
 export type Ast =
@@ -38,6 +40,11 @@ export const FUNCTIONS: Record<string, [number, number]> = table({
   sinh: [1, 1], cosh: [1, 1], tanh: [1, 1], sqrt: [1, 1], cbrt: [1, 1], abs: [1, 1], exp: [1, 1],
   ln: [1, 1], log: [1, 2], log10: [1, 1], log2: [1, 1], floor: [1, 1], ceil: [1, 1], round: [1, 2],
   sign: [1, 1], min: [1, 12], max: [1, 12], pow: [2, 2], mod: [2, 2], clamp: [3, 3], if: [3, 3],
+  // pick(i, a0, a1, …): the i-th of the values after it (a step through a recorded trace)
+  pick: [2, 120],
+  // counting and the common distributions, worked out exactly as their definitions say
+  choose: [2, 2], fact: [1, 1],
+  binompdf: [3, 3], binomcdf: [3, 3], poispdf: [2, 2], poiscdf: [2, 2], normpdf: [1, 3], normcdf: [1, 3],
 });
 export const CONSTANTS: Record<string, number> = table({ pi: Math.PI, e: Math.E, tau: Math.PI * 2 });
 /** Names a person cannot give a variable, equation or column: they already mean something (here, or to JavaScript
@@ -354,6 +361,28 @@ function builtin(f: string, a: number[]): number {
     case 'pow': return a[0] ** a[1];
     case 'mod': return ((a[0] % a[1]) + a[1]) % a[1];
     case 'clamp': return Math.max(a[1], Math.min(a[2], a[0]));
+    case 'pick': {
+      const i = Math.round(a[0]);
+      return i >= 0 && i < a.length - 1 ? a[i + 1] : NaN;
+    }
+    case 'choose': return Number.isInteger(a[0]) && Number.isInteger(a[1]) ? choose(a[0], a[1]) : NaN;
+    case 'fact': {
+      if (!Number.isInteger(a[0]) || a[0] < 0 || a[0] > 170) return NaN;
+      let r = 1;
+      for (let k = 2; k <= a[0]; k++) r *= k;
+      return r;
+    }
+    case 'binompdf': return Number.isInteger(a[0]) && Number.isInteger(a[1]) && a[1] >= 0 && a[2] >= 0 && a[2] <= 1 ? (a[0] < 0 || a[0] > a[1] ? 0 : binomialPmf(a[0], a[1], a[2])) : NaN;
+    case 'binomcdf': return Number.isInteger(a[1]) && a[1] >= 0 && a[2] >= 0 && a[2] <= 1 ? (a[0] < 0 ? 0 : binomialCdf(Math.min(Math.floor(a[0]), a[1]), a[1], a[2])) : NaN;
+    case 'poispdf': return Number.isInteger(a[0]) && a[1] > 0 ? (a[0] < 0 ? 0 : poissonPmf(a[0], a[1])) : NaN;
+    case 'poiscdf': {
+      if (!(a[1] > 0)) return NaN;
+      let t = 0;
+      for (let k = 0; k <= Math.min(Math.floor(a[0]), 1000); k++) t += poissonPmf(k, a[1]);
+      return a[0] < 0 ? 0 : Math.min(1, t);
+    }
+    case 'normpdf': return (a[2] ?? 1) > 0 ? normalPdf(a[0], a[1] ?? 0, a[2] ?? 1) : NaN;
+    case 'normcdf': return (a[2] ?? 1) > 0 ? normalCdf(a[0], a[1] ?? 0, a[2] ?? 1) : NaN;
     default: return NaN;
   }
 }

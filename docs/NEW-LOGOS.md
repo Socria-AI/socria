@@ -1024,6 +1024,235 @@ study exists so that it can be tested.
 
 All are signed in only and owner-scoped; a database without the table answers as before.
 
+## Quantitative reasoning for first- and second-year students
+
+Economics and engineering courses ask students to compute, model and check, then reason about what changes. This is
+built as shared infrastructure, not as one application per course. Every workspace gets one computation engine, one
+set of model components (variables, living equations, measures, plots, tables, diagrams) and one operation system.
+Each "course" is a set of templates and plain-English rules that compile into those parts.
+
+### Principles
+
+- **Deterministic, never fabricated.** Anything that can be computed is computed by the engine, on the person's
+  device or the server, never by the language model. Every result says which it is: **exact** (symbolic, exact
+  rationals), **numerical** (with how it was found: adaptive Simpson, Runge–Kutta, Durand–Kerner), or **unsupported**
+  (said in words, with nothing invented in its place).
+- **Nothing executed.** Expressions are parsed into trees and evaluated by walking them (`lib/new-logos/expr.ts`). No
+  eval, no generated code, nothing from a person or the model runs as a program.
+- **Reasoning before answers.** A model that is a problem to solve (statics reactions, related rates) sets up the
+  quantities and the checks, and leaves the solving to the student unless they ask. "Check my work" names the first
+  wrong step and what probably went wrong, but does not give the answer. Practice gives hints and worked solutions
+  only on request.
+- **Living, not static.** Moving a slider, dragging a point or typing a value recomputes every dependent equation,
+  measure and plot at once, with no request to the assistant.
+
+### The computation engine (`lib/new-logos/math/`)
+
+- `symbolic.ts`: a bounded computer algebra system on the expression trees, with exact rationals and a canonical form.
+  It covers:
+  - simplification, expansion and combining over one denominator;
+  - derivatives of every elementary function;
+  - substitution and polynomial coefficients;
+  - solving equations: linear and quadratic exactly, rational roots, otherwise numerically, and said so;
+  - isolating a variable, keeping each branch;
+  - testing whether two expressions are the same, with a point where they differ when they are not.
+- `calculus.ts`:
+  - limits by substitution, L'Hôpital's rule or numerical approach;
+  - antiderivatives by rule and by parts;
+  - definite and improper integrals;
+  - curve features: roots, extrema, inflection points, where a function increases;
+  - tangents, secants, Riemann sums, Taylor polynomials and partial sums;
+  - Euler and Runge–Kutta methods, and direction fields.
+- `units.ts`: SI with prefixes, imperial, compound and temperature units; currencies are never converted. It checks
+  that an equation's dimensions agree, handles significant figures and propagates first-order uncertainty.
+- `linalg.ts`: exact fractions throughout. Products, determinants, inverses, reduced row echelon form with every row
+  operation shown, systems (one solution, none or infinitely many), rank, null space, eigenvalues, and the geometry
+  of a 2×2 transformation.
+- `stats.ts`:
+  - descriptive statistics;
+  - the normal, t, chi-squared, F, binomial and Poisson distributions;
+  - confidence intervals, t-tests and Welch's test;
+  - correlation, Bayes' rule, and least-squares regression with standard errors and intervals;
+  - seeded sampling.
+- `verify.ts`: checks a line of working step by step. It finds the first invalid step, says whether that is verified
+  or only suspected, and gives a likely cause (a sign, a dropped term, a slip in multiplying out). It never gives the
+  solution unless asked.
+
+The expression language gains the functions a model needs:
+- `pick(i, a0, a1, …)`, a recorded value by step;
+- `choose`, `fact`;
+- `binompdf`, `binomcdf`, `poispdf`, `poiscdf`, `normpdf`, `normcdf`.
+
+Each is computed exactly as its definition says.
+
+### Plots that carry a course (`lib/new-logos/primitives.ts`, `compose.ts`, `primitives/Plot.tsx`)
+
+Besides functions, points and tables, a plot can draw:
+- a **shaded region** between two functions over an interval, with its area;
+- a **parametric curve**;
+- a **path** or **vector** (with an arrowhead);
+- **bars**, each as high as an expression, with the bars a step names marked;
+- a **slope field** with the solution through a starting point.
+
+A point whose coordinates are bare variable names can be **dragged**. Dragging sets those variables, clamped to their
+range and step, so every dependent quantity follows. On the canvas the axes keep a fixed height and the legend runs
+in two columns below them.
+
+### Living models (`lib/new-logos/models/`)
+
+Each template builds ordinary components. Names already used in the workspace are renamed everywhere they appear, and
+a model is laid out together:
+- inputs on the left;
+- the plot or diagram in the centre;
+- definitions on the right;
+- measures beneath.
+
+It is placed beside what is already there, never over it, and brought into view.
+
+| Course | Model | Asked as (examples) |
+|---|---|---|
+| Microeconomics | Market with a per-unit tax: equilibrium, prices paid and kept, revenue, surpluses, deadweight loss, shaded on the diagram | "What happens if the government taxes sellers by $5?" |
+| Macroeconomics | AD–AS with a central-bank rate change or fiscal policy | "What happens when the central bank raises rates?" |
+| Physics | Newton's second law; a projectile with its trajectory | "Simulate a projectile at 45 degrees at 20 m/s" |
+| Calculus | Related rates (a ladder, the rate left to the student); Taylor polynomials with a degree slider; tangent with a draggable point | "Help me understand related rates", "Tangent to x^2 at x = 3" |
+| Statics | Simply supported beam with a point load: the student sets the reactions, ΣF and ΣM show whether they balance | "Build a simply supported beam", "Solve the beam" |
+| Circuits | R1 in series with R2 ∥ R3 (KCL check); an RC circuit charging, with its time constant | "Resistor network", "RC circuit" |
+| Digital logic | Any expression of single-letter inputs: toggles, output and the full truth table | "Truth table for A and (B or not C)" |
+| Linear algebra | A 2×2 matrix acting on the unit square, its determinant, e₁ and e₂ draggable | "Linear transformation" |
+| Engineering economics | Present value and NPV against the discount rate (where it crosses zero is the IRR) | "NPV" |
+| Chemistry | Balanced exactly (by the null space, in integers), with the limiting reactant, leftovers and products by mass | "Balance H2 + O2 -> H2O" |
+| Probability | Binomial (bars, P(X = k), P(X ≤ k), mean, SD); normal (shaded P(a < X < b), z-scores) | "Binomial distribution with n = 10 and p = 0.3" |
+| Differential equations | Slope field of dy/dx = f(x, y) and the numerical solution through a draggable start | "Slope field for dy/dx = x - y", "Solve dy/dt = -0.5y with y(0) = 4" |
+| Algorithms | Bubble, insertion and selection sort, and binary search, traced on the student's values: a step slider, bars that move, the pair compared marked, counts, the whole trace as a table | "Trace bubble sort on 5, 2, 9, 1", "Binary search for 7 in 1, 3, 5, 7, 9" |
+| Accounting | The accounting equation and whether it balances; straight-line against double-declining depreciation | "Accounting equation", "Straight-line depreciation" |
+
+A model is an ordinary part of the workspace, so the earlier spatial work applies to it unchanged. It can be branched
+into scenarios: for example, a tax model with more and with less elastic demand, compared side by side. Its history
+can be replayed, and its dependencies traced.
+
+### Computation in plain words (`lib/new-logos/engine/math-commands.ts`, `intent.ts`)
+
+The Omnibox reads quantitative requests on the whole sentence before splitting it into clauses. Requests that
+anchor the rule, such as "integrate x^2 from 0 to 2" or "solve x^2 - 5x + 6 = 0", stand on their own; the leading
+verb is optional for named things like models ("binomial distribution", "rc circuit"). Each becomes a component,
+never a chat reply:
+- differentiate (with the function plotted beside it);
+- integrate (definite integrals with the region shaded);
+- limits, and "show me what happens as x approaches…";
+- solve; simplify, expand and factor; roots, extrema and inflection points;
+- tangents, Taylor polynomials and Riemann sums;
+- unit conversion;
+- "check my work";
+- "make the coefficients adjustable" (the constants become sliders);
+- regression on a table;
+- matrix operations;
+- describing data;
+- graphing.
+
+Names that mean nothing yet become sliders. Words that are not mathematics are left for the rest of the Omnibox.
+
+### Adaptive practice (`lib/new-logos/practice.ts`, `engine/practice-commands.ts`)
+
+"Practise the chain rule", "quiz me on market equilibrium", "another one", "my answer is …", "give me a hint",
+"show the solution", "how am I doing?".
+
+- **Problems** come from eleven skills, each at three levels:
+  - the power, chain and product rules;
+  - definite integrals;
+  - linear and quadratic equations;
+  - limits;
+  - market equilibrium (with a tax at higher levels);
+  - kinematics;
+  - Ohm's law and resistor networks;
+  - determinants.
+
+  Each problem is made from a skill, a level and a seed. A problem's id carries all three, so the answer is worked
+  out again whenever it is needed and is never stored in the workspace.
+- **Checking** is done by the engine:
+  - an expression by symbolic and numerical equivalence;
+  - a number exactly, or to the decimal places the student gave;
+  - solutions as a set, in any order.
+
+  A wrong answer is compared with the mistakes students commonly make on that kind of problem. The feedback says
+  what probably went wrong and which earlier skill it points to, without the answer. A test sweeps every skill,
+  level and several seeds: the engine accepts its own answer and rejects every listed mistake.
+- **Mastery** is estimated by Bayesian knowledge tracing, using standard published defaults (not fitted to anyone)
+  and the attempts recorded on each problem. Those records are the ones the student sees.
+- **The level** rises after two right answers in a row and falls after a wrong one.
+- **Gaps**: when two answers in a row go wrong in a way that points to an earlier skill, the next problem is on that
+  skill. For example, chain-rule answers whose mistake is the power rule lead to a power-rule problem.
+- **Not counted**: attempts after the worked solution has been shown.
+- **The assistant** may set a problem or summarise progress. It may not answer, hint or reveal for the student, and
+  the operation layer refuses an answer it writes onto a practice problem.
+
+These are estimates for choosing the next problem, not grades. Nothing here claims a learning benefit without
+supporting evidence.
+
+### What the assistant is told (`represent-prompt.ts`, `COMMANDS_FOR_MODEL`)
+
+The assistant is told:
+- never to do its own arithmetic, and to ask for models and computations by command name;
+- to break a textbook or lecture problem into variables, unknowns, equations and assumptions, flagging uncertain
+  values;
+- not to solve unless asked;
+- to state its assumptions.
+
+The commands it asks for are planned by the same rules as the person's, against the same workspace. The prompt is in
+place and responses of that shape are validated with scripted outputs. Its behaviour with a live model has not been
+measured here.
+
+### Capability coverage
+
+**Fully** means the capability is built, reachable in plain English and covered by tests. **Partially** means some
+of it is built and the rest is said in words when asked. **Unsupported** means there is no template or command for
+it; the assistant can still lay a problem out from the shared parts, but nothing computes it as a unit.
+
+| Area | Fully | Partially | Unsupported |
+|---|---|---|---|
+| Symbolic computation | Simplify, expand, factor, derivatives, solve (exact linear/quadratic, rational roots), equivalence | Solving beyond those (numerical, said so); simplification of trigonometric identities | Proof, symbolic summation |
+| Living equations and variables | Reactive recomputation, sliders, units on variables, renaming without collisions | Units carried through equations (checked on request, not enforced as values change) | — |
+| Graphing (2D) | Functions, draggable points, shaded areas, parametric curves, paths and vectors, bars, slope fields | Polar curves (as parametric) | 3D surfaces, contour plots |
+| Verification | Expression, equation and derivative steps: first wrong step, likely cause, no answer given | Integrals and word problems (not checked step by step) | Proofs |
+| Problem decomposition | Prompted, and validated structurally | Behaviour with a live model not measured | — |
+| Calculus I | Limits, derivatives, tangents, curve features, Riemann sums, definite integrals, related rates (ladder) | Optimisation word problems (via features of a typed function) | — |
+| Calculus II | Integration by rule and by parts, improper integrals, Taylor polynomials, partial sums, parametric curves | Partial fractions, trigonometric substitution | Convergence tests |
+| Calculus III | Partial derivatives ("differentiate … with respect to y") | — | Multivariable plots, multiple integrals, vector calculus |
+| Microeconomics | Supply and demand, tax incidence by elasticity, surpluses, deadweight loss, branching by scenario | — | Price controls, externalities, monopoly, cost curves as templates |
+| Macroeconomics | AD–AS with monetary and fiscal shocks | — | IS–LM, Solow, the multiplier as templates |
+| Physics I | Newton's second law, projectile motion | Kinematics as practice problems | Energy, momentum, circular motion as templates |
+| Statics | Simply supported beam with a point load: reactions by the student, checks, solution on request | — | Trusses, distributed loads, frames |
+| Probability and statistics | Descriptive statistics, regression with intervals, binomial and normal models, distribution functions | t-tests, intervals and Bayes' rule in the engine but not yet as plain-English commands | Experimental design |
+| Linear algebra | Determinants, inverses, rref with every step, eigenvalues, systems, the 2×2 transformation model | — | Abstract vector spaces |
+| Differential equations | Slope fields, numerical solution through a draggable start (Runge–Kutta) | — | Symbolic solutions, systems |
+| Physics II and circuits | Series and parallel resistors with KCL, RC charging | — | General nodal analysis, fields, AC circuits |
+| Dynamics | — | Projectile and Newton models | Rigid bodies, rotation |
+| Digital logic | Combinational expressions: toggles, output, truth table | — | Sequential logic, Karnaugh maps |
+| Chemistry | Exact balancing, molar masses, limiting reactant | — | Equilibria, gas laws as templates |
+| Data structures and algorithms | Bubble, insertion and selection sort and binary search, traced step by step | — | Merge and quick sort, trees, graphs |
+| Accounting | Accounting equation, straight-line and double-declining depreciation | — | Journal entries and ledgers from transactions |
+| Engineering economics | Present value, NPV, IRR (where NPV crosses zero) | — | Loan schedules, depreciation tax shields |
+| Adaptive practice | Eleven skills at three levels, checked, diagnosed, mastery estimated, gaps followed | — | Other topics |
+
+### Acceptance
+
+| Test | Where it is checked | Status |
+|---|---|---|
+| Related rates | `new-logos-models` (the ladder: y = 4 at x = 3, L = 5; the rate left to the student) | Fully |
+| A tax model, branched by elasticity | `new-logos-models` (2.50, 1.67, 3.75 of a $5 tax), browser (slider to $10: revenue 400, deadweight loss 25, at once) | Fully |
+| A fiscal-policy macro model | `new-logos-models` (more spending raises short-run output) | Fully |
+| A projectile updating without the assistant | `new-logos-models`, browser (40.77 m, then 35.31 m at 60°, no request) | Fully |
+| A statics beam | `new-logos-models`, browser (checks start unbalanced; solved only on request) | Fully |
+| A matrix transformation | `new-logos-models` (a shear has determinant 1; scaling by 2 gives 2) | Fully |
+| Regression | `new-logos-math` (slope 0.6, R² 0.6, intervals), `new-logos-models` (a selected table: the line plotted and the causation caution) | Fully |
+| A resistor network | `new-logos-models` (232 Ω, 51.7 mA, KCL holds) | Fully |
+| A logic circuit | `new-logos-models` (toggles and an eight-row truth table) | Fully |
+| A sorting algorithm trace | `new-logos-models`, browser (the bars move with the step; sorted with 6 comparisons) | Fully |
+| Chemistry balancing | `new-logos-models` (exact integer coefficients; limiting reactant) | Fully |
+| Adaptive practice | `new-logos-practice` (32 checks), browser (problem, diagnosis, hint, answer, progress) | Fully, for the eleven skills |
+| Spatial functionality | browser (models laid out, never over existing work, brought into view; direct manipulation) | Fully |
+| Universal natural language | plain-English rules tested for every model and computation; anything else goes to the assistant, which can only ask for the same commands | Partially: only the phrasings listed are read without the assistant |
+| Validation | the suites below, the browser harness, this matrix | — |
+
 ## Not yet built, deliberately
 
 - **Reusable environments.** A workspace's components and layout are keyed and versioned, so a saved environment
@@ -1155,6 +1384,28 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
   the person's own workspaces; looking changes nothing.
 - `test/new-logos-study.test.mjs` (22 checks): conditions, stable even assignment, consent, only kinds of action kept
   (never words), the limits, leaving deletes.
+- `test/new-logos-math.test.mjs` (95 checks): the computation engine. It covers:
+  - exact and numerical results, each said to be which;
+  - simplification, solving and isolation;
+  - limits, antiderivatives and integrals, including improper ones;
+  - units and dimensions;
+  - linear algebra with every row operation shown;
+  - distributions and regression;
+  - checking work without giving the answer.
+- `test/new-logos-models.test.mjs` (89 checks): every living model, built from its plain-English request and checked
+  against known values.
+  - The tax model is branched into two elasticities.
+  - Algorithm traces are stepped.
+  - Probability, differential-equation, circuit and accounting models are included.
+  - No model uses a reserved name.
+  - The computations in plain words, and what the assistant may ask for, are covered too.
+- `test/new-logos-practice.test.mjs` (32 checks): problems from a seed; the engine accepts its own answer and no listed
+  mistake, for every skill and level. It also covers:
+  - diagnosis without the answer;
+  - mastery and the level from the attempts;
+  - practice going back to an earlier skill when mistakes point there;
+  - the workspace flow through the Omnibox;
+  - the assistant unable to answer for the student.
 
 ## What comes next (deliberately not built)
 

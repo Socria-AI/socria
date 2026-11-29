@@ -3489,7 +3489,18 @@ a.nl-list-row:hover {
   cursor: grab;
 }
 .nl-r-prim.is-plot {
-  height: 270px;
+  height: auto;
+}
+/* the axes keep their height whatever the legend holds: a model's legend lengthens the card instead */
+.nl-r-prim.is-plot .nl-plot-box {
+  flex: none;
+  height: 230px;
+}
+.nl-r-prim.is-plot .nl-plot-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  column-gap: 12px;
+  max-height: none;
 }
 .nl-r-prim.is-diagram {
   height: 240px;
@@ -3984,8 +3995,8 @@ a.nl-list-row:hover {
   margin: 6px 0 12px;
   font-size: 1.1em;
 }
-.nl-rfocus-item.is-model .nl-r-prim.is-plot {
-  height: 380px;
+.nl-rfocus-item.is-model .nl-r-prim.is-plot .nl-plot-box {
+  height: 340px;
 }
 .nl-rfocus-detail {
   font-size: 14.5px;
@@ -4720,4 +4731,70 @@ a.nl-list-row:hover {
 .nl-ctxmenu {
   max-height: calc(100vh - 72px);
   overflow-y: auto;
+}
+
+/* plots: shaded regions, arrows, draggable points */
+.nl-plot-area {
+  fill: var(--nl-text);
+  fill-opacity: 0.1;
+  stroke: var(--nl-text);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+.nl-plot-key-area {
+  fill: var(--nl-text);
+  fill-opacity: 0.15;
+  stroke: var(--nl-text);
+  stroke-opacity: 0.4;
+}
+.nl-plot-arrow {
+  fill: var(--nl-text);
+}
+.nl-plot-point.is-draggable circle {
+  cursor: grab;
+  fill: var(--nl-surface);
+  stroke: var(--nl-text);
+  stroke-width: 2;
+}
+.nl-plot-point.is-dragging circle {
+  cursor: grabbing;
+  fill: var(--nl-text);
+}
+.nl-plot-point.is-draggable circle:focus-visible {
+  outline: 2px solid var(--nl-focus);
+}
+/* the reading at the pointer is never in the way of what it reads (a draggable point sits on the curve) */
+.nl-plot-hover,
+.nl-plot-tip {
+  pointer-events: none;
+}
+
+/* bars (an array being sorted, a distribution) and slope fields */
+.nl-plot-bars rect {
+  fill: var(--nl-line-strong);
+  opacity: 0.55;
+}
+.nl-plot-bars .is-hi rect {
+  fill: var(--nl-text);
+  opacity: 0.9;
+}
+.nl-plot-bars text {
+  font-size: 10.5px;
+  fill: var(--nl-muted);
+  font-variant-numeric: tabular-nums;
+}
+.nl-plot-bars .is-hi text {
+  fill: var(--nl-text);
+  font-weight: 600;
+}
+.nl-plot-key-bar {
+  fill: var(--nl-line-strong);
+}
+.nl-plot-field line {
+  stroke: var(--nl-muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.nl-plot-line.is-solution {
+  stroke-width: 2.25;
 }

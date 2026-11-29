@@ -62,13 +62,18 @@ export async function loadRepresentation(store: RepresentationStore, userId: str
   return done(await read(store, userId, key));
 }
 
-const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view', 'reviewed', 'put', 'tension', 'reject', 'link', 'unlink']);
+// 'turn': a message of the person's carried out by a command here (a model, a computation), taken in so it is not
+// shown again as an exchange still waiting. Only one, and only with the change made in answer to it: a message is
+// never marked as taken in on its own.
+const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view', 'reviewed', 'put', 'tension', 'reject', 'link', 'unlink', 'turn']);
 
 /** The person's operations, in shape: a list of known operations, within the batch limit. Their content is checked when applied. */
 export function parsePersonOps(raw: unknown): { ok: true; ops: RepOp[] } | { ok: false; error: string } {
   if (!Array.isArray(raw) || !raw.length) return { ok: false, error: 'Nothing to change.' };
   if (raw.length > REP_OP_LIMIT) return { ok: false, error: 'Too many changes at once.' };
   for (const o of raw) if (!o || typeof o !== 'object' || Array.isArray(o) || !PERSON_OPS.has(String((o as Record<string, unknown>).op))) return { ok: false, error: 'That is not a change this can make.' };
+  const turns = raw.filter((o) => (o as Record<string, unknown>).op === 'turn').length;
+  if (turns > 1 || (turns === 1 && turns === raw.length)) return { ok: false, error: 'That is not a change this can make.' };
   return { ok: true, ops: raw as RepOp[] };
 }
 

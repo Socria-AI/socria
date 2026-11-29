@@ -223,6 +223,10 @@ export function computeTable(t: TableData, scope: Scope): Record<string, TableCe
 export interface PlotCurve {
   id: string;
   label: string;
+  /** a parametric curve or a path: drawn in order, never broken at jumps in y */
+  ordered?: boolean;
+  /** an arrowhead at the end (a vector) */
+  arrow?: boolean;
   style: 'solid' | 'dashed' | 'dotted';
   /** polylines in data coordinates, broken where the function is undefined or jumps */
   segments: [number, number][][];
@@ -236,11 +240,42 @@ export interface PlotPoint {
   y: number;
   error?: string;
 }
+export interface PlotArea {
+  id: string;
+  label: string;
+  /** a closed polygon in data coordinates */
+  poly: [number, number][];
+  /** the signed area, worked out from the samples (for a reading, not as the exact value) */
+  area: number;
+  error?: string;
+}
+export interface PlotBars {
+  id: string;
+  label: string;
+  start: number;
+  /** each bar's height (null where it could not be worked out) */
+  values: (number | null)[];
+  /** the indices that stand out */
+  hi: number[];
+  error?: string;
+}
+export interface PlotField {
+  id: string;
+  label: string;
+  /** short strokes along the slope at each point of a grid, in data coordinates */
+  strokes: [number, number, number, number][];
+  /** the solution through the starting point, worked out step by step (fourth-order Runge–Kutta) */
+  path: [number, number][];
+  error?: string;
+}
 export interface PlotSample {
   x: { min: number; max: number };
   y: { min: number; max: number };
   curves: PlotCurve[];
   points: PlotPoint[];
+  areas: PlotArea[];
+  bars: PlotBars[];
+  fields: PlotField[];
 }
 
 /** Sample a plot's series against the scope: `n` samples across x for each function. */
@@ -248,8 +283,97 @@ export function samplePlot(d: PlotData, c: Composition, scope: Scope, n = 320): 
   const { min: x0, max: x1 } = d.x;
   const curves: PlotCurve[] = [];
   const points: PlotPoint[] = [];
+  const areas: PlotArea[] = [];
+  const bars: PlotBars[] = [];
+  const fieldsWanted: Extract<PlotData['series'][number], { kind: 'field' }>[] = [];
   const ys: number[] = [];
+  const fnOf = (src: string, local: string) => {
+    const r = parseCached(src);
+    if (!src.trim() || !r.ast) return { f: null, error: src.trim() ? r.error ?? 'Not an expression.' : 'Missing.' };
+    const ast = r.ast;
+    return { f: (v: number) => tryEvaluate(ast, { values: scope.values, fns: scope.fns, locals: { [local]: v } }), error: null };
+  };
   for (const s of d.series) {
+    if (s.kind === 'field') {
+      fieldsWanted.push(s);
+      continue;
+    }
+    if (s.kind === 'bars') {
+      const values: (number | null)[] = [];
+      let error: string | undefined;
+      for (const e of s.ys) {
+        const r = evalIn(scope, e);
+        if (r.error) error = error ?? r.error;
+        values.push(r.error || !Number.isFinite(r.value) ? null : r.value);
+        if (!r.error && Number.isFinite(r.value)) ys.push(r.value);
+      }
+      ys.push(0);
+      const hi = s.hi.map((e) => evalIn(scope, e)).filter((r) => !r.error && Number.isFinite(r.value)).map((r) => Math.round(r.value));
+      bars.push({ id: s.id, label: s.label || 'Bars', start: s.start, values, hi, ...(error ? { error } : {}) });
+      continue;
+    }
+    if (s.kind === 'area') {
+      const label = s.label || 'Area';
+      const top = fnOf(s.top, 'x'), bottom = fnOf(s.bottom || '0', 'x');
+      const a = evalIn(scope, s.from), b = evalIn(scope, s.to);
+      const error = top.error ?? bottom.error ?? a.error ?? b.error ?? undefined;
+      if (error || !top.f || !bottom.f || !Number.isFinite(a.value) || !Number.isFinite(b.value)) {
+        areas.push({ id: s.id, label, poly: [], area: NaN, error: error ?? 'The interval is not a number.' });
+        continue;
+      }
+      const lo = Math.min(a.value, b.value), hi = Math.max(a.value, b.value);
+      const m = Math.max(16, Math.round((n * (hi - lo)) / Math.max(1e-9, x1 - x0)));
+      const upper: [number, number][] = [], lower: [number, number][] = [];
+      let area = 0, prev: [number, number] | null = null;
+      for (let k = 0; k <= Math.min(m, 800); k++) {
+        const x = lo + ((hi - lo) * k) / Math.min(m, 800);
+        const yt = top.f(x).value, yb = bottom.f(x).value;
+        if (!Number.isFinite(yt) || !Number.isFinite(yb)) continue;
+        upper.push([x, yt]);
+        lower.push([x, yb]);
+        ys.push(yt, yb);
+        if (prev) area += ((yt - yb + prev[1]) / 2) * (x - prev[0]);
+        prev = [x, yt - yb];
+      }
+      areas.push({ id: s.id, label, poly: [...upper, ...lower.reverse()], area: (a.value <= b.value ? 1 : -1) * area });
+      continue;
+    }
+    if (s.kind === 'param') {
+      const label = s.label || `(${s.x}, ${s.y})`;
+      const fx = fnOf(s.x, 't'), fy = fnOf(s.y, 't');
+      const a = evalIn(scope, s.t0), b = evalIn(scope, s.t1);
+      const error = fx.error ?? fy.error ?? a.error ?? b.error ?? undefined;
+      if (error || !fx.f || !fy.f || !Number.isFinite(a.value) || !Number.isFinite(b.value)) {
+        curves.push({ id: s.id, label, style: s.style, segments: [], error: error ?? 'The interval is not a number.' });
+        continue;
+      }
+      const seg: [number, number][] = [];
+      for (let k = 0; k <= n; k++) {
+        const t = a.value + ((b.value - a.value) * k) / n;
+        const px = fx.f(t).value, py = fy.f(t).value;
+        seg.push([px, py]);
+        if (Number.isFinite(py)) ys.push(py);
+      }
+      curves.push({ id: s.id, label, style: s.style, segments: [seg], ordered: true });
+      continue;
+    }
+    if (s.kind === 'path') {
+      const label = s.label || 'Path';
+      const pts: [number, number][] = [];
+      let error: string | undefined;
+      for (const q of s.pts) {
+        const px = evalIn(scope, q.x), py = evalIn(scope, q.y);
+        if (px.error || py.error) {
+          error = px.error ?? py.error ?? undefined;
+          break;
+        }
+        pts.push([px.value, py.value]);
+        if (Number.isFinite(py.value)) ys.push(py.value);
+      }
+      if (s.closed && pts.length > 2) pts.push(pts[0]);
+      curves.push({ id: s.id, label, style: s.style, segments: error ? [] : [pts], ordered: true, ...(s.arrow ? { arrow: true } : {}), ...(error ? { error } : {}) });
+      continue;
+    }
     if (s.kind === 'fn') {
       const label = s.label || `y = ${s.expr}`;
       const r = parseCached(s.expr);
@@ -320,6 +444,7 @@ export function samplePlot(d: PlotData, c: Composition, scope: Scope, n = 320): 
   // break a function's line where it leaves for infinity or jumps across the plot (tan x at π/2)
   const span = y.max - y.min;
   for (const cv of curves) {
+    if (cv.ordered) continue;
     const out: [number, number][][] = [];
     for (const seg of cv.segments) {
       let cur: [number, number][] = [];
@@ -341,7 +466,54 @@ export function samplePlot(d: PlotData, c: Composition, scope: Scope, n = 320): 
     }
     cv.segments = out;
   }
-  return { x: { min: x0, max: x1 }, y, curves, points };
+  // slope fields last: they are drawn across whatever range the rest settled
+  const fields: PlotField[] = fieldsWanted.map((s) => {
+    const label = s.label || `dy/dx = ${s.f}`;
+    const r = parseCached(s.f);
+    if (!s.f.trim() || !r.ast) return { id: s.id, label, strokes: [], path: [], error: s.f.trim() ? r.error ?? 'Not an expression.' : 'Write dy/dx as a function of x and y.' };
+    const ast = r.ast;
+    let error: string | undefined;
+    const f = (x: number, yv: number) => {
+      const v = tryEvaluate(ast, { values: scope.values, fns: scope.fns, locals: { x, y: yv } });
+      if (v.error) error = error ?? v.error;
+      return v.value;
+    };
+    const strokes: [number, number, number, number][] = [];
+    const NX = 17, NY = 13, dx = (x1 - x0) / NX, dy = (y.max - y.min) / NY;
+    // each stroke the same length on screen whatever the slope: scaled in units of the grid
+    for (let i = 0; i < NX; i++)
+      for (let j = 0; j < NY; j++) {
+        const cx = x0 + dx * (i + 0.5), cy = y.min + dy * (j + 0.5);
+        const m = f(cx, cy);
+        if (!Number.isFinite(m)) continue;
+        // the direction in grid units, then a stroke 0.72 of a grid cell long, back in data units
+        const gx = 1 / dx, gy = m / dy, len = Math.hypot(gx, gy) || 1;
+        const hx = ((0.36 * gx) / len) * dx, hy = ((0.36 * gy) / len) * dy;
+        strokes.push([cx - hx, cy - hy, cx + hx, cy + hy]);
+      }
+    const path: [number, number][] = [];
+    const a = s.x0.trim() ? evalIn(scope, s.x0) : null, b = s.y0.trim() ? evalIn(scope, s.y0) : null;
+    if (a && b && !a.error && !b.error && Number.isFinite(a.value) && Number.isFinite(b.value)) {
+      const h = (x1 - x0) / 240, far = (y.max - y.min) * 4;
+      const run = (dir: 1 | -1) => {
+        const out: [number, number][] = [];
+        let xx = a.value, yy = b.value;
+        for (let k = 0; k < 600 && xx >= x0 - h && xx <= x1 + h; k++) {
+          out.push([xx, yy]);
+          const st = dir * h;
+          const k1 = f(xx, yy), k2 = f(xx + st / 2, yy + (st / 2) * k1), k3 = f(xx + st / 2, yy + (st / 2) * k2), k4 = f(xx + st, yy + st * k3);
+          const ny = yy + (st / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+          if (!Number.isFinite(ny) || Math.abs(ny - (y.min + y.max) / 2) > far) break;
+          xx += st;
+          yy = ny;
+        }
+        return out;
+      };
+      path.push(...run(-1).reverse(), ...run(1).slice(1));
+    }
+    return { id: s.id, label, strokes, path, ...(error ? { error } : {}) };
+  });
+  return { x: { min: x0, max: x1 }, y, curves, points, areas, bars, fields };
 }
 
 /** Round tick values for an axis. */
@@ -383,6 +555,11 @@ export function namesUsed(p: Primitive): Set<string> {
       for (const s of p.data.series) {
         if (s.kind === 'fn') add(s.expr, ['x']);
         else if (s.kind === 'point') (add(s.x), add(s.y));
+        else if (s.kind === 'area') (add(s.top, ['x']), add(s.bottom, ['x']), add(s.from), add(s.to));
+        else if (s.kind === 'param') (add(s.x, ['t']), add(s.y, ['t']), add(s.t0), add(s.t1));
+        else if (s.kind === 'path') for (const q of s.pts) (add(q.x), add(q.y));
+        else if (s.kind === 'bars') for (const e of [...s.ys, ...s.hi]) add(e);
+        else if (s.kind === 'field') (add(s.f, ['x', 'y']), add(s.x0), add(s.y0));
       }
       break;
     case 'table': {
@@ -478,6 +655,18 @@ export function describePrimitive(p: Primitive, c: Composition, scope: Scope): s
       const smp = samplePlot(p.data, c, scope, 60);
       const parts = p.data.series.map((s) => {
         if (s.kind === 'fn') return `y = ${s.expr}`;
+        if (s.kind === 'area') {
+          const a = smp.areas.find((x) => x.id === s.id);
+          return `the region ${s.label ? `“${s.label}” ` : ''}between y = ${s.top} and y = ${s.bottom} from x = ${s.from} to ${s.to}${a && Number.isFinite(a.area) ? ` (about ${formatNumber(a.area)})` : ''}`;
+        }
+        if (s.kind === 'param') return `the curve ${s.label ? `“${s.label}” ` : ''}(${s.x}, ${s.y}) for t from ${s.t0} to ${s.t1}`;
+        if (s.kind === 'bars') {
+          const b = smp.bars.find((x) => x.id === s.id);
+          const vals = b ? b.values.map((v) => (v === null ? '?' : formatNumber(v))).join(', ') : '';
+          return `the bars ${s.label ? `“${s.label}” ` : ''}${vals ? `now ${vals}` : ''}${b && b.hi.length ? ` (marked: ${b.hi.map((i) => `position ${i}`).join(', ')})` : ''}`;
+        }
+        if (s.kind === 'field') return `the slope field of dy/dx = ${s.f}${s.x0 && s.y0 ? `, with the solution through (${s.x0}, ${s.y0})` : ''}`;
+        if (s.kind === 'path') return `${s.arrow ? 'the vector' : s.closed ? 'the shape' : 'the path'} ${s.label ? `“${s.label}” ` : ''}through ${s.pts.map((q) => `(${q.x}, ${q.y})`).join(', ')}`;
         if (s.kind === 'table') {
           const cv = smp.curves.find((x) => x.id === s.id);
           return `data “${cv?.label ?? 'table'}” (${cv?.points?.length ?? 0} points)`;

@@ -59,7 +59,8 @@ export function estimateSize(it: RepItem): { w: number; h: number } {
     case 'variable':
       return { w, h: 92 };
     case 'plot':
-      return { w, h: 320 };
+      // axes of a fixed height, then the legend in two columns
+      return { w, h: 300 + Math.ceil((it.prim.type === 'plot' ? it.prim.data.series.length : 1) / 2) * 28 };
     case 'diagram':
       return { w, h: it.prim.type === 'diagram' ? Math.max(160, ...it.prim.data.shapes.map((sh) => sh.y + sh.h + 24)) + 28 : 260 };
     case 'media':

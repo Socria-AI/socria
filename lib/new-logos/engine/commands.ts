@@ -25,6 +25,8 @@ import { CERTAINTY_WORD, PROVENANCE_WORD, connected, downstream, impactOf, origi
 import { tensionsOf } from '../tensions';
 import { LENSES, lensOf, type Lens } from '../lenses';
 import { bringOps, compareReps, comparisonWords, materialise, scenarioName, type Scenario } from '../scenarios';
+import { MATH_COMMANDS } from './math-commands';
+import { PRACTICE_COMMANDS } from './practice-commands';
 import { formatNumber } from '../expr';
 import {
   applyPatch,
@@ -49,7 +51,7 @@ import { readIntent, type Step } from './intent';
 
 export type UiIntent =
   | { do: 'select'; refs: string[] }
-  | { do: 'focus'; ref: string }
+  | { do: 'focus'; ref: string; refs?: string[]; /** too much to fit legibly: show its top rather than shrink it (a model) */ top?: boolean }
   | { do: 'filter'; refs: string[] | null; label?: string }
   | { do: 'navigate'; href: string }
   | { do: 'library'; query?: string; since?: number }
@@ -978,6 +980,30 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
       a.refs = t;
       return { args: a };
     }
+    // quantitative commands take their words as written (an expression is not a reference to resolve)
+    case 'model-of':
+    case 'graph':
+    case 'differentiate':
+    case 'integrate':
+    case 'solve':
+    case 'rewrite':
+    case 'limit':
+    case 'features':
+    case 'tangent':
+    case 'taylor':
+    case 'riemann':
+    case 'convert':
+    case 'check-work':
+    case 'parametrise':
+    case 'regression':
+    case 'matrix-op':
+    case 'describe-data':
+    case 'practice':
+    case 'practice-answer':
+    case 'practice-hint':
+    case 'practice-solution':
+    case 'practice-progress':
+      return { args: { ...(s as Args) } };
     case 'merge-scenario':
     case 'restore-previous':
     case 'create':
@@ -1104,12 +1130,15 @@ export const COMMANDS_FOR_MODEL = `WORKSPACE COMMANDS (for instructions about th
 { "command": "move", "refs": ["r:…"], "beside": "r:…" } · { "command": "connect", "from": "r:…", "to": "r:…", "kind": "supports|contradicts|…" } · { "command": "disconnect", "from": "r:…", "to": "r:…" }
 { "command": "transform", "target": "r:…", "as": "plot|table|bars|metrics|timeline|steps" } · { "command": "filter", "refs": ["r:…"] } · { "command": "focus", "target": "r:…" }
 { "command": "delete", "refs": ["r:…"] } · { "command": "duplicate", "refs": ["r:…"] } · { "command": "rename", "target": "r:…|g:…", "name": "…" } · { "command": "set", "target": "r:<variable>", "value": 30 }
-{ "command": "lens", "lens": "risk|evidence|unsupported|uncertainty|financial|unresolved|decisions|weakest|contradictions|dependencies" } (what to bring forward) · { "command": "trace", "target": "r:…" } (where it comes from) · { "command": "impact", "target": "r:…" } (what changing it would reach)`;
+{ "command": "lens", "lens": "risk|evidence|unsupported|uncertainty|financial|unresolved|decisions|weakest|contradictions|dependencies" } (what to bring forward) · { "command": "trace", "target": "r:…" } (where it comes from) · { "command": "impact", "target": "r:…" } (what changing it would reach)
+LIVING MODELS AND COMPUTATION (deterministic, never your own arithmetic): { "command": "model-of", "model": "market|adas|newton|projectile|ladder|beam|resistors|logic|linear-map|money|reaction|sort|search|binomial|normal|ode|rc|depreciation|accounting", "tax": 5, "expr": "A and (B or not C)", "equation": "H2 + O2 -> H2O", "algorithm": "bubble|insertion|selection", "values": "5, 3, 8, 1", "find": 7, "f": "x - y" } · { "command": "practice", "topic": "the chain rule" } (a problem at the student's level, checked by the engine; never answer it for them) · { "command": "practice-progress" } · { "command": "graph", "expr": "x^2 - 3" } · { "command": "differentiate", "expr": "…", "plot": true } · { "command": "integrate", "expr": "…", "lo": "0", "hi": "2" } · { "command": "solve", "equation": "x^2 - 5x + 6 = 0" } · { "command": "limit", "expr": "…", "at": "0" } · { "command": "features", "expr": "…" } · { "command": "tangent", "expr": "…", "at": 2 } · { "command": "taylor", "expr": "exp(x)", "at": 0 } · { "command": "convert", "value": 36, "from": "km/h", "to": "m/s" }`;
 
 /** A command the assistant asked for, planned by the same rules as the person's (its refs must be here). */
 export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: string } {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const cmd = commandById(String(o.command ?? ''));
+  // practice is the student's: the assistant may set a problem or summarise progress, never answer, hint or reveal
+  if (cmd && ['practice-answer', 'practice-hint', 'practice-solution'].includes(cmd.id)) return err('Answering, hints and solutions are the student’s to ask for.');
   // other versions and the history are the person's to make, bring back, discard or restore
   if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across'].includes(cmd.id)) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);
@@ -1118,6 +1147,16 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   if (Array.isArray(o.refs)) args.refs = o.refs.filter(ok).slice(0, 60);
   for (const k of ['target', 'from', 'to', 'beside', 'below'] as const) if (ok(o[k])) args[k] = o[k] as string;
   for (const k of ['name', 'kind', 'as', 'lens'] as const) if (typeof o[k] === 'string') args[k] = clip(o[k], 120);
+  // a computation or a model: its own words and numbers (checked by the command itself)
+  for (const k of ['model', 'expr', 'equation', 'for', 'var', 'lo', 'hi', 'at', 'side', 'how', 'n', 'rule', 'degree', 'tax', 'on', 'v0', 'angle', 'shock', 'value', 'matrix', 'op', 'data', 'steps', 'algorithm', 'values', 'find', 'p', 'mu', 'sigma', 'f', 'x0', 'y0', 'topic'] as const) {
+    const v = o[k];
+    const out = args as Record<string, unknown>;
+    if (typeof v === 'string') out[k] = clip(v, 300);
+    else if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  }
+  for (const k of ['reveal', 'solve', 'plot'] as const) if (typeof o[k] === 'boolean') (args as Record<string, unknown>)[k] = o[k];
+  if (typeof o.from === 'string' && !ok(o.from) && cmd.id === 'convert') args.from = clip(o.from, 30);
+  if (typeof o.to === 'string' && !ok(o.to) && cmd.id === 'convert') args.to = clip(o.to, 30);
   if (typeof o.value === 'number') args.value = o.value;
   if (cmd.id === 'connect') args.direct = true;
   if ((cmd.needs === 'some' && !args.refs?.length && !args.target) || (cmd.needs === 'one' && !args.target) || (cmd.needs === 'two' && !(args.from && args.to) && (args.refs?.length ?? 0) < 2)) return err('The assistant named something that is not here.');
@@ -1333,6 +1372,8 @@ function REASONING_COMMANDS(): CommandDef[] {
       },
     },
     ...SCENARIO_COMMANDS(),
+    ...(MATH_COMMANDS() as unknown as CommandDef[]),
+    ...(PRACTICE_COMMANDS() as unknown as CommandDef[]),
     {
       id: 'keep-tension',
       title: 'Keep the tension open',
