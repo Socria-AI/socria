@@ -47,7 +47,7 @@ export interface ProblemInput {
   /** routing read the request as an exact change to something named */
   exact?: boolean;
   /** what was retrieved and used before, most recent first (precedent ids, face names, heuristic ids) */
-  seen?: { precedents?: string[]; faces?: string[]; heuristics?: string[] };
+  seen?: { precedents?: string[]; faces?: string[]; heuristics?: string[]; ideas?: string[] };
   /** the moment the knowledge is for */
   purpose?: 'write' | 'look' | 'review' | 'explore';
 }
@@ -248,6 +248,8 @@ export interface KnowledgePack {
   faces: FaceCandidate[];
   /** faces used in recent work, to vary from */
   recentFaces: string[];
+  /** what recent designs were (the designer's own first sentence), to find another idea for the same brief */
+  recentIdeas: string[];
 }
 
 export interface Budget {
@@ -391,7 +393,7 @@ export function retrieve(x: ProblemInput, budget?: Partial<Budget>): KnowledgePa
   const p = readProblem(x);
   const purpose = x.purpose ?? 'write';
   const b: Budget = { ...BUDGETS[purpose], ...budget };
-  const empty: KnowledgePack = { problem: p, heuristics: [], precedents: [], history: [], comparisons: [], media: [], faces: [], recentFaces: (x.seen?.faces ?? []).slice(0, 8) };
+  const empty: KnowledgePack = { problem: p, heuristics: [], precedents: [], history: [], comparisons: [], media: [], faces: [], recentFaces: (x.seen?.faces ?? []).slice(0, 8), recentIdeas: [] };
   if (p.scope === 'property') return empty;
   const s = knowledge();
   // a light change gets only what it is about
@@ -435,5 +437,6 @@ export function retrieve(x: ProblemInput, budget?: Partial<Budget>): KnowledgePa
     media: s.media.filter((d) => p.media.includes(d.rec.medium)).slice(0, b.media ?? 2).map((d) => d.rec),
     faces: castFaces(p, b.faces, x.seen?.faces ?? []),
     recentFaces: (x.seen?.faces ?? []).slice(0, 8),
+    recentIdeas: (x.seen?.ideas ?? []).slice(0, 4),
   };
 }

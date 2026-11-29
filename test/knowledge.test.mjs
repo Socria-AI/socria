@@ -247,5 +247,15 @@ console.log('\n=== the library is searched on the subject, never on SocriaUX’s
   ok('a genre word gives at most three of its faces; the rest answer other words, set text, or are range', perWord.length <= 3, N.faces.map((f) => `${f.name}(${f.basis})`).join(', '));
 }
 
+console.log('\n=== a second design for the same brief is a second idea ===');
+{
+  const S = T.seen;
+  const s1 = S.addSeen(S.emptySeen(), { faces: ['Archivo'], idea: 'A launch poster built on one line: Hold the line, over the flown path of a spraying pass. Then more.' });
+  ok('the ledger keeps the idea as the designer said it (its first sentence)', s1.ideas.length === 1 && s1.ideas[0].startsWith('A launch poster built on one line') && !s1.ideas[0].includes('Then more'), s1.ideas);
+  ok('…held to shape when read back', S.normalizeSeen(JSON.parse(JSON.stringify(s1))).ideas.length === 1 && S.normalizeSeen({ ideas: [42, 'x'.repeat(400)] }).ideas.length === 0);
+  const K = T.kdesign.knowledgeFor({ words: 'A launch poster for drone software', purpose: 'write', seen: { faces: s1.faces, ideas: s1.ideas } });
+  ok('the designer is told the recent ideas, to find another for the same brief', K.lines.some((l) => /Ideas in this person's recent work/.test(l) && l.includes('Hold the line')), K.lines.slice(-3));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

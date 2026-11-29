@@ -79,7 +79,7 @@ function seenFrom(dirs) {
     if (!existsSync(join(d, 'metrics.json'))) continue;
     const m = JSON.parse(readFileSync(join(d, 'metrics.json'), 'utf8'));
     const meta = JSON.parse(readFileSync(join(d, 'meta.json'), 'utf8'));
-    s = T.seen.addSeen(s, { faces: m.artboards.flatMap((a) => a.faces.map((f) => f.name)), precedents: meta.told?.precedents?.map((p) => p.id), heuristics: meta.told?.heuristics });
+    s = T.seen.addSeen(s, { faces: m.artboards.flatMap((a) => a.faces.map((f) => f.name)), precedents: meta.told?.precedents?.map((p) => p.id), heuristics: meta.told?.heuristics, idea: m.said });
   }
   return s;
 }
@@ -92,7 +92,8 @@ async function prepare() {
   for (const b of pick) {
     const dir = join(OUT, config, b.id);
     mkdirSync(dir, { recursive: true });
-    const seen = config === 'E' && seenRuns.length ? seenFrom(seenRuns.map((r) => join(r, b.id))) : undefined;
+    // the ledger of this configuration's earlier runs of the same brief, as the browser would have kept it
+    const seen = config === 'E' && seenRuns.length ? seenFrom(seenRuns.map((r) => join(r, config, b.id))) : undefined;
     const body = bodyOf(b, seen);
     const know = BUDGET[config] ? (x, signs) => T.kdesign.knowledgeFor(x, signs, BUDGET[config]) : undefined;
     const r = old ? old.readDesignRequest(body, () => null) : T.request.readDesignRequest(body, () => null, know);

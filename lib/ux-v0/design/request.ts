@@ -82,7 +82,7 @@ export type ReadRequest =
 function readSeen(v: unknown): NonNullable<ProblemInput['seen']> {
   const o = obj(v);
   const ids = (x: unknown) => list(x, 24, 90).filter((s) => /^[a-z][a-z0-9.-]{2,89}$/.test(s));
-  return { precedents: ids(o.precedents), heuristics: ids(o.heuristics), faces: list(o.faces, 24, 60) };
+  return { precedents: ids(o.precedents), heuristics: ids(o.heuristics), faces: list(o.faces, 24, 60), ideas: list(o.ideas, 6, 170) };
 }
 
 /** The company as the browser sent it, held to its shape and size. */

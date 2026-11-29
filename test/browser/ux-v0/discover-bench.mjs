@@ -20,6 +20,24 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, S as OUTROOT } from './env.mjs';
 
 const S = await import(pathToFileURL(join(ROOT, 'test/.tmp/studio-under-test.mjs')).href);
+// the knowledge the route adds on the server (app/api/ux-v0/studio-questions/route.ts): notes, works the creative
+// director may show by id, faces worth showing — retrieved exactly as the route retrieves it
+const K = await (await import('./bench-bundle.mjs')).bundled('test/helpers/design-under-test.ts');
+function withKnowledge(c) {
+  const b = c.brief;
+  const k = K.kretrieve.retrieve({
+    words: [c.prompt, ...c.notes, c.change].join(' . '),
+    brief: b ? [b.kind, b.purpose, b.audience, b.feel, ...b.explicit, ...b.implied].filter(Boolean).join(' . ') : undefined,
+    kind: c.mode === 'unsure' ? undefined : c.mode,
+    content: b?.content,
+    rejected: b?.avoid,
+    system: !!c.system,
+    seen: { faces: c.recentFaces },
+    purpose: 'explore',
+  });
+  const cards = K.kcontext.directorCards(k);
+  return { ...c, knowledge: { notes: cards.notes, faces: cards.faces, refs: cards.precedents.map(({ lesson, ...card }) => ({ ...card, lesson })) } };
+}
 const OUT = process.env.DISCOVER_OUT || `${OUTROOT}discover-bench/`;
 const EX = join(OUT, 'exchange');
 mkdirSync(EX, { recursive: true });
@@ -89,7 +107,7 @@ for (const sc of SCENARIOS) {
   const topics = new Set();
   let replyAt = 0;
   for (let step = 0; step < 7; step++) {
-    const c = S.spaceContextOf(st);
+    const c = withKnowledge(S.spaceContextOf(st));
     const user = S.discoverUser(c);
     const k = `plan-${key(user)}`;
     const ans = join(EX, `ans-${k}.json`);
@@ -183,11 +201,11 @@ for (const sc of SCENARIOS) {
       story.push(`- _Person picks “${lead.aid.options[i].name}” for ${lead.topic}, and says: “${next.words}”._`);
       st = S.pickWithWords(st, lead.id, i, next.words, NOW + step * 10 + 2);
     } else if (typeof next === 'object' && lead.aid) {
-      const i = Math.min(next.pick, lead.aid.options.length - 1);
+      const i = Math.min(Array.isArray(next.pick) ? next.pick[0] : next.pick ?? 0, lead.aid.options.length - 1);
       story.push(`- _Person picks “${lead.aid.options[i].name}” for ${lead.topic}._`);
       st = S.pickOption(st, lead.id, i, NOW + step * 10 + 2);
     } else if (typeof next === 'object' && lead.kind === 'choice') {
-      const i = Math.min(next.pick, lead.options.length - 1);
+      const i = Math.min(Array.isArray(next.pick) ? next.pick[0] : next.pick ?? 0, lead.options.length - 1);
       story.push(`- _Person picks “${lead.options[i]}” for ${lead.topic}._`);
       st = S.answerModule(st, lead.id, lead.options[i], NOW + step * 10 + 2);
     } else {
