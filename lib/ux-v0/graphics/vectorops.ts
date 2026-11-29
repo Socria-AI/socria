@@ -167,7 +167,8 @@ export function parseD(d: string): BezierPath | null {
   let cmd = '';
   const num = (): number => {
     const t = tokens[i];
-    if (t === undefined || /[A-Za-z]/.test(t)) throw new Error('number expected');
+    // (a command is a lone letter: a number may carry an exponent, "1e1")
+    if (t === undefined || /^[A-Za-z]$/.test(t)) throw new Error('number expected');
     i++;
     const v = Number(t);
     if (!Number.isFinite(v)) throw new Error('bad number');
@@ -204,7 +205,7 @@ export function parseD(d: string): BezierPath | null {
   };
   try {
     while (i < tokens.length) {
-      if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+      if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
       else if (!cmd) return null;
       if (++count > MAX_PATH_NODES) break;
       const rel = cmd === cmd.toLowerCase();

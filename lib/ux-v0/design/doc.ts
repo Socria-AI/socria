@@ -19,6 +19,7 @@
 // What is locked is told to the designer and enforced where answers are carried out (apply.ts) — never left to the
 // model's goodwill.
 
+import { normalizeNotes, type ReferenceNote } from './references';
 import { DEFAULT_FORMAT, formatOf, type Medium } from './formats';
 
 /** Where an artboard stands. Absent: a draft. */
@@ -65,6 +66,8 @@ export interface DesignArtboard {
   locks?: ElementLock[];
   /** it moves: the length of its animation in seconds (its CSS animations play over this; absent: it is still) */
   seconds?: number;
+  /** a branch: an independent exploration of another artboard (branches.ts), which it never changes until adopted */
+  branch?: { of: string; name: string; at: number };
 }
 
 export interface DesignDoc {
@@ -134,6 +137,8 @@ export interface DesignMemory {
   pins?: DesignPins;
   /** what the person allowed beyond the brand, for this project only (an exception, never a change to the brand) */
   allowed?: DesignPins;
+  /** pictures the person marked as references, with what they like in each (references.ts) */
+  references?: ReferenceNote[];
 }
 
 /** One thing a review found: what is happening, where, of what kind — and what could be done, if the person wants. */
@@ -232,6 +237,10 @@ export function normalizeArtboard(v: unknown): DesignArtboard | null {
     ...((ARTBOARD_STATES as readonly string[]).includes(String(r.state)) && r.state !== 'draft' ? { state: r.state as ArtboardState } : {}),
     ...(r.locked === true ? { locked: true } : {}),
     ...(typeof r.seconds === 'number' && Number.isFinite(r.seconds) && r.seconds >= 0.5 ? { seconds: Math.min(60, Math.round(r.seconds * 10) / 10) } : {}),
+    ...((() => {
+      const b = r.branch && typeof r.branch === 'object' ? (r.branch as Record<string, unknown>) : null;
+      return b && typeof b.of === 'string' && /^[\w-]{1,40}$/.test(b.of) ? { branch: { of: b.of, name: String(b.name ?? 'Branch').slice(0, 60) || 'Branch', at: Number(b.at) || 0 } } : {};
+    })()),
     ...((() => {
       const locks = normalizeLocks(r.locks);
       return locks.length ? { locks } : {};
@@ -372,7 +381,8 @@ export function normalizeDesignState(v: unknown): DesignState | null {
     memory: { brief: str(m.brief, BRIEF_MAX), decisions: list(m.decisions, 30, 300), rejected: list(m.rejected, 30, 300), ...((() => {
       const pins = normalizePins(m.pins);
       const allowed = normalizePins(m.allowed);
-      return { ...(pins ? { pins } : {}), ...(allowed ? { allowed } : {}) };
+      const references = normalizeNotes(m.references);
+      return { ...(pins ? { pins } : {}), ...(allowed ? { allowed } : {}), ...(references.length ? { references } : {}) };
     })()) },
     comments,
     assets,

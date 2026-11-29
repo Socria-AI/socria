@@ -264,6 +264,20 @@ export async function GET(req: NextRequest) {
     .from('ux_v0_systems').select('id, name, doc, created_at, updated_at').eq('user_id', userId).order('updated_at', { ascending: false });
   const uxV0SystemsErr = missingTable(uxV0SystemsRaw) ? null : uxV0SystemsRaw;
   out.designSystemsV0 = uxV0Systems ?? [];
+  // …the rounds they shared for review (the artboards as shared, without the link, which is never stored) and the
+  // notes left on them; and the notes they left on other people's reviews while signed in
+  const { data: uxV0Reviews, error: uxV0ReviewsRaw } = await db
+    .from('ux_v0_reviews').select('id, project_id, name, round, snapshot, created_at, closed_at').eq('user_id', userId).order('created_at', { ascending: false });
+  const uxV0ReviewsErr = missingTable(uxV0ReviewsRaw) ? null : uxV0ReviewsRaw;
+  out.designReviewsV0 = uxV0Reviews ?? [];
+  const { data: uxV0Notes, error: uxV0NotesRaw } = await db
+    .from('ux_v0_review_notes').select('id, review_id, artboard, x, y, kind, decision, body, author, created_at, resolved_at, reply').eq('user_id', userId).order('created_at', { ascending: true });
+  const uxV0NotesErr = missingTable(uxV0NotesRaw) ? null : uxV0NotesRaw;
+  out.designReviewNotesV0 = uxV0Notes ?? [];
+  const { data: uxV0MyNotes, error: uxV0MyNotesRaw } = await db
+    .from('ux_v0_review_notes').select('id, review_id, artboard, x, y, kind, decision, body, author, created_at, resolved_at, reply').eq('author_user', userId).order('created_at', { ascending: true });
+  const uxV0MyNotesErr = missingTable(uxV0MyNotesRaw) ? null : uxV0MyNotesRaw;
+  out.reviewNotesYouLeftV0 = uxV0MyNotes ?? [];
 
   // New Logos (/new-logos): their nodes — objectives, questions, knowledge, decisions, artifacts and where their
   // conversations are placed — the relations between them, and every kept version. The conversations themselves are
@@ -430,6 +444,9 @@ export async function GET(req: NextRequest) {
     ['designUsageV0', uxV0UsageErr],
     ['designCallsV0', uxV0CallsErr],
     ['designSystemsV0', uxV0SystemsErr],
+    ['designReviewsV0', uxV0ReviewsErr],
+    ['designReviewNotesV0', uxV0NotesErr],
+    ['reviewNotesYouLeftV0', uxV0MyNotesErr],
     ['workspaceNodes', nlNodesErr],
     ['workspaceRelations', nlRelationsErr],
     ['workspaceNodeVersions', nlVersionsErr],

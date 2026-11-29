@@ -39,7 +39,7 @@ import {
   type DesignFinding,
   type DesignState,
 } from '@/lib/ux-v0/design/doc';
-import { applyHandEdit, elementFacts, labelOf, type HandEdit } from '@/lib/ux-v0/design/elements';
+import { applyHandEdit, elementFacts, labelOf, prepareFragment, type HandEdit } from '@/lib/ux-v0/design/elements';
 import { markFinding, runRequest, runReview } from '@/lib/ux-v0/design/flow';
 import { checkLocks } from '@/lib/ux-v0/design/locks';
 import { mergePins, pinsFrom } from '@/lib/ux-v0/design/pins';
@@ -64,13 +64,35 @@ import { GRAPHIC_FONTS } from '@/lib/ux-v0/fonts';
 import { getArtifact } from '@/lib/ux-v0/store';
 import { toDataUrl } from '@/lib/ux-v0/design/export';
 import { faceHeads } from '@/lib/ux-v0/design/frame';
-import { facesFor } from '@/lib/ux-v0/design/frame';
+import { facesFor, unservedFaces } from '@/lib/ux-v0/design/frame';
 import { addUpload } from '../uploads';
 import { Canvas, fitView, type ElementPick, type FrameEvent, type View } from './Canvas';
 import { Inspector } from './Inspector';
 import { Chat } from './Chat';
-import { CompareModal, HistoryPanel } from './Versions';
-import { assetData, brandOf, browserBench, deckFact, parseHtml, routeTransport, type BrandContext, shownPicture } from './runtime';
+import { BranchCompare, CompareModal, HistoryPanel } from './Versions';
+import { PreflightPanel } from './Preflight';
+import { TOOLS, ToolDrawer, type Tool } from './Tools';
+import { preflightArtboard, type PreflightItem } from '@/lib/ux-v0/design/preflight';
+import { FORMAT_SETS, batchWords, scaledCopy, scaledSaid, setFormats } from '@/lib/ux-v0/design/batch';
+import { GENERATORS, coloursOf, genOf, placeGenerated, redrawGenerated } from '@/lib/ux-v0/design/procedural';
+import { ProceduralPanel } from './Procedural';
+import { CollectionPanel, MemoryPanel } from './Keep';
+import { itemMaterial, normalizeItem, paletteFrom, paletteIntoTokens, typeCss, typeFrom, typeSaid, type CollectionItem, type CollectionKind } from '@/lib/ux-v0/design/collections';
+import { approvedSaid, learn, memoryLines, normalizeEntry, tasteSaid, type MemoryEntry, type MemoryKind } from '@/lib/ux-v0/design/memory';
+import { deleteKept, listKept, putKept } from '@/lib/ux-v0/design/keep-store';
+import { extractElement, placeSnippet, snippetMaterial } from '@/lib/ux-v0/design/snippets';
+import { dHash, measurePixels, referenceLines, tooClose, type ReferenceNote } from '@/lib/ux-v0/design/references';
+import { ReferencesPanel, RemixPanel } from './Inspire';
+import { ReviewPanel, type Round } from './Review';
+import { HandoffPanel } from './Handoff';
+import { PathEditor, VectorPanel } from './Vector';
+import { MockupsPanel, type MockupArt } from './Mockups';
+import { SHAPE_KINDS, combinePaths, insertShape, maskWith, offsetD, readPath, setPathD, shapeD, writePath, type BoolOp } from '@/lib/ux-v0/design/vector';
+import { handoffFiles, handoffZip } from '@/lib/ux-v0/design/handoff';
+import { decisionName, revisionWords, type ReviewNote } from '@/lib/ux-v0/design/review';
+import { adoptBranch, branchArtboard, discardBranch } from '@/lib/ux-v0/design/branches';
+import type { ArtboardAction } from './Canvas';
+import { assetData, brandOf, browserBench, deckFact, measureArtboard, measureOffscreen, parseHtml, routeTransport, type BrandContext, shownPicture } from './runtime';
 import './design.css';
 
 type Busy = { phase: 'writing' | 'looking' | 'fixing' | 'reviewing'; say: string; started: number } | null;
@@ -308,10 +330,68 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
     [assetsNow, bench, beyond, brand, sel.artboard, transport, update]
   );
 
+  // ── what the person keeps across projects: their collection and their creative memory (keep-store.ts) ──
+  const [kept, setKept] = useState<CollectionItem[]>([]);
+  // what the person hands the designer for their next request, exactly as it is (a collection item, kept material)
+  const [given, setGiven] = useState<{ id: string; name: string; material: string }[]>([]);
+  const givenRef = useRef(given);
+  givenRef.current = given;
+  const [memory, setMemory] = useState<MemoryEntry[]>([]);
+  const memRef = useRef<MemoryEntry[]>([]);
+  memRef.current = memory;
+  useEffect(() => {
+    void listKept('collection', normalizeItem).then(setKept);
+    void listKept('memory', normalizeEntry).then(setMemory);
+  }, []);
+  const remember = useCallback(
+    (kind: MemoryKind, text: string, from: string) => {
+      const r = learn(memRef.current, kind, text, from, Date.now(), company?.id ?? null);
+      memRef.current = r.entries;
+      setMemory(r.entries);
+      void putKept('memory', r.entry);
+    },
+    [company?.id]
+  );
+  // the brief's refusals are the person's: learnt once per project, from the brief discovery wrote
+  useEffect(() => {
+    const brief = s.memory.brief ?? '';
+    const k = `sx-learnt:${project.id}`;
+    try {
+      if (!brief || localStorage.getItem(k)) return;
+      localStorage.setItem(k, '1');
+    } catch {
+      return;
+    }
+    const m = /Avoid:\n((?:- [^\n]+\n?)+)/.exec(brief);
+    for (const line of (m?.[1] ?? '').split('\n').map((x) => x.replace(/^- /, '').trim()).filter(Boolean).slice(0, 8)) remember('avoided', line, project.name);
+  }, [project.id, project.name, remember, s.memory.brief]);
+  // references the person marked (references.ts): told to the designer, shown to it, and checked against afterwards
+  const referenceLinesNow = () => referenceLines(cur.current.design!.memory.references ?? [], Object.fromEntries(allAssets().map((a) => [a.id, a.name])));
+  const [refClose, setRefClose] = useState<{ artboard: string; name: string; ref: string; refName: string }[]>([]);
+  const checkCloseness = async (ids: string[], doc: DesignDoc = cur.current.design!.doc) => {
+    const notes = (cur.current.design!.memory.references ?? []).filter((n) => n.measured);
+    if (!notes.length || !ids.length) return;
+    const map = await assetsNow();
+    const found: { artboard: string; name: string; ref: string; refName: string }[] = [];
+    for (const id of ids.slice(0, 8)) {
+      const a = doc.artboards.find((x) => x.id === id);
+      if (!a) continue;
+      // the artboard as drawn, words and all, small: its structure is what is compared
+      const pic = await artboardPicture(a, doc.tokens, map, { type: 'image/png', maxSide: 360 }).catch(() => null);
+      const px = pic ? await blobPixels(pic.blob) : null;
+      if (!px) continue;
+      const h = dHash(px.data, px.width, px.height);
+      for (const n of notes) if (tooClose(h, n.measured!.hash)) found.push({ artboard: a.id, name: a.name, ref: n.asset, refName: allAssets().find((x) => x.id === n.asset)?.name ?? 'a reference' });
+    }
+    setRefClose(found);
+    if (found.length) tell(`“${found[0].name}” is very close in structure to the reference “${found[0].refName}”. See Tools → References to have it made its own.`);
+  };
   const ask = useCallback(
-    async (words: string, o: { selection?: boolean; picture?: boolean; target?: { artboard: string; element: string | null }; finding?: string } = {}) => {
+    async (words: string, o: { selection?: boolean; picture?: boolean; target?: { artboard: string; element: string | null }; finding?: string; kindOf?: 'remix' | 'batch' | 'branch'; formats?: number; material?: string[] } = {}) => {
       if (abort.current) return;
       const st = cur.current.design!;
+      // what they say about taste, in their own words, is remembered (memory.ts tasteSaid: likes, refusals, "too …")
+      for (const t of tasteSaid(words)) remember(/\b(hate|dislike|can'?t stand|don'?t like|do not like|never|no more|stop using|avoid|not a fan|too)\b/i.test(t) ? 'avoided' : 'said', t, cur.current.name);
       // asked for a judgement of the work, not a change to it: a review
       if (!o.target && st.doc.artboards.length && wantsReview(words)) return review(words);
       setError(null);
@@ -340,7 +420,9 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       const lower = words.toLowerCase();
       const named = pool.filter((x) => x.name.replace(/\.[a-z0-9]+$/i, '').length >= 4 && lower.includes(x.name.replace(/\.[a-z0-9]+$/i, '').toLowerCase()));
       const pointed = wantsSeen(words) ? pool.filter((x) => /screenshot|photograph|illustration/i.test(x.note) && !/\blogo\b|\bmark\b/i.test(x.note.split(';')[0])) : [];
-      const wanted = [...new Set([...fresh.current.slice().reverse(), ...named.map((x) => x.id), ...pointed.map((x) => x.id)])].filter((id) => pool.some((x) => x.id === id)).slice(0, 2);
+      // references are looked at for work on the whole (not for a change to one element)
+      const refs = !o.target && !(useSel && element) ? (st.memory.references ?? []).filter((n) => n.likes.length || n.words.trim()).map((n) => n.asset) : [];
+      const wanted = [...new Set([...fresh.current.slice().reverse(), ...named.map((x) => x.id), ...pointed.map((x) => x.id), ...refs])].filter((id) => pool.some((x) => x.id === id)).slice(0, 2);
       const shownNow: { id: string; name: string; src: string }[] = [];
       if (wanted.length) {
         const data = await assetsNow();
@@ -351,7 +433,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         }
         if (shownNow.length) tell(`Shown to the designer: ${shownNow.map((x) => x.name).join(' and ')}.`);
       }
-      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
+      const material = [...(o.material ?? []), ...givenRef.current.map((g) => g.material)].slice(0, 6);
+      const out = await runRequest(before, { words, selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(o.kindOf ? { kindOf: o.kindOf, ...(o.formats ? { formats: o.formats } : {}) } : {}), taste: memoryLines(memRef.current, { company: company?.id ?? null }), references: referenceLinesNow(), ...(material.length ? { material } : {}), ...(shownNow.length ? { shown: shownNow } : {}) }, transport, bench, {
         parse: parseHtml,
         signal: ctl.signal,
         onDraft: (doc, ans) => {
@@ -376,6 +459,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       }
       // (the pictures attached for this request have been shown: the next request is not about them unless it says so)
       fresh.current = [];
+      // (and what was handed to the designer has been given)
+      if (givenRef.current.length) setGiven([]);
       // the outcome's turns already hold the person's words: replace the one shown at once
       update((x) => {
         const kept = x.turns.filter((t) => t.id !== pending.id);
@@ -386,8 +471,11 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         setSel({ artboard: out.applied.made[0], element: null });
         setPick(null);
       }
+      // (with the document this request made: it is not rendered into the workspace's state yet)
+      if (out.kind === 'done') void checkCloseness([...new Set([...out.applied.made, ...out.applied.touched])], out.state.doc);
       // a finding is applied when something was really changed for it
       if (o.finding && out.kind === 'done' && (out.applied.touched.length || out.applied.tokensChanged)) update((x) => markFinding(x, o.finding!, 'applied'));
+      return out;
     },
     [assetsNow, bench, beyond, brand, company, pick, review, sel.artboard, sel.element, tell, transport, update]
   );
@@ -506,9 +594,37 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
 
   // ── artboards ──
   const setArtboards = (fn: (a: DesignArtboard[]) => DesignArtboard[], said: string) => update((x) => commit(x, { ...x.doc, artboards: fn(x.doc.artboards) }, said, 'person'));
-  const menu = (id: string, action: 'duplicate' | 'delete' | 'variations' | 'export') => {
+  const [branchView, setBranchView] = useState<string | null>(null);
+  const adopt = (id: string) => {
+    const b = artboardOf(s.doc, id);
+    const r = adoptBranch(s.doc, id);
+    if (!r.ok) return tell(r.error);
+    setArtboards(() => r.doc.artboards, `Adopted the branch “${b?.name ?? ''}” into “${r.origin.name}”`);
+    setSel({ artboard: r.origin.id, element: null });
+    setBranchView(null);
+    tell(`“${r.origin.name}” now has the branch’s design. Its own design is kept in the history: Undo, or History, brings it back.`);
+  };
+  const discard = (id: string) => {
+    const b = artboardOf(s.doc, id);
+    if (!b?.branch) return;
+    setArtboards(() => discardBranch(s.doc, id).artboards, `Discarded the branch “${b.name}”`);
+    setSel({ artboard: b.branch.of, element: null });
+    setBranchView(null);
+  };
+  const menu = (id: string, action: ArtboardAction) => {
     const a = artboardOf(s.doc, id);
     if (!a) return;
+    if (action === 'branch') {
+      const r = branchArtboard(s.doc, id);
+      if (!r) return;
+      setArtboards(() => r.doc.artboards, `Branched “${a.name}”`);
+      setSel({ artboard: r.branch.id, element: null });
+      tell(`“${r.branch.name}” is a branch: change it freely — “${a.name}” stays as it is until you adopt the branch.`);
+      return;
+    }
+    if (action === 'adopt') return adopt(id);
+    if (action === 'discard') return discard(id);
+    if (action === 'compare-branch') return setBranchView(id);
     if (action === 'duplicate') {
       const at = placeNew(s.doc, a.width, a.height, a);
       // a copy is a new piece of work: it starts unprotected and unapproved
@@ -545,12 +661,38 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
     setSel({ artboard: a.id, element: null });
     void ask(`Push “${a.name}” further: look at it as a demanding art director would and make it stronger — sharper idea, bolder scale, more considered type — keeping its words and what already works.`, { selection: false, picture: true });
   };
-  const adapt = () => {
+  // the formats made at once, checked against their source: any that is only the source scaled is said (batch.ts)
+  const [batchCheck, setBatchCheck] = useState<{ source: string; results: { id: string; name: string; scaled: boolean; text: string; ask: string }[] } | null>(null);
+  const adapt = async () => {
     const a = artboardOf(s.doc, formatsFor);
     setFormatsFor(null);
     if (!a || !chosenFormats.length) return;
-    const list = chosenFormats.map((id) => formatOf(id)).filter(Boolean).map((f) => `${f!.label} (format="${f!.id}")`);
-    void ask(`Adapt “${a.name}” to ${list.join(', ')}: one new artboard each, in one group beside it, each recomposed for its own shape — the same idea, words, palette and type, not just resized.`, { selection: false });
+    const formats = [...chosenFormats];
+    const before = new Set(s.doc.artboards.map((x) => x.id));
+    const out = await ask(batchWords(a, formats), { selection: false, kindOf: 'batch', formats: formats.length });
+    // (the document the request made: the workspace has not rendered it yet)
+    const doc = out && 'state' in out && out.kind === 'done' ? out.state.doc : cur.current.design!.doc;
+    const made = doc.artboards.filter((x) => !before.has(x.id) && formats.includes(x.format));
+    if (!made.length) return;
+    const map = await assetsNow();
+    const src = await measureOffscreen(a, doc.tokens, map);
+    if (!src) return;
+    const results: { id: string; name: string; scaled: boolean; text: string; ask: string }[] = [];
+    for (const m of made) {
+      const d = await measureOffscreen(m, doc.tokens, map);
+      if (!d) continue;
+      const r = scaledCopy({ w: a.width, h: a.height, texts: src.texts }, { w: m.width, h: m.height, texts: d.texts });
+      const said = scaledSaid(m.name, a.name, r);
+      // (fewer than three of the same words: nothing to judge an arrangement by, and it is said so, not passed as composed)
+      const text = r.scaled ? said.text : r.matched < 3 ? `“${m.name}” shares too few of the same words with “${a.name}” to compare their arrangements (${r.matched} found in both).` : `“${m.name}” is composed for its own shape (${r.matched - r.same} of the ${r.matched} words found in both sit elsewhere relative to each other).`;
+      results.push({ id: m.id, name: m.name, scaled: r.scaled, text, ask: said.ask });
+    }
+    setBatchCheck({ source: a.id, results });
+    const scaled = results.filter((x) => x.scaled);
+    if (scaled.length) {
+      tell(`${scaled.length === 1 ? `“${scaled[0].name}” is` : `${scaled.length} formats are`} only “${a.name}” scaled. See Tools → Formats at once to recompose ${scaled.length === 1 ? 'it' : 'them'}.`);
+      setTool('batch');
+    }
   };
 
   // ── pictures ──
@@ -575,6 +717,24 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   // ── export ──
   const [exporting, setExporting] = useState('');
   const [exportMenu, setExportMenu] = useState(false);
+  // the tools beside the canvas, one at a time in the drawer (components/ux-v0/design/Tools.tsx)
+  const [tool, setTool] = useState<Tool | null>(null);
+  const [toolsMenu, setToolsMenu] = useState(false);
+  // preflight: every artboard measured as drawn, sorted for the person (lib/ux-v0/design/preflight.ts)
+  const [pf, setPf] = useState<{ items: PreflightItem[] | null; running: string | null; at: number | null }>({ items: null, running: null, at: null });
+  const runPreflight = async () => {
+    const doc = s.doc;
+    const map = await assetsNow();
+    const held = new Set(map.keys());
+    const items: PreflightItem[] = [];
+    for (let i = 0; i < doc.artboards.length; i++) {
+      const a = doc.artboards[i];
+      setPf((p) => ({ ...p, running: `Checking ${i + 1} of ${doc.artboards.length}…` }));
+      const m = await measureArtboard(a, doc, map, brandCtx.current);
+      items.push(...preflightArtboard({ a, measured: m.measured ? m : null, unserved: unservedFaces(a, doc.tokens), held, parse: parseHtml }));
+    }
+    setPf({ items, running: null, at: Date.now() });
+  };
   const doExport = async (kind: 'png' | 'jpeg' | 'pdf' | 'svg' | 'html' | 'zip' | 'walk' | 'print' | 'video' | 'frames' | 'css', ids?: string[]) => {
     const st = cur.current.design!;
     const boards = (ids ?? (sel.artboard ? [sel.artboard] : st.doc.artboards.map((a) => a.id))).map((id) => artboardOf(st.doc, id)).filter((a): a is DesignArtboard => !!a);
@@ -640,7 +800,13 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   const approve = (id: string) => {
     update((x) => approveArtboard(x, id));
     const a = artboardOf(s.doc, id);
-    if (a) tell(`“${a.name}” is approved and locked. This version is kept in the history for good.`);
+    if (a) {
+      tell(`“${a.name}” is approved and locked. This version is kept in the history for good.`);
+      // remembered as what was approved FOR this work: its faces, its colours, the idea the designer said it had
+      const lastSay = [...s.turns].reverse().find((t) => t.role === 'designer' && (t.touched ?? []).includes(a.id))?.text ?? '';
+      const colours = [...new Set([...(a.html.match(/#[0-9a-fA-F]{6}\b/g) ?? []), ...paletteFrom(s.doc.tokens).map((c) => c.value)])].slice(0, 5);
+      remember('approved', approvedSaid({ artboard: a.name, project: project.name, faces: facesFor(a, s.doc.tokens).faces.slice(0, 3), colours, idea: lastSay.split(/(?<=[.!?])\s/)[0] ?? '', brief: (s.memory.brief ?? '').replace(/^In their words[^“]*“/, '').slice(0, 120) }), project.name);
+    }
   };
   const lockArtboard = (id: string, locked: boolean) => update((x) => annotate(x, withArtboardLock(x.doc, id, locked), locked ? 'Locked an artboard' : 'Unlocked an artboard'));
   const lockElement = (id: string, element: string, what: string | null) => update((x) => annotate(x, withElementLock(x.doc, id, element, what), what === null ? 'Unlocked an element' : 'Locked an element'));
@@ -752,6 +918,514 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   const shown = draftDoc ?? s.doc;
   const selArtboard = artboardOf(shown, sel.artboard);
 
+  // ── the collection: what the person keeps across projects, used when they choose (collections.ts) ──
+  const selPick = pick && sel.element && pick.id === sel.element ? pick : null;
+  const selType = selPick?.textual ? typeFrom(selPick.style) : null;
+  const paletteNow = (): { name: string; value: string }[] => {
+    const shared = paletteFrom(s.doc.tokens);
+    if (shared.length) return shared;
+    const a = artboardOf(s.doc, sel.artboard);
+    if (!a) return [];
+    const named = paletteFrom(a.html);
+    if (named.length) return named;
+    // no named colours: the colours the artboard writes, the most used first
+    const n = new Map<string, number>();
+    for (const m of a.html.matchAll(/#[0-9a-fA-F]{6}\b/g)) n.set(m[0].toLowerCase(), (n.get(m[0].toLowerCase()) ?? 0) + 1);
+    return [...n.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([value]) => ({ name: '', value }));
+  };
+  const keepItem = (item: CollectionItem, said: string) => {
+    setKept((k) => [item, ...k.filter((x) => x.id !== item.id)]);
+    void putKept('collection', item).then((ok) => tell(ok ? said : 'This browser could not keep it: its storage is not available here (a private window keeps nothing).'));
+  };
+  const saveToCollection = (kind: CollectionKind) => {
+    const a = artboardOf(s.doc, sel.artboard);
+    const base = { id: newId('k'), kind, at: Date.now(), from: a ? `${a.name}, in ${project.name}` : project.name };
+    if (kind === 'type') {
+      if (!selType) return tell('Select some words on the canvas to keep their type treatment.');
+      const name = typeSaid(selType).split(',')[0].slice(0, 80);
+      return keepItem({ ...base, name, type: selType }, `Kept the type treatment “${name}” in your collection.`);
+    }
+    if (kind === 'palette') {
+      const palette = paletteNow();
+      if (!palette.length) return tell('No colours are written here to keep.');
+      const name = `${project.name} colours`.slice(0, 80);
+      return keepItem({ ...base, name, palette }, `Kept ${palette.length} colours as “${name}”.`);
+    }
+    if (!a) return tell('Select an artboard first.');
+    if (kind === 'element') {
+      if (!sel.element) return tell('Select an element on the canvas to keep it.');
+      const sn = extractElement(a.html, sel.element, s.doc.tokens, parseHtml, selPick ? { w: selPick.box.w, h: selPick.box.h } : undefined);
+      if (!sn) return tell('That element could not be lifted out of its artboard.');
+      const name = (sn.text ? `“${sn.text.slice(0, 48)}”` : labelOf(elementFacts(a.html, sel.element, parseHtml))).slice(0, 80);
+      return keepItem({ ...base, name, element: sn }, `Kept ${name} in your collection, with the rules and colours that make it look as it does.`);
+    }
+    keepItem({ ...base, name: a.name, composition: { html: a.html, tokens: s.doc.tokens, width: a.width, height: a.height, format: a.format, medium: a.medium, name: a.name } }, `Kept the composition of “${a.name}” in your collection.`);
+  };
+  const applyItem = (item: CollectionItem) => {
+    const a = artboardOf(s.doc, sel.artboard);
+    if (item.type) {
+      if (!a || !sel.element) return tell('Select the words to set in this treatment.');
+      hand(a.id, { op: 'style', id: sel.element, props: typeCss(item.type) });
+      return;
+    }
+    if (item.palette) {
+      update((x) => commit(x, { ...x.doc, tokens: paletteIntoTokens(x.doc.tokens, item) }, `Added the palette “${item.name}” to the shared styles`, 'person'));
+      return tell(`“${item.name}” is in the shared styles now; nothing on the canvas changed. Give it to the designer to have it used.`);
+    }
+    if (item.element) {
+      if (!a) return tell('Select the artboard to place it on.');
+      if (a.locked) return tell(`“${a.name}” is locked. Unlock it to place anything on it.`);
+      const w = item.element.w ?? 0;
+      const h = item.element.h ?? 0;
+      const scale = w > a.width * 0.9 ? (a.width * 0.9) / w : 1;
+      const r = placeSnippet(a.html, item.element, { x: Math.max(0, (a.width - w * scale) / 2), y: Math.max(0, (a.height - h * scale) / 2) }, parseHtml, { scale });
+      if (!r) return tell('It could not be placed on this artboard.');
+      setArtboards((list) => list.map((x) => (x.id === a.id ? { ...x, html: r.html } : x)), `Placed ${item.name} from your collection on “${a.name}”`);
+      setSel({ artboard: a.id, element: r.id });
+      setPick(null);
+      return tell(`Placed ${item.name} as it was kept${scale < 1 ? `, at ${Math.round(scale * 100)}% to fit` : ''}. Drag it where it belongs.`);
+    }
+    if (item.composition) {
+      const c = item.composition;
+      const at = placeNew(s.doc, c.width, c.height);
+      // drawn with the shared styles it was made with, so it comes back exactly as it was kept
+      const own = c.tokens.trim() && c.tokens.trim() !== s.doc.tokens.trim() ? `<style>${c.tokens}</style>` : '';
+      const medium = c.medium === 'print' || c.medium === 'web' ? c.medium : 'screen';
+      const art: DesignArtboard = { id: newId('ab'), name: c.name, format: formatOf(c.format) ? c.format : 'custom', width: c.width, height: c.height, medium, html: prepareFragment(`${own}${c.html}`, parseHtml), x: at.x, y: at.y };
+      setArtboards((list) => [...list, art], `Added “${c.name}” from your collection`);
+      setSel({ artboard: art.id, element: null });
+      setPick(null);
+      return tell(`“${c.name}” is back as a new artboard, exactly as it was kept${own ? ', in the colours and type it was made with' : ''}.`);
+    }
+  };
+  const give = (id: string, name: string, material: string) => {
+    setGiven((g) => [...g.filter((x) => x.id !== id), { id, name, material }].slice(-4));
+    setDraft((d) => d || `Use my “${name}” `);
+    tell(`“${name}” goes to the designer with your next request, exactly as it is.`);
+  };
+
+  // ── creative memory: shown whole, and the person's to change (memory.ts) ──
+  const setMem = (next: MemoryEntry[]) => {
+    memRef.current = next;
+    setMemory(next);
+  };
+  const editMemory = (e: MemoryEntry, change: { text?: string; muted?: boolean }) => {
+    const x: MemoryEntry = { ...e, ...(change.text !== undefined ? { text: change.text.replace(/\s+/g, ' ').trim().slice(0, 400) } : {}) };
+    if (change.muted === true) x.muted = true;
+    if (change.muted === false) delete x.muted;
+    setMem(memRef.current.map((m) => (m.id === e.id ? x : m)));
+    void putKept('memory', x);
+  };
+  const forgetMemory = (e: MemoryEntry) => {
+    setMem(memRef.current.filter((m) => m.id !== e.id));
+    void deleteKept('memory', e.id);
+  };
+
+  // ── references: pictures marked as inspiration, measured in code (references.ts) ──
+  const setReference = (asset: string, note: ReferenceNote | null) =>
+    update((x) => {
+      const others = (x.memory.references ?? []).filter((n) => n.asset !== asset);
+      const references = note ? [...others, note].slice(-12) : others;
+      const { references: _r, ...rest } = x.memory;
+      void _r;
+      return { ...x, memory: references.length ? { ...rest, references } : rest };
+    });
+  const measureReference = async (asset: string, file?: Blob) => {
+    let px: Awaited<ReturnType<typeof blobPixels>> = null;
+    if (file) px = await blobPixels(file, 480);
+    else {
+      const src = (await assetsNow()).get(asset);
+      px = src ? await srcPixels(src, 480) : null;
+    }
+    if (!px) return tell('That picture could not be measured here; what you say you like in it still goes to the designer.');
+    const measured = measurePixels(px.data, px.width, px.height);
+    update((x) => {
+      const refs = x.memory.references ?? [];
+      return refs.some((r) => r.asset === asset) ? { ...x, memory: { ...x.memory, references: refs.map((r) => (r.asset === asset ? { ...r, measured } : r)) } } : x;
+    });
+  };
+  const onReference = (asset: string, note: ReferenceNote | null) => {
+    const had = (cur.current.design!.memory.references ?? []).find((n) => n.asset === asset);
+    setReference(asset, note ? { ...note, ...(had?.measured && !note.measured ? { measured: had.measured } : {}) } : null);
+    if (note && !note.measured && !had?.measured) void measureReference(asset);
+  };
+  const addReferences = async (files: FileList) => {
+    const added: { a: DesignAsset; f: File }[] = [];
+    for (const f of Array.from(files).slice(0, 6)) {
+      const r = await addUpload(f);
+      if (!r.ok) {
+        tell(r.error);
+        continue;
+      }
+      added.push({ a: { id: newId('img'), name: r.ref.title || f.name, src: `upload:${r.ref.providerId}`, width: r.ref.width, height: r.ref.height, note: 'a reference the person brought for inspiration: translate the qualities they name, never place it or copy it' }, f });
+    }
+    if (!added.length) return;
+    update((x) => ({ ...x, assets: [...x.assets, ...added.map((y) => y.a)].slice(-60) }));
+    for (const { a, f } of added) {
+      setReference(a.id, { asset: a.id, likes: [], words: '', avoid: '' });
+      void measureReference(a.id, f);
+    }
+  };
+  const reworkClose = (artboard: string, refName: string) => {
+    const a = artboardOf(s.doc, artboard);
+    if (!a) return;
+    setRefClose((c) => c.filter((x) => x.artboard !== artboard));
+    showElement(artboard, null);
+    void ask(`“${a.name}” is too close in structure to the reference “${refName}”. Rework its composition so it is its own: carry over only the qualities I named in the reference, never its layout. Keep the words.`, { target: { artboard, element: null }, picture: true });
+  };
+
+  // ── remix: elements picked from different artboards, composed into something new (snippets.ts) ──
+  const [picked, setPicked] = useState<{ artboard: string; element: string; label: string; artboardName: string; w?: number; h?: number }[]>([]);
+  const remixSel = selArtboard && sel.element && selPick ? { artboard: selArtboard.id, element: sel.element, label: labelOf({ id: selPick.id, tag: selPick.tag, text: selPick.text, classes: selPick.classes, style: '' }) } : null;
+  const pickedSnippet = (x: (typeof picked)[number]) => {
+    const a = artboardOf(s.doc, x.artboard);
+    return a ? extractElement(a.html, x.element, s.doc.tokens, parseHtml, x.w && x.h ? { w: x.w, h: x.h } : undefined) : null;
+  };
+  const remixPlace = (i: number) => {
+    const x = picked[i];
+    const a = artboardOf(s.doc, sel.artboard);
+    if (!x || !a) return;
+    if (a.locked) return tell(`“${a.name}” is locked. Unlock it to place anything on it.`);
+    const sn = pickedSnippet(x);
+    if (!sn) return tell(`“${x.label}” is no longer on “${x.artboardName}”.`);
+    const scale = sn.w && sn.w > a.width * 0.9 ? (a.width * 0.9) / sn.w : 1;
+    const r = placeSnippet(a.html, sn, { x: Math.max(0, (a.width - (sn.w ?? 0) * scale) / 2), y: Math.max(0, (a.height - (sn.h ?? 0) * scale) / 2) }, parseHtml, { scale });
+    if (!r) return tell('It could not be placed on this artboard.');
+    setArtboards((list) => list.map((y) => (y.id === a.id ? { ...y, html: r.html } : y)), `Placed ${x.label} from “${x.artboardName}” on “${a.name}”`);
+    setSel({ artboard: a.id, element: r.id });
+    setPick(null);
+  };
+  // ── vector editing (Vector.tsx, lib/ux-v0/design/vector.ts): by hand, a version each, what is protected kept ──
+  /** A change made with a tool to one artboard: refused (and said) when the artboard or what it changes is protected. */
+  const toolEdit = (a: DesignArtboard, html: string | null, said: string, why = 'That could not be done to this artboard.'): boolean => {
+    if (!html) {
+      tell(why);
+      return false;
+    }
+    if (html === a.html) return false;
+    if (a.locked) {
+      tell(`“${a.name}” is ${a.state === 'approved' ? 'approved and ' : ''}locked. ${a.state === 'approved' ? 'Reopen' : 'Unlock'} it to change it.`);
+      return false;
+    }
+    if (a.locks?.length) {
+      const c = checkLocks(a, html, s.doc.tokens, s.doc.tokens, parseHtml);
+      if (!c.ok) {
+        tell(`${c.broken[0][0].toUpperCase()}${c.broken[0].slice(1)} is protected. Unlock it to change it.`);
+        return false;
+      }
+    }
+    setArtboards((list) => list.map((x) => (x.id === a.id ? { ...x, html } : x)), said);
+    return true;
+  };
+  const [vpair, setVpair] = useState<{ artboard: string | null; a: string | null; b: string | null }>({ artboard: null, a: null, b: null });
+  const [pathEdit, setPathEdit] = useState<{ artboard: string; id: string; d: string; viewBox: { x: number; y: number; w: number; h: number }; context: { d: string; fill: string }[]; fill: string } | null>(null);
+  /** A path's extent, its handles included (where the editor frames it when it has no drawing of its own to show). */
+  const pathBounds = (d: string) => {
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const sp of readPath(d).subpaths) for (const n of sp.nodes) for (const q of [n, n.in, n.out]) if (q) (xs.push(q.x), ys.push(q.y));
+    if (!xs.length) return { x: 0, y: 0, w: 100, h: 100 };
+    const x0 = Math.min(...xs);
+    const y0 = Math.min(...ys);
+    return { x: x0, y: y0, w: Math.max(1, Math.max(...xs) - x0), h: Math.max(1, Math.max(...ys) - y0) };
+  };
+  /** A path of an artboard as the editor shows it: its data, the drawing's frame, and its drawing's other paths. */
+  const pathContext = (html: string, id: string) => {
+    const doc = parseHtml(`<!doctype html><html><body>${html}</body></html>`);
+    const el = doc.body.querySelector(`[data-sx="${id}"]`);
+    if (!el || el.tagName.toLowerCase() !== 'path') return null;
+    const own = el.getAttribute('d') ?? '';
+    const svg = el.closest('svg');
+    const transformed = (x: Element) => {
+      for (let e: Element | null = x; e && e !== svg; e = e.parentElement) if (e.getAttribute('transform')) return true;
+      return false;
+    };
+    const vb = (svg?.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+    const wh = [Number(svg?.getAttribute('width')), Number(svg?.getAttribute('height'))];
+    const frame = vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0 ? { x: vb[0], y: vb[1], w: vb[2], h: vb[3] } : wh.every((v) => v > 0) ? { x: 0, y: 0, w: wh[0], h: wh[1] } : null;
+    // (a path moved by a transform is edited in its own coordinates, alone: its drawing would not line up with it)
+    const alone = !frame || transformed(el);
+    const fill = el.getAttribute('fill') ?? '';
+    return {
+      d: own,
+      viewBox: alone ? pathBounds(own) : frame!,
+      context: alone || !svg ? [] : Array.from(svg.querySelectorAll('path')).filter((x) => x !== el && !transformed(x) && x.getAttribute('d')).slice(0, 40).map((x) => ({ d: x.getAttribute('d')!, fill: '#e4e1d8' })),
+      fill: /^#[0-9a-f]{3,8}$/i.test(fill) ? fill : '#465a26',
+    };
+  };
+  /** The drawing (<svg>) an element of an artboard is, or is in. */
+  const drawingOf = (html: string, id: string | null): string | null => {
+    if (!id) return null;
+    const el = parseHtml(`<!doctype html><html><body>${html}</body></html>`).body.querySelector(`[data-sx="${id}"]`);
+    const svg = el ? (el.tagName.toLowerCase() === 'svg' ? el : el.closest('svg')) : null;
+    return svg?.getAttribute('data-sx') ?? null;
+  };
+  /** A new shape added to a drawing: a <path> in its own coordinates, about half its size, straddling its lower right
+   *  edge — so joining it, cutting it out or intersecting it with what is there each makes a visible difference. */
+  const addToDrawing = (a: DesignArtboard, svgId: string, kind: string, fill: string): { html: string; id: string } | null => {
+    const doc = parseHtml(`<!doctype html><html><body>${a.html}</body></html>`);
+    const svg = doc.body.querySelector(`svg[data-sx="${svgId}"]`);
+    if (!svg) return null;
+    const vb = (svg.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+    const box = vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0 ? { x: vb[0], y: vb[1], w: vb[2], h: vb[3] } : { x: 0, y: 0, w: Number(svg.getAttribute('width')) || 100, h: Number(svg.getAttribute('height')) || 100 };
+    const side = Math.min(box.w, box.h) * 0.55;
+    const d0 = shapeD(kind, side, side);
+    if (!d0) return null;
+    const dx = box.x + box.w * 0.74 - side / 2;
+    const dy = box.y + box.h * 0.66 - side / 2;
+    const p = readPath(d0);
+    const at = (q: { x: number; y: number } | null) => (q ? { x: q.x + dx, y: q.y + dy } : null);
+    const d = writePath({ subpaths: p.subpaths.map((sp) => ({ ...sp, nodes: sp.nodes.map((n) => ({ ...n, x: n.x + dx, y: n.y + dy, in: at(n.in), out: at(n.out) })) })) }, 2);
+    const before = new Set(Array.from(doc.body.querySelectorAll('[data-sx]')).map((e) => e.getAttribute('data-sx')));
+    const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    if (fill.startsWith('var(')) path.setAttribute('style', `fill:${fill}`);
+    else path.setAttribute('fill', fill);
+    svg.appendChild(path);
+    const html = prepareFragment(doc.body.innerHTML, parseHtml);
+    const added = Array.from(parseHtml(`<!doctype html><html><body>${html}</body></html>`).body.querySelectorAll(`svg[data-sx="${svgId}"] path[data-sx]`)).map((e) => e.getAttribute('data-sx')!).find((x) => !before.has(x));
+    return added ? { html, id: added } : null;
+  };
+  const vectorInsert = (kind: string, fill: string, into: string | null) => {
+    const a = artboardOf(s.doc, sel.artboard);
+    if (!a) return;
+    if (into) {
+      const r = addToDrawing(a, into, kind, fill);
+      if (toolEdit(a, r?.html ?? null, `Added a ${SHAPE_KINDS.find((k) => k.id === kind)?.name.toLowerCase() ?? 'shape'} to a drawing on “${a.name}”`, 'That shape could not be added to the drawing.')) {
+        setSel({ artboard: a.id, element: r!.id });
+        setPick(null);
+      }
+      return;
+    }
+    const side = Math.round(Math.min(a.width, a.height) * 0.4);
+    const r = insertShape(a.html, kind, { x: Math.round((a.width - side) / 2), y: Math.round((a.height - side) / 2), w: side, h: side }, fill, parseHtml);
+    if (toolEdit(a, r?.html ?? null, `Put a ${SHAPE_KINDS.find((k) => k.id === kind)?.name.toLowerCase() ?? 'shape'} on “${a.name}”`, 'That shape could not be drawn here.')) {
+      setSel({ artboard: a.id, element: r!.pathId });
+      setPick(null);
+    }
+  };
+  const vectorEdit = () => {
+    const a = artboardOf(s.doc, sel.artboard);
+    const ctx = a && sel.element ? pathContext(a.html, sel.element) : null;
+    if (!a || !sel.element || !ctx) return tell('Select a path on the canvas to edit its nodes.');
+    if (!readPath(ctx.d).subpaths.length) return tell('This path’s data could not be read to edit.');
+    setPathEdit({ artboard: a.id, id: sel.element, ...ctx });
+  };
+  const vectorOffset = (sign: number) => {
+    const a = artboardOf(s.doc, sel.artboard);
+    const ctx = a && sel.element ? pathContext(a.html, sel.element) : null;
+    if (!a || !sel.element || !ctx) return;
+    // a step of 3% of the path's own extent
+    const b = pathBounds(ctx.d);
+    const d = offsetD(ctx.d, sign * Math.max(0.5, Math.max(b.w, b.h) * 0.03));
+    toolEdit(a, d ? setPathD(a.html, sel.element, d, parseHtml) : null, sign > 0 ? 'Grew a path’s outline' : 'Shrank a path’s outline', 'Its outline could not be moved (an open line has no inside).');
+  };
+  const vectorPair = (which: 'a' | 'b') => {
+    if (!sel.artboard || !sel.element) return;
+    setVpair((p) => (p.artboard && p.artboard !== sel.artboard ? { artboard: sel.artboard, a: which === 'a' ? sel.element : null, b: which === 'b' ? sel.element : null } : { ...p, artboard: sel.artboard, [which]: sel.element }));
+  };
+  const vectorBoolean = (op: BoolOp) => {
+    const a = artboardOf(s.doc, vpair.artboard);
+    if (!a || !vpair.a || !vpair.b) return;
+    const r = combinePaths(a.html, vpair.a, vpair.b, op, parseHtml);
+    const verb = { union: 'Joined', subtract: 'Cut one path out of another', intersect: 'Intersected', exclude: 'Excluded the overlap of' }[op];
+    if (toolEdit(a, r?.html ?? null, `${verb}${op === 'subtract' ? '' : ' two paths'} on “${a.name}”`, op === 'intersect' ? 'They do not overlap, so their intersection would be nothing.' : 'They must be two paths of the same drawing.')) {
+      setSel({ artboard: a.id, element: r!.id });
+      setPick(null);
+      setVpair({ artboard: null, a: null, b: null });
+    }
+  };
+  const vectorMask = (kind: string) => {
+    const a = artboardOf(s.doc, sel.artboard);
+    if (!a || !sel.element) return;
+    toolEdit(a, maskWith(a.html, sel.element, kind, parseHtml, selPick?.box ? { box: { w: selPick.box.w, h: selPick.box.h } } : {}), `Masked an element on “${a.name}” with a ${SHAPE_KINDS.find((k) => k.id === kind)?.name.toLowerCase() ?? 'shape'}`, 'It could not be masked with that shape.');
+  };
+  // ── mockups (Mockups.tsx): the selected artboard as drawn now, on the things it will live on ──
+  const loadMockupArt = async (): Promise<MockupArt | null> => {
+    const st = cur.current.design!;
+    const a = artboardOf(st.doc, sel.artboard);
+    if (!a) return null;
+    const pic = await artboardPicture(a, st.doc.tokens, await assetsNow(), { type: 'image/png', maxSide: 2400 });
+    return { art: await createImageBitmap(pic.blob), w: a.width, h: a.height, name: a.name };
+  };
+
+  // ── developer handoff: the package an engineer builds the design from (Handoff.tsx, lib/ux-v0/design/handoff.ts) ──
+  const [handing, setHanding] = useState<string | null>(null);
+  const downloadHandoff = async (ids: string[]) => {
+    const st = cur.current.design!;
+    const boards = st.doc.artboards.filter((a) => ids.includes(a.id));
+    if (!boards.length) return;
+    try {
+      const map = await assetsNow();
+      // where the canvas draws each artboard's words: the specs carry these boxes, and say "not measured" for the rest
+      const measured: Record<string, Record<string, { x: number; y: number; w: number; h: number }>> = {};
+      for (let i = 0; i < boards.length; i++) {
+        setHanding(`Measuring ${i + 1} of ${boards.length}…`);
+        const m = await measureOffscreen(boards[i], st.doc.tokens, map).catch(() => null);
+        if (m) measured[boards[i].id] = Object.fromEntries(m.texts.map((t) => [t.id, { x: Math.round(t.x), y: Math.round(t.y), w: Math.round(t.w), h: Math.round(t.h) }]));
+      }
+      setHanding('Packing…');
+      const files = handoffFiles({ doc: { ...st.doc, artboards: boards }, name: project.name, assets: map, measured }, parseHtml);
+      const zip = await handoffZip(files);
+      download(zip instanceof Blob ? zip : new Blob([zip as BlobPart], { type: 'application/zip' }), `${fileName(project.name)}-handoff.zip`);
+      const comps = files.filter((f) => /^components\/.+\.tsx$/.test(f.path)).length;
+      tell(`The handoff package: ${files.length} files — tokens, ${boards.length} page${boards.length === 1 ? '' : 's'} with ${boards.length === 1 ? 'its spec' : 'their specs'}${comps ? `, ${comps} component${comps === 1 ? '' : 's'}` : ''}, the pictures and the faces. Start from its README.`);
+    } catch (e) {
+      setError(e instanceof Error ? `The handoff package could not be made: ${e.message}` : 'The handoff package could not be made.');
+    } finally {
+      setHanding(null);
+    }
+  };
+
+  // ── review: rounds shared with others, and what they left (Review.tsx, lib/ux-v0/design/review.ts) ──
+  const [rounds, setRounds] = useState<Round[] | null>(null);
+  const [reviewSaid, setReviewSaid] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<string | null>(null);
+  const [litNote, setLitNote] = useState<string | null>(null);
+  const [activeRound, setActiveRound] = useState<string | null>(null);
+  const loadReviews = useCallback(async () => {
+    if (!signedIn) {
+      setRounds([]);
+      return setReviewSaid('Sign in to share for review.');
+    }
+    const r = await fetch(`/api/ux-v0/review?project=${encodeURIComponent(project.id)}`, { cache: 'no-store' }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (!r || !r.ok) return setReviewSaid(j?.error ?? 'The reviews could not be read just now.');
+    if (j.setup === false) setReviewSaid('Sharing for review is not set up on this deployment yet.');
+    setRounds(Array.isArray(j.reviews) ? j.reviews : []);
+  }, [project.id, signedIn]);
+  // read once when the design opens (what reviewers asked is said), and every half minute while the tool is open
+  const reviewsTold = useRef(false);
+  useEffect(() => {
+    if (!signedIn) return;
+    void loadReviews();
+  }, [loadReviews, signedIn]);
+  useEffect(() => {
+    if (reviewsTold.current || !rounds?.length) return;
+    reviewsTold.current = true;
+    const open = rounds.flatMap((r) => r.notes).filter((n) => n.kind === 'revision' && !n.resolved).length;
+    if (open) tell(`Reviewers asked for ${open} revision${open === 1 ? '' : 's'}. See Tools → Review.`);
+  }, [rounds, tell]);
+  useEffect(() => {
+    if (tool !== 'review') return;
+    void loadReviews();
+    const t = setInterval(() => document.visibilityState === 'visible' && void loadReviews(), 30_000);
+    return () => clearInterval(t);
+  }, [tool, loadReviews]);
+  const shareForReview = async (ids: string[], message: string) => {
+    const doc = s.doc;
+    const boards = ids.map((id) => artboardOf(doc, id)).filter((a): a is DesignArtboard => !!a);
+    if (!boards.length) return;
+    const map = await assetsNow();
+    const artboards: { id: string; name: string; width: number; height: number; picture: string }[] = [];
+    try {
+      for (let i = 0; i < boards.length; i++) {
+        const a = boards[i];
+        setSharing(`Drawing ${i + 1} of ${boards.length}…`);
+        // as it is now, drawn at most 1600 px on its longer side (smaller again if that is too heavy to send)
+        let pic = await artboardPicture(a, doc.tokens, map, { type: 'image/jpeg', maxSide: 1600, quality: 0.86 });
+        if (pic.blob.size > 1_100_000) pic = await artboardPicture(a, doc.tokens, map, { type: 'image/jpeg', maxSide: 1100, quality: 0.8 });
+        artboards.push({ id: a.id, name: a.name, width: a.width, height: a.height, picture: await toDataUrl(pic.blob) });
+      }
+    } catch {
+      setSharing(null);
+      return setReviewSaid('An artboard could not be drawn to share. Try again, or share fewer at once.');
+    }
+    setSharing('Sharing…');
+    const r = await fetch('/api/ux-v0/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ project: { id: project.id, name: project.name }, message, artboards }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    setSharing(null);
+    if (!r || !r.ok || !j?.url) return setReviewSaid(j?.error ?? 'The review could not be shared just now.');
+    const href = `${window.location.origin}${j.url}`;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(href);
+      copied = true;
+    } catch {
+      /* shown under the round instead */
+    }
+    setReviewSaid(`Round ${j.round} is shared${copied ? ': its link is copied' : ''}. Anyone with the link can review it.`);
+    await loadReviews();
+  };
+  const reviewCall = async (method: 'PATCH' | 'DELETE', body: Record<string, unknown>, query = '') => {
+    const r = await fetch(`/api/ux-v0/review${query}`, { method, headers: { 'content-type': 'application/json' }, ...(method === 'PATCH' ? { body: JSON.stringify(body) } : {}) }).catch(() => null);
+    const j = r ? await r.json().catch(() => null) : null;
+    if (!r || !r.ok) setReviewSaid(j?.error ?? 'That could not be done just now.');
+    await loadReviews();
+    return r?.ok ? j : null;
+  };
+  /** The words at a point of an artboard, as drawn now: the smallest box of text holding it (null: none there). */
+  const elementAtPoint = async (a: DesignArtboard, x: number, y: number): Promise<string | null> => {
+    const m = await measureOffscreen(a, s.doc.tokens, await assetsNow()).catch(() => null);
+    const hit = (m?.texts ?? []).filter((b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4).sort((p, q) => p.w * p.h - q.w * q.h)[0];
+    return hit && a.html.includes(`data-sx="${hit.id}"`) ? hit.id : null;
+  };
+  const showNote = (n: ReviewNote) => {
+    setLitNote(n.id);
+    showElement(n.artboard, null);
+  };
+  const applyRevision = async (_r: Round, n: ReviewNote) => {
+    const a = artboardOf(s.doc, n.artboard);
+    if (!a) return;
+    if (a.locked) return tell(`“${a.name}” is ${a.state === 'approved' ? 'approved and ' : ''}locked. ${a.state === 'approved' ? 'Reopen' : 'Unlock'} it to change it.`);
+    const element = n.x != null && n.y != null ? await elementAtPoint(a, n.x, n.y) : null;
+    setLitNote(n.id);
+    showElement(a.id, element);
+    await ask(revisionWords(n, a.name, element), { target: { artboard: a.id, element }, picture: true });
+    tell('When the change is right, resolve the note — and share a new round so they can see it.');
+  };
+  const holdApproval = async (_r: Round, n: ReviewNote) => {
+    const a = artboardOf(s.doc, n.artboard);
+    if (!a) return;
+    if (n.decision === 'whole') return approve(a.id);
+    if (n.decision === 'type' || n.decision === 'colour') {
+      const what = n.decision === 'type' ? 'faces' : 'colours';
+      const pins = pinsFrom(a, s.doc.tokens, what);
+      const got = what === 'faces' ? pins.faces ?? [] : pins.colours ?? [];
+      if (!got.length) return tell(what === 'faces' ? `No typeface is named on “${a.name}” to keep.` : `No colour is written on “${a.name}” to keep.`);
+      update((x) => ({ ...x, memory: { ...x.memory, pins: mergePins(x.memory.pins, pins) } }));
+      return tell(what === 'faces' ? `Keeping ${got.join(', ')}, as ${n.author} approved: everything made from now on is held to ${got.length === 1 ? 'it' : 'them'}.` : `Keeping the ${got.length} colours of “${a.name}”, as ${n.author} approved.`);
+    }
+    if (n.decision) {
+      const line = `In review, ${n.author} approved ${decisionName(n.decision).toLowerCase()} of “${a.name}”: keep it`.slice(0, 300);
+      update((x) => (x.memory.decisions.includes(line) ? x : { ...x, memory: { ...x.memory, decisions: [...x.memory.decisions, line].slice(-30) } }));
+      return tell(`Recorded as decided: the designer keeps ${decisionName(n.decision).toLowerCase()} of “${a.name}” from now on.`);
+    }
+    if (n.x == null || n.y == null) return;
+    const element = await elementAtPoint(a, n.x, n.y);
+    if (!element) return tell(`No single element of “${a.name}” is at the point ${n.author} approved, so nothing was protected.`);
+    lockElement(a.id, element, `${labelOf(elementFacts(a.html, element, parseHtml))}, approved in review by ${n.author}`);
+    showElement(a.id, element);
+    tell(`Protected what ${n.author} approved on “${a.name}”: it is not changed until you unlock it.`);
+  };
+  const reviewMarks = useMemo(() => {
+    if (tool !== 'review' || !rounds?.length) return undefined;
+    const r = rounds.find((x) => x.id === activeRound) ?? rounds[0];
+    const out: Record<string, { key: string; n: number; x: number; y: number; kind: string; resolved?: boolean; lit?: boolean; title: string }[]> = {};
+    for (const b of r.boards) {
+      const art = artboardOf(s.doc, b.id);
+      if (!art) continue;
+      // where they pointed, on the artboard as it is now (scaled if it has been resized since)
+      const kx = art.width / b.width;
+      const ky = art.height / b.height;
+      out[b.id] = r.notes
+        .filter((n) => n.artboard === b.id)
+        .sort((p, q) => p.at - q.at)
+        .map((n, i) => ({ n, i }))
+        .filter(({ n }) => n.x != null && n.y != null)
+        .map(({ n, i }) => ({ key: n.id, n: i + 1, x: n.x! * kx, y: n.y! * ky, kind: n.kind, resolved: !!n.resolved, lit: litNote === n.id, title: `${n.author}: ${n.text || 'approved'}` }));
+    }
+    return out;
+  }, [tool, rounds, activeRound, s.doc, litNote]);
+
+  const remix = (words: string) => {
+    const parts = picked.map((x) => ({ x, sn: pickedSnippet(x) })).filter((p): p is { x: (typeof picked)[number]; sn: NonNullable<ReturnType<typeof pickedSnippet>> } => !!p.sn);
+    if (parts.length < 2) return tell('Pick at least two elements that are still on their artboards.');
+    const material = parts.map(({ x, sn }) => snippetMaterial(sn, `“${x.artboardName}”`));
+    const said = parts.map(({ x }) => `${x.label} from “${x.artboardName}”`).join('; ');
+    void ask(`Remix the elements I picked — ${said} — into one new artboard${words ? `: ${words}` : ''}. Use each as it is (its type, its colour, its drawing) and compose them freshly: a composition of its own, not any of the artboards they came from.`, { selection: false, kindOf: 'remix', material });
+  };
+
   return (
     <div className="dx sb">
       <header className="dx-head">
@@ -812,6 +1486,29 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
           <button type="button" className={`dx-btn dx-ghost${guides ? ' is-on' : ''}`} onClick={() => setGuides((g) => !g)} disabled={!count} aria-pressed={guides} title="Where a platform draws over the picture, a print sheet’s safe margin and bleed">
             Guides
           </button>
+          <div className="dx-pop">
+            <button type="button" className={`dx-btn dx-ghost${tool ? ' is-on' : ''}`} onClick={() => setToolsMenu((m) => !m)} aria-expanded={toolsMenu} aria-haspopup="menu">
+              Tools
+            </button>
+            {toolsMenu && (
+              <div className="dx-menu" role="menu" aria-label="Tools">
+                {TOOLS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setTool(t.id);
+                      setToolsMenu(false);
+                    }}
+                  >
+                    <b>{t.name}</b>
+                    <small>{t.note}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="dx-pop">
             <button type="button" className="dx-btn" onClick={() => setExportMenu((m) => !m)} disabled={!count || !!exporting} aria-expanded={exportMenu}>
               {exporting || 'Export'}
@@ -876,6 +1573,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
           signedIn={signedIn}
           engine={engine}
           onEngine={setEngine}
+          given={given.map(({ id, name }) => ({ id, name }))}
+          onUngive={(id) => setGiven((g) => g.filter((x) => x.id !== id))}
         />
         <div ref={stage} className="dx-stage">
           {!shown.artboards.length && !busy && (
@@ -905,6 +1604,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
             onRename={(id, name) => setArtboards((list) => list.map((a) => (a.id === id ? { ...a, name } : a)), `Renamed to “${name}”`)}
             onMenu={menu}
             comments={notesBy}
+            marks={reviewMarks}
+            onMark={(id) => setLitNote(id)}
             control={control}
             guides={guides}
             fontsKey={fontsKey}
@@ -1122,7 +1823,14 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         <div className="dx-modal" role="dialog" aria-label="Other formats" onClick={(e) => e.target === e.currentTarget && setFormatsFor(null)}>
           <div className="dx-modal-box">
             <h3 className="dx-h">Other formats</h3>
-            <p className="dx-muted">Each is recomposed for its own shape, not just resized.</p>
+            <p className="dx-muted">Each is recomposed for its own shape, not just resized. Afterwards each is measured against the original, and any that is only scaled is said.</p>
+            <div className="dx-sets" role="group" aria-label="Sets of formats">
+              {FORMAT_SETS.map((set) => (
+                <button key={set.id} type="button" className="dx-btn dx-ghost" title={set.note} onClick={() => setChosenFormats(setFormats(set.id, artboardOf(s.doc, formatsFor)?.format))}>
+                  {set.name}
+                </button>
+              ))}
+            </div>
             <div className="dx-formats">
               {FORMATS.filter((f) => f.id !== artboardOf(s.doc, formatsFor)?.format).map((f) => (
                 <label key={f.id} className="dx-check">
@@ -1136,7 +1844,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
               <button type="button" className="dx-btn dx-ghost" onClick={() => setFormatsFor(null)}>
                 Cancel
               </button>
-              <button type="button" className="dx-btn dx-primary" onClick={adapt} disabled={!chosenFormats.length}>
+              <button type="button" className="dx-btn dx-primary" onClick={() => void adapt()} disabled={!chosenFormats.length}>
                 Make {chosenFormats.length || ''} {chosenFormats.length === 1 ? 'artboard' : 'artboards'}
               </button>
             </div>
@@ -1144,6 +1852,206 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         </div>
       )}
 
+      {tool ? (
+        <ToolDrawer tool={tool} onClose={() => setTool(null)}>
+          {tool === 'preflight' ? (
+            <PreflightPanel
+              items={pf.items}
+              running={pf.running}
+              at={pf.at}
+              names={Object.fromEntries(s.doc.artboards.map((a) => [a.id, a.name]))}
+              busy={!!busy}
+              onRun={() => void runPreflight()}
+              onShow={(ab, el) => showElement(ab, el)}
+              onFix={(it) => {
+                showElement(it.artboard, it.element);
+                void ask(`${it.text}${it.fix ? ` ${it.fix}.` : ''} Fix this, and change nothing else.`, { target: { artboard: it.artboard, element: it.element } });
+              }}
+            />
+          ) : null}
+          {tool === 'procedural' ? (
+            <ProceduralPanel
+              key={`${sel.artboard ?? ''}:${sel.element ?? ''}`}
+              tokens={s.doc.tokens}
+              artboard={selArtboard ? { id: selArtboard.id, name: selArtboard.name, width: selArtboard.width, height: selArtboard.height, locked: !!selArtboard.locked } : null}
+              target={selArtboard && sel.element ? { id: sel.element, box: pick && pick.id === sel.element ? pick.box : null, spec: genOf(selArtboard.html, sel.element, parseHtml) } : null}
+              onPlace={(spec, where, layer) => {
+                const a = selArtboard;
+                if (!a || a.locked) return;
+                if (layer === 'back' && (a.locks ?? []).length) return tell(`“${a.name}” has protected elements: a pattern behind the work changes how its root is layered. Place it over the work, or release them first.`);
+                const at = where === 'element' && pick?.box ? pick.box : { x: 0, y: 0, w: a.width, h: a.height };
+                const r = placeGenerated(a.html, spec, at, layer, parseHtml);
+                if (!r) return tell('The pattern could not be placed on this artboard.');
+                setArtboards((list) => list.map((x) => (x.id === a.id ? { ...x, html: r.html } : x)), `Placed a ${GENERATORS.find((g) => g.kind === spec.kind)?.label.toLowerCase() ?? 'pattern'} on “${a.name}”`);
+                setSel({ artboard: a.id, element: r.id });
+              }}
+              onRedraw={(spec) => {
+                const a = selArtboard;
+                if (!a || !sel.element || a.locked) return;
+                const html = redrawGenerated(a.html, sel.element, spec, parseHtml);
+                if (!html) return;
+                setArtboards((list) => list.map((x) => (x.id === a.id ? { ...x, html } : x)), `Redrew the pattern on “${a.name}”`);
+              }}
+            />
+          ) : null}
+          {tool === 'batch' ? (
+            <div className="dx-tool">
+              <p className="dx-tool-lede">One piece in many formats at once, each composed for its own shape. Select an artboard, then choose its formats; afterwards each new format is measured against it.</p>
+              <button type="button" className="dx-btn dx-primary" disabled={!sel.artboard || !!busy} onClick={() => sel.artboard && (setChosenFormats([]), setFormatsFor(sel.artboard))}>
+                {sel.artboard ? `Choose formats for “${artboardOf(s.doc, sel.artboard)?.name ?? ''}”` : 'Select an artboard first'}
+              </button>
+              {batchCheck ? (
+                <ul className="dx-batch">
+                  {batchCheck.results.map((r) => (
+                    <li key={r.id} className={r.scaled ? 'is-scaled' : 'is-ok'}>
+                      <span>{r.text}</span>
+                      {r.scaled ? (
+                        <button type="button" className="dx-link" disabled={!!busy} onClick={() => void ask(r.ask, { target: { artboard: r.id, element: null } })}>
+                          Recompose it
+                        </button>
+                      ) : null}
+                      <button type="button" className="dx-link" onClick={() => showElement(r.id, null)}>
+                        Show
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+          {tool === 'remix' ? (
+            <RemixPanel
+              picked={picked}
+              selection={remixSel}
+              target={selArtboard ? { id: selArtboard.id, name: selArtboard.name, locked: !!selArtboard.locked } : null}
+              busy={!!busy}
+              onAdd={() => {
+                if (!remixSel || !selArtboard) return;
+                if (picked.some((x) => x.artboard === remixSel.artboard && x.element === remixSel.element)) return;
+                setPicked((list) => [...list, { ...remixSel, artboardName: selArtboard.name, ...(selPick ? { w: Math.round(selPick.box.w), h: Math.round(selPick.box.h) } : {}) }].slice(-6));
+              }}
+              onRemove={(i) => setPicked((list) => list.filter((_, n) => n !== i))}
+              onPlace={remixPlace}
+              onRemix={remix}
+            />
+          ) : null}
+          {tool === 'references' ? (
+            <ReferencesPanel
+              pictures={allAssets().map((a) => ({ id: a.id, name: a.name, src: assets.get(a.id) ?? null }))}
+              notes={s.memory.references ?? []}
+              close={refClose}
+              busy={!!busy}
+              onChange={onReference}
+              onAdd={(files) => void addReferences(files)}
+              onRework={reworkClose}
+            />
+          ) : null}
+          {tool === 'collections' ? (
+            <CollectionPanel
+              items={kept}
+              can={{ type: !!selType, element: !!(selArtboard && sel.element), palette: paletteNow().length > 0, composition: !!selArtboard }}
+              busy={!!busy}
+              onSave={saveToCollection}
+              onApply={applyItem}
+              onGive={(item) => give(item.id, item.name, itemMaterial(item))}
+              onRename={(item, name) => keepItem({ ...item, name: name.slice(0, 80) }, `Renamed it “${name.slice(0, 80)}”.`)}
+              onDelete={(item) => {
+                setKept((k) => k.filter((x) => x.id !== item.id));
+                void deleteKept('collection', item.id);
+              }}
+            />
+          ) : null}
+          {tool === 'vector' ? (
+            <VectorPanel
+              target={{ artboard: selArtboard ? { id: selArtboard.id, name: selArtboard.name, locked: !!selArtboard.locked } : null, element: selArtboard && sel.element ? { id: sel.element, tag: selPick?.tag ?? elementFacts(selArtboard.html, sel.element, parseHtml)?.tag ?? '', box: selPick?.box ? { w: selPick.box.w, h: selPick.box.h } : null } : null, drawing: selArtboard ? drawingOf(selArtboard.html, sel.element) : null }}
+              colours={coloursOf(s.doc.tokens).length ? coloursOf(s.doc.tokens) : paletteNow()}
+              pair={{ a: vpair.a, b: vpair.b }}
+              busy={!!busy}
+              onInsert={vectorInsert}
+              onEdit={vectorEdit}
+              onOffset={vectorOffset}
+              onPair={vectorPair}
+              onBoolean={vectorBoolean}
+              onMask={vectorMask}
+            />
+          ) : null}
+          {tool === 'mockups' ? (
+            <MockupsPanel
+              artboard={selArtboard ? { id: selArtboard.id, name: selArtboard.name } : null}
+              load={loadMockupArt}
+              onDownload={(blob, name) => download(blob, `${fileName(name)}.png`)}
+              onAll={async (files) => {
+                const { default: JSZip } = await import('jszip');
+                const z = new JSZip();
+                for (const f of files) z.file(`${fileName(f.name)}.png`, f.blob);
+                download(await z.generateAsync({ type: 'blob' }), `${fileName(selArtboard?.name ?? project.name)}-mockups.zip`);
+                tell(`${files.length} mockups in one ZIP. Each is a drawn mockup, and says so in its corner.`);
+              }}
+            />
+          ) : null}
+          {tool === 'handoff' ? <HandoffPanel doc={s.doc} parse={parseHtml} selected={sel.artboard} working={handing} onDownload={(ids) => void downloadHandoff(ids)} /> : null}
+          {tool === 'review' ? (
+            <ReviewPanel
+              rounds={rounds}
+              status={reviewSaid}
+              artboards={s.doc.artboards.map((a) => ({ id: a.id, name: a.name }))}
+              selected={sel.artboard}
+              busy={!!busy}
+              sharing={sharing}
+              lit={litNote}
+              onActive={setActiveRound}
+              onShare={(ids, message) => void shareForReview(ids, message)}
+              onRefresh={() => void loadReviews()}
+              onClose={(r, close) => void reviewCall('PATCH', { id: r.id, close })}
+              onReset={(r) => void reviewCall('PATCH', { id: r.id, reset: true }).then((j) => j && setReviewSaid(`Round ${r.round} has a new link: the old one no longer opens it.`))}
+              onDelete={(r) => void reviewCall('DELETE', {}, `?id=${encodeURIComponent(r.id)}`)}
+              onResolve={(r, n, resolved, reply) => void reviewCall('PATCH', { id: r.id, note: n.id, resolved, ...(reply ? { reply } : {}) })}
+              onShow={showNote}
+              onApply={(r, n) => void applyRevision(r, n)}
+              onHold={(r, n) => void holdApproval(r, n)}
+            />
+          ) : null}
+          {tool === 'memory' ? (
+            <MemoryPanel
+              entries={memory}
+              company={company?.id ?? null}
+              onAdd={(kind, text) => remember(kind, text, project.name)}
+              onEdit={(e, text) => editMemory(e, { text })}
+              onMute={(e) => editMemory(e, { muted: !e.muted })}
+              onForget={forgetMemory}
+            />
+          ) : null}
+        </ToolDrawer>
+      ) : null}
+      {pathEdit ? (
+        <PathEditor
+          d={pathEdit.d}
+          viewBox={pathEdit.viewBox}
+          context={pathEdit.context}
+          fill={pathEdit.fill}
+          name={pathEdit.id}
+          onClose={() => setPathEdit(null)}
+          onApply={(d) => {
+            const a = artboardOf(s.doc, pathEdit.artboard);
+            if (a && toolEdit(a, setPathD(a.html, pathEdit.id, d, parseHtml), `Edited a path’s nodes on “${a.name}”`, 'The path could not be written back.')) setPathEdit(null);
+          }}
+        />
+      ) : null}
+      {branchView && artboardOf(s.doc, branchView) ? (
+        <BranchCompare
+          branch={artboardOf(s.doc, branchView)!}
+          origin={(() => {
+            const b = artboardOf(s.doc, branchView)!;
+            return b.branch ? artboardOf(s.doc, b.branch.of) ?? null : null;
+          })()}
+          tokens={s.doc.tokens}
+          assets={assets}
+          nonce={nonce}
+          onAdopt={() => adopt(branchView)}
+          onDiscard={() => discard(branchView)}
+          onClose={() => setBranchView(null)}
+        />
+      ) : null}
       {comparing != null && s.versions[comparing] && comparing !== s.at && (
         <CompareModal
           s={s}
@@ -1299,4 +2207,40 @@ function Present({ doc, at, assets, nonce, onAt }: { doc: DesignDoc; at: number;
       </div>
     </div>
   );
+}
+
+/** A picture's pixels, decoded in the browser and drawn at most `max` pixels on its longer side (null when it cannot be). */
+async function blobPixels(blob: Blob, max = 0): Promise<{ data: Uint8ClampedArray; width: number; height: number } | null> {
+  try {
+    return drawnPixels(await createImageBitmap(blob), max);
+  } catch {
+    return null;
+  }
+}
+
+/** The same, from a data address (an <img> decodes it: no request is made). */
+async function srcPixels(src: string, max = 0): Promise<{ data: Uint8ClampedArray; width: number; height: number } | null> {
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return drawnPixels(img, max);
+  } catch {
+    return null;
+  }
+}
+
+function drawnPixels(pic: ImageBitmap | HTMLImageElement, max: number): { data: Uint8ClampedArray; width: number; height: number } | null {
+  const w0 = 'naturalWidth' in pic ? pic.naturalWidth : pic.width;
+  const h0 = 'naturalHeight' in pic ? pic.naturalHeight : pic.height;
+  if (!w0 || !h0) return null;
+  const k = max && Math.max(w0, h0) > max ? max / Math.max(w0, h0) : 1;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w0 * k));
+  c.height = Math.max(1, Math.round(h0 * k));
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(pic, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height);
+  return { data: d.data, width: c.width, height: c.height };
 }

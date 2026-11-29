@@ -119,6 +119,12 @@ export function designSystem(): string {
 
 export interface WriteContext {
   words: string;
+  /** what SocriaUX has learnt of this person's taste across projects (memory.ts memoryLines): tendencies, never rules */
+  taste?: string[];
+  /** references the person brought, with what they like in each (references.ts referenceLines) */
+  references?: string[];
+  /** material the person chose for this request: items from their collection, elements picked from artboards to remix */
+  material?: string[];
   /** what the person has selected */
   selection: { artboard: string; element: string | null; label: string } | null;
   /** the question asked last, when these words answer it */
@@ -183,9 +189,11 @@ function companyLines(c: CompanyTold | null | undefined): string[] {
   ]);
 }
 
-function project(c: Pick<WriteContext, 'kind' | 'format' | 'memory' | 'system' | 'assets' | 'comments' | 'company'>): string[] {
+function project(c: Pick<WriteContext, 'kind' | 'format' | 'memory' | 'system' | 'assets' | 'comments' | 'company' | 'taste' | 'references'>): string[] {
   return [
     ...companyLines(c.company),
+    ...section('Across this person\'s earlier projects (tendencies, never rules: this brief comes first; never repeat an earlier design; use it above all to avoid what they have turned down)', (c.taste ?? []).map((t) => `- ${t}`)),
+    ...section('References they brought (translate what they like into original work: never copy a reference\'s layout, imagery, marks or words)', (c.references ?? []).map((t) => `- ${t}`)),
     ...section('The project', [
       c.memory.brief && `Brief, in the person's words (whole, as discovery wrote it):\n${cut(c.memory.brief, 12000)}`,
       `It is ${/^[aeiou]/i.test(c.kind) ? 'an' : 'a'} ${c.kind}. New artboards are ${c.format} unless asked otherwise.`,
@@ -251,6 +259,7 @@ export function writeUser(c: WriteContext): string {
         ? `Shown to you with this message${c.pictured ? ', after the picture of the selected artboard' : ''}: ${c.shown.map((x, i) => `picture ${i + 1} is asset:${x.id} (${cut(x.name, 80)})`).join('; ')}. Look at ${c.shown.length === 1 ? 'it' : 'them'} before you answer: what is really there decides what you make. Where one is to appear as itself, place it by its id — a real screenshot or photograph is never redrawn to stand for itself. Asked to rethink what a screenshot shows, keep what it does (its functions, its content, what people come to it for) unless told otherwise, and say that the result is a design to consider, not the product as it is.`
         : '',
     ]),
+    ...section('Material they chose for this request (theirs, exactly as given: use each as it is — its type, its colour, its drawing — and compose freshly around it; never as a template to fill)', (c.material ?? []).map((m) => cut(m, 7000))),
     ...project(c),
     ...conversation(c.turns),
     ...earlierLines(c.earlier),

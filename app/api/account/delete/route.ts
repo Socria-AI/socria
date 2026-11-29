@@ -89,6 +89,10 @@ const OWNED_TABLES = [
   // …and their design systems (Design System Intelligence): tokens, brand rules, approved assets and versions,
   // one jsonb document per system. A copy kept only in their browser never reached the server.
   'ux_v0_systems',
+  // …and the rounds they shared for review with the notes left on them (lib/ux-v0/review-server.ts): notes first,
+  // keyed to the owner of the round, then the rounds, so a deleted round's link opens nothing.
+  'ux_v0_review_notes',
+  'ux_v0_reviews',
   // New Logos (/new-logos; docs/NEW-LOGOS.md): their nodes, the relations between them and the nodes' kept versions.
   // Relations and versions first; the nodes in one statement (containment is checked at the end of it, so a whole
   // tree goes at once). Their conversations are deleted above, with the conversations table.
@@ -129,6 +133,8 @@ const LATE_TABLES = new Set<string>([
   'ux_v0_usage',
   'ux_v0_calls',
   'ux_v0_systems',
+  'ux_v0_review_notes',
+  'ux_v0_reviews',
   'ux_projects',
   'lifecycle_emails',
   'mind_nodes',
@@ -269,6 +275,24 @@ export async function DELETE(req: NextRequest) {
       },
       { status: 500 }
     );
+  }
+
+  // Notes they left on someone else's design review while signed in (author_user): theirs, so they go with their
+  // account too (a round they own went with OWNED_TABLES above). Fails closed; a missing table holds nothing of theirs.
+  {
+    const { error } = await db.from('ux_v0_review_notes').delete().eq('author_user', userId);
+    if (error && !tableMissing(error)) {
+      console.error('account delete: review notes by them failed', error);
+      return NextResponse.json(
+        {
+          error:
+            'Could not delete everything, so nothing further was removed and your account still exists. Please email hellosocria@gmail.com and we will finish it by hand.',
+          failedAt: 'ux_v0_review_notes',
+          deleted,
+        },
+        { status: 500 }
+      );
+    }
   }
 
   // Rooms (supabase/rooms.sql), the other place two people's words sit side

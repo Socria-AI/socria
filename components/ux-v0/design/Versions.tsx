@@ -184,3 +184,43 @@ export function CompareModal({
     </div>
   );
 }
+
+/** A branch beside the artboard it was made from, drawn live: adopt it, discard it, or keep looking. */
+export function BranchCompare({ branch, origin, tokens, assets, nonce, onAdopt, onDiscard, onClose }: { branch: DesignArtboard; origin: DesignArtboard | null; tokens: string; assets: ReadonlyMap<string, string>; nonce: string; onAdopt: () => void; onDiscard: () => void; onClose: () => void }) {
+  return (
+    <div className="dx-modal" role="dialog" aria-modal="true" aria-label={`“${branch.name}” beside what it was made from`}>
+      <div className="dx-modal-in dx-compare">
+        <div className="dx-compare-head">
+          <b>{branch.name}</b>
+          <span>{origin ? `beside “${origin.name}”, as it is now` : 'what it was made from is no longer here'}</span>
+          <button type="button" className="dx-btn dx-ghost" onClick={onClose} autoFocus>
+            Close
+          </button>
+        </div>
+        <div className="dx-compare-row">
+          {origin ? (
+            <figure>
+              <figcaption>The original</figcaption>
+              <ArtboardView a={origin} tokens={tokens} assets={assets} nonce={nonce} maxW={520} maxH={560} />
+            </figure>
+          ) : null}
+          <figure>
+            <figcaption>The branch</figcaption>
+            <ArtboardView a={branch} tokens={tokens} assets={assets} nonce={nonce} maxW={520} maxH={560} />
+          </figure>
+        </div>
+        <div className="dx-compare-foot">
+          {origin ? (
+            <button type="button" className="dx-btn dx-primary" onClick={onAdopt} disabled={!!origin.locked || origin.state === 'approved'} title={origin.locked || origin.state === 'approved' ? 'Reopen the original first' : undefined}>
+              Adopt the branch
+            </button>
+          ) : null}
+          <button type="button" className="dx-btn is-danger" onClick={onDiscard}>
+            Discard the branch
+          </button>
+          <small>Adopting gives the original this design; its own design stays in the history. Discarding leaves the original as it is.</small>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -13,6 +13,9 @@ import { sizeLabel, formatOf } from '@/lib/ux-v0/design/formats';
 import { coverZones } from '@/lib/ux-v0/design/production';
 import { parseHtml } from './runtime';
 
+/** What the artboard's own menu can do. */
+export type ArtboardAction = 'duplicate' | 'delete' | 'variations' | 'export' | 'branch' | 'adopt' | 'discard' | 'compare-branch';
+
 export interface ElementPick {
   artboard: string;
   id: string;
@@ -114,7 +117,7 @@ export interface CanvasProps {
   onSelectArtboard: (id: string | null) => void;
   onFrame: (e: FrameEvent) => void;
   onRename: (id: string, name: string) => void;
-  onMenu: (id: string, action: 'duplicate' | 'delete' | 'variations' | 'export') => void;
+  onMenu: (id: string, action: ArtboardAction) => void;
   /** dim everything but these (a comparison, a review): absent, nothing is dimmed */
   focus?: ReadonlySet<string> | null;
   /** changes when the company's own fonts do: every frame is drawn again with them */
@@ -122,6 +125,9 @@ export interface CanvasProps {
   /** draw each format's guides over its artboard: where a platform covers it, a sheet's safe margin and bleed */
   guides?: boolean;
   comments: Record<string, number>;
+  /** pins over artboards, in artboard pixels: where reviewers left their notes (components/ux-v0/design/Review.tsx) */
+  marks?: Record<string, { key: string; n: number; x: number; y: number; kind: string; resolved?: boolean; lit?: boolean; title: string }[]>;
+  onMark?: (key: string) => void;
   /** set by the canvas: a message to one artboard's frame (select the parent, show an element) */
   control?: React.MutableRefObject<((artboard: string, msg: Record<string, unknown>) => void) | null>;
 }
@@ -250,12 +256,29 @@ export function Canvas(p: CanvasProps) {
                 {a.locked && a.state !== 'approved' ? <span className="dx-state is-lock">Locked</span> : null}
                 {!a.locked && a.locks?.length ? <span className="dx-label-note">{a.locks.length} protected</span> : null}
                 {a.seconds ? <span className="dx-label-note">{a.seconds} s</span> : null}
+                {a.branch ? <span className="dx-label-note dx-branch-note" title={`A branch of “${p.doc.artboards.find((x) => x.id === a.branch!.of)?.name ?? 'an artboard no longer here'}”`}>branch</span> : null}
                 {p.comments[a.id] ? <span className="dx-label-note">{p.comments[a.id]} note{p.comments[a.id] === 1 ? '' : 's'}</span> : null}
                 {isSel && (
                   <span className="dx-label-acts">
                     <button type="button" onClick={() => p.onMenu(a.id, 'variations')} title="Three different directions beside it">
                       Variations
                     </button>
+                    <button type="button" onClick={() => p.onMenu(a.id, 'branch')} title="An independent copy to explore beside it: the original does not change until you adopt it">
+                      Branch
+                    </button>
+                    {a.branch ? (
+                      <>
+                        <button type="button" onClick={() => p.onMenu(a.id, 'compare-branch')} title="Side by side with what it was made from">
+                          Compare
+                        </button>
+                        <button type="button" onClick={() => p.onMenu(a.id, 'adopt')} title="The original takes this design; the original's version stays in the history">
+                          Adopt
+                        </button>
+                        <button type="button" onClick={() => p.onMenu(a.id, 'discard')} className="is-danger" title="The branch goes; the original never changed">
+                          Discard
+                        </button>
+                      </>
+                    ) : null}
                     <button type="button" onClick={() => p.onMenu(a.id, 'duplicate')}>
                       Duplicate
                     </button>
@@ -276,6 +299,27 @@ export function Canvas(p: CanvasProps) {
                   ))}
                   {f.safe > 0 ? <div className="dx-guide-safe" style={{ inset: f.safe, borderWidth: Math.max(1, 1 / p.view.k) }} /> : null}
                   {f.medium === 'print' && f.bleed > 0 ? <div className="dx-guide-bleed" style={{ inset: -f.bleed, borderWidth: Math.max(1, 1 / p.view.k) }} /> : null}
+                </div>
+              ) : null}
+              {p.marks?.[a.id]?.length ? (
+                <div className="dx-marks">
+                  {p.marks[a.id].map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      className={`dx-mark is-${m.kind}${m.resolved ? ' is-resolved' : ''}${m.lit ? ' is-lit' : ''}`}
+                      style={{ left: m.x, top: m.y, transform: `translate(-50%, -100%) scale(${1 / p.view.k})` }}
+                      title={m.title}
+                      aria-label={m.title}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        p.onMark?.(m.key);
+                      }}
+                    >
+                      {m.n}
+                    </button>
+                  ))}
                 </div>
               ) : null}
               {!p.interactive && !p.writing.has(a.id) && <div className="dx-shield" />}

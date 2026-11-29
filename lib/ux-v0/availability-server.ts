@@ -13,6 +13,7 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import OpenAI from 'openai';
+import { tracked } from '@/lib/openai-usage';
 import { providerOf } from './model';
 
 export type Availability = 'available' | 'unavailable' | 'unknown';
@@ -48,7 +49,8 @@ function providerLookup(provider: 'anthropic' | 'openai'): Lookup | null {
   }
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
-  const c = new OpenAI({ apiKey: key, maxRetries: 0, timeout: TIMEOUT_MS });
+  // (tracked like every OpenAI client in the app: the models endpoint spends nothing, but the rule has no exceptions here)
+  const c = tracked(new OpenAI({ apiKey: key, maxRetries: 0, timeout: TIMEOUT_MS }), 'ux-v0/availability');
   return async (m) => void (await c.models.retrieve(m));
 }
 
