@@ -124,6 +124,8 @@ export interface DesignPins {
   faces?: string[];
   /** the colours to stay with (hex) — their tints and shades count as theirs */
   colours?: string[];
+  /** colours the person approved exactly, each of which must appear (hex) */
+  require?: string[];
 }
 
 export interface DesignMemory {
@@ -281,8 +283,9 @@ export function normalizePins(v: unknown): DesignPins | null {
   const r = obj(v);
   const faces = [...new Set(list(r.faces, 8, 60).map((x) => x.trim()).filter(Boolean))];
   const colours = [...new Set(list(r.colours, 16, 9).map((x) => x.trim().toLowerCase()).filter((x) => /^#[0-9a-f]{6}$/.test(x)))];
-  if (!faces.length && !colours.length) return null;
-  return { ...(faces.length ? { faces } : {}), ...(colours.length ? { colours } : {}) };
+  const require = [...new Set(list(r.require, 8, 9).map((x) => x.trim().toLowerCase()).filter((x) => /^#[0-9a-f]{6}$/.test(x)))];
+  if (!faces.length && !colours.length && !require.length) return null;
+  return { ...(faces.length ? { faces } : {}), ...(colours.length ? { colours } : {}), ...(require.length ? { require } : {}) };
 }
 
 export function normalizeFindings(v: unknown): DesignFinding[] {

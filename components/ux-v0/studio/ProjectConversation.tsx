@@ -13,7 +13,7 @@ import { putProject } from '@/lib/ux-v0/store';
 import type { DesignProject } from '@/lib/ux-v0/types';
 import { said, type StudioMode, type StudioState } from '@/lib/ux-v0/studio/schema';
 import { readyToMake, referenceUrls, respond, seedFromWords, type DirectorEnv } from '@/lib/ux-v0/studio/director';
-import { addNote, answerModule, applyPlan, awaitingPlan, changed, dropAvoid, dropTentative, editField, editPrompt, isCreative, keepTentative, makingNow, pickOption, removeChosen, removeNote, reopenModule, setPaletteColour, skipModule, startMaking, wantsMake } from '@/lib/ux-v0/studio/discover';
+import { addNote, adjustChosen, answerModule, applyPlan, approveSwatches, askOthers, awaitingPlan, changed, dropAvoid, dropTentative, editField, editPrompt, isCreative, keepTentative, makingNow, pickMany, pickOption, pickReferences, pickVisual, removeChosen, removeDecision, removeNote, reopenModule, setPaletteColour, setSlider, skipModule, startMaking, wantsMake } from '@/lib/ux-v0/studio/discover';
 import { emptySpace } from '@/lib/ux-v0/studio/brief';
 import { addReference, referenceOf, type SiteRead } from '@/lib/ux-v0/studio/references';
 import { researchAskOf, type ResearchResponse } from '@/lib/ux-v0/research/schema';
@@ -301,6 +301,14 @@ export function ProjectConversation(props: {
           note: (text, files) => void onNote(text, files),
           removeNote: (id) => act((s) => removeNote(s, id)),
           removeChosen: (k) => act((s) => removeChosen(s, k)),
+          many: (id, picks) => act((s) => pickMany(s, id, picks), 250),
+          slide: (id, v) => act((s) => setSlider(s, id, v), 250),
+          approve: (id, colours) => act((s) => approveSwatches(s, id, colours), 250),
+          refs: (id, picks) => act((s) => pickReferences(s, id, picks), 250),
+          visual: (id, i) => act((s) => pickVisual(s, id, i), 250),
+          others: (id) => act((s) => askOthers(s, id), 0),
+          adjust: (k, words) => act((s) => adjustChosen(s, k, words), 600),
+          removeDecision: (what) => act((s) => removeDecision(s, what)),
           colour: (i, hex) => act((s) => setPaletteColour(s, i, hex), 900),
           keep: (line) => act((s) => keepTentative(s, line)),
           drop: (line) => act((s) => dropTentative(s, line)),

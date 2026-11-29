@@ -265,7 +265,40 @@ export const INTERACT_SOURCE = String.raw`(function(){
       if(tr&&tr!=='none'){ var mm=/matrix\(([^)]+)\)/.exec(tr); if(mm){ var pp=mm[1].split(','); tilt=Math.abs(parseFloat(pp[1]))>0.01||Math.abs(parseFloat(pp[2]))>0.01; } else tilt=true; }
       if(ics.rotate&&ics.rotate!=='none'&&parseFloat(ics.rotate)) tilt=true;
       imgs.push({id:im.getAttribute('data-sx'),nw:im.naturalWidth,nh:im.naturalHeight,w:im.offsetWidth,h:im.offsetHeight,fit:ics.objectFit,filter:ics.filter,opacity:parseFloat(ics.opacity),blend:ics.mixBlendMode,tilt:tilt,clip:ics.clipPath,vec:/^data:image\/svg/.test(im.currentSrc||im.src||'')}); }
-    post({sx:'ready',issues:issues,height:root.scrollHeight,texts:texts,imgs:imgs});
+    // the form of the sheet, counted (lib/ux-v0/design/form.ts reads it): plain rectangles and how much of the sheet
+    // they cover, drawn forms, layering, texture and treatments, fine details, type sizes — and which faces really
+    // loaded (from the document's own font set), so a face drawn in a fallback is known, not guessed
+    var form={blocks:0,blockArea:0,rounded:0,rotated:0,svg:0,paths:0,patterns:0,filters:0,masks:0,gradients:0,blends:0,small:0,layered:0,overlapText:0,sizes:[],faces:[]};
+    try{
+      var area=Math.max(1,rr.width*rr.height), drawn=[], sizes={}, fams={};
+      for(var b=0;b<els.length;b++){ var e=els[b], br=e.getBoundingClientRect(); if(!br.width||!br.height) continue; var ecs=getComputedStyle(e), a2=br.width*br.height;
+        if(ecs.visibility==='hidden'||parseFloat(ecs.opacity)===0) continue;
+        var rot=(ecs.transform&&ecs.transform!=='none'&&/matrix\(([^,]+),([^,]+)/.test(ecs.transform)&&Math.abs(parseFloat(/matrix\(([^,]+),([^,]+)/.exec(ecs.transform)[2]))>0.01)||(ecs.rotate&&ecs.rotate!=='none'&&parseFloat(ecs.rotate)!==0);
+        if(rot) form.rotated++;
+        if(ecs.backgroundImage&&/gradient/.test(ecs.backgroundImage)) form.gradients++;
+        if(ecs.mixBlendMode&&ecs.mixBlendMode!=='normal') form.blends++;
+        if((ecs.filter&&ecs.filter!=='none')||(ecs.backdropFilter&&ecs.backdropFilter!=='none')) form.filters++;
+        if((ecs.clipPath&&ecs.clipPath!=='none')||(ecs.maskImage&&ecs.maskImage!=='none')||(ecs.webkitMaskImage&&ecs.webkitMaskImage!=='none')) form.masks++;
+        var bg=ecs.backgroundColor, solid=bg&&bg!=='transparent'&&!/rgba\([^)]*,\s*0(\.0+)?\)$/.test(bg), rad=parseFloat(ecs.borderTopLeftRadius)||0;
+        var tag=e.tagName.toLowerCase(), isSvg=e instanceof SVGElement;
+        if(solid&&!isSvg&&tag!=='img'&&a2>=area*0.02&&a2<area*0.98){ if(rad<=2&&!rot){form.blocks++;form.blockArea+=a2/area;} else if(rad>8) form.rounded++; drawn.push(br); }
+        if(isSvg&&/^(path|circle|ellipse|polygon|polyline|line|rect|textpath|use)$/.test(tag)){ form.svg++; if(tag==='path') form.paths++; drawn.push(br); }
+        if(tag==='img') drawn.push(br);
+        if(a2<area*0.004) form.small++;
+      }
+      form.patterns=root.querySelectorAll('pattern').length; form.filters+=root.querySelectorAll('filter').length; form.masks+=root.querySelectorAll('mask,clipPath').length;
+      for(var t=0;t<texts.length;t++){ var tx=texts[t]; sizes[Math.round(tx.size)]=1;
+        for(var d2=0;d2<drawn.length;d2++){ var dr=drawn[d2], ox=Math.min(tx.x+tx.w,dr.right-rr.left)-Math.max(tx.x,dr.left-rr.left), oy=Math.min(tx.y+tx.h,dr.bottom-rr.top)-Math.max(tx.y,dr.top-rr.top); if(ox>4&&oy>4&&(dr.width*dr.height)<area*0.9){form.layered++;break;} }
+        for(var u=t+1;u<texts.length;u++){ var o2=texts[u]; if(Math.min(tx.x+tx.w,o2.x+o2.w)-Math.max(tx.x,o2.x)>4&&Math.min(tx.y+tx.h,o2.y+o2.h)-Math.max(tx.y,o2.y)>4) form.overlapText++; }
+      }
+      form.sizes=Object.keys(sizes).map(Number).sort(function(x,y){return y-x}).slice(0,12);
+      form.blockArea=Math.min(1,Math.round(form.blockArea*100)/100);
+      var loaded={}; if(document.fonts&&document.fonts.forEach){ document.fonts.forEach(function(ff){ if(ff.status==='loaded') loaded[String(ff.family).replace(/^['"]|['"]$/g,'').toLowerCase()]=1; }); }
+      for(var f2=0;f2<els.length&&f2<400;f2++){ var fe=els[f2]; var own2=false; for(var j2=0;j2<fe.childNodes.length;j2++){ if(fe.childNodes[j2].nodeType===3&&fe.childNodes[j2].textContent.trim()){own2=true;break} } if(!own2) continue;
+        var fam=String(getComputedStyle(fe).fontFamily||'').split(',')[0].trim().replace(/^['"]|['"]$/g,''); if(fam&&!fams[fam.toLowerCase()]){ fams[fam.toLowerCase()]=1; form.faces.push({name:fam.slice(0,60),loaded:!!loaded[fam.toLowerCase()]}); } }
+      form.faces=form.faces.slice(0,8);
+    }catch(x){}
+    post({sx:'ready',issues:issues,height:root.scrollHeight,texts:texts,imgs:imgs,form:form});
   };
   ${'__TIME__'}
   var measured=false;

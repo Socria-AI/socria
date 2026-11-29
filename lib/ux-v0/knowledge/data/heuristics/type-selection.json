@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "tsel.vertical-proportions",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Vertical proportions set a face's real size and spacing needs",
+    "principle": "Before style, read a face's vertical proportions: the x-height (the height of lowercase without ascenders or descenders), the cap height, and the length of ascenders and descenders, all relative to the body. They decide how big the face looks at a given nominal size, how much line spacing it needs and what texture it lays down. A large x-height makes a face look a size larger and keeps lowercase readable at small sizes and low resolution, which suits dense interfaces and captions; but it shortens the extenders, which are among the most distinctive features of lowercase (h against n, d against a, p against o), makes lines look busier and needs more leading so that rows of tall lowercase do not crowd each other. A small x-height with long extenders looks smaller and quieter at the same nominal size and can take relatively tighter leading, as long as ascenders and descenders do not collide, but has to be set larger to be read at the same distance. Cap height matters separately: capitals that reach ascender height stand out in mixed text and make capital-heavy languages look spotty, while capitals drawn shorter than the ascenders sit quietly in the line. Compare candidates at matched x-height, not matched font size: 16px means a different apparent size in every face.",
+    "why": "Nominal size measures the body a face is drawn on, not its letters, so two faces at the same size can look markedly different in size. Choosing or swapping faces without reading their proportions throws off every size, line height and line length in a system. The proportions also say where a face is comfortable: tall lowercase for small, dense, low-resolution settings; longer extenders for unhurried reading at comfortable sizes; quieter capitals for texts full of them.",
+    "useful_when": [
+      "Choosing a face for body text, captions or interface labels at small sizes, where apparent size and lowercase legibility decide most of the outcome.",
+      "Swapping one face for another in an existing system, where sizes, line heights and line lengths need re-tuning to the new x-height.",
+      "Mixing faces in one line or paragraph, where unmatched x-heights show at once.",
+      "Setting languages with many capitals, such as German, or acronym-heavy subjects, where cap height decides how even the paragraph looks."
+    ],
+    "inappropriate_when": [
+      "Display lines and logotypes, where letters are read as shapes and proportions are chosen for silhouette rather than reading.",
+      "All-capital settings, where x-height plays no part and cap height relative to weight and width is what to judge.",
+      "Scripts not built on an x-height, such as CJK on a square body, Devanagari hanging from its headline or Arabic with its own vertical structure; compare them by their own reference heights."
+    ],
+    "examples": [
+      "Two candidate faces for an app's body text, set side by side at 15px: the one with a tall x-height reads a size larger and holds up on a low-density phone screen; the one with long ascenders looks more literary but has to go to 17px to match, which shortens the line by several characters and changes the layout.",
+      "A book set in a face with a small x-height and long extenders, at a generous size with modest extra leading: the text block looks open and articulated. The same leading on a tall-x-height face made the page look dark and crowded.",
+      "A German annual report where every noun is capitalised: in a face whose capitals reach ascender height the paragraphs look peppered with dark spots; a face with slightly shorter capitals keeps the texture even.",
+      "A design system that replaced its sans with another at the same pixel sizes: every label looked a size smaller, buttons gained empty space and their text sat off-centre, because the new face had a smaller x-height and different vertical metrics."
+    ],
+    "media": {
+      "web": "Compare faces at matched x-height, not matched font-size. Line-height needs and vertical metrics differ by face, so after a swap check buttons, badges and inputs, where text can sit off-centre or descenders clip, not only paragraphs.",
+      "product": "Interfaces live at roughly 11 to 16px, where a larger x-height buys legibility; very tall lowercase with stubby extenders makes long labels harder to tell apart. Test the product's real strings at its smallest size.",
+      "book": "Long reading tolerates, and often rewards, a smaller x-height with long extenders at a comfortable size, with leading tuned to the face rather than to a fixed ratio.",
+      "data": "Tables at small sizes benefit from tall lowercase. Check how figures sit beside it: lining figures at cap height look louder than the words around them, old-style figures sit with the lowercase.",
+      "signage": "At distance, x-height largely decides how far away mixed-case text can be read; size signs by the x-height needed at the farthest reading point."
+    },
+    "failure_modes": [
+      "Judging faces at equal nominal size and calling one more legible when it is merely larger.",
+      "Swapping a face across a system without re-tuning sizes, line heights and measure, so everything feels a size off.",
+      "Setting a tall-x-height face with tight leading, so lines merge into a dark, crowded block.",
+      "Choosing the tallest x-height available for long reading: extenders shrink, distinctions between letters flatten and the text reads like a label.",
+      "Assuming vertical metrics match between faces, so descenders clip in overflow-hidden containers and text drifts off-centre in controls."
+    ],
+    "exceptions": [
+      "Where a display word or logotype is the only text, unusual proportions (a tiny x-height, towering ascenders) may be exactly the character wanted.",
+      "At very large sizes x-height matters less for legibility; proportion then matters for texture and silhouette rather than for reading."
+    ],
+    "related": ["tsel.apertures-counters-terminals", "tsel.pair-metric-axes", "tsel.reading-mode", "tsel.viewing-conditions", "tsel.optical-size-ink-traps"],
+    "tags": ["x-height", "cap height", "ascenders", "descenders", "apparent size", "line spacing", "vertical metrics", "legibility", "text looks small", "hard to read", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.apertures-counters-terminals",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Apertures, counters and terminals decide whether letters stay distinct",
+    "principle": "Apertures are the openings of partly enclosed letters such as c, e, a and s; counters are the spaces inside letters, closed or open; terminals are how strokes end, whether cut flat, cut at an angle, or finished in a ball, a teardrop or a flare. Together they decide how well letters stay distinct when the image degrades: at small sizes, at a distance, on a low-resolution screen, through blur, glare, motion or weak eyesight. Open apertures and generous counters keep c, e and o apart and a, s, 3, 6, 8 and 9 distinct, and angled or open terminals lead the eye along the line. Closed apertures with horizontally cut terminals, as in many neo-grotesques, lay down a compact, uniform, orderly texture that looks crisp at display size but closes up first when the image degrades. Look also at the characters that are easily confused (capital I, lowercase l, figure 1 and the vertical bar; O and 0; rn and m; cl and d), because their treatment shows whether a face was drawn to be read under pressure or to look calm in a specimen.",
+    "why": "Reading is letter recognition under imperfect conditions, and the features that degrade first are the small openings and the joins. A face that looked clean in a large specimen can misread at the size and in the conditions where it is used, and in some places (a dose on a label, a platform on a sign, a code in an email) a misread letter or figure is a real failure, not an aesthetic one.",
+    "useful_when": [
+      "Choosing faces for small text, interfaces, captions, labels, forms and footnotes.",
+      "Signage and wayfinding, where letters are read at a distance, at an angle, in poor light or on the move.",
+      "Codes, passwords, booking references, part numbers and tables, where confusable characters cause errors.",
+      "Readers with low vision, older readers, and readers decoding an unfamiliar language letter by letter."
+    ],
+    "inappropriate_when": [
+      "Large display settings where a closed, compact rhythm is the texture wanted and the few words are recognised at once.",
+      "Logotypes, where a uniform silhouette can matter more than the distinctness of each letter.",
+      "Decorative or expressive lettering whose job is to be looked at rather than decoded quickly."
+    ],
+    "examples": [
+      "Two sans faces tested for a station's signs by blurring a photograph of each sign to the acuity of the farthest platform position: in the closed-aperture face e and o merge and 3 reads as 8; in the open face the names stay readable.",
+      "A booking confirmation where customers kept mistyping references because O, 0, I and 1 looked alike: the reference alone was set in a face with a slashed or dotted zero and distinct I, l and 1, without changing the rest of the email.",
+      "A medicine label whose dose figures are set in an open face with distinct 1 and 7, and 6, 8 and 9, while the brand name keeps a tighter display face where a misread would not matter.",
+      "A poster whose headline uses a closed neo-grotesque at huge size for its dense block, with the credits below at 8pt in a face with open apertures, because the headline's virtue becomes the credits' vice."
+    ],
+    "media": {
+      "signage": "Test candidate faces by blur, or by viewing a printout from the actual reading distance. Open apertures, generous counters and distinct figures matter more here than any stylistic preference.",
+      "product": "Check I, l and 1, O and 0, rn and m in the real strings (emails, codes, usernames), and check small labels at the smallest size used, in every state and on every background colour.",
+      "packaging": "Small regulatory and dosage text on curved, glossy or textured surfaces degrades quickly; open forms and sturdy terminals survive printing and handling better than closed, delicate ones.",
+      "data": "Figures carry tables: look at 3 and 8, at 6, 9 and 0, at 1 and 7, and at the minus sign against the hyphen. Confusable figures in a dashboard are an error, not a style.",
+      "poster": "At large sizes closed forms give density and unity; at the small sizes on the same poster (dates, venues, credits) the same closedness muddies. Judge each size the poster uses."
+    },
+    "failure_modes": [
+      "Choosing a text face from its headline specimen, so closed forms that looked crisp at 72pt fill in at 12px.",
+      "Treating clean as legible: some of the cleanest-looking faces are the least distinct when small or blurred.",
+      "Ignoring confusable characters until users report errors in codes, passwords or references.",
+      "Setting light weights with tight apertures reversed out of a dark ground, where the openings close up first."
+    ],
+    "exceptions": [
+      "Short, familiar words seen large depend less on each letter's openness, so a closed face can work there even where it would fail in running text."
+    ],
+    "related": ["tsel.vertical-proportions", "tsel.construction-models", "tsel.viewing-conditions", "tsel.functional-roles", "tsel.reading-mode"],
+    "tags": ["apertures", "counters", "terminals", "legibility", "small text", "illegible", "letters blur together", "confusable characters", "hard to read", "low vision", "wayfinding", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.contrast-stress-serifs",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Stroke contrast, stress and serifs show the tool and set the size range",
+    "principle": "Stroke contrast (the difference between the thick and thin parts of letters), stress (the axis along which the thickening runs) and the form of the serifs record the tool a face descends from, and they decide where it is at home. A broad-nib pen held at a constant angle gives moderate contrast, a diagonal stress and angled, bracketed serifs; a pointed, flexible pen or an engraver's tool gives contrast by pressure or depth of cut, with vertical stress, high contrast and fine, flat serifs. Gerrit Noordzij calls these two models translation and expansion. Monolinear strokes come from tools of constant width or from deliberate construction, and slab serifs from the nineteenth century's search for loud, sturdy advertising letters. High contrast puts a letter's identity into its thick strokes and leaves hairlines that break up at small sizes, on low-resolution screens, in light weights reversed out of dark grounds and on absorbent paper; it rewards large sizes, good rendering and smooth surfaces with sparkle and precision. Low contrast survives small sizes and poor rendering and gives a calmer, more even colour. Serifs shape texture as well as style: bracketed serifs knit letters into words, unbracketed hairline serifs sparkle but are fragile, and slabs are sturdy and declare themselves.",
+    "why": "Contrast and stress decide a face's robust size range and its typographic colour, which no amount of sizing or spacing can fix later. Reading them also explains family resemblances (which faces will sit together because they share a tool) and predicts rendering failures before they appear.",
+    "useful_when": [
+      "Deciding whether a face can serve both display and text, or only one of them.",
+      "Choosing for screens of unknown quality, dark modes, small print or absorbent paper, where hairlines are at risk.",
+      "Looking for faces that will sit together: a shared tool logic and stress relate faces even across the serif and sans divide.",
+      "Explaining why a face looks fancy, sturdy, mechanical or bookish: the answer usually lies in its contrast, stress and serifs."
+    ],
+    "inappropriate_when": [
+      "Large display settings where contrast is the expressive point and fragility at small sizes is irrelevant.",
+      "Scripts with their own stroke logic (Arabic naskh, Devanagari, brush-derived CJK forms), whose contrast is judged against their own writing traditions, not Latin pen models.",
+      "Pixel, stencil and modular faces, where the construction is the concept and pen models add little."
+    ],
+    "examples": [
+      "A high-contrast display serif that looked exquisite in a 120px hero was also used for 13px footnotes; on mid-range laptops the hairlines broke into dashes. The footnotes moved to a low-contrast text face, and the display face kept the sizes where its contrast sparkles.",
+      "A newspaper printed on coarse newsprint uses a sturdy, low-contrast text face with strong serifs, because ink spread would close the counters and blur the hairlines of a finer face.",
+      "A dark-mode dashboard where the thin, light strokes of a high-contrast face shimmered and spread; a monolinear face of matched x-height gave even, quiet strokes at the same sizes.",
+      "A poster printed in one colour on rough, cheap stock and seen from across a street uses a slab serif whose blunt, even strokes survive both the paper and the distance."
+    ],
+    "media": {
+      "web": "Fine hairlines depend on pixel density and rendering. Test high-contrast faces on a low-density screen and in dark mode before giving them anything below headline size.",
+      "editorial": "Coated magazine stock can carry high contrast in display and sometimes in text; newsprint and uncoated stocks favour lower contrast and sturdier serifs.",
+      "poster": "Large sizes let high contrast sparkle; check the small lines on the same poster, where the same face may fail.",
+      "packaging": "Foil, embossing, debossing and small sizes on textured board blunt hairlines; each production method has its own minimum stroke width.",
+      "motion": "Thin hairlines flicker and alias in moving type and in video compression; moderate contrast holds up better in motion."
+    },
+    "failure_modes": [
+      "Using a high-contrast display face for small text because it is the brand face.",
+      "Treating serif as one category, when a hairline Didone and a sturdy slab behave as differently as any serif and sans.",
+      "Ignoring reversal: light text on a dark ground looks heavier, while hairlines can vanish depending on rendering.",
+      "Choosing a high-contrast face for a process that cannot hold hairlines (newsprint, screen printing, embroidery, low-resolution LED)."
+    ],
+    "exceptions": [
+      "Some high-contrast families include a text or caption optical size with reduced contrast and sturdier hairlines, which removes the small-size problem within one family.",
+      "Fragility can be the point: a hairline face at large size on a smooth ground can make delicacy its subject."
+    ],
+    "related": ["tsel.optical-size-ink-traps", "tsel.trace-of-the-hand", "tsel.construction-models", "tsel.viewing-conditions", "tsel.pair-metric-axes"],
+    "tags": ["stroke contrast", "stress", "serifs", "slab serif", "hairlines", "didone", "old-style", "broad nib", "thin strokes disappear", "spindly", "too fancy", "old-fashioned"],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [{ "title": "The Stroke: Theory of Writing", "author": "Gerrit Noordzij", "note": "for the translation and expansion models of stroke contrast; the rest of the record is widely documented practice" }]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.width-and-fit",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Character width and fit decide economy and rhythm",
+    "principle": "A face's set width (compressed, condensed, normal, wide, extended) and its fit (the space built into each letter's sides) decide how many characters a line holds, how headlines break and what rhythm the eye feels. Average character widths can differ by a factor of two between condensed and extended faces, so the same column holds very different amounts of text. Condensed faces fit long words into narrow columns and tall headlines and lay down a vertical, urgent rhythm, but their counters become narrow slots at small sizes; extended faces lay down a horizontal, slow, emphatic rhythm and need room, and on a narrow screen they break headlines into one word per line. The internal logic of the widths matters as much as the average: classical proportions vary widths (wide O, M and W; narrow E, F and S) and give a lively texture; many grotesques equalise widths and give an even, regular march; monospaced faces give every character the same cell, which aligns code and figures but spaces prose unevenly, since i and m take the same room. Fit works with size: a tight fit gives a dense, dark texture that suits display and turns cramped when small; a loose fit lets small text breathe and falls apart at headline size.",
+    "why": "Width is a face's economy: it decides line length, the number of lines, hyphenation, how long words behave in narrow columns and on phones, and how much a format can hold. It is also a large part of a face's character, independent of its style; two faces of the same construction feel different simply because one is narrow and the other wide.",
+    "useful_when": [
+      "Fitting long words, long names or long languages (German, Finnish) into narrow columns, mobile headlines and signs.",
+      "Formats with fixed space: packaging panels, tickets, labels, tables, sign blades, social formats.",
+      "Choosing a display face for the rhythm a design needs, vertical and compressed or horizontal and spacious.",
+      "Setting figures in tables, where tabular widths or a monospace keep columns aligned."
+    ],
+    "inappropriate_when": [
+      "Generous layouts with short texts, where economy barely matters and width can be chosen for character alone.",
+      "Very small sizes, where a condensed face chosen to save space may cost more legibility than it saves; reduce the content or rethink the format instead.",
+      "Expressive work where breaking words across lines, or letting a wide face overflow the format, is part of the idea."
+    ],
+    "examples": [
+      "A festival line-up of thirty names on a narrow phone screen: a condensed grotesque keeps most names on one line at a readable size, where the poster's wide face would break every name in two.",
+      "Bilingual museum labels where the German runs much longer than the English: a slightly narrower width of the same family lets both languages fit one label without dropping the size.",
+      "An identity that sets its wordmark and headlines in an extended face and everything long in a normal-width text face: the width difference carries the voice, and the text stays economical.",
+      "A price list set in proportional figures that wobbled down the column; switching on the same face's tabular figures aligned the decimals without changing the face."
+    ],
+    "media": {
+      "web": "Headlines sized to the viewport break differently in each face; check the longest real word at the narrowest screen. A width axis can be tuned per breakpoint instead of swapping faces.",
+      "signage": "Condensed letters save sign length but cost legibility at distance, which is why sign faces are usually of normal width with generous spacing, and narrower series are kept for where space forces them.",
+      "packaging": "Panel space is fixed and regulatory text is long; width often decides whether a face is workable. Check the longest language on the smallest panel.",
+      "poster": "Width sets a poster's rhythm: compressed letters stack into towers, extended letters stretch into bands. Choose by the movement the composition needs.",
+      "data": "Tables need tabular figures or a monospace to align; labels in a slightly condensed width fit narrow columns without truncation."
+    },
+    "failure_modes": [
+      "Choosing a wide face for a narrow medium, so headlines break word by word and lines hold too few words.",
+      "Squeezing a normal-width face with horizontal scaling to make it fit, which distorts its strokes and looks wrong to anyone who reads type.",
+      "Leaving a display face's tight fit on small text, or a text face's loose fit on huge headlines.",
+      "Ignoring proportional figures in tables, so columns wobble."
+    ],
+    "exceptions": [
+      "Faces with a width axis or a family of widths let a design vary width inside one voice, which removes many width problems without adding a face.",
+      "Monospaced aesthetics accept the uneven spacing of prose as part of the look; it remains a cost in long reading."
+    ],
+    "related": ["tsel.pair-metric-axes", "tsel.family-depth", "tsel.exhaust-one-face", "tsel.functional-roles", "tsel.viewing-conditions"],
+    "tags": ["character width", "condensed", "extended", "set width", "letter spacing", "fit", "line length", "cramped", "squashed text", "too wide", "headline doesn't fit", "tabular figures"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.optical-size-ink-traps",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Faces are drawn for a size range: optical size and ink traps",
+    "principle": "When type was cut in metal, each size was cut separately: small sizes got a larger x-height, wider letters, looser spacing, lower contrast and sturdier serifs, while large sizes got finer detail, tighter spacing and more contrast. A single digital outline scaled to every size loses that adjustment, so a design drawn for text looks heavy-handed and loosely spaced when enlarged to a headline, and a design drawn for display looks spindly, cramped and faint when reduced to a caption. Some families restore the adjustment with optical sizes: separate caption, text, subhead and display styles, or a continuous optical-size axis (opsz) that browsers set from the font size automatically when the axis is actually loaded. Ink traps are notches cut into the joins where strokes meet, so that ink spread or blur at small sizes fills the notch instead of clogging the join; at display sizes they become visible and announce a technical, constructed character. Reading a face for size means asking what size it was drawn for, whether its family has a drawing for the other sizes needed, and whether its small-size features will show at the sizes it is used.",
+    "why": "The most common size failure, a beautiful display face used for captions or a text face blown up into a clumsy headline, is a failure to read the size a face was drawn for. Optical sizes and ink traps are evidence of that intent, and they explain why two faces that look alike in a specimen behave very differently in use.",
+    "useful_when": [
+      "A face has to work across a large size range, from captions to headlines, especially in a single-family system.",
+      "Choosing faces for very small sizes (footnotes, legal text, labels) or very large ones (posters, billboards, hero headlines).",
+      "Deciding whether a face with visible ink traps, or a display cut, suits the job, or whether its features will look mannered or fail."
+    ],
+    "inappropriate_when": [
+      "All text sits in a narrow band of sizes, so optical size matters little.",
+      "A single design is deliberately used out of its range for effect, such as a text face set enormous to show its quirks.",
+      "Pixel, stencil and monoline faces, whose concept is one fixed drawing at every size."
+    ],
+    "examples": [
+      "A literary magazine uses one family with an optical-size axis: the face runs from 9pt notes with sturdy hairlines and open spacing to 72pt headlines with fine contrast and a tight fit, and reads as one voice throughout.",
+      "A website set its 10px legal text in the display serif of its headlines and the hairlines vanished; the family's text cut, with lower contrast and sturdier serifs, fixed it without adding a face.",
+      "Bell Centennial, drawn by Matthew Carter for American telephone directories in the 1970s, cuts deep ink traps into its joins so that its tiny letters survived fast printing on thin, absorbent paper.",
+      "An identity sets its headlines in a face whose exaggerated ink traps are visible at 200px; in 12px text the same notches disappear, which is how they were meant to work."
+    ],
+    "media": {
+      "web": "Browsers apply an opsz axis automatically (font-optical-sizing is on by default), but only when the axis is included in the font request; otherwise the face is pinned at one optical size. Check what the stylesheet actually loads.",
+      "editorial": "Magazines span footnotes to cover lines; an optically sized family keeps one voice across that range where a single cut cannot.",
+      "poster": "Display cuts, with tight spacing and fine detail, suit large sizes; the same poster's small text needs a text cut or another face.",
+      "book": "Book text benefits from text-size drawings; display cuts used for running text look cramped and spindly.",
+      "identity": "An identity that runs from favicon to billboard needs to know which drawing serves which size, or a logotype that sparkles large may break up small."
+    },
+    "failure_modes": [
+      "Using a display cut for captions and body text because it carries the family's name.",
+      "Scaling a text face up to hero sizes without tightening its spacing, so headlines look loose and clumsy.",
+      "Leaving the opsz axis out of the font request and assuming optical sizing is happening.",
+      "Using visible ink traps large without wanting the technical character they announce."
+    ],
+    "exceptions": [
+      "Many contemporary screen faces are drawn for a middle range and hold up acceptably from about 12px to 48px; optical sizes matter most at the extremes."
+    ],
+    "related": ["tsel.contrast-stress-serifs", "tsel.vertical-proportions", "tsel.family-depth", "tsel.viewing-conditions", "tsel.single-face-system"],
+    "tags": ["optical size", "opsz", "ink traps", "small text", "display type", "caption", "spindly", "clumsy headline", "too thin", "variable font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.construction-models",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Humanist, geometric and rational construction behave differently in use",
+    "principle": "Three construction models underlie most Latin type, serif and sans alike. Humanist forms descend from the written stroke: varied letter widths, open apertures, an oblique stress or its residue, a double-storey a (and often g), and an italic that is a genuinely cursive design. Geometric forms are built with compass and ruler: near-circular o, c and e, often a single-storey a, uniform strokes, and widths set by geometry, so round letters are wide and straight ones narrow. Rational forms, Didone serifs and neo-grotesque sans, are drawn as a regularised system: vertical stress, closed apertures, horizontal terminals, similar widths and, among the sans, an italic that is usually a slanted roman. In use, humanist faces keep a lively, directional rhythm and survive small sizes and poor conditions; geometric faces give strong, simple silhouettes for display and marks, but in continuous text lay down a texture of circles that slows the eye, and their simplified letters (I, l and 1; a and o) are easily confused; rational faces give an even, closed texture that reads as orderly and stable at large sizes and loses distinction at small ones. Identify the model before judging: many contemporary faces blend models, and the blend is often where their character lives.",
+    "why": "Construction predicts behaviour better than labels such as serif or modern: it tells you how a face will perform at small sizes, in long text and in marks, what rhythm it gives a page, and which other faces share its logic. It also replaces vague words like clean, friendly or technical with visible causes that can be discussed.",
+    "useful_when": [
+      "Choosing between sans faces that look alike at a glance but are built on different models.",
+      "Matching a face to the task: lively rhythm for long reading and small sizes, strong silhouette for marks, regular texture for orderly display.",
+      "Finding partners for a face, since shared construction is the most dependable basis for a pairing.",
+      "Turning a client's adjectives (cold, friendly, technical) into visible properties that can be discussed, without mapping a mood to a face."
+    ],
+    "inappropriate_when": [
+      "Display and experimental faces that deliberately belong to none of the models; judge them by their own logic.",
+      "Non-Latin scripts, whose construction comes from their own writing traditions.",
+      "As a ranking: no model is better in general; each is better at something."
+    ],
+    "examples": [
+      "Edward Johnston's lettering for the London Underground (1916) and Eric Gill's Gill Sans (1928) built sans serifs on classical Roman proportions, the humanist model; Paul Renner's Futura (1927) is the canonical geometric sans; Helvetica and Univers (both 1957) are rational neo-grotesques. Each can be read for the behaviour described here.",
+      "An app's onboarding headline in a geometric sans looked crisp, but in the settings list the circular rounds made a bubbly, slow texture and a password hint's I, l and 1 were indistinguishable; interface text moved to a humanist sans of similar weight, and the geometric face stayed in the headlines.",
+      "A report sets its tables in a rational grotesque for their even, ordered columns, while its long essays use a humanist text face whose rhythm carries the reader through pages.",
+      "A logotype built on a geometric construction: near-perfect circles and equal strokes make a mark that holds at every size, a virtue that turns into monotony when the same face sets a paragraph."
+    ],
+    "media": {
+      "web": "Interfaces and body copy live at small sizes, where humanist and open grotesque forms hold up; geometric faces suit headings and marks but can make long interface text slow and ambiguous.",
+      "signage": "Many purpose-made wayfinding faces are humanist or open-aperture designs because they stay distinct in poor conditions; closed rational forms and geometric simplifications lose letters at distance.",
+      "identity": "Geometric construction makes marks with strong silhouettes; check that the same construction can run text before making it the whole system.",
+      "book": "Long text reads most comfortably in faces with some humanist rhythm, serif or sans; purely geometric text is tiring over many pages.",
+      "data": "Rational faces give even, orderly columns; check that their closed figures stay distinct at the sizes used."
+    },
+    "failure_modes": [
+      "Choosing a geometric sans for long text because it looks clean in a headline.",
+      "Calling a neo-grotesque neutral: its closed forms and even texture are a strong character, only a familiar one.",
+      "Pairing faces of different models because they share a surface (both sans, both modern), so their rhythms quarrel.",
+      "Treating a model as a mood ('humanist means warm') rather than as shapes with consequences."
+    ],
+    "exceptions": [
+      "Contemporary geometric faces often open their apertures and raise their x-heights for text, and contemporary grotesques often open theirs for screens; read the actual face, not only its family label."
+    ],
+    "related": ["tsel.trace-of-the-hand", "tsel.apertures-counters-terminals", "tsel.pair-shared-skeleton", "tsel.reading-mode", "tsel.contrast-stress-serifs"],
+    "tags": ["humanist", "geometric", "rational", "neo-grotesque", "grotesque", "construction", "sans serif", "font choice", "too plain", "cold", "clean", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.trace-of-the-hand",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Transitional forms and the trace of the hand",
+    "principle": "Between written and constructed letters lies a continuum, and where a face sits on it shapes what it does. Old-style romans keep the broad pen's diagonal stress, modest contrast and angled, bracketed serifs. The transitional romans of the eighteenth century, of which John Baskerville's are the usual reference, turn the stress toward vertical, raise the contrast and make the serifs sharper and flatter, yet keep enough modulation to stay comfortable in text; the rational Didones complete the move. Sans serifs have a parallel continuum, from calligraphic humanist forms with flared or angled stroke endings to fully constructed ones. Calligraphic influence shows in entry and exit strokes, asymmetrical serifs, angled terminals, varied widths, a cursive italic, and letters such as a, e, g and k that still show the order in which they were written. A strong trace of the hand gives direction and movement along the line and draws attention to itself at large sizes; little trace gives evenness and stillness. Look at the italic first: it shows a face's ancestry most plainly, from a true cursive with its own letterforms to a slanted roman.",
+    "why": "Most faces are neither purely written nor purely built, and the mixture is what makes them suit or resist a task. Reading the trace of the hand lets a designer choose the degree of movement a text needs, find faces that share an ancestry, and explain why a face feels bookish, mechanical, lively or still without resorting to moods.",
+    "useful_when": [
+      "Choosing between text faces that look alike but keep different amounts of the pen, which changes their rhythm in long reading.",
+      "Looking for a middle position: a face with some modulation and some regularity, comfortable in text and composed in display.",
+      "Pairing, since faces that share the same kind and degree of trace sit together easily, even across serif and sans.",
+      "Subjects in which writing, a tool or handwork is part of the content, where the trace can be read as evidence rather than as a mood."
+    ],
+    "inappropriate_when": [
+      "Scripts with living calligraphic traditions (Arabic, Devanagari, East Asian brush forms), which are read against their own tools, not the Latin broad pen.",
+      "Work whose concept is fully mechanical, pixel-based or modular, where a trace of the hand would contradict the idea.",
+      "Picking a script or brush face only to signal 'human' or 'authentic', so the trace becomes decoration without a reason."
+    ],
+    "examples": [
+      "Two text serifs considered for a novel: one keeps a pronounced diagonal stress and lively, irregular widths; the other is transitional, with vertical stress and regular widths. The first gives the page more movement, the second more composure; both are readable, and the choice follows the book.",
+      "A university press series uses a transitional roman for text and its true italic for titles: the italic's cursive forms give the titles a voice without a second family.",
+      "A humanist sans whose flared stroke endings and cursive italic recall the pen, paired with an old-style serif: their shared ancestry makes the pairing look inevitable.",
+      "A long essay that used a sans with a slanted-roman italic for emphasis: the emphasis barely showed, because the oblique keeps the roman's forms. A face with a true italic would have given emphasis a voice of its own."
+    ],
+    "media": {
+      "book": "Long reading often benefits from some trace of the pen, and transitional faces offer a middle ground between movement and composure. Judge the italic as carefully as the roman, since a book uses it constantly.",
+      "editorial": "A strong italic can do the work of a second display face for titles, standfirsts and pull quotes.",
+      "identity": "A mark with a visible trace of the hand carries movement and direction; check that the system's text faces share that trace or contrast with it on purpose.",
+      "web": "Calligraphic detail (entry strokes, flared endings) can blur at small screen sizes; keep strongly calligraphic faces to sizes where the detail survives."
+    },
+    "failure_modes": [
+      "Using a sans's oblique as if it were an italic voice, so emphasis disappears.",
+      "Pairing a strongly calligraphic face with a fully constructed one by accident, so the page has two rhythms.",
+      "Choosing a brush or script face to say hand-made when nothing about the subject is hand-made."
+    ],
+    "exceptions": [
+      "In display work an extreme trace (a brush, a broad pen, a marker) can be the concept itself, as long as it is not asked to set text."
+    ],
+    "related": ["tsel.construction-models", "tsel.contrast-stress-serifs", "tsel.historical-kinship", "tsel.pair-shared-skeleton", "tsel.history-without-pastiche"],
+    "tags": ["calligraphic", "transitional", "old-style", "italic", "pen", "stress", "humanist", "bookish", "old-fashioned", "too stiff", "mechanical", "hand-made"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.history-without-pastiche",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Historical relevance without pastiche",
+    "principle": "A face can bring a period or a tradition into a design, and when the subject truly belongs to it the link makes the work specific. Two conditions keep it from becoming pastiche. The relevance has to be real: the subject's own period, its own tradition, the forms its own documents and signs used, rather than a generic signifier of 'old'. And the face has to be set with present-day judgement: contemporary spacing, scale and layout, and preferably a revival drawn to work in today's media rather than a distressed facsimile. Pastiche comes from stacking every period signal (the face, its ornaments, its colours, its paper textures, its layout conventions) until the design is a costume of the period instead of a statement about the subject. One historical signal held in a contemporary frame usually says more than five. It also helps to ask which history: the moment the subject began, the period it is about and the time its documents were made can each suggest different forms, and the stock signifier of a period is often a narrow slice of what its printers actually set.",
+    "why": "History gives type a meaning no new face can, but the meaning depends on fit and restraint. Readers recognise costume quickly; a period cliché says only 'old' or 'retro', tells them nothing about the subject, and dates the work as soon as the fashion it imitates passes.",
+    "useful_when": [
+      "The subject has a real historical identity: an institution's founding era, an archive, an anniversary, a reissue, a period the content is about.",
+      "A brief asks for heritage or continuity, and the task is to find which history, rather than a generic vintage look.",
+      "Choosing between a faithful revival, a free interpretation and a contemporary face with a historical accent."
+    ],
+    "inappropriate_when": [
+      "The subject has no connection to the period, and the face would only borrow a mood.",
+      "The period's letterforms carry harmful or contested associations for the audience, unless the work is about that history and handles it knowingly.",
+      "Reading demands rule out the period face: a delicate historical display face cannot run an interface or long text, however relevant it is."
+    ],
+    "examples": [
+      "An exhibition about a nineteenth-century railway uses a contemporary revival of a nineteenth-century grotesque, set large and with modern spacing, for headings, and a sober contemporary text face for wall texts; there is no fake wood grain, no ticket clip art, no sepia.",
+      "A reissued 1960s record catalogue keeps one period display face at extreme scale on each cover, set in a contemporary grid; everything else is present-day, so the period reads as a quotation, not a costume.",
+      "A label that stacked a period face, a distressed texture, a parchment ground, a faux seal and an ornamental border read as a theme party; keeping only the face, cleanly set, said more about the product's real history.",
+      "Jan Tschichold argued in Die neue Typographie (1928) that sans serif was the type of its age, and later returned to classical, centred typography; a design about that argument can let the two positions meet, which is history used as content rather than as decoration."
+    ],
+    "media": {
+      "packaging": "Heritage packaging tends to pile up period signals; choose one (the face, or the layout, or the ornament) and let contemporary production carry the rest.",
+      "exhibition": "An exhibition about a period can quote its letterforms in titles while keeping wall texts in faces that read comfortably for visitors standing for a long time.",
+      "identity": "An institution with a real history can draw on the lettering of its founding documents or buildings; check that the face survives every modern touchpoint, from app to signage.",
+      "book": "Reissues and editions can set a period face for titles and use a revival with modern metrics for text, so the book reads easily without losing its period.",
+      "poster": "A single period face set at contemporary scale and spacing reads as a reference; period face plus period layout plus period colour reads as reproduction."
+    },
+    "failure_modes": [
+      "Choosing the most obvious signifier of a period, which every other design about that period also uses.",
+      "Using a distressed facsimile where a clean revival would carry the same history without the theme-park look.",
+      "Accidental anachronism: a face whose period contradicts the subject's, chosen without knowing.",
+      "Letting a historical face dictate an unreadable system because it is authentic."
+    ],
+    "exceptions": [
+      "When the brief is a reproduction (props for a period film, a facsimile edition, a parody), fidelity is the brief, and pastiche is the correct outcome.",
+      "Some historical forms have been absorbed so fully into contemporary use that they no longer read as period references at all."
+    ],
+    "related": ["tsel.subject-material-world", "tsel.historical-kinship", "tsel.trace-of-the-hand", "tsel.novelty-for-its-own-sake", "tsel.family-depth"],
+    "tags": ["historical", "revival", "pastiche", "period", "retro", "vintage", "old-fashioned", "costume", "kitsch", "dated", "anachronism", "too fancy", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.subject-material-world",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Read the lettering of the subject's own material world",
+    "principle": "Every subject produces lettering: the signs on its buildings and vehicles, the markings on its tools, instruments and machines, the labels on its products and containers, the forms, ledgers and records it keeps, and the stencilling, engraving, embroidery, typewriting or sign painting its people do. Studying that material gives a typographic direction that is specific and credible, because it comes from the subject rather than from a mood. The useful move is to extract structure, not surface: the proportions of the letters, how they are made (stencilled, engraved, cut, painted, drawn with a template), their case, how tightly they are spaced, how numbers and labels are organised, what system they follow. Then choose, or set, a face that shares those structural traits, instead of reproducing rust, wear and patina. The reasoning travels between projects but the answer does not: the same field in another place, era or organisation has different artefacts, and so a different typography.",
+    "why": "Faces chosen from moods converge on the same few answers for every subject in a category; faces derived from the subject's own artefacts are hard to confuse with anyone else's and give the audience something they recognise from their own world. Extracting structure rather than texture keeps the result usable and contemporary.",
+    "useful_when": [
+      "Identities, packaging, signage and exhibitions for subjects with a physical world: places, organisations with buildings and vehicles, makers, institutions with archives.",
+      "Someone says the work feels generic or could belong to anyone, and the cause is that nothing in it comes from the subject.",
+      "Research is possible: photographs of the site, the products, the documents, the tools."
+    ],
+    "inappropriate_when": [
+      "The material belongs to a culture or community the client is not part of, and borrowing it would be appropriation rather than reference.",
+      "The artefacts carry another organisation's trademarked lettering, or a competitor's.",
+      "The subject has no material lettering of its own, or its lettering is itself an unconsidered default; then reading needs, history and structure lead instead.",
+      "Lettering made for one context (a stencil on a crate, a stamp on a form) is asked to carry long text it cannot survive."
+    ],
+    "examples": [
+      "A ferry operator's identity drawn from the stencilled hull numbers and deck markings of its own vessels: a face with stencil-like breaks is used only for route numbers and departure boards, all running text is in a plain grotesque, and the structure (bold, wide, painted at scale) carries the reference without rust textures.",
+      "An archive's publication takes its cue from the typewritten catalogue cards in its own drawers: captions and references are set in a monospaced face organised like the cards' fields, while the essays use a text serif.",
+      "Signage for a covered market studies the hand-painted signs of its stallholders and keeps their structure (condensed capitals, tight spacing, prices given prominence) in a robust grotesque, instead of imitating the brushwork.",
+      "A manufacturer whose own drawings and nameplates have always used standardised engineering lettering builds its documentation system on a face with the same constructed, uniform logic."
+    ],
+    "media": {
+      "identity": "Look at the subject's vehicles, buildings, products, uniforms and documents before looking at specimens; the structural traits found there narrow the choice better than adjectives do.",
+      "signage": "Existing signs in a place are both a source and a context: new wayfinding can echo their proportions and case while improving their legibility.",
+      "packaging": "Labels, stamps, batch codes and production marks on the subject's own containers are a rich source; reuse their system (how information is organised), not their wear.",
+      "exhibition": "The objects in a show often carry lettering (maker's marks, labels, inscriptions); a title face that shares their structure ties the graphics to the objects.",
+      "editorial": "A publication about a place or a practice can borrow the organising logic of its records (registers, timetables, inventories) for captions and data."
+    },
+    "failure_modes": [
+      "Reproducing surface (rust, distress, grain) and missing the structure that made the lettering distinctive.",
+      "Taking the most famous lettering of a whole field instead of the subject's own, which leads back to the category cliché.",
+      "Setting long text in a face drawn for a stencil, a sign or a stamp."
+    ],
+    "exceptions": [
+      "When the subject's own lettering is strong and owned (a historic wordmark, a famous sign), the right answer may be to use it directly, licensed or redrawn, and keep everything else quiet."
+    ],
+    "related": ["tsel.history-without-pastiche", "tsel.convergence-defaults", "tsel.novelty-for-its-own-sake", "tsel.functional-roles", "tsel.deliberate-tension"],
+    "tags": ["vernacular", "lettering", "material culture", "signage", "stencil", "labels", "archive", "research", "font choice", "specific", "authentic", "generic font", "no personality"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.reading-mode",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Choose for how the text will be read",
+    "principle": "Reading is several activities, and each taxes different features of a face. Immersive reading of long text needs a regular rhythm, moderate x-height and contrast, even colour, comfortable spacing, a true italic and figures that sit in the text, because the reader has to stop noticing the letters for pages at a time. Scanning (headings, lists, menus, search results) needs quick, strong differences between levels and distinct word images, so weight range and compactness matter more than texture. Consulting (timetables, tables, indexes, specifications) needs figures drawn for alignment, distinct confusable characters and economical widths. Glancing (signs, labels, notifications, posters seen in passing) needs simple, open, familiar forms recognised in a fraction of a second. A face excellent in one mode can be poor in another: the quirks that reward a glance tire the eye over a long text, and the subtleties that make a text face pleasant for hours vanish in a two-second glance. Name the dominant mode for each kind of text, and the size at which it will be read, before judging candidates; a body face at 16px on screen or 10pt in print is tested on different features from a 7pt footnote or a 200px headline.",
+    "why": "Mismatches between a face and the way its text is read are among the commonest typographic failures, and they are invisible in specimens, which show every face the same way. Thinking in reading modes also makes clear when one face can serve everything and when a second is needed.",
+    "useful_when": [
+      "Choosing a text face for books, long articles, reports and documentation.",
+      "Designing interfaces, menus and navigation, where most reading is scanning.",
+      "Tables, timetables, price lists and specifications, where readers consult rather than read.",
+      "Wayfinding, packaging fronts, posters and notifications, where reading is a glance."
+    ],
+    "inappropriate_when": [
+      "Purely expressive typography whose text is not meant to be read in the usual sense (type as texture, image or pattern).",
+      "Texts so short that any reasonably legible face serves, where the choice rests on voice, history or material instead."
+    ],
+    "examples": [
+      "A long-form article set in a display grotesque with quirky alternates: delightful in the title, tiring by the third paragraph. The body moved to a text face with a calm rhythm, and the grotesque kept the titles and pull quotes.",
+      "A train timetable where proportional old-style figures made columns wobble and times hard to compare: a face with lining tabular figures and a distinct 1 and 7 turned the page into something that can be consulted.",
+      "A documentation site where headings and body were set in the same weight of one face, so readers could not scan; keeping the face and using a much heavier weight and a larger size step for headings fixed it.",
+      "A museum's object labels, read standing, briefly and in low light: a sturdy, open sans at a generous size replaced the delicate serif of the catalogue, which still sets the catalogue itself."
+    ],
+    "media": {
+      "book": "Immersive reading dominates: choose for rhythm, colour and the italic over hundreds of pages, at the size the book will actually be set.",
+      "web": "Most web reading is scanning with stretches of immersion; test the body face on its long passages and the heading face on how quickly levels separate.",
+      "product": "Interfaces are scanned and consulted: compact widths, clear weights for states, and distinct figures and confusables matter more than texture.",
+      "data": "Consulting is the mode: figures drawn for alignment, clear signs and units, and labels that stay distinct at small sizes.",
+      "signage": "Glancing, often on the move: open, familiar forms at sizes calculated from distance, chosen for legibility before character.",
+      "editorial": "A magazine spread mixes all four modes; a family with display and text members, or a disciplined pairing, can serve each without breaking the voice."
+    },
+    "failure_modes": [
+      "Choosing a face from how it looks in a headline specimen and using it for everything.",
+      "Picking a renowned text face for a scanning-heavy interface, where weight range and compactness were what mattered.",
+      "Ignoring figures in work that is consulted, so numbers misalign or misread.",
+      "Using delicate text features (fine italics, old-style figures) on signs and screens read in a glance."
+    ],
+    "exceptions": [
+      "Readers adapt to what they read most, so a face that seems too characterful for text can become comfortable in a familiar, long-running publication; one-off pieces get less of that patience."
+    ],
+    "related": ["tsel.functional-roles", "tsel.viewing-conditions", "tsel.apertures-counters-terminals", "tsel.vertical-proportions", "tsel.width-and-fit"],
+    "tags": ["readability", "long reading", "scanning", "body text", "text size", "font choice", "hard to read", "tiring to read", "wayfinding", "timetables", "hierarchy", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.viewing-conditions",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Judge a face in its medium, at its distance and for its time",
+    "principle": "A face is never seen in the abstract: it is rendered in pixels or ink, at a distance, under some light, for some length of time, and each condition removes different features. On screen, rendering differs by device, operating system and pixel density: hairlines, fine serifs and light weights that look crisp on a high-density display break up or blur on a low-density one, and light text on a dark ground looks heavier and closes up, while thin dark strokes on a light ground can fade. In print, ink spreads on uncoated paper and newsprint, filling small counters and thickening strokes, while coated stock holds fine detail; screen printing, embroidery, engraving, laser cutting and LED displays each have their own minimum stroke and counter. Distance shrinks apparent size: posters, signs, projection and exhibition walls are read from where people actually stand, not from the designer's chair. Time matters in motion, transit and broadcast: text on screen for a second, or read while walking or driving, needs simple, open, familiar forms and generous size. Judge candidates at actual size on the target device, on the target material and from the target distance, not at specimen size on a large, sharp monitor.",
+    "why": "Most type is chosen on a high-resolution screen at close range, which flatters every face, and is then read in conditions the designer never saw. The features that decide whether a face survives (stroke weight, contrast, counter size, spacing) only reveal themselves under real conditions, so testing there catches failures before they ship.",
+    "useful_when": [
+      "The work will be seen on varied or low-quality screens, in dark mode, or on phones in daylight.",
+      "Print on uncoated stock, newsprint or textured materials, or production methods with limits (foil, embroidery, screen printing, engraving).",
+      "Signs, posters, billboards, projection, exhibition walls and screens viewed from a distance.",
+      "Motion, broadcast, kiosks and transit, where text is seen for a limited time or while moving."
+    ],
+    "inappropriate_when": [
+      "The medium is known and forgiving (high-resolution screens, coated stock, close reading), so testing conditions matters less than reading needs and voice.",
+      "Experimental work in which degradation is the idea, with type pushed to break up on purpose."
+    ],
+    "examples": [
+      "A light display sans looked refined on a designer's high-density monitor and nearly vanished on a mid-range office laptop; the 300 weight became 400 on screen, and 300 was kept for print on coated stock.",
+      "Conference slides set captions in a high-contrast serif at 18pt: projected in a bright room and read from the back row, the hairlines disappeared, and the captions moved to a sturdy sans at a larger size.",
+      "Road signs in Britain are set in Transport, drawn by Jock Kinneir and Margaret Calvert to be read at speed and at distance, in mixed case and with generous spacing.",
+      "The dark mode of a reading app reduced its text weight slightly and loosened its spacing, because the same weight and fit looked heavier and tighter as light on dark."
+    ],
+    "media": {
+      "web": "Test on a low-density screen, in dark mode and on a phone in daylight. Light weights and hairlines are the first casualties; dark mode usually wants a slightly lighter weight and a little more spacing for the same apparent result.",
+      "editorial": "Uncoated stock and newsprint spread ink: choose sturdier strokes and more open counters than for coated paper, and proof on the real stock.",
+      "signage": "Size letters from the farthest reading distance, and check legibility at an angle and in the real light; signs are read in seconds, often on the move.",
+      "presentation": "Projection washes out thin strokes and low-contrast colour, and rooms are deep; favour sturdy weights and generous sizes, and test from the back.",
+      "motion": "Text on screen for a limited time needs simple, open forms and enough time to be read; thin strokes alias and flicker in video compression.",
+      "exhibition": "Wall texts are read standing, at varying distances and in controlled, often low, light; judge sizes and weights in the gallery, not on a monitor."
+    },
+    "failure_modes": [
+      "Choosing faces on a high-resolution monitor at specimen size and never checking the target screens or paper.",
+      "Using the same weight and spacing in light and dark modes.",
+      "Sizing signs, slides and exhibition text by eye at a desk.",
+      "Animating thin, high-contrast type that shimmers and breaks up in video."
+    ],
+    "exceptions": [
+      "Some work is meant to be seen up close and slowly (a fine-press book, a gallery print); there the conditions allow fine detail, and it can be the point."
+    ],
+    "related": ["tsel.reading-mode", "tsel.contrast-stress-serifs", "tsel.optical-size-ink-traps", "tsel.apertures-counters-terminals", "tsel.licence-and-loading"],
+    "tags": ["screen", "print", "rendering", "distance", "dark mode", "ink spread", "low resolution", "blurry text", "thin text", "projection", "legibility at distance", "signage"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.family-depth",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Check what a family has before it carries a system",
+    "principle": "A face chosen for one headline can fail the moment it has to run a system. Before committing, list what the work will ask of its type and check that the family supplies it: enough weights to build hierarchy and to compensate at small sizes and on dark grounds; true italics rather than slanted romans; small capitals; figure styles, lining and old-style, proportional and tabular; fractions, arrows, currency signs and other symbols the content needs; a range of widths if formats vary widely; optical sizes if the size range is extreme; and the scripts and languages the work will carry. Variable fonts can provide continuous weight, width and optical size, but only the axes a family has, and the request actually loads, exist on the page. Whatever is missing gets faked by software: browsers synthesise bold and oblique and imitate small capitals by shrinking full capitals, and the results look wrong to anyone who reads type. A display face with a single weight can be an excellent choice, but it is then a guest in the system, used in a defined place, not its foundation.",
+    "why": "Systems grow: a face that worked on a launch poster has to set forms, tables, apps, captions and other languages within months. Checking a family's depth at the start prevents emergency second faces, synthetic styles and inconsistent workarounds later.",
+    "useful_when": [
+      "Choosing the primary face of an identity, a design system, a publication or a product.",
+      "Planning a single-family system, which depends entirely on the family's range.",
+      "Content that needs particular features: tables (tabular figures), scholarly text (small caps, old-style figures, true italics), commerce (currency signs), science (superiors, inferiors, symbols)."
+    ],
+    "inappropriate_when": [
+      "One-off pieces (a poster, a cover) that use a face at one size and weight, where depth is irrelevant.",
+      "Display faces used deliberately in one role only, where a single style is all that is needed."
+    ],
+    "examples": [
+      "Univers, designed by Adrian Frutiger and released in 1957, was planned from the start as a coordinated family of weights and widths with a numbering system for specifying them, so that a whole system could be built from one design.",
+      "A brand chose a striking display face with two weights; within a year its app needed a medium for buttons, an italic for emphasis and tabular figures for prices, none of which existed, and a second face had to be added in a hurry.",
+      "A book in a family with true small capitals, old-style figures and a real italic: acronyms, dates and emphasis sit quietly in the text instead of shouting or merely slanting.",
+      "A page asked for weight 600 of a static family that only has 400 and 700: the browser silently drew the 700, so two levels of hierarchy that were meant to differ became the same."
+    ],
+    "media": {
+      "identity": "List every touchpoint the identity will reach (print, web, app, signage, motion, other languages) and check that the family serves them all before falling for a specimen.",
+      "web": "Load only the styles and axes the design uses, but check that the family has the ones it will need; set font-synthesis to none where a faked style would be worse than a visible gap.",
+      "book": "Book work leans on small capitals, old-style figures, true italics and good punctuation; a family without them forces compromises on every page.",
+      "data": "Tabular figures, a true minus sign and sometimes a condensed width for dense tables are essential; check the family's figure set and OpenType features.",
+      "product": "Interfaces need several weights (labels, buttons, emphasis, states), tabular figures for numbers and robust small sizes; one-weight faces belong in marketing headlines."
+    },
+    "failure_modes": [
+      "Choosing a family from its regular weight and discovering the missing pieces in production.",
+      "Accepting synthesised bold, oblique and small capitals.",
+      "Requesting weights a static family does not have, so the browser substitutes and the hierarchy collapses.",
+      "Building a whole system on a one-weight display face."
+    ],
+    "exceptions": [
+      "A deliberately constrained system (one weight, one size step) can be a strong concept; then the constraint is the design, not a missing feature."
+    ],
+    "related": ["tsel.single-face-system", "tsel.multi-face-system", "tsel.exhaust-one-face", "tsel.script-coverage", "tsel.licence-and-loading", "tsel.width-and-fit"],
+    "tags": ["font family", "weights", "italics", "small caps", "tabular figures", "variable font", "widths", "faux bold", "fake italic", "not enough weights", "type system", "design system"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.script-coverage",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "A face without the script fails the brief",
+    "principle": "Covering a language takes more than its basic letters, and a face that cannot set every language the work carries fails before any question of style. Latin-script languages need their own letters and marks, drawn for the face rather than bolted on: Vietnamese stacks two marks on one vowel; Polish needs the ogonek, the kreska and ł; Czech and Slovak the caron; Turkish a dotted and a dotless i; Romanian a comma below s and t; Icelandic eth and thorn. Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai and the CJK scripts are separate writing systems with their own structure: Arabic is joined, contextual and right to left, with tall ascenders and deep descenders that need more line height; Devanagari hangs from a headline, with vowel signs above and below and conjuncts that need shaping support; CJK faces hold thousands of characters on a square body and are heavy to load; and some languages expect local letterforms, as Bulgarian Cyrillic and Serbian italics do, selected through the page's declared language. When a face lacks a character, the browser silently borrows it from another font, so a name, a city or a quotation appears in a different face mid-word, or as empty boxes, and the audience sees that the design was not made for them. Check coverage against the real text and every language the work will carry, names and future translations included.",
+    "why": "Coverage failures are not cosmetic: they break names, misspell words (a missing mark can change a word's meaning) and exclude the people the work is for. They are also invisible in English-language mock-ups, so they surface late: in translation, in a customer's name, in a second market.",
+    "useful_when": [
+      "Any multilingual work, or work for audiences whose names and places use characters beyond basic Latin.",
+      "International products and identities that will be translated later.",
+      "Designing with a non-Latin script as the primary script, or pairing faces across scripts."
+    ],
+    "inappropriate_when": [
+      "Display lettering for one word in one language, where coverage of other characters is irrelevant (though the word itself still needs checking).",
+      "Custom lettering drawn for a single use, where every letter needed is drawn by hand."
+    ],
+    "examples": [
+      "Two similar-looking sans serifs: the source record of one lists only Latin and Latin Extended, the other adds Cyrillic, Greek and Vietnamese. For a product launching in Bulgaria and Greece next year, only the second was a candidate.",
+      "A Polish client's name set in a display face without ł: the browser filled that one letter from a fallback font, visibly heavier and differently shaped, in the middle of the logo lockup.",
+      "A bilingual Arabic and English poster that gave the Arabic the Latin face's line height: descenders collided with the next line's ascenders. The Arabic needed its own face, its own size and more leading to match the Latin's apparent size and colour.",
+      "A Japanese and English identity sets the Latin inside Japanese text in a Latin face chosen to match the weight and colour of the Japanese face, rather than relying on the Latin glyphs bundled with it."
+    ],
+    "media": {
+      "web": "Check the subsets in a face's source record against the content, including user-generated names. Declare the page language so local forms and shaping apply, and write a deliberate fallback stack for each script instead of leaving gaps to the system.",
+      "identity": "An identity that will travel needs a family, or a planned set of families, covering every market's script and harmonised in weight, size and colour.",
+      "packaging": "Multilingual packs set many languages on one panel; one face that covers them all avoids a patchwork of fallbacks.",
+      "signage": "Bilingual and trilingual signs need each script sized by its own visual height and given equal weight, not set as an afterthought to the Latin.",
+      "editorial": "Quotations, names and bibliographies bring characters the main language does not use; check the text, not the alphabet."
+    },
+    "failure_modes": [
+      "Choosing from an English mock-up and discovering missing characters in translation.",
+      "Letting the browser fill gaps from a system fallback, so single letters appear in another face.",
+      "Forcing Latin traits onto another script (serifs on Arabic, Latin proportions on Devanagari) instead of harmonising by weight, colour and size.",
+      "Setting a second script at the Latin's nominal size and line height, so it looks too small or collides."
+    ],
+    "exceptions": [
+      "Where no single family covers everything, a planned combination of faces designed to work across scripts is better than one face with poor coverage."
+    ],
+    "related": ["tsel.licence-and-loading", "tsel.family-depth", "tsel.multi-face-system", "tsel.pair-metric-axes", "tsel.vertical-proportions"],
+    "tags": ["language support", "glyph coverage", "accents", "diacritics", "cyrillic", "greek", "arabic", "devanagari", "cjk", "multilingual", "missing characters", "boxes instead of letters", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.licence-and-loading",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Licence and loading are part of choosing a face",
+    "principle": "A face is only a real choice if it may be used where the work will live and if it actually reaches the reader. Licences differ: open licences such as the SIL Open Font License allow use, embedding and modification, with conditions on redistribution and renaming; commercial licences are often split by use (desktop, web by traffic, app embedding, broadcast, logotype, number of users), so a face licensed for print may not be licensed for the website or the app. Technically, check that the face loads and draws as itself: the family name in the CSS matches what the stylesheet or font files provide, the weights, styles and axes used are included in the request, and every character in the text is covered. When any of these fails, nothing reports an error: the browser quietly falls back to another face, substitutes the nearest weight or synthesises bold and italic, and the design is judged in a face nobody chose. A system that does not recognise a name may also swap in its default face, which is how unconsidered defaults creep in even when something else was intended. Weigh loading too: every style is a file, large families and CJK faces delay text, and while they load a page may hide text or flash a fallback whose different metrics shift the layout.",
+    "why": "A face that cannot be licensed for the medium has to be replaced late, usually by a default; a face that silently fails to load means the design that was approved is not the design that is seen. Checking both is part of choosing, not a production chore.",
+    "useful_when": [
+      "Any work delivered as HTML and CSS, where loading can fail silently.",
+      "Identities and products that will move across media (print, web, apps, video), each with its own licence terms.",
+      "Faces named by a person or a brief that may not exist in the available library, or may be spelt differently there.",
+      "Performance-sensitive pages, or faces with large files (CJK, many static weights)."
+    ],
+    "inappropriate_when": [
+      "Working inside a fixed, verified library whose faces are known to be licensed and served, where the licence research is already done (loading still needs checking).",
+      "Lettering delivered as drawn artwork or outlines, where no font ships (though the licence of a font used to make outlines can still apply)."
+    ],
+    "examples": [
+      "A brand's commercial display face was licensed for print only; when the website launched the face could not be served, and a default sans stood in on every page until a web licence was bought.",
+      "A generated page named a family slightly differently from how the stylesheet registered it: the headlines rendered in the fallback serif, and the review judged a design that did not exist. Measuring the drawn text against the fallback's widths would have caught it.",
+      "A page used weight 300 of a family whose request loaded only 400 and 700: the light text was drawn at 400, and the airy look the design depended on disappeared.",
+      "A logo set in an open-licensed face: the licence allowed the use, and the identity guidelines recorded the face and its licence so the client's future agencies could reuse it with confidence."
+    ],
+    "media": {
+      "web": "Confirm the face is actually drawn: measure a test string against the fallback, or find the face's entries in document.fonts with status 'loaded' (a bare document.fonts.check can report success for a family that does not exist). Request only the styles used, set font-display deliberately, and give the fallback similar metrics with size-adjust so a late swap does not shift the layout.",
+      "identity": "Record each face's licence and permitted uses in the guidelines; a face licensed for one medium may not be licensed for another, and logotype use can need its own terms.",
+      "product": "Apps embed fonts in their packages, which many commercial licences treat as a separate use; open licences generally allow it, with conditions.",
+      "motion": "Broadcast and video can be a separate licence category; check before animating a commercial face.",
+      "social": "Static images made with a face are often covered by a desktop licence, but templates shared with others may distribute the font itself; check what is being shared."
+    },
+    "failure_modes": [
+      "Approving a design in a face that cannot be licensed for the medium it ships in.",
+      "Never checking that the page draws the face, so a fallback ships unnoticed.",
+      "Requesting a family without the weights or axes the CSS uses.",
+      "Loading a dozen static styles for a page that uses three, slowing the first view."
+    ],
+    "exceptions": [
+      "A system font stack is a legitimate choice for some interfaces: it costs nothing to load and matches the platform. Choosing it on purpose is different from falling back to it by accident."
+    ],
+    "related": ["tsel.script-coverage", "tsel.family-depth", "tsel.convergence-defaults", "tsel.viewing-conditions"],
+    "tags": ["licence", "license", "web fonts", "font loading", "font not loading", "fallback font", "faux bold", "open font license", "performance", "layout shift", "rendering", "wrong font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.pair-shared-skeleton",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Pair faces that share a skeleton",
+    "principle": "The most dependable pairings share an underlying structure while differing in surface. A humanist sans beside an old-style serif share the broad pen's proportions, open apertures and residual stress; a neo-grotesque beside a rational or transitional serif share vertical stress, regular widths and closed, even forms; a geometric sans beside a geometric slab share constructed rounds and uniform strokes. The purest case is a superfamily: serif, sans and sometimes slab or mono drawn on one skeleton, with matching x-heights, proportions, weights and spacing. Shared structure makes two faces sound like one voice in two registers, so switching between them reads as a change of role rather than a change of speaker. To find a skeleton partner, compare what lies under the surface: the proportions of round and straight letters, the stress axis, how open the apertures are, the x-height and extender length, the logic of the terminals, and how the italic is built. Surface features, the presence of serifs or the amount of contrast, can then differ freely, and that difference becomes the useful one.",
+    "why": "Readers feel structural agreement even when they cannot name it; it is why some pairings look inevitable and others look like two documents pasted together. Shared skeletons also make practical life easier: matching x-heights and weights mean mixed lines align and colour stays even without constant correction.",
+    "useful_when": [
+      "Long or complex documents in which two faces alternate constantly (text and captions, body and tables).",
+      "Systems that need a serif and a sans for distinct roles but a single voice.",
+      "An existing face needs a partner that should support it rather than compete."
+    ],
+    "inappropriate_when": [
+      "The brief needs friction or a clear contrast of voices, where a skeleton match can feel too polite.",
+      "A single family already provides the contrast needed, so a structural twin adds little.",
+      "As a reason to reach for the same few superfamilies every time."
+    ],
+    "examples": [
+      "A research report pairs an old-style serif for its essays with a humanist sans for tables and captions whose a, e and g share the serif's open forms: the change between them reads as a change of register, not of publication.",
+      "An annual report in a superfamily: serif for narrative, sans for data, both on one skeleton, so a sans figure dropped into a serif sentence aligns without any size correction.",
+      "An exhibition sets its headings in a neo-grotesque and its wall texts in a transitional serif: both vertical-stressed and regular, so the walls feel composed although one face has serifs and the other none.",
+      "A failure: a geometric sans with circular rounds and a small x-height beside a humanist serif with a large one. Where they meet in a line the sans looks a size smaller and its rounds bulge; the skeletons disagree."
+    ],
+    "media": {
+      "editorial": "Magazines and reports alternate faces constantly; skeleton partners keep the alternation calm and leave expressive contrast to scale and layout.",
+      "book": "Books that need a sans for notes, tables or apparatus benefit from one that shares the text face's proportions and stress.",
+      "web": "Shared skeletons reduce the size and line-height corrections needed where two faces meet inside components.",
+      "identity": "A superfamily or skeleton pair gives an identity range without a second voice; the contrast comes from the serif and sans switch itself."
+    },
+    "failure_modes": [
+      "Pairing by category (a serif and a sans) without checking the skeleton, which produces mismatched proportions and rhythms.",
+      "Choosing faces so alike in surface as well as skeleton that the difference is invisible and the pairing pointless.",
+      "Ignoring the italics: two faces that agree in roman can disagree badly in italic."
+    ],
+    "exceptions": [
+      "A deliberately contrasting skeleton can be right when the contrast is the point and the roles keep the faces apart."
+    ],
+    "related": ["tsel.construction-models", "tsel.historical-kinship", "tsel.pair-metric-axes", "tsel.pair-personality-contrast", "tsel.familiar-pairing-formula"],
+    "tags": ["font pairing", "superfamily", "shared structure", "skeleton", "harmony", "coherent", "fonts don't match", "matching fonts", "proportions", "type system"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.pair-personality-contrast",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Pair by contrast of personality, clearly and in few dimensions",
+    "principle": "A second face is often brought in for a voice the first one lacks: an idiosyncratic display face above a steady text face, a constructed face beside a written one, a loud face beside a quiet one. Contrast of personality works when the difference is large enough to read as intended, confined to a few dimensions, and anchored either by something shared (a proportion, a weight, a colour, a relationship of scale) or by roles so separate that the two faces never compete. Small differences fail: two sans serifs that differ only in a few letters, or a serif and a sans with the same personality, read as a mistake or as indecision. Differences in every dimension at once (construction, width, contrast, weight, period, mood) read as two designs on one page. Decide what the contrast is for, whether separating roles, giving emphasis or staging a conversation between kinds of content, and make that difference the loudest; quieten everything else.",
+    "why": "Contrast is what makes a second face worth its cost, but the eye reads small differences as errors and total differences as noise. The useful zone is a decisive difference along one or two axes, with enough agreement elsewhere to show that the pairing was chosen.",
+    "useful_when": [
+      "A neutral text face needs a display voice, or a characterful display face needs a steady partner.",
+      "The content has two distinct kinds (narrative and data, quotation and commentary, original and translation) that should look different.",
+      "The design feels flat and the existing face cannot supply the missing voice."
+    ],
+    "inappropriate_when": [
+      "One family can supply the contrast through weight, width, size or case, so a second face adds cost without benefit.",
+      "Interfaces and dense documents, where extra personality adds noise to reading.",
+      "The brief wants one unbroken voice."
+    ],
+    "examples": [
+      "A season brochure sets its titles in an expressive, high-contrast display serif, at large sizes only, and everything else in a plain grotesque in two weights. The two never appear at the same size, so their difference reads as roles, not rivalry.",
+      "Two sans serifs used for headings and body that differ only in the shapes of a, G and R: readers sense a mismatch they cannot name, and the system looks like a migration left half finished.",
+      "A journal sets its articles in a text serif and its code and data in a monospace: the contrast is functional and instantly read, and nothing else in the layout competes with it.",
+      "A poster combining an ornamental display face, a condensed grotesque, a script and a slab, each in its own colour: every difference is large and none is chosen, so nothing reads as primary."
+    ],
+    "media": {
+      "poster": "Large differences of scale let contrasting faces coexist: one face carries the image, the other the information, and they rarely meet at the same size.",
+      "editorial": "A display face with personality over a calm text face is a classic editorial structure; keeping the display face to headlines, standfirsts and pull quotes keeps its voice special.",
+      "web": "Personality usually lives at display sizes, while interface and body text benefit from the steadier partner; check how the two meet in components where they share a line.",
+      "identity": "A contrasting pair can give an identity two registers (announcement and information), but the rules for which face does what need writing down."
+    },
+    "failure_modes": [
+      "Choosing a second face that is nearly the same as the first.",
+      "Contrasting in every dimension at once, so the faces look unrelated.",
+      "Letting the characterful face drift into body text and the steady face into headlines, so the roles blur."
+    ],
+    "exceptions": [
+      "Deliberate tension, where the clash itself carries meaning, follows different rules: there the difference is maximal on purpose."
+    ],
+    "related": ["tsel.deliberate-tension", "tsel.pair-shared-skeleton", "tsel.pair-metric-axes", "tsel.functional-roles", "tsel.exhaust-one-face"],
+    "tags": ["font pairing", "contrast", "personality", "fonts clash", "fonts too similar", "boring", "voice", "display type", "no personality", "hierarchy"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.pair-metric-axes",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "On each axis, match closely or differ decisively",
+    "principle": "Two faces meet along measurable axes (x-height, width and stroke contrast, with weight running through all three), and on each axis a pairing reads as intended when the faces either agree closely or differ unmistakably. Near-misses read as errors. X-height matters most where faces share a line or sit close: at the same nominal size a face with a smaller x-height looks smaller and lighter, so match apparent size by adjusting the nominal sizes, or with CSS font-size-adjust, which scales a face by its x-height ratio. Width shapes rhythm: a condensed display face over a normal or wide text face makes a clear difference, while two faces of nearly equal width but different proportions of round and straight letters make an uneven texture when mixed. Stroke contrast sets colour: the thick strokes of a high-contrast display face establish a darkness that the text face's weight has to answer, and two faces of similar but unequal contrast look like a misprint, so pair low with low, or low with clearly high. Compare candidates set together, at the sizes and in the lines where they will actually meet, not in separate specimens.",
+    "why": "Most pairings that feel off without an obvious reason fail on one of these axes: a sans that looks a size small beside the serif, two widths that almost match, two contrasts that almost agree. Checking each axis turns a vague unease into a measurement that can be fixed.",
+    "useful_when": [
+      "Faces will share lines: inline code, a sans figure in serif text, small capitals from another family, labels beside values.",
+      "A pairing feels wrong and the cause is not obvious.",
+      "Choosing a partner for an existing face, whose metrics are fixed."
+    ],
+    "inappropriate_when": [
+      "Faces that never meet at similar sizes (a huge display line with small text far below), where metric matching barely shows.",
+      "Deliberately extreme pairings in which every axis differs on purpose."
+    ],
+    "examples": [
+      "A technical article with inline code: at the same font size the monospace looked a size larger than the serif text around it; reducing the code to about nine-tenths of the text size made each line read as one.",
+      "A report pairing two grotesques of nearly the same width, one with wide rounds and one with narrow: in mixed headings and labels the texture wobbled, and replacing one with a clearly condensed face made the difference look intended.",
+      "A high-contrast display serif above a very light sans for text: the headline's thick strokes made the text look faint and unfinished, and a heavier text weight balanced the page's colour without changing faces.",
+      "Two text faces of moderate but unequal contrast, alternating paragraph by paragraph in a guide: readers took it for a printing error."
+    ],
+    "media": {
+      "web": "font-size-adjust can normalise x-heights between a face and its fallbacks or between mixed faces; inline code, badges and labels are where mismatches show first.",
+      "editorial": "Captions, pull quotes and standfirsts often switch faces right beside the text; check their apparent size and colour against the body next to them.",
+      "data": "Labels and values in different faces sit side by side in every row; matched x-heights and decisive width differences keep a table calm.",
+      "book": "Small capitals, figures and sans notes from another family need size correction to sit in the line."
+    },
+    "failure_modes": [
+      "Mixing faces at the same nominal size and accepting the jump in apparent size.",
+      "Pairing two nearly identical widths or contrasts, which reads as a mistake.",
+      "Matching x-height but ignoring weight, so one face looks pale or heavy beside the other.",
+      "Judging a pairing in separate specimens instead of in shared lines."
+    ],
+    "exceptions": [
+      "Where faces never meet in the same line or size range, axis matching can be loose; their relationship is carried by layout and role."
+    ],
+    "related": ["tsel.vertical-proportions", "tsel.width-and-fit", "tsel.contrast-stress-serifs", "tsel.pair-shared-skeleton", "tsel.pair-personality-contrast"],
+    "tags": ["x-height", "font pairing", "width", "stroke contrast", "font-size-adjust", "fonts don't match", "looks off", "mismatched sizes", "inline code", "proportions"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.functional-roles",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Choose faces by role: display, text, caption, data, interface",
+    "principle": "Thinking in roles turns pairing from taste into specification, because each role taxes different anatomy. Display is seen large and briefly: it can carry idiosyncrasy, tight spacing, high contrast and unusual construction, and its job is voice and silhouette. Text is read for long stretches: it needs rhythm, moderate proportions, even colour, a true italic and robust rendering at reading sizes. Captions and footnotes need sturdy strokes, open apertures, generous spacing and often a caption optical size. Data needs tabular figures, distinct 0 and O, 1, l and I, clear signs and units, and economical widths for columns. Interface labels and controls at small sizes need legibility in every state (disabled, selected, on colour), several weights for states and emphasis, compact widths for buttons and predictable vertical metrics for alignment. List the roles the work actually has, write down what each demands, and see how few faces can fill them: one family often covers several roles, and a second face is justified when one role's demands conflict with the character of the first.",
+    "why": "Roles give each face a reason and a boundary. They prevent the common failures (a display face drifting into text, a text face struggling in a table, an attractive face failing in a disabled button) and make it clear when adding a face solves a real problem.",
+    "useful_when": [
+      "Planning the type of any system: an identity, a publication, a product, a website.",
+      "Deciding whether a second or third face is needed, and what it has to be able to do.",
+      "Dashboards, apps and documents that mix narrative, data and controls."
+    ],
+    "inappropriate_when": [
+      "Single expressive pieces (a poster, a cover), where one or two faces play loose roles and the composition, not a specification, governs.",
+      "When roles become an excuse to give every role its own face, instead of asking how few faces can serve them."
+    ],
+    "examples": [
+      "A financial dashboard where one grotesque covers interface and text, its tabular figures and a slightly condensed width cover the data, and no second face is needed until the marketing site wants a display headline.",
+      "A magazine with a strongly characterful display face, a calm text face, and captions in the text family's caption optical size: three roles, two families, one voice.",
+      "A product that used its brand display face for button labels: in the disabled state and at 12px the hairlines vanished. Buttons moved to the system's text sans, and the display face kept the page titles.",
+      "A scientific report that needed a monospace only for code listings: the role was clear and bounded, so the extra face added clarity, not noise."
+    ],
+    "media": {
+      "product": "Interfaces mostly need text, caption, data and interface roles, with display reserved for onboarding and marketing; one deep family often covers all but display.",
+      "data": "The data role is specific: tabular figures, clear minus and decimal signs, distinct confusables and compact widths. Check these before choosing a dashboard's face.",
+      "editorial": "Display, text and caption are the core roles; a family with optical sizes can cover text and caption, leaving display as the place for a second voice.",
+      "web": "Marketing pages lean on display, application pages on interface and data; a site that is both needs faces that span the roles or a clear division between them.",
+      "signage": "Wayfinding has roles of its own (primary destinations, secondary information, labels beside pictograms), each sized and weighted from the reading distance."
+    },
+    "failure_modes": [
+      "One face asked to play roles it was not drawn for because it is the brand face.",
+      "A face for every role, so a page carries four or five voices.",
+      "Forgetting the data role until tables are set in proportional figures.",
+      "Choosing interface type from a marketing headline."
+    ],
+    "exceptions": [
+      "A single-face system can deliberately give every role to one face and build the distinctions from weight, size, case and spacing."
+    ],
+    "related": ["tsel.reading-mode", "tsel.multi-face-system", "tsel.single-face-system", "tsel.family-depth", "tsel.pair-personality-contrast"],
+    "tags": ["roles", "display", "body text", "captions", "data", "interface", "ui font", "tabular figures", "monospace", "dashboard", "type system", "hierarchy"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.historical-kinship",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Faces that share a history usually share a logic",
+    "principle": "Typefaces are artefacts of periods, tools and ideas, and faces born of the same moment tend to share proportions, stress, contrast and spacing conventions. Robert Bringhurst's reading of type by art-historical period (Renaissance, Baroque, Neoclassical, Romantic, Realist, Modernist and later) makes the point: Venetian romans and the early italics of the same printing culture; nineteenth-century grotesques with the romans, slabs and clarendons of the same commercial printing; mid-twentieth-century neo-grotesques with the serifs and slabs drawn in their image. Pairing within one moment, or within revivals of it, gives an agreement readers feel without naming it. Crossing periods is also legitimate, a nineteenth-century grotesque beside a Renaissance text roman for instance, but then the pairing makes a statement about time, and the design should mean it. Knowing a face's lineage also prevents accidental anachronism and shows which forms were designed to sit together. The italic, for instance, began as an independent type and was only later married to the roman as its companion.",
+    "why": "A shared period means shared tools and shared assumptions about proportion and contrast, which is why faces of one moment so often sit together naturally. History also carries meaning: a cross-period pairing says something about time whether or not the designer intended it.",
+    "useful_when": [
+      "Looking for a partner for a face with a strong period character.",
+      "Work about a period, an archive or a tradition, where the type's history should agree with the subject's.",
+      "Explaining why a pairing that matches in every measurement still feels off: the faces may come from different worlds."
+    ],
+    "inappropriate_when": [
+      "Contemporary designs without a clear lineage, where the historical frame adds little and structure should decide.",
+      "Designs that want anachronism on purpose, where the historical mismatch is the device.",
+      "As a rule that only period-correct pairings are acceptable; many strong pairings cross periods knowingly."
+    ],
+    "examples": [
+      "An edition of a Renaissance text set in a revival of a Venetian roman, with an italic revived from the same era for notes and titles: the two share a pen and a century, and the page feels whole.",
+      "A publication about a nineteenth-century trade archive pairs a revived grotesque for headings with a revived nineteenth-century roman for text, both from the same commercial printing culture.",
+      "A contemporary arts programme sets a Renaissance-style roman against a mid-twentieth-century neo-grotesque on purpose: the gap of centuries is part of the programme's subject, and the layout makes the contrast explicit.",
+      "A failure: a cover about medieval history set in an interwar geometric sans with a blackletter accent and no idea behind the mix; viewers read confusion rather than intent."
+    ],
+    "media": {
+      "book": "Editions of historical texts benefit from faces whose period agrees with the text, or from a deliberate, stated contrast; accidental anachronism is noticed by the readers who care most.",
+      "editorial": "Historical kinship can give a pairing depth: a grotesque and a serif of the same printing culture share a feel across the serif and sans divide.",
+      "exhibition": "An exhibition about a period can use period-related faces for titles and a contemporary text face for comfortable reading; the relationship between the two becomes part of the interpretation.",
+      "identity": "An institution with a long history can draw on faces related to its founding era, paired with a contemporary face that shares their structure."
+    },
+    "failure_modes": [
+      "Pairing faces from incompatible periods by accident, so the page mixes two eras without meaning to.",
+      "Treating period agreement as sufficient, when two faces of the same era can still clash in x-height or contrast.",
+      "Using historical correctness to justify faces that fail the reading."
+    ],
+    "exceptions": [
+      "Revivals often change an original's metrics and details for modern use; judge the revival in hand, not the historical original."
+    ],
+    "related": ["tsel.history-without-pastiche", "tsel.pair-shared-skeleton", "tsel.trace-of-the-hand", "tsel.deliberate-tension", "tsel.construction-models"],
+    "tags": ["type history", "classification", "font pairing", "period", "revival", "anachronism", "renaissance", "didone", "grotesque", "italic", "old-fashioned"],
+    "provenance": {
+      "kind": "source",
+      "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person",
+      "sources": [{ "title": "The Elements of Typographic Style", "author": "Robert Bringhurst", "year": 1992, "note": "for reading type by art-historical period" }]
+    },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.deliberate-tension",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Tension between faces, used on purpose",
+    "principle": "Some briefs are served by faces that disagree: a blackletter beside a neo-grotesque, a rough hand-drawn letter beside a rigid monospace, an ornamented nineteenth-century display face beside a strict contemporary sans. The friction itself carries meaning, a collision of times, voices, values or registers that the content is about. Deliberate tension differs from a mismatch in three ways: the difference is extreme rather than slight; it is motivated by the content rather than by taste; and everything around it is controlled, so hierarchy is clear, each face owns its role or the collision happens in one controlled place, and the rest of the system is quiet enough for the clash to be the event. A useful test is whether the tension can be explained in one sentence about the content. If it cannot, it will probably read as indecision; if it can, it can give a design an edge that harmonious pairings never reach.",
+    "why": "Harmony is not the only typographic virtue. Friction can make a reader stop and think, and it can say things about a subject that agreement cannot: that two worlds meet, that an old institution is changing, that a text argues with itself. But friction without control reads as error, so the controls are what make the tension legible.",
+    "useful_when": [
+      "Content about a meeting or a conflict: two traditions, two voices, old and new, official and personal.",
+      "Briefs that invite edge or argument, in any field.",
+      "A design that is competent but inert, where agreement everywhere has flattened the voice."
+    ],
+    "inappropriate_when": [
+      "Information, wayfinding, forms, interfaces and safety-critical text, where friction costs comprehension.",
+      "When the content gives no reason for the clash, so it is decoration.",
+      "When the audience needs reassurance and clarity above all (official notices, health information)."
+    ],
+    "examples": [
+      "A book of letters between two correspondents with opposed views sets each correspondent in a face of contrasting construction, one written and one built: the pages make the argument visible, and one consistent grid keeps it readable.",
+      "An old institution's refresh keeps its historic blackletter wordmark and sets everything else in a plain contemporary grotesque: the contrast states continuity and change at a glance.",
+      "A poster for a festival that brings improvised and programmed music together sets the title in an irregular, hand-cut letter and the line-up in a strict monospace on a tight grid: the grid holds the hand, and the meeting of the two is the festival's own subject.",
+      "A failure: a landing page using four slightly quirky display faces from four different styles with no stated reason reads as a font sampler, not as tension."
+    ],
+    "media": {
+      "poster": "A poster can stage one controlled collision at large scale; keep the information hierarchy unmistakable so that the clash reads as intended.",
+      "editorial": "Tension can mark different voices (an essay and its commentary, a text and its translation); a consistent grid and colour keep it readable.",
+      "identity": "Tension between an inherited mark and a contemporary system can express change; write down where each face lives so the friction stays controlled.",
+      "motion": "Motion can let faces collide in time, one replacing another, which makes tension readable without both sharing a frame."
+    },
+    "failure_modes": [
+      "Mild mismatches presented as tension, where the difference is too small to look chosen.",
+      "Tension everywhere, so nothing is in control and hierarchy collapses.",
+      "Clashing faces with no relation to the content, so the friction is noise."
+    ],
+    "exceptions": [
+      "Some subcultural idioms (zines, rave flyers, protest graphics) use apparent disorder as their language; there the uncontrolled look is itself a convention, and fidelity to the idiom is the control."
+    ],
+    "related": ["tsel.pair-personality-contrast", "tsel.historical-kinship", "tsel.multi-face-system", "tsel.novelty-for-its-own-sake", "tsel.subject-material-world"],
+    "tags": ["tension", "clash", "contrast", "experimental", "font pairing", "fonts clash", "too safe", "expressive", "blackletter", "edgy", "too fancy"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.single-face-system",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "One typeface can carry a whole system",
+    "principle": "Using one family for everything is a strong decision, not an absence of one. It concentrates identity in a single voice, keeps every medium coherent, simplifies production and loading, and forces hierarchy to come from relationships (size, weight, width, case, spacing, colour, position), which is where much of typography's expressiveness lives. It works when the family is deep enough for every role (weights, italics, figure styles, perhaps widths or optical sizes) and when its character suits every size it has to play, from the largest headline to the smallest label. It fails when the face is pushed into a role its design resists, such as a display face stretched across long text or a neutral text face asked to make a headline it cannot make, or when the contrasts are too timid and everything sits at one level. A single-face system rewards decisive steps: few sizes far apart, weights from the ends of the range, case and spacing used as voices.",
+    "why": "Many admired systems use one face, and their strength comes from the discipline of building all contrast within it. One face also removes the most common source of incoherence, faces that almost agree, and leaves the design's character to its proportions, scale and space.",
+    "useful_when": [
+      "Identities and systems that have to stay coherent across many media and many hands.",
+      "Content-led work where the typography should be one steady voice: catalogues, reports, documentation, many websites.",
+      "The chosen face is so specific and deep that adding a second would dilute it.",
+      "Performance or production constraints favour few font files."
+    ],
+    "inappropriate_when": [
+      "The family lacks the range the roles demand (one or two weights, no italic, no tabular figures).",
+      "The content has genuinely distinct voices, or scripts, that one family cannot express or cover.",
+      "The face is too characterful for long text or too quiet for display, and the work needs both extremes."
+    ],
+    "examples": [
+      "Posters in the International Typographic Style that set title, programme, dates and venue in one grotesque, in two weights and a few sizes, with hierarchy from scale, position and space.",
+      "A museum identity built on one family with a width axis: condensed for exhibition titles on banners, normal for wall texts, the same voice from the street to the object label.",
+      "A documentation site in one sans with three weights and heading sizes far apart from the body: scanning works because the steps are large, and nothing competes with the content.",
+      "A single-face system that failed: one neo-grotesque at weights 400 and 500 and sizes 16, 18 and 20px. The steps were too small to tell levels apart, and the design read as unfinished rather than restrained."
+    ],
+    "media": {
+      "identity": "A single family across all touchpoints gives the strongest coherence; the family's depth decides whether it can reach from signage to app.",
+      "web": "One family means fewer files and fewer metric mismatches; hierarchy comes from decisive size and weight steps rather than from a second face.",
+      "editorial": "One family with optical sizes and a strong italic can run an entire magazine, with character coming from scale, layout and image.",
+      "poster": "One face at radically different sizes and weights can carry a poster entirely; the contrast of scale does what a second face would.",
+      "data": "Dashboards gain from one family with tabular figures and a few weights; extra faces rarely help comprehension."
+    },
+    "failure_modes": [
+      "Too little contrast between levels, so restraint turns into monotony.",
+      "A shallow family stretched into roles it cannot fill, leading to synthesised styles.",
+      "A display face forced into long text for the sake of purity."
+    ],
+    "exceptions": [
+      "A system can stay single-face in spirit while adding a monospace for code or a second script for another language; what matters is a reason for every addition, not a count."
+    ],
+    "related": ["tsel.exhaust-one-face", "tsel.family-depth", "tsel.multi-face-system", "tsel.functional-roles", "tsel.optical-size-ink-traps"],
+    "tags": ["one typeface", "single family", "type system", "consistency", "coherence", "minimal", "too plain", "hierarchy", "weights", "swiss style", "identity system"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.multi-face-system",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Several faces need a reason each and shared rules",
+    "principle": "A system with more than one face is justified when roles make conflicting demands that one family cannot meet (a display voice no text face provides, code or data that needs a monospace, a script the main face lacks, an inherited face that has to stay), or when the content holds distinct voices that should be heard as distinct. Each added face should answer a need that can be stated in a sentence. Coherence then comes from rules rather than luck: each face owns specific roles and does not wander out of them; one face clearly dominates; the faces relate along at least one axis (skeleton, x-height, weight, period) or contrast deliberately; sizes and weights are tuned so that baselines align and colour stays even where they meet; and the number stays small, because each additional face makes the roles harder to tell apart and the voice harder to recognise. Write the rules down with the system, or the faces drift into each other's roles as soon as other people use them.",
+    "why": "Several faces can give a system range that one family cannot, but they multiply the ways it can go wrong: drifting roles, near-miss pairings, uneven colour, more files to load. Stated reasons and written rules are what keep a multi-face system from reading as a collection.",
+    "useful_when": [
+      "Systems that combine distinct kinds of content: narrative, data, code, interface, several languages.",
+      "A brand with an inherited face that cannot carry every role alone.",
+      "Publications that want a strong display voice beside a calm text face."
+    ],
+    "inappropriate_when": [
+      "The added face only adds variety, filling no role a single family could not serve.",
+      "Small pieces in which a second face would be decoration.",
+      "The faces differ only slightly, so the system pays the costs of two faces and gets the benefits of none."
+    ],
+    "examples": [
+      "A news site uses a display serif for headlines, a text serif for articles and a sans for interface and data, and states which face owns which element; years later contributors still apply it correctly, because the rules are part of the design system.",
+      "A bilingual identity pairs a Latin family with an Arabic family designed to match its weight and colour; the second face is justified by the script, and the rules set size relationships so that both read at the same apparent size.",
+      "A product's marketing site added a third and a fourth face for variety on campaign pages: the brand became hard to recognise and the pages slower to load. The campaigns returned to the system's two faces and found variety in scale and colour."
+    ],
+    "media": {
+      "identity": "Document each face's role, sizes, weights and relationships in the guidelines; multi-face identities drift fastest when many agencies use them.",
+      "web": "Each face is a file to load and a set of metrics to match; tie faces to design tokens by role so that components cannot pick faces freely.",
+      "editorial": "A display face, a text face and a functional sans is a common, robust structure; going beyond that needs a clear editorial reason.",
+      "packaging": "Ranges with many products tend to accumulate faces; a fixed map of roles (brand, product name, information) keeps the shelf coherent."
+    },
+    "failure_modes": [
+      "Adding faces for variety until no face is primary.",
+      "Faces wandering out of their roles, so the same element appears in different faces on different pages.",
+      "Near-miss pairings inside the system that read as mistakes.",
+      "Unmatched metrics, so mixed lines jump in size and baseline."
+    ],
+    "exceptions": [
+      "Expressive or archival work (a festival with a face for each stage, a publication reproducing historical documents) may use many faces on purpose; the rule is then the logic that assigns them."
+    ],
+    "related": ["tsel.single-face-system", "tsel.functional-roles", "tsel.pair-metric-axes", "tsel.script-coverage", "tsel.family-depth"],
+    "tags": ["too many fonts", "multiple typefaces", "type system", "font pairing", "consistency", "messy", "cluttered", "roles", "coherence", "design system"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.exhaust-one-face",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Explore weights, widths, case and spacing before adding a face",
+    "principle": "When a design feels flat, the reflex is to add another typeface. Work first through what the existing family can already do, because a contrast built inside one face is coherent by construction. Try, roughly in this order: scale (fewer sizes, further apart); weight (the extremes of the range rather than neighbouring weights); width (a condensed or extended style, or a width axis); case (capitals, small capitals, lowercase, each with its own spacing); spacing (open tracking for capitals and small sizes, a tighter fit for large display); style (the italic as a second voice); figures (old-style in text, lining in headings, tabular in tables); alternates and stylistic sets, which can noticeably change a face's voice (a single-storey a, a different g, a straight-legged R); and finally colour, position and space. Each of these levers keeps the voice and changes the register. Add a face only when a role still needs something the family cannot give, such as a texture, a script or a different construction, and add it for that role only.",
+    "why": "Many second faces are added to fix problems that are really problems of scale, weight or spacing, and they bring new mismatches with them. Exploring one face first either solves the problem coherently or makes clear exactly what the second face has to do.",
+    "useful_when": [
+      "A layout feels flat or monotonous and the first instinct is a new face.",
+      "A client asks for more personality and the family has unused range.",
+      "Building the hierarchy of a system with a single primary face."
+    ],
+    "inappropriate_when": [
+      "The family is shallow (one weight, no italic, no widths) and the levers do not exist.",
+      "The missing quality is a script, a construction or a texture the family structurally cannot supply.",
+      "The brief deliberately calls for a conversation between two voices."
+    ],
+    "examples": [
+      "A landing page in one grotesque felt generic, with headline and body at 32 and 18px in weights 600 and 400. Pushing the headline to 96px at 800 with tight spacing, setting labels in tracked small capitals and using the italic for one key phrase gave the page a voice without a second face.",
+      "A report that wanted an editorial feel used its text family's italic for standfirsts, small capitals for section labels and old-style figures in the text: it read as designed rather than defaulted.",
+      "A festival uses a variable face's width axis: compressed for the poster's tower of a title, normal for information, extended for a single word on the banner; one voice, three registers.",
+      "A product added a display face for marketing headlines only after trying its system sans at extreme weights and sizes and finding it could not give the contrast of construction the campaign needed; the new face stayed confined to campaign headlines."
+    ],
+    "media": {
+      "web": "Variable fonts make weight, width and optical size continuous; check which axes the family offers and the request loads before reaching for another face. Small capitals, figure styles and stylistic sets are switched on with CSS font features.",
+      "poster": "Extremes of scale and weight in one face can carry a whole poster; try them before adding a display face.",
+      "identity": "A distinctive identity can come from how one face is set (its case, its spacing, an alternate letter) rather than from how many faces it uses.",
+      "editorial": "Italic, small capitals and figure styles give a text family several voices; a magazine can use them before adding a display face.",
+      "presentation": "Slides read best with one face in two or three weights at large size steps; extra faces rarely help an audience."
+    },
+    "failure_modes": [
+      "Adding a second face to fix a hierarchy problem that a bigger step in size or weight would solve.",
+      "Using neighbouring weights (400 and 500) and concluding that the face lacks contrast.",
+      "Tracking lowercase running text open to make it look designed, which breaks the rhythm of the words instead of adding a voice."
+    ],
+    "exceptions": [
+      "Sometimes the brief's voice is plainly two voices; exploring one face first still helps to define exactly what the second has to do."
+    ],
+    "related": ["tsel.single-face-system", "tsel.family-depth", "tsel.width-and-fit", "tsel.pair-personality-contrast", "tsel.convergence-defaults"],
+    "tags": ["flat", "boring", "too plain", "hierarchy", "weights", "small caps", "tracking", "case", "widths", "stylistic sets", "variable font", "second font"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "high",
+    "version": 1
+  },
+  {
+    "id": "tsel.convergence-defaults",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "The faces generated design reaches for by habit",
+    "principle": "A small set of faces has become the unconsidered default of generated and template design: Inter, Geist, Space Grotesk, Sora, DM Sans, Manrope and Plus Jakarta Sans among sans serifs and, when personality is wanted, a soft or high-contrast display serif such as Fraunces or Playfair Display over a geometric sans. They read as defaults because they so often are: several come preset in frameworks, design tools and starter templates, the rest are staples of template galleries and free font services, and models trained on the resulting web reproduce them as the centre of a modern site. Most of the sans also sit in one narrow region of design space (low contrast, large x-height, a blend of geometric and grotesque construction, even widths, tuned for interfaces), so switching among them changes little. Seen on thousands of products, they now signal that no typographic decision was made more than any quality of their own. None of them is wrong, and several are excellent, deep families with wide coverage. Each needs a reason from the work: its anatomy suits the reading, its construction or history fits the subject, its coverage or range is needed, or the brief wants a deliberately standard, recessive voice. If the only reason is familiarity, reason again from the brief; if that still leads to one of these faces, set it in an owned way, not in its template defaults.",
+    "why": "Typography is one of the quickest signs of whether a design was made with care or assembled from defaults, and these faces have become the signature of the default. Naming them makes the habit visible so that it can be replaced by a reason, without turning good faces into forbidden ones, which would only create a new habit of avoidance.",
+    "useful_when": [
+      "A first draft reached for one of these faces without a stated reason.",
+      "Someone says the work looks generic, like every startup, like a template, or as if it was made by AI.",
+      "Reviewing generated work, where the face choice is evidence of whether the brief was read.",
+      "A brief genuinely needs a neutral, widely supported workhorse, so one of these may be right if it is chosen knowingly."
+    ],
+    "inappropriate_when": [
+      "The client's established identity already uses one of these faces: it is theirs, and the task is to use it well.",
+      "Product interfaces where a recessive, legible, well-supported face is exactly what the reading needs, and distinctiveness belongs elsewhere.",
+      "As a blacklist: replacing these faces automatically with other faces only moves the default."
+    ],
+    "examples": [
+      "A portfolio draft set in Inter at two sizes under a gradient hero: nothing in the type responded to the person's work. Reasoning from the work, large-format architectural drawings with hand-lettered annotations, led to a face whose construction echoes that lettering, with Inter kept only for the contact form.",
+      "A product team chose Inter knowingly, for its tabular figures, large x-height and coverage of the scripts its users read, and gave the brand its voice through scale, weight and a distinctive display treatment: a default face, used for reasons.",
+      "A landing page with a high-contrast display serif over a geometric sans, a cream ground and rounded cards: each choice is a default, and together they read as a template. Changing one decision for a reason (a face drawn from the subject's own signage) changed how the whole page read.",
+      "A team replaced Space Grotesk with an obscure display face to look different; the new face lacked weights and Cyrillic and was abandoned within a month. The useful question was never which face is less common, but what the work needs."
+    ],
+    "media": {
+      "web": "Websites and apps are where these faces dominate. Before accepting one, state its reason in terms of anatomy, coverage, role or brief; if the reason holds, give the type an owned treatment (scale, weight, case, spacing) rather than template defaults.",
+      "product": "In interfaces a familiar, legible workhorse can be the right recessive choice; distinctiveness can come from a display face, the layout or motion instead.",
+      "identity": "An identity set in one of these faces risks looking like thousands of others; if one is chosen, distinctiveness has to come from how it is set and what it is paired with.",
+      "presentation": "Decks fall back on the same few faces as websites; a face chosen from the subject or from the speaker's identity makes slides recognisable.",
+      "social": "Social formats are where template type is most visible; a reasoned face and an owned treatment separate a design from the feed."
+    },
+    "failure_modes": [
+      "Choosing one of these faces because it appeared first, or because it is a framework's default.",
+      "Treating the list as forbidden and swapping in another fashionable face, which becomes the next default.",
+      "Accepting the face and also every template default around it (sizes, weights, spacing, cards), so the whole page reads as a template.",
+      "Letting a misspelt or unavailable face name fall back silently to a system's default face."
+    ],
+    "exceptions": [
+      "Some of these faces were drawn for particular companies or products and are part of their identity there; for those owners the face is a brand asset, not a default."
+    ],
+    "related": ["tsel.familiar-pairing-formula", "tsel.novelty-for-its-own-sake", "tsel.subject-material-world", "tsel.exhaust-one-face", "tsel.licence-and-loading", "tsel.functional-roles"],
+    "tags": ["font looks like ai", "generic font", "looks like every startup", "looks like a template", "default font", "overused fonts", "too safe", "no personality", "convergence", "inter", "geist", "space grotesk", "safe choice"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.familiar-pairing-formula",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Familiar serif plus familiar sans is the least considered pairing",
+    "principle": "The commonest pairing in generated and template design is an answer given at the level of category: a serif for headings and a sans for text, or the reverse, each filled with the most familiar member of its category, typically a refined display serif with soft or high-contrast forms over a geometric or neutral sans. It is the least considered pairing because the decision stops at category. Nothing in the specific faces responds to the specific brief; the two faces usually share no skeleton, proportion or history; and each is present as a sign (the serif for taste or editorial seriousness, the sans for modernity) rather than for what its letterforms do. Audiences have met the formula so often that it reads as a template whatever the content. Serif with sans is an old and sound combination; what makes this version weak is choosing by category and familiarity instead of by role, structure and subject. Reason first from what each role needs and from the subject; then check whether the two faces relate (skeleton, x-height, contrast, history) or differ on purpose, and whether one face could do both jobs.",
+    "why": "Because the formula looks tasteful it escapes scrutiny, and it fills the most visible decision in a design with a stock answer. Understanding why it is weak, that the decision was never taken at the level that matters, turns the fix from picking a different serif into actually choosing.",
+    "useful_when": [
+      "A draft pairs a display serif with a sans and the only reason given is that serif plus sans is what pairings are.",
+      "Someone says the design looks like a template, generic or AI-made, and the type pairing is its most prominent element.",
+      "Reviewing a brief's proposed type pair before anything is generated."
+    ],
+    "inappropriate_when": [
+      "The specific faces were chosen for structural or historical reasons and happen to be a serif and a sans; the category is incidental.",
+      "An established identity owns the pairing.",
+      "The brief asks, in its own words, for a deliberately conventional editorial register; then the pairing is chosen, not defaulted, and deserves careful execution."
+    ],
+    "examples": [
+      "A landing page with soft display-serif headings over a geometric sans body: asking what each role needed led to a single humanist family whose italic did the display work the serif had only been signalling, and the page stopped reading as a template.",
+      "An architecture studio's site reconsidered its pairing from the studio's own drawings: a narrow grotesque echoing the lettering on its plans for headings, and a text serif sharing that grotesque's proportions for writing. Still a serif and a sans, but now chosen.",
+      "A high-contrast display serif paired with a geometric sans of much larger x-height: where they share a line (a byline under a title) the sans looks a size larger and the serif's hairlines look frail. The formula hides such mismatches because nobody looked at the faces as faces."
+    ],
+    "media": {
+      "web": "This pairing dominates generated landing pages; before accepting it, ask whether one family could do both jobs, and whether the specific faces relate in skeleton or differ on purpose.",
+      "editorial": "Editorial design legitimately pairs serif and sans; what matters is which serif and which sans, chosen for roles and structure, not the pairing of categories.",
+      "identity": "An identity built on the formula is hard to recognise; if a serif and sans pair is right, the specific faces and the way they are set have to carry the distinctiveness.",
+      "presentation": "Decks often fall into the same formula; a single face in two weights is frequently stronger and clearer at projection sizes."
+    },
+    "failure_modes": [
+      "Swapping the familiar serif for a less familiar one while keeping the category logic, which leaves the pairing just as unconsidered.",
+      "Using the serif as a sign of elegance with no relationship to the content.",
+      "Never checking how the two faces behave where they meet in a line."
+    ],
+    "exceptions": [
+      "When the work has to recede completely (a utility, a form), conventional typography can be right, but then one well-made face usually serves better than a decorative pairing."
+    ],
+    "related": ["tsel.convergence-defaults", "tsel.pair-shared-skeleton", "tsel.exhaust-one-face", "tsel.functional-roles", "tsel.pair-metric-axes"],
+    "tags": ["font pairing", "serif and sans", "font looks like ai", "looks like a template", "generic font", "looks like every startup", "overused pairing", "predictable", "too safe", "no personality", "fraunces", "playfair"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  },
+  {
+    "id": "tsel.novelty-for-its-own-sake",
+    "type": "heuristic",
+    "domain": "type-selection",
+    "title": "Unusual faces chosen only to look original",
+    "principle": "Avoiding defaults by reaching for the strangest available face replaces one habit with another. Novelty as a goal produces faces whose quirks have no relationship to the subject, whose oddities tire readers in anything longer than a headline, whose small families lack the weights, italics, figures or scripts a system needs, and whose fashionableness dates quickly: the unusual face of one season becomes the default of the next. Originality in typography comes mostly from the reason behind a choice and from how type is used (scale, spacing, relationships, the meeting of type with image and space) rather than from the rarity of the face. An unusual face is right when a specific feature of it answers a specific need of the brief: its construction echoes the subject's own lettering, its proportions solve the format, its history is the subject's history, its texture is what the content is about. A useful test is to name the feature and the need it answers. If the only answer is that it is different, the choice is novelty, and an ordinary face set with conviction will usually serve better.",
+    "why": "The pressure to avoid generic type can push choices toward the conspicuous, which is just as unconsidered and often less usable. Telling a reasoned unusual choice from novelty keeps the goal on fit rather than on difference.",
+    "useful_when": [
+      "A draft replaces a default face with an eccentric one and the only reason given is that it is less common.",
+      "Someone describes the type as trying too hard, gimmicky, too fancy or hard to read.",
+      "Choosing a display face for a brief that invites character, to check that the character comes from the brief."
+    ],
+    "inappropriate_when": [
+      "The unusual face is the client's own, or comes from the subject's material world, so its unusualness already has a reason.",
+      "Experimental or self-initiated work whose stated subject is typographic exploration.",
+      "The face is unusual only to the designer and standard in its own context (a common face in another script's tradition, for example)."
+    ],
+    "examples": [
+      "A newsletter set entirely in a fashionable, quirky display face: readers found the body tiring and the figures confusing. The headlines kept a distinctive face chosen from the newsletter's own archive of printed bulletins, and the body returned to a calm text face.",
+      "A rare, striking display face chosen for an identity lacked a bold, an italic and accented capitals; within months the system had grown three patch faces. A more ordinary but deep family, set with a distinctive case and spacing, would have been more original in use.",
+      "A poster that sets a common grotesque at an unusual scale, tightly cropped by the format, looks more original than the same poster set in an eccentric face at a conventional size.",
+      "An exhibition about a type foundry's history uses one of the foundry's own unusual faces for its titles: unusual, but chosen because it is the subject."
+    ],
+    "media": {
+      "identity": "Identities live for years, and a face chosen for novelty dates with its fashion; choose for a reason that will still be true when the face is no longer new.",
+      "web": "Unusual display faces can give a site character, but body and interface text pay for every quirk; keep any novelty where it is seen briefly.",
+      "poster": "Posters carry unusual faces well because they are glanced at; even so, the face reads as chosen only if something in the poster explains it.",
+      "social": "Feeds reward novelty for a moment and punish illegibility at once; a striking treatment of a solid face tends to outlast a striking face."
+    },
+    "failure_modes": [
+      "Equating rare with original and familiar with generic.",
+      "Picking a face for its oddity and discovering it lacks the range or coverage the work needs.",
+      "Following the current fashion in distinctive display faces, which becomes the next convergence.",
+      "Using several unusual faces at once to compound the effect."
+    ],
+    "exceptions": [
+      "Some briefs ask for spectacle and novelty itself (a one-night event, a deliberately ephemeral campaign); there a fashionable face can be right precisely because it belongs to its moment."
+    ],
+    "related": ["tsel.convergence-defaults", "tsel.subject-material-world", "tsel.history-without-pastiche", "tsel.family-depth", "tsel.deliberate-tension"],
+    "tags": ["quirky font", "too fancy", "trying too hard", "trendy font", "gimmicky", "novelty", "unusual typeface", "original", "dated", "hard to read", "font looks like ai"],
+    "provenance": { "kind": "practice", "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person" },
+    "confidence": "medium",
+    "version": 1
+  }
+]

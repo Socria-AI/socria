@@ -12,6 +12,7 @@
 // nothing in it is trusted to be a colour, a face or a length until it has been checked.
 
 import { GRAPHIC_FONTS } from '../fonts';
+import { HEX6, normalizeMotifs, normalizeSlider, normalizeStudies, normalizeSwatches, normalizeTextures, sizeOf, REF_ASPECTS, type Detail, type ModuleSize, type Motif, type RefAspect, type RefCard, type Slider, type Study, type Swatch, type Texture } from './modules';
 
 export interface Palette {
   name: string;
@@ -27,10 +28,18 @@ export interface TypePair {
   note: string;
   /** a face from the font library, for display */
   display: string;
-  /** a face from the font library that sets text */
+  /** a face from the font library that sets text (the same face: one family worked hard) */
   body: string;
+  /** a third face with a job of its own (captions, labels, numerals), when the system has one */
+  caption?: string;
   weight?: number;
   upper?: boolean;
+  /** letter-spacing of the display setting, in em; the width axis where the face has one (wdth) */
+  tracking?: number;
+  width?: number;
+  italic?: boolean;
+  /** what the person said about it when they picked it ("heavier, less delicate"), in their words */
+  adjust?: string;
 }
 
 export interface Mood {
@@ -49,6 +58,18 @@ export type Aid =
 
 export type AidKind = Aid['kind'];
 export const AID_KINDS: readonly AidKind[] = ['palettes', 'type', 'moods'];
+
+export interface ChosenReference {
+  id: string;
+  title: string;
+  institution: string;
+  /** what they like in it */
+  aspects: RefAspect[];
+  note?: string;
+}
+export interface ChosenSlider extends Slider {
+  label: string;
+}
 
 export interface CreativeBrief {
   /** what is being made, in plain words ("a poster", "a set of launch posts") */
@@ -73,8 +94,24 @@ export interface CreativeBrief {
   references: string[];
   /** what is still unclear */
   open: string[];
-  /** picked from an aid: a picture of their taste, not a layout */
-  chosen: { palette?: Palette; type?: TypePair; mood?: Mood };
+  /** picked from an aid: a picture of their taste, not a layout — except what they approved exactly (faces, colours) */
+  chosen: {
+    palette?: Palette;
+    type?: TypePair;
+    mood?: Mood;
+    /** single colours they approved, exactly */
+    colours?: Swatch[];
+    /** works from the library they liked, with what they liked in each */
+    references?: ChosenReference[];
+    /** creative dimensions they set */
+    sliders?: ChosenSlider[];
+    /** the spatial approach they preferred (its idea, not its boxes) */
+    study?: Study;
+    motif?: Motif;
+    texture?: Texture;
+  };
+  /** decisions they left to SocriaUX, by topic */
+  delegated?: string[];
 }
 
 /** The question waiting: its words, an aid when seeing would help, and at most three short replies. */
@@ -153,7 +190,22 @@ export function normalizeTypePair(v: unknown): TypePair | null {
   const name = s(r.name, 40);
   if (!display || !body || !name) return null;
   const w = Number(r.weight);
-  return { name, note: s(r.note, 160), display: display.name, body: body.name, ...(Number.isFinite(w) && w >= 100 && w <= 900 ? { weight: Math.round(w / 100) * 100 } : {}), ...(r.upper === true ? { upper: true } : {}) };
+  const caption = r.caption ? faceNamed(r.caption) : null;
+  const tr = Number(r.tracking);
+  const wd = Number(r.width);
+  return {
+    name,
+    note: s(r.note, 160),
+    display: display.name,
+    body: body.name,
+    ...(caption && caption.name !== display.name && caption.name !== body.name ? { caption: caption.name } : {}),
+    ...(Number.isFinite(w) && w >= 100 && w <= 1000 ? { weight: Math.round(w / 50) * 50 } : {}),
+    ...(r.upper === true ? { upper: true } : {}),
+    ...(Number.isFinite(tr) && r.tracking !== null && tr >= -0.1 && tr <= 0.5 ? { tracking: Math.round(tr * 1000) / 1000 } : {}),
+    ...(Number.isFinite(wd) && r.width !== null && wd >= 25 && wd <= 200 ? { width: Math.round(wd) } : {}),
+    ...(r.italic === true ? { italic: true } : {}),
+    ...(s(r.adjust, 200) ? { adjust: s(r.adjust, 200) } : {}),
+  };
 }
 
 export function normalizeMood(v: unknown): Mood | null {
@@ -211,6 +263,29 @@ export function normalizeCreativeBrief(v: unknown): CreativeBrief | null {
   if (pal) chosen.palette = pal;
   if (typ) chosen.type = typ;
   if (mood) chosen.mood = mood;
+  const colours = normalizeSwatches(c.colours);
+  if (colours.length) chosen.colours = colours;
+  const refs = (Array.isArray(c.references) ? c.references : [])
+    .map((x: unknown) => o(x))
+    .filter((r: Record<string, any>) => s(r.id, 90))
+    .map((r: Record<string, any>) => ({ id: s(r.id, 90), title: s(r.title, 120), institution: s(r.institution, 80), aspects: (Array.isArray(r.aspects) ? r.aspects : []).filter((a: unknown): a is RefAspect => (REF_ASPECTS as readonly unknown[]).includes(a)), ...(s(r.note, 300) ? { note: s(r.note, 300) } : {}) }))
+    .slice(0, 6);
+  if (refs.length) chosen.references = refs;
+  const sliders = (Array.isArray(c.sliders) ? c.sliders : [])
+    .map((x: unknown) => {
+      const sl = normalizeSlider(x);
+      const label = s(o(x).label, 40);
+      return sl && label ? { ...sl, label } : null;
+    })
+    .filter((x: ChosenSlider | null): x is ChosenSlider => !!x)
+    .slice(0, 8);
+  if (sliders.length) chosen.sliders = sliders;
+  const study = c.study ? normalizeStudies([c.study])[0] : undefined;
+  if (study) chosen.study = study;
+  const motif = c.motif ? normalizeMotifs([c.motif])[0] : undefined;
+  if (motif) chosen.motif = motif;
+  const texture = c.texture ? normalizeTextures([c.texture])[0] : undefined;
+  if (texture) chosen.texture = texture;
   return {
     kind: s(r.kind, 120),
     purpose: s(r.purpose, BRIEF_LIMITS.field),
@@ -224,6 +299,7 @@ export function normalizeCreativeBrief(v: unknown): CreativeBrief | null {
     references: list(r.references, 8),
     open: list(r.open, 6),
     chosen,
+    ...(list(r.delegated, 12, 80).length ? { delegated: list(r.delegated, 12, 80) } : {}),
   };
 }
 
@@ -248,8 +324,8 @@ export function choiceWords(kind: AidKind, x: Palette | TypePair | Mood): string
 // question model), sometimes with something to look at (an aid). Answering, picking, skipping, editing in place or
 // adding a note in their own words changes the brief; the model then returns it updated (lib/ux-v0/studio/discover.ts).
 
-export type ModuleKind = 'text' | 'choice' | 'palettes' | 'type' | 'moods';
-export const MODULE_KINDS: readonly ModuleKind[] = ['text', 'choice', 'palettes', 'type', 'moods'];
+export type ModuleKind = 'text' | 'choice' | 'multi' | 'slider' | 'palettes' | 'swatches' | 'type' | 'moods' | 'references' | 'studies' | 'motifs' | 'textures' | 'details' | 'compare';
+export const MODULE_KINDS: readonly ModuleKind[] = ['text', 'choice', 'multi', 'slider', 'palettes', 'swatches', 'type', 'moods', 'references', 'studies', 'motifs', 'textures', 'details', 'compare'];
 export type BriefField = 'kind' | 'purpose' | 'audience' | 'content' | 'feel';
 export const BRIEF_FIELDS: readonly BriefField[] = ['kind', 'purpose', 'audience', 'content', 'feel'];
 
@@ -269,9 +345,22 @@ export interface BriefModule {
   placeholder: string;
   /** palettes, pairings of faces or moods to look at */
   aid: Aid | null;
+  /** the room it is given in the composition (the lead takes the most) */
+  size: ModuleSize;
+  /** the primitive's own data (only the one its kind uses is set) */
+  slider?: Slider;
+  swatches?: Swatch[];
+  refs?: RefCard[];
+  studies?: Study[];
+  motifs?: Motif[];
+  textures?: Texture[];
+  details?: Detail[];
+  compare?: Detail[];
+  /** for each option, the art direction it stands for (written by the creative director, given to the designer) */
+  directions?: string[];
   status: 'open' | 'answered' | 'skipped';
-  /** what holds now: their words, or the option they picked (by its place) */
-  answer: { text: string; pick: number | null; at: number } | null;
+  /** what holds now: their words, the option picked (by its place), several picked, or a setting */
+  answer: { text: string; pick: number | null; picks?: number[]; value?: number; at: number } | null;
 }
 
 /** Something the person added in their own words, outside any consideration ("darker, more mysterious"). */
@@ -326,12 +415,47 @@ export function normalizeModule(v: unknown): BriefModule | null {
     aid = normalizeAid(r.aid ? { ...o(r.aid), kind } : { kind, sample: r.sample, options: r.options });
     if (!aid) kind = 'text';
   }
-  let options = kind === 'choice' ? list(r.options, 4, 60) : [];
-  if (kind === 'choice' && options.length < 2) (kind = 'text'), (options = []);
+  let options = kind === 'choice' || kind === 'multi' ? list(r.options, kind === 'multi' ? 6 : 4, 60) : [];
+  if ((kind === 'choice' || kind === 'multi') && options.length < 2) (kind = 'text'), (options = []);
+  // the primitives drawn from data: each held to its shape; one that fails leaves the question, answered in words
+  const extra: Partial<BriefModule> = {};
+  if (kind === 'slider') {
+    const sl = normalizeSlider(r.slider ?? r);
+    if (sl) extra.slider = sl;
+    else kind = 'text';
+  } else if (kind === 'swatches') {
+    const sw = normalizeSwatches(r.swatches);
+    if (sw.length >= 2) extra.swatches = sw;
+    else kind = 'text';
+  } else if (kind === 'references') {
+    const refs = storedRefs(r.refs);
+    if (refs.length >= 1) extra.refs = refs;
+    else kind = 'text';
+  } else if (kind === 'studies') {
+    const st = normalizeStudies(r.studies);
+    if (st.length >= 2) extra.studies = st;
+    else kind = 'text';
+  } else if (kind === 'motifs') {
+    const mo = normalizeMotifs(r.motifs);
+    if (mo.length >= 2) extra.motifs = mo;
+    else kind = 'text';
+  } else if (kind === 'textures') {
+    const tx = normalizeTextures(r.textures);
+    if (tx.length >= 2) extra.textures = tx;
+    else kind = 'text';
+  } else if (kind === 'details' || kind === 'compare') {
+    const ds = storedDetails(kind === 'details' ? r.details : r.compare);
+    if (ds.length >= (kind === 'compare' ? 2 : 1)) extra[kind] = ds;
+    else kind = 'text';
+  }
+  const directions = list(r.directions, 6, 400);
+  if (directions.length) extra.directions = directions;
   const status = r.status === 'answered' || r.status === 'skipped' ? r.status : 'open';
   const a = o(r.answer);
-  const pick = Number.isInteger(a.pick) && a.pick >= 0 && a.pick < 4 ? (a.pick as number) : null;
-  const answer = status === 'answered' && s(a.text, 400) ? { text: s(a.text, 400), pick, at: Number(a.at) || 0 } : null;
+  const pick = Number.isInteger(a.pick) && a.pick >= 0 && a.pick < 8 ? (a.pick as number) : null;
+  const picks = Array.isArray(a.picks) ? [...new Set(a.picks.filter((x: unknown) => Number.isInteger(x) && (x as number) >= 0 && (x as number) < 8) as number[])] : undefined;
+  const value = Number.isFinite(Number(a.value)) && a.value !== null && a.value !== undefined ? Math.max(0, Math.min(100, Math.round(Number(a.value)))) : undefined;
+  const answer = status === 'answered' && s(a.text, 400) ? { text: s(a.text, 400), pick, ...(picks?.length ? { picks } : {}), ...(value !== undefined ? { value } : {}), at: Number(a.at) || 0 } : null;
   return {
     id,
     topic: s(r.topic, 40) || question.split(/[?.]/)[0].slice(0, 40),
@@ -341,9 +465,27 @@ export function normalizeModule(v: unknown): BriefModule | null {
     options,
     placeholder: kind === 'text' ? s(r.placeholder, 120) : '',
     aid,
+    size: sizeOf(r.size, r.lead === true ? 'l' : 'm'),
+    ...extra,
     status: answer || status === 'skipped' ? status : 'open',
     answer,
   };
+}
+
+/** References as stored with a module (already checked against the library when offered): held to shape again. */
+function storedRefs(v: unknown): RefCard[] {
+  return (Array.isArray(v) ? v : [])
+    .map((x) => o(x))
+    .filter((r) => s(r.id, 90) && /^https:\/\//.test(String(r.image ?? '')) && /^https:\/\//.test(String(r.url ?? '')))
+    .map((r) => ({ id: s(r.id, 90), title: s(r.title, 120), ...(s(r.creator, 80) ? { creator: s(r.creator, 80) } : {}), ...(s(r.date, 40) ? { date: s(r.date, 40) } : {}), institution: s(r.institution, 80), image: String(r.image).slice(0, 400), url: String(r.url).slice(0, 400), rights: s(r.rights, 300), shows: s(r.shows, 160) }))
+    .slice(0, 4);
+}
+/** Elements or artboards a module points at (on a design): ids and labels, held to shape. */
+function storedDetails(v: unknown): Detail[] {
+  return (Array.isArray(v) ? v : [])
+    .map((x) => ({ id: s(o(x).id, 40), label: s(o(x).label, 60) }))
+    .filter((d) => /^[\w-]{1,40}$/.test(d.id))
+    .slice(0, 6);
 }
 
 export function emptySpace(): SpatialBrief {

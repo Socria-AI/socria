@@ -463,8 +463,8 @@ export interface DesignBrief {
 
 // ── usage ────────────────────────────────────────────────────────────
 
-export type CallKind = 'discover' | 'direction' | 'brief' | 'refine-brief' | 'art-direction' | 'generate' | 'refine' | 'critique' | 'creative-edit' | 'graphic-design' | 'graphic-review' | 'design-write' | 'design-look' | 'studio-questions' | 'image';
-export const CALL_KINDS: readonly CallKind[] = ['discover', 'direction', 'brief', 'refine-brief', 'art-direction', 'generate', 'refine', 'critique', 'creative-edit', 'graphic-design', 'graphic-review', 'design-write', 'design-look', 'studio-questions', 'image'];
+export type CallKind = 'discover' | 'direction' | 'brief' | 'refine-brief' | 'art-direction' | 'generate' | 'refine' | 'critique' | 'creative-edit' | 'graphic-design' | 'graphic-review' | 'design-write' | 'design-look' | 'studio-questions' | 'design-explore' | 'image';
+export const CALL_KINDS: readonly CallKind[] = ['discover', 'direction', 'brief', 'refine-brief', 'art-direction', 'generate', 'refine', 'critique', 'creative-edit', 'graphic-design', 'graphic-review', 'design-write', 'design-look', 'studio-questions', 'design-explore', 'image'];
 
 /** What each stage is, in words, for the cost panel, the settings and the report. */
 export const STAGE_LABEL: Record<CallKind, string> = {
@@ -482,6 +482,7 @@ export const STAGE_LABEL: Record<CallKind, string> = {
   'design-look': 'Design check',
   'graphic-review': 'Design review',
   'studio-questions': 'Creative questions',
+  'design-explore': 'Questions on the design',
   // a picture made by an image model (lib/ux-v0/image-gen-server.ts): priced and capped apart from the text stages
   image: 'Images',
 };

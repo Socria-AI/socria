@@ -1,0 +1,13 @@
+{
+ "about": "Third pass, aimed at the one skew the second audit left wide open: sparse, restrained work (4 of 175). Same rules: open-access items only, rights read at the source; a work is labelled sparse only if its analysis finds it so.",
+ "searches": [
+  { "source": "met", "q": "Zen calligraphy", "as": "calligraphy", "region": "east-asia", "limit": 3 },
+  { "source": "aic", "q": "Zen calligraphy", "as": "calligraphy", "region": "east-asia", "limit": 2 },
+  { "source": "met", "q": "Hiroshige snow", "as": "print", "region": "east-asia", "limit": 2 },
+  { "source": "loc", "q": "WPA poster", "as": "poster", "region": "north-america", "limit": 4 },
+  { "source": "loc", "q": "silkscreen poster 1938", "as": "poster", "region": "north-america", "limit": 3 },
+  { "source": "commons", "q": "Bauhaus Ausstellung 1923 Plakat", "as": "poster", "region": "europe", "limit": 2 },
+  { "source": "met", "q": "Korean calligraphy", "as": "calligraphy", "region": "east-asia", "limit": 2 },
+  { "source": "aic", "q": "Japanese family crest", "as": "mark", "region": "east-asia", "limit": 3 }
+ ]
+}

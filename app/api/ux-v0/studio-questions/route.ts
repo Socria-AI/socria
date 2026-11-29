@@ -19,6 +19,8 @@ import { MAX_TOKENS } from '@/lib/ux-v0/model';
 import { bad, imageDataUrl, projectIdOf, readBodyPrinted } from '@/lib/ux-v0/route-kit';
 import { admit, refuse, runStage } from '@/lib/ux-v0/stage-server';
 import { discoverSystem, discoverUser, normalizePlan, normalizeSpaceContext } from '@/lib/ux-v0/studio/discover-model';
+import { retrieve } from '@/lib/ux-v0/knowledge/retrieve';
+import { directorCards } from '@/lib/ux-v0/knowledge/context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,6 +34,21 @@ export const POST = withMeter(async function POST(req: NextRequest) {
   if (!body) return refuse(req, bad('The brief is needed.'));
   const context = normalizeSpaceContext(body.context);
   if (!context) return refuse(req, bad('The brief is needed.'));
+  // what the design library offers this brief (lib/ux-v0/knowledge): a few notes, real works the creative director may
+  // show by id (each checked against what was offered when the plan comes back), and faces from across the library
+  const b = context.brief;
+  const k = retrieve({
+    words: [context.prompt, ...context.notes, context.change].join(' . '),
+    brief: b ? [b.kind, b.purpose, b.audience, b.feel, ...b.explicit, ...b.implied].filter(Boolean).join(' . ') : undefined,
+    kind: context.mode === 'unsure' ? undefined : context.mode,
+    content: b?.content,
+    rejected: b?.avoid,
+    system: !!context.system,
+    seen: { faces: context.recentFaces },
+    purpose: 'explore',
+  });
+  const cards = directorCards(k);
+  context.knowledge = { notes: cards.notes, faces: cards.faces, refs: cards.precedents.map(({ lesson, ...card }) => ({ ...card, lesson })) };
   const images = (Array.isArray(body.images) ? body.images : [])
     .slice(0, 2)
     .map((v: unknown) => imageDataUrl(v, 600_000))

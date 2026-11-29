@@ -90,5 +90,14 @@ export function pinNotes(a: Pick<DesignArtboard, 'html'>, tokens: string, pins: 
     const off = coloursUsed(a, tokens).filter((c) => !colourKept(c, pins.colours!));
     if (off.length) out.push(`uses ${off.slice(0, 6).join(', ')}, outside the colours the person said to keep (${pins.colours.join(', ')})`);
   }
+  // colours approved exactly must appear (as themselves, or within a step of them)
+  if (pins.require?.length) {
+    const used = coloursUsed(a, tokens).map(rgbOf);
+    const missing = pins.require.filter((h) => {
+      const [r, g, b] = rgbOf(h);
+      return !used.some(([ur, ug, ub]) => Math.hypot(r - ur, g - ug, b - ub) <= 18);
+    });
+    if (missing.length) out.push(`does not use ${missing.join(', ')}, which the person approved exactly — each must appear`);
+  }
   return out;
 }

@@ -10,7 +10,7 @@
 import type { DesignProject } from '../types';
 import type { StudioState } from '../studio/schema';
 import { said } from '../studio/schema';
-import { designBriefOf, nameOf, personWordsOf } from '../studio/discover';
+import { designBriefOf, discoveryPins, nameOf, personWordsOf } from '../studio/discover';
 import { readFacts } from '../studio/facts';
 import { emptyState, type DesignAsset, type DesignState } from './doc';
 import { formatFromWords, formatOf, DEFAULT_FORMAT } from './formats';
@@ -45,7 +45,10 @@ export function designFromStudio(p: DesignProject, st: StudioState, o: { assets?
   const name = nameOf(st);
   const brief = designBriefOf(st);
   const assets: DesignAsset[] = (o.assets ?? []).map((a) => ({ id: a.id.replace(/[^\w-]/g, '').slice(0, 40) || `img${Math.random().toString(36).slice(2, 8)}`, name: a.name, src: a.src, width: a.width, height: a.height }));
-  const state: DesignState = { ...emptyState(kind, formatOf(format) ? format : DEFAULT_FORMAT, brief), assets };
+  const base = emptyState(kind, formatOf(format) ? format : DEFAULT_FORMAT, brief);
+  // what they approved exactly in discovery (faces, a palette, single colours) is held from the first design on
+  const pins = discoveryPins(st);
+  const state: DesignState = { ...base, memory: pins ? { ...base.memory, pins } : base.memory, assets };
   const DEFAULT_NAMES = new Set(['Untitled design', 'Untitled graphic', 'Untitled board', '']);
   const started: StudioState = { ...st, status: 'started', startedAt: now };
   const project: DesignProject = {

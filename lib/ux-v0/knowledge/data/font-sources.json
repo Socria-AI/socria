@@ -1,0 +1,5059 @@
+{
+ "read": "2026-11-29",
+ "source": "github.com/google/fonts METADATA.pb; served check against fonts.googleapis.com/css2",
+ "faces": {
+  "Instrument Serif": {
+   "designers": [
+    "Rodrigo Fuenzalida",
+    "Jordan Egstad"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2023-03-22",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Instrument+Serif",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Fraunces": {
+   "designers": [
+    "Undercase Type",
+    "Phaedra Charles",
+    "Flavia Zimbardi"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2020-10-29",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "SOFT",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "tag": "WONK",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "tag": "opsz",
+     "min": 9,
+     "max": 144
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Fraunces",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/METADATA.pb",
+   "query": "ital,opsz,wght@0,9..144,100..900;1,9..144,100..900",
+   "served": true
+  },
+  "Playfair Display": {
+   "designers": [
+    "Claus Eggers Sørensen"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-11-16",
+   "subsets": [
+    "cyrillic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Playfair+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/METADATA.pb",
+   "query": "ital,wght@0,400..900;1,400..900",
+   "served": true
+  },
+  "DM Serif Display": {
+   "designers": [
+    "Colophon Foundry"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2019-06-12",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/DM+Serif+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Cormorant Garamond": {
+   "designers": [
+    "Christian Thalmann"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2017-01-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Cormorant+Garamond",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/METADATA.pb",
+   "query": "ital,wght@0,300..700;1,300..700",
+   "served": true
+  },
+  "Libre Baskerville": {
+   "designers": [
+    "Impallari Type"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-11-30",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Libre+Baskerville",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/librebaskerville/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Lora": {
+   "designers": [
+    "Cyreal"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-07-06",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Lora",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Newsreader": {
+   "designers": [
+    "Production Type"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2020-07-01",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 6,
+     "max": 72
+    },
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Newsreader",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/METADATA.pb",
+   "query": "ital,opsz,wght@0,6..72,200..800;1,6..72,200..800",
+   "served": true
+  },
+  "Source Serif 4": {
+   "designers": [
+    "Frank Grießhammer"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2021-11-16",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 8,
+     "max": 60
+    },
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Source+Serif+4",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/METADATA.pb",
+   "query": "ital,opsz,wght@0,8..60,200..900;1,8..60,200..900",
+   "served": true
+  },
+  "EB Garamond": {
+   "designers": [
+    "Georg Duffner",
+    "Octavio Pardo"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-03-23",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/EB+Garamond",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/ebgaramond/METADATA.pb",
+   "query": "ital,wght@0,400..800;1,400..800",
+   "served": true
+  },
+  "Bodoni Moda": {
+   "designers": [
+    "Owen Earl"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2020-11-25",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 6,
+     "max": 96
+    },
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Bodoni+Moda",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bodonimoda/METADATA.pb",
+   "query": "ital,opsz,wght@0,6..96,400..900;1,6..96,400..900",
+   "served": true
+  },
+  "Young Serif": {
+   "designers": [
+    "Bastien Sozeau"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2023-08-30",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Young+Serif",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/youngserif/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Old Standard TT": {
+   "designers": [
+    "Alexey Kryukov"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2010-05-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Old+Standard+TT",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/oldstandardtt/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400",
+   "served": true
+  },
+  "Spectral": {
+   "designers": [
+    "Production Type"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2017-10-10",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i",
+    "800",
+    "800i"
+   ],
+   "url": "https://fonts.google.com/specimen/Spectral",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/spectral/METADATA.pb",
+   "query": "ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800",
+   "served": true
+  },
+  "IBM Plex Serif": {
+   "designers": [
+    "Mike Abbink",
+    "Bold Monday"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2018-03-12",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/IBM+Plex+Serif",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexserif/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700",
+   "served": true
+  },
+  "Gloock": {
+   "designers": [
+    "Duarte Pinto"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2023-01-06",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Gloock",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/gloock/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Crimson Pro": {
+   "designers": [
+    "Jacques Le Bailly"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2018-12-05",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Crimson+Pro",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/crimsonpro/METADATA.pb",
+   "query": "ital,wght@0,200..900;1,200..900",
+   "served": true
+  },
+  "Literata": {
+   "designers": [
+    "TypeTogether"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2018-12-06",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 7,
+     "max": 72
+    },
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Literata",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/METADATA.pb",
+   "query": "ital,opsz,wght@0,7..72,200..900;1,7..72,200..900",
+   "served": true
+  },
+  "Libre Caslon Text": {
+   "designers": [
+    "Pablo Impallari"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2020-06-10",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Libre+Caslon+Text",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/librecaslontext/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": false
+  },
+  "Cinzel": {
+   "designers": [
+    "Natanael Gama"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-10-24",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Cinzel",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/METADATA.pb",
+   "query": "wght@400..900",
+   "served": true
+  },
+  "Marcellus": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-05-09",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Marcellus",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/marcellus/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Prata": {
+   "designers": [
+    "Cyreal"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-09-07",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Prata",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/prata/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Italiana": {
+   "designers": [
+    "Santiago Orozco"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-03-14",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Italiana",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/italiana/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Abril Fatface": {
+   "designers": [
+    "TypeTogether"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-08-31",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Abril+Fatface",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/abrilfatface/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Roboto Slab": {
+   "designers": [
+    "Christian Robertson"
+   ],
+   "license": "APACHE2",
+   "category": "SERIF",
+   "added": "2013-04-10",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Roboto+Slab",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Zilla Slab": {
+   "designers": [
+    "Typotheque"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2017-06-28",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Zilla+Slab",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/zillaslab/METADATA.pb",
+   "query": "ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700",
+   "served": true
+  },
+  "Alfa Slab One": {
+   "designers": [
+    "JM Solé"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-12-19",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Alfa+Slab+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/alfaslabone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Inter": {
+   "designers": [
+    "Rasmus Andersson"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-01-24",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 14,
+     "max": 32
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Inter",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/METADATA.pb",
+   "query": "ital,opsz,wght@0,14..32,100..900;1,14..32,100..900",
+   "served": true
+  },
+  "DM Sans": {
+   "designers": [
+    "Colophon Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2019-06-12",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 9,
+     "max": 40
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 1000
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/DM+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/METADATA.pb",
+   "query": "ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000",
+   "served": true
+  },
+  "Manrope": {
+   "designers": [
+    "Mikhail Sharanda"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2019-10-03",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Manrope",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/METADATA.pb",
+   "query": "wght@200..800",
+   "served": true
+  },
+  "Space Grotesk": {
+   "designers": [
+    "Florian Karsten"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-10-07",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Space+Grotesk",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/METADATA.pb",
+   "query": "wght@300..700",
+   "served": true
+  },
+  "Work Sans": {
+   "designers": [
+    "Wei Huang"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2015-07-08",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Work+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/worksans/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Plus Jakarta Sans": {
+   "designers": [
+    "Tokotype"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-03-24",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/METADATA.pb",
+   "query": "ital,wght@0,200..800;1,200..800",
+   "served": true
+  },
+  "IBM Plex Sans": {
+   "designers": [
+    "Mike Abbink",
+    "Bold Monday"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2018-03-12",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 100
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/METADATA.pb",
+   "query": "ital,wdth,wght@0,75..100,100..700;1,75..100,100..700",
+   "served": true
+  },
+  "Outfit": {
+   "designers": [
+    "Smartsheet Inc",
+    "Rodrigo Fuenzalida"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-09-28",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Outfit",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Sora": {
+   "designers": [
+    "Jonathan Barnbrook",
+    "Julián Moncada"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-06-10",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Sora",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sora/METADATA.pb",
+   "query": "wght@100..800",
+   "served": true
+  },
+  "Archivo": {
+   "designers": [
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2016-12-03",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 62,
+     "max": 125
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Archivo",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/METADATA.pb",
+   "query": "ital,wdth,wght@0,62..125,100..900;1,62..125,100..900",
+   "served": true
+  },
+  "Public Sans": {
+   "designers": [
+    "USWDS",
+    "Dan Williams",
+    "Pablo Impallari",
+    "Rodrigo Fuenzalida"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2019-06-07",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Public+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/publicsans/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Karla": {
+   "designers": [
+    "Jonny Pinhorn"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-03-14",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Karla",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/karla/METADATA.pb",
+   "query": "ital,wght@0,200..800;1,200..800",
+   "served": true
+  },
+  "Syne": {
+   "designers": [
+    "Bonjour Monde",
+    "Lucas Descroix",
+    "George Triantafyllakos"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2020-08-25",
+   "subsets": [
+    "greek",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Syne",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/syne/METADATA.pb",
+   "query": "wght@400..800",
+   "served": true
+  },
+  "Bricolage Grotesque": {
+   "designers": [
+    "Mathieu Triay"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2023-06-15",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 12,
+     "max": 96
+    },
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 100
+    },
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Bricolage+Grotesque",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bricolagegrotesque/METADATA.pb",
+   "query": "opsz,wdth,wght@12..96,75..100,200..800",
+   "served": true
+  },
+  "Geist": {
+   "designers": [
+    "Andrés Briganti",
+    "Mateo Zaragoza",
+    "Guillermo Rauch",
+    "Evil Rabbit",
+    "José Rago",
+    "Facundo Santana"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2024-10-02",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Geist",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/geist/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Instrument Sans": {
+   "designers": [
+    "Rodrigo Fuenzalida",
+    "Jordan Egstad"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2023-04-13",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 100
+    },
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Instrument+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/METADATA.pb",
+   "query": "ital,wdth,wght@0,75..100,400..700;1,75..100,400..700",
+   "served": true
+  },
+  "Hanken Grotesk": {
+   "designers": [
+    "Alfredo Marco Pradil",
+    "Hanken Design Co."
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-11-16",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Hanken+Grotesk",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/hankengrotesk/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Familjen Grotesk": {
+   "designers": [
+    "Familjen STHLM AB"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-03-02",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Familjen+Grotesk",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/familjengrotesk/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Unbounded": {
+   "designers": [
+    "NaN"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-11-07",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Unbounded",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/unbounded/METADATA.pb",
+   "query": "wght@200..900",
+   "served": true
+  },
+  "Anton": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-02-23",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Anton",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Big Shoulders Display": {
+   "designers": [
+    "Patric King"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2019-09-11",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Big+Shoulders+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bigshouldersdisplay/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Schibsted Grotesk": {
+   "designers": [
+    "Bakken & Bæck",
+    "Henrik Kongsvoll"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2023-03-03",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Schibsted+Grotesk",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/schibstedgrotesk/METADATA.pb",
+   "query": "ital,wght@0,400..900;1,400..900",
+   "served": true
+  },
+  "Red Hat Display": {
+   "designers": [
+    "MCKL"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2019-04-10",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Red+Hat+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/redhatdisplay/METADATA.pb",
+   "query": "ital,wght@0,300..900;1,300..900",
+   "served": true
+  },
+  "Epilogue": {
+   "designers": [
+    "Tyler Finck",
+    "ETC"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-06-26",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Epilogue",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/epilogue/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Chivo": {
+   "designers": [
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2011-12-07",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Chivo",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/chivo/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Darker Grotesque": {
+   "designers": [
+    "Gabriel Lam",
+    "ViệtAnh Nguyễn"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2019-06-19",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Darker+Grotesque",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/darkergrotesque/METADATA.pb",
+   "query": "wght@300..900",
+   "served": true
+  },
+  "Rubik": {
+   "designers": [
+    "Hubert",
+    "Fischer",
+    "Meir Sadan",
+    "Cyreal",
+    "Daniel Grumer",
+    "Omaima Dajani"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2015-07-22",
+   "subsets": [
+    "arabic",
+    "cyrillic",
+    "cyrillic-ext",
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Rubik",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/METADATA.pb",
+   "query": "ital,wght@0,300..900;1,300..900",
+   "served": true
+  },
+  "Urbanist": {
+   "designers": [
+    "Corey Hu"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-06-02",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Urbanist",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/urbanist/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Onest": {
+   "designers": [
+    "Dmitri Voloshin",
+    "Andrey Kudryavtsev"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2023-09-06",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Onest",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/onest/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Figtree": {
+   "designers": [
+    "Erik Kennedy"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-07-21",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Figtree",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/METADATA.pb",
+   "query": "ital,wght@0,300..900;1,300..900",
+   "served": true
+  },
+  "Oswald": {
+   "designers": [
+    "Vernon Adams",
+    "Kalapi Gajjar",
+    "Cyreal"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-02-29",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Oswald",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/METADATA.pb",
+   "query": "wght@200..700",
+   "served": true
+  },
+  "Barlow Condensed": {
+   "designers": [
+    "Jeremy Tribby"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2017-10-26",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i",
+    "800",
+    "800i",
+    "900",
+    "900i"
+   ],
+   "url": "https://fonts.google.com/specimen/Barlow+Condensed",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900",
+   "served": true
+  },
+  "Bebas Neue": {
+   "designers": [
+    "Ryoichi Tsunekawa"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2019-10-16",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Bebas+Neue",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Archivo Black": {
+   "designers": [
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-09-18",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Archivo+Black",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Dela Gothic One": {
+   "designers": [
+    "artakana"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2020-12-14",
+   "subsets": [
+    "cyrillic",
+    "greek",
+    "japanese",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Dela+Gothic+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Orbitron": {
+   "designers": [
+    "Matt McInerney"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2010-12-15",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Orbitron",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/METADATA.pb",
+   "query": "wght@400..900",
+   "served": true
+  },
+  "Michroma": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2011-03-30",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Michroma",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/michroma/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Syncopate": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "APACHE2",
+   "category": "SANS_SERIF",
+   "added": "2011-04-27",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Syncopate",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/syncopate/METADATA.pb",
+   "query": "wght@400;700",
+   "served": true
+  },
+  "Chakra Petch": {
+   "designers": [
+    "Cadson Demak"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2018-08-22",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "thai",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Chakra+Petch",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/METADATA.pb",
+   "query": "ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700",
+   "served": true
+  },
+  "IBM Plex Mono": {
+   "designers": [
+    "Mike Abbink",
+    "Bold Monday"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2018-03-12",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "symbols2",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/IBM+Plex+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700",
+   "served": true
+  },
+  "JetBrains Mono": {
+   "designers": [
+    "JetBrains",
+    "Philipp Nurullin",
+    "Konstantin Bulenkov"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2020-11-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/JetBrains+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/METADATA.pb",
+   "query": "ital,wght@0,100..800;1,100..800",
+   "served": true
+  },
+  "Space Mono": {
+   "designers": [
+    "Colophon Foundry"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2016-06-20",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Space+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400;1,700",
+   "served": true
+  },
+  "Geist Mono": {
+   "designers": [
+    "Andrés Briganti",
+    "Mateo Zaragoza",
+    "Guillermo Rauch",
+    "Evil Rabbit",
+    "José Rago",
+    "Facundo Santana"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2024-10-03",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "symbols2",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Geist+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/geistmono/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "DM Mono": {
+   "designers": [
+    "Colophon Foundry"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2020-04-15",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i"
+   ],
+   "url": "https://fonts.google.com/specimen/DM+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/METADATA.pb",
+   "query": "ital,wght@0,300;0,400;0,500;1,300;1,400;1,500",
+   "served": true
+  },
+  "Martian Mono": {
+   "designers": [
+    "Roman Shamin",
+    "Evil Martians"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-11-25",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 112.5
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 800
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Martian+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/martianmono/METADATA.pb",
+   "query": "wdth,wght@75..112.5,100..800",
+   "served": true
+  },
+  "Fragment Mono": {
+   "designers": [
+    "Wei Huang",
+    "URW Design Studio"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-10-24",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Fragment+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fragmentmono/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Rubik Mono One": {
+   "designers": [
+    "Hubert",
+    "Fischer"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-05-05",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rubik+Mono+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubikmonoone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Anybody": {
+   "designers": [
+    "Tyler Finck"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-03-02",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 50,
+     "max": 150
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Anybody",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/anybody/METADATA.pb",
+   "query": "ital,wdth,wght@0,50..150,100..900;1,50..150,100..900",
+   "served": true
+  },
+  "Roboto Flex": {
+   "designers": [
+    "Font Bureau",
+    "David Berlow",
+    "Santiago Orozco",
+    "Irene Vlachou",
+    "Ilya Ruderman",
+    "Yury Ostromentsky",
+    "Mikhail Strukov"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2022-05-01",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "GRAD",
+     "min": -200,
+     "max": 150
+    },
+    {
+     "tag": "XOPQ",
+     "min": 27,
+     "max": 175
+    },
+    {
+     "tag": "XTRA",
+     "min": 323,
+     "max": 603
+    },
+    {
+     "tag": "YOPQ",
+     "min": 25,
+     "max": 135
+    },
+    {
+     "tag": "YTAS",
+     "min": 649,
+     "max": 854
+    },
+    {
+     "tag": "YTDE",
+     "min": -305,
+     "max": -98
+    },
+    {
+     "tag": "YTFI",
+     "min": 560,
+     "max": 788
+    },
+    {
+     "tag": "YTLC",
+     "min": 416,
+     "max": 570
+    },
+    {
+     "tag": "YTUC",
+     "min": 528,
+     "max": 760
+    },
+    {
+     "tag": "opsz",
+     "min": 8,
+     "max": 144
+    },
+    {
+     "tag": "slnt",
+     "min": -10,
+     "max": 0
+    },
+    {
+     "tag": "wdth",
+     "min": 25,
+     "max": 151
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 1000
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Roboto+Flex",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/METADATA.pb",
+   "query": "opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000",
+   "served": true
+  },
+  "Recursive": {
+   "designers": [
+    "Arrow Type",
+    "Stephen Nixon"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-05-01",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "CASL",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "tag": "CRSV",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "tag": "MONO",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "tag": "slnt",
+     "min": -15,
+     "max": 0
+    },
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 1000
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Recursive",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/recursive/METADATA.pb",
+   "query": "slnt,wght@-15..0,300..1000",
+   "served": true
+  },
+  "Federant": {
+   "designers": [
+    "Cyreal"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-10-05",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Federant",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/federant/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Elsie": {
+   "designers": [
+    "Alejandro Inler"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-11-12",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "900"
+   ],
+   "url": "https://fonts.google.com/specimen/Elsie",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/elsie/METADATA.pb",
+   "query": "wght@400;900",
+   "served": true
+  },
+  "Cormorant Unicase": {
+   "designers": [
+    "Christian Thalmann"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2017-01-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "500",
+    "600",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Cormorant+Unicase",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantunicase/METADATA.pb",
+   "query": "wght@300;400;500;600;700",
+   "served": true
+  },
+  "Metamorphous": {
+   "designers": [
+    "James Grieshaber"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-12-07",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Metamorphous",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/metamorphous/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Limelight": {
+   "designers": [
+    "Nicole Fally",
+    "Sorkin Type"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-05-25",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Limelight",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/limelight/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Poiret One": {
+   "designers": [
+    "Denis Masharov"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-02-29",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Poiret+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/poiretone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Federo": {
+   "designers": [
+    "Cyreal"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2011-07-27",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Federo",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/federo/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Josefin Sans": {
+   "designers": [
+    "Santiago Orozco"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2010-11-17",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Josefin+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/josefinsans/METADATA.pb",
+   "query": "ital,wght@0,100..700;1,100..700",
+   "served": true
+  },
+  "Jost": {
+   "designers": [
+    "Owen Earl"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-02-11",
+   "subsets": [
+    "cyrillic",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Jost",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/jost/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Shrikhand": {
+   "designers": [
+    "Jonny Pinhorn"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2016-06-20",
+   "subsets": [
+    "gujarati",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Shrikhand",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/shrikhand/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Fascinate": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-12-07",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Fascinate",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fascinate/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Monoton": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-08-24",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Monoton",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/monoton/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Righteous": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-11-23",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Righteous",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/righteous/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Gravitas One": {
+   "designers": [
+    "Riccardo De Franceschi"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-06-29",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Gravitas+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/gravitasone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Rye": {
+   "designers": [
+    "Nicole Fally"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-08-21",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rye",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rye/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Sancreek": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-10-12",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Sancreek",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sancreek/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Holtwood One SC": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-05-04",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Holtwood+One+SC",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/holtwoodonesc/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Ultra": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "APACHE2",
+   "category": "SERIF",
+   "added": "2011-05-09",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Ultra",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/ultra/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Bevan": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-02-23",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Bevan",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevan/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "UnifrakturMaguntia": {
+   "designers": [
+    "j. \\'mach\\' wust"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2010-11-30",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/UnifrakturMaguntia",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/unifrakturmaguntia/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Uncial Antiqua": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-12-19",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Uncial+Antiqua",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/uncialantiqua/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Fondamento": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2011-11-16",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Fondamento",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fondamento/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Bangers": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-02-09",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Bangers",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bangers/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Luckiest Guy": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "APACHE2",
+   "category": "DISPLAY",
+   "added": "2011-01-06",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Luckiest+Guy",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Comic Neue": {
+   "designers": [
+    "Craig Rozynski",
+    "Hrant Papazian"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2020-03-12",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Comic+Neue",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/comicneue/METADATA.pb",
+   "query": "ital,wght@0,300;0,400;0,700;1,300;1,400;1,700",
+   "served": true
+  },
+  "Lobster": {
+   "designers": [
+    "Impallari Type"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2010-05-17",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Lobster",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Pacifico": {
+   "designers": [
+    "Vernon Adams",
+    "Jacques Le Bailly",
+    "Botjo Nikoltchev",
+    "Ani Petrova"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2011-03-09",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Pacifico",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Special Elite": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "APACHE2",
+   "category": "DISPLAY",
+   "added": "2011-04-20",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Special+Elite",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/specialelite/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Courier Prime": {
+   "designers": [
+    "Alan Dague-Greene"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2019-12-05",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Courier+Prime",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/courierprime/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400;1,700",
+   "served": true
+  },
+  "Permanent Marker": {
+   "designers": [
+    "Font Diner"
+   ],
+   "license": "APACHE2",
+   "category": "HANDWRITING",
+   "added": "2011-01-06",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Permanent+Marker",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/permanentmarker/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Rock Salt": {
+   "designers": [
+    "Sideshow"
+   ],
+   "license": "APACHE2",
+   "category": "HANDWRITING",
+   "added": "2011-01-06",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rock+Salt",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/apache/rocksalt/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Caveat Brush": {
+   "designers": [
+    "Impallari Type"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2015-09-23",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Caveat+Brush",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveatbrush/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Amatic SC": {
+   "designers": [
+    "Vernon Adams",
+    "Ben Nathan",
+    "Thomas Jockin"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2011-10-12",
+   "subsets": [
+    "cyrillic",
+    "hebrew",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Amatic+SC",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/amaticsc/METADATA.pb",
+   "query": "wght@400;700",
+   "served": true
+  },
+  "Rubik Distressed": {
+   "designers": [
+    "NaN",
+    "Luke Prowse"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2022-06-16",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rubik+Distressed",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubikdistressed/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Rubik Wet Paint": {
+   "designers": [
+    "NaN",
+    "Luke Prowse"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2022-02-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rubik+Wet+Paint",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubikwetpaint/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Rubik Glitch": {
+   "designers": [
+    "NaN",
+    "Luke Prowse"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2022-02-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rubik+Glitch",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubikglitch/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Black Ops One": {
+   "designers": [
+    "James Grieshaber",
+    "Eben Sorkin"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-07-27",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Black+Ops+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackopsone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Saira Stencil One": {
+   "designers": [
+    "Hector Gatti",
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2019-06-19",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Saira+Stencil+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sairastencilone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Big Shoulders Stencil Display": {
+   "designers": [
+    "Patric King"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2020-10-13",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Big+Shoulders+Stencil+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bigshouldersstencildisplay/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Audiowide": {
+   "designers": [
+    "Astigmatic"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-04-04",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Audiowide",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/audiowide/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Krona One": {
+   "designers": [
+    "Yvonne Schüttler"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-02-22",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Krona+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/kronaone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Rajdhani": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-07-09",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "500",
+    "600",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Rajdhani",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/METADATA.pb",
+   "query": "wght@300;400;500;600;700",
+   "served": true
+  },
+  "Share Tech Mono": {
+   "designers": [
+    "Carrois Apostrophe"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2012-10-31",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Share+Tech+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Major Mono Display": {
+   "designers": [
+    "Emre Parlak"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2018-12-05",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Major+Mono+Display",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/majormonodisplay/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Tektur": {
+   "designers": [
+    "Adam Jagosz"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2023-06-16",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 100
+    },
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Tektur",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/tektur/METADATA.pb",
+   "query": "wdth,wght@75..100,400..900",
+   "served": true
+  },
+  "Exo 2": {
+   "designers": [
+    "Natanael Gama"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2013-12-04",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Exo+2",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Russo One": {
+   "designers": [
+    "Jovanny Lemonad"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-04-04",
+   "subsets": [
+    "cyrillic",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Russo+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/russoone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Staatliches": {
+   "designers": [
+    "Brian LaRossa",
+    "Erica Carras"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2018-12-10",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Staatliches",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/staatliches/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Notable": {
+   "designers": [
+    "Eli Block",
+    "Hana Tanimura",
+    "Noemie Le Coz"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2018-08-03",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Notable",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/notable/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Bungee": {
+   "designers": [
+    "David Jonathan Ross"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2016-06-20",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Bungee",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Bungee Shade": {
+   "designers": [
+    "David Jonathan Ross"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2016-06-20",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Bungee+Shade",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungeeshade/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "VT323": {
+   "designers": [
+    "Peter Hull"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2011-03-02",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/VT323",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Press Start 2P": {
+   "designers": [
+    "CodeMan38"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-04-04",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Press+Start+2P",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Silkscreen": {
+   "designers": [
+    "Jason Kottke"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2022-06-23",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Silkscreen",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/METADATA.pb",
+   "query": "wght@400;700",
+   "served": true
+  },
+  "Nunito": {
+   "designers": [
+    "Vernon Adams",
+    "Cyreal",
+    "Jacques Le Bailly"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-08-12",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 1000
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Nunito",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/METADATA.pb",
+   "query": "ital,wght@0,200..1000;1,200..1000",
+   "served": true
+  },
+  "Quicksand": {
+   "designers": [
+    "Andrew Paglinawan"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2011-10-19",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Quicksand",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/METADATA.pb",
+   "query": "wght@300..700",
+   "served": true
+  },
+  "Fredoka": {
+   "designers": [
+    "Milena Brandão",
+    "Hafontia"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-12-15",
+   "subsets": [
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 125
+    },
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Fredoka",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/METADATA.pb",
+   "query": "wdth,wght@75..125,300..700",
+   "served": true
+  },
+  "Hind": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-06-25",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "500",
+    "600",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Hind",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/hind/METADATA.pb",
+   "query": "wght@300;400;500;600;700",
+   "served": true
+  },
+  "Rozha One": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2014-08-13",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Rozha+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rozhaone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Teko": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-06-25",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Teko",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/teko/METADATA.pb",
+   "query": "wght@300..700",
+   "served": true
+  },
+  "Sarpanch": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-09-03",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "500",
+    "600",
+    "700",
+    "800",
+    "900"
+   ],
+   "url": "https://fonts.google.com/specimen/Sarpanch",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sarpanch/METADATA.pb",
+   "query": "wght@400;500;600;700;800;900",
+   "served": true
+  },
+  "Kalam": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2014-10-17",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Kalam",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/METADATA.pb",
+   "query": "wght@300;400;700",
+   "served": true
+  },
+  "Khand": {
+   "designers": [
+    "Indian Type Foundry"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-07-14",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "500",
+    "600",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Khand",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/khand/METADATA.pb",
+   "query": "wght@300;400;500;600;700",
+   "served": true
+  },
+  "Yeseva One": {
+   "designers": [
+    "Jovanny Lemonad"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2011-07-13",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Yeseva+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/yesevaone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Fjalla One": {
+   "designers": [
+    "Sorkin Type",
+    "Irina Smirnova"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2012-10-27",
+   "subsets": [
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Fjalla+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fjallaone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Playfair Display SC": {
+   "designers": [
+    "Claus Eggers Sørensen"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-10-26",
+   "subsets": [
+    "cyrillic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700",
+    "700i",
+    "900",
+    "900i"
+   ],
+   "url": "https://fonts.google.com/specimen/Playfair+Display+SC",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplaysc/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;0,900;1,400;1,700;1,900",
+   "served": true
+  },
+  "Shippori Mincho": {
+   "designers": [
+    "FONTDASU"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2021-01-04",
+   "subsets": [
+    "japanese",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "500",
+    "600",
+    "700",
+    "800"
+   ],
+   "url": "https://fonts.google.com/specimen/Shippori+Mincho",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/METADATA.pb",
+   "query": "wght@400;500;600;700;800",
+   "served": true
+  },
+  "IM Fell English": {
+   "designers": [
+    "Igino Marini"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2010-05-17",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/IM+Fell+English",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/imfellenglish/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "IM Fell Double Pica": {
+   "designers": [
+    "Igino Marini"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2010-05-17",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/IM+Fell+Double+Pica",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/imfelldoublepica/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Sorts Mill Goudy": {
+   "designers": [
+    "Barry Schwartz"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-09-07",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Sorts+Mill+Goudy",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sortsmillgoudy/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Cardo": {
+   "designers": [
+    "David Perry"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-09-07",
+   "subsets": [
+    "gothic",
+    "greek",
+    "greek-ext",
+    "hebrew",
+    "latin",
+    "latin-ext",
+    "old-italic",
+    "runic"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Cardo",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/cardo/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400",
+   "served": true
+  },
+  "Alegreya": {
+   "designers": [
+    "Juan Pablo del Peral",
+    "HT Fonts"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-12-19",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Alegreya",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/alegreya/METADATA.pb",
+   "query": "ital,wght@0,400..900;1,400..900",
+   "served": true
+  },
+  "Goudy Bookletter 1911": {
+   "designers": [
+    "Barry Schwartz"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-02-09",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Goudy+Bookletter+1911",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/goudybookletter1911/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Linden Hill": {
+   "designers": [
+    "Barry Schwartz"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-10-19",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Linden+Hill",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/lindenhill/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Baskervville": {
+   "designers": [
+    "ANRT"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2019-10-04",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Baskervville",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/baskervville/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Libre Bodoni": {
+   "designers": [
+    "Pablo Impallari",
+    "Rodrigo Fuenzalida"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2022-04-13",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Libre+Bodoni",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/librebodoni/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Besley": {
+   "designers": [
+    "Owen Earl"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2021-01-05",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Besley",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/besley/METADATA.pb",
+   "query": "ital,wght@0,400..900;1,400..900",
+   "served": true
+  },
+  "Brygada 1918": {
+   "designers": [
+    "Capitalics",
+    "Mateusz Machalski",
+    "Borys Kosmynka",
+    "Ania Wieluńska",
+    "Przemysław Hoffer"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2021-01-27",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Brygada+1918",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/brygada1918/METADATA.pb",
+   "query": "ital,wght@0,400..700;1,400..700",
+   "served": true
+  },
+  "Fanwood Text": {
+   "designers": [
+    "Barry Schwartz"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-08-31",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Fanwood+Text",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/fanwoodtext/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Rokkitt": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-07-27",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Rokkitt",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/rokkitt/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Bitter": {
+   "designers": [
+    "Sol Matas"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2011-12-19",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Bitter",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Josefin Slab": {
+   "designers": [
+    "Santiago Orozco"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2010-11-17",
+   "subsets": [
+    "latin"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Josefin+Slab",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/josefinslab/METADATA.pb",
+   "query": "ital,wght@0,100..700;1,100..700",
+   "served": true
+  },
+  "Libre Franklin": {
+   "designers": [
+    "Impallari Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2016-06-20",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Libre+Franklin",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/librefranklin/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "League Gothic": {
+   "designers": [
+    "Tyler Finck",
+    "Caroline Hadilaksono",
+    "Micah Rich"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-12-09",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 100
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/League+Gothic",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/leaguegothic/METADATA.pb",
+   "query": "wdth@75..100",
+   "served": true
+  },
+  "Encode Sans": {
+   "designers": [
+    "Impallari Type",
+    "Andres Torresi",
+    "Jacques Le Bailly"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2020-06-24",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75,
+     "max": 125
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Encode+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/encodesans/METADATA.pb",
+   "query": "wdth,wght@75..125,100..900",
+   "served": true
+  },
+  "Saira": {
+   "designers": [
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2016-12-03",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 50,
+     "max": 125
+    },
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Saira",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/saira/METADATA.pb",
+   "query": "ital,wdth,wght@0,50..125,100..900;1,50..125,100..900",
+   "served": true
+  },
+  "Fira Sans": {
+   "designers": [
+    "Carrois Apostrophe"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2014-06-18",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i",
+    "800",
+    "800i",
+    "900",
+    "900i"
+   ],
+   "url": "https://fonts.google.com/specimen/Fira+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/firasans/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900",
+   "served": true
+  },
+  "Source Sans 3": {
+   "designers": [
+    "Paul D. Hunt"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-09-17",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Source+Sans+3",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/METADATA.pb",
+   "query": "ital,wght@0,200..900;1,200..900",
+   "served": true
+  },
+  "Alegreya Sans": {
+   "designers": [
+    "Juan Pablo del Peral",
+    "HT Fonts"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2013-12-04",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "700",
+    "700i",
+    "800",
+    "800i",
+    "900",
+    "900i"
+   ],
+   "url": "https://fonts.google.com/specimen/Alegreya+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/alegreyasans/METADATA.pb",
+   "query": "ital,wght@0,100;0,300;0,400;0,500;0,700;0,800;0,900;1,100;1,300;1,400;1,500;1,700;1,800;1,900",
+   "served": true
+  },
+  "PT Sans": {
+   "designers": [
+    "ParaType"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2010-09-21",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/PT+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/ptsans/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400;1,700",
+   "served": true
+  },
+  "League Spartan": {
+   "designers": [
+    "Matt Bailey",
+    "Tyler Finck"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-12-17",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/League+Spartan",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/leaguespartan/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Barlow": {
+   "designers": [
+    "Jeremy Tribby"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2017-10-26",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i",
+    "800",
+    "800i",
+    "900",
+    "900i"
+   ],
+   "url": "https://fonts.google.com/specimen/Barlow",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900",
+   "served": true
+  },
+  "Pinyon Script": {
+   "designers": [
+    "Nicole Fally"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2011-10-12",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Pinyon+Script",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/pinyonscript/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Grenze Gotisch": {
+   "designers": [
+    "Omnibus-Type"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2020-05-18",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Grenze+Gotisch",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/grenzegotisch/METADATA.pb",
+   "query": "wght@100..900",
+   "served": true
+  },
+  "Pirata One": {
+   "designers": [
+    "Rodrigo Fuenzalida",
+    "Nicolas Massi"
+   ],
+   "license": "OFL",
+   "category": "DISPLAY",
+   "added": "2012-10-31",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Pirata+One",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/pirataone/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Cutive Mono": {
+   "designers": [
+    "Vernon Adams"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2012-10-26",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Cutive+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/cutivemono/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Azeret Mono": {
+   "designers": [
+    "Displaay",
+    "Martin Vácha"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2021-06-08",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 100,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Azeret+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/azeretmono/METADATA.pb",
+   "query": "ital,wght@0,100..900;1,100..900",
+   "served": true
+  },
+  "Xanh Mono": {
+   "designers": [
+    "Yellow Type",
+    "Lâm Bảo",
+    "Duy Dao"
+   ],
+   "license": "OFL",
+   "category": "MONOSPACE",
+   "added": "2020-08-11",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Xanh+Mono",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/xanhmono/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Amiri": {
+   "designers": [
+    "Khaled Hosny",
+    "Sebastian Kosch"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-07-30",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i",
+    "700",
+    "700i"
+   ],
+   "url": "https://fonts.google.com/specimen/Amiri",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/METADATA.pb",
+   "query": "ital,wght@0,400;0,700;1,400;1,700",
+   "served": true
+  },
+  "Reem Kufi": {
+   "designers": [
+    "Khaled Hosny",
+    "Santiago Orozco"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2016-05-31",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Reem+Kufi",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/reemkufi/METADATA.pb",
+   "query": "wght@400..700",
+   "served": true
+  },
+  "Aref Ruqaa": {
+   "designers": [
+    "Abdullah Aref",
+    "Khaled Hosny",
+    "Hermann Zapf"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2016-06-20",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "700"
+   ],
+   "url": "https://fonts.google.com/specimen/Aref+Ruqaa",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/METADATA.pb",
+   "query": "wght@400;700",
+   "served": true
+  },
+  "Markazi Text": {
+   "designers": [
+    "Borna Izadpanah",
+    "Florian Runge",
+    "Fiona Ross"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2018-06-06",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400,
+     "max": 700
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Markazi+Text",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/markazitext/METADATA.pb",
+   "query": "wght@400..700",
+   "served": true
+  },
+  "Tiro Devanagari Hindi": {
+   "designers": [
+    "Tiro Typeworks",
+    "John Hudson",
+    "Fiona Ross",
+    "Paul Hanslow"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2022-03-30",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "400i"
+   ],
+   "url": "https://fonts.google.com/specimen/Tiro+Devanagari+Hindi",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/tirodevanagarihindi/METADATA.pb",
+   "query": "ital,wght@0,400;1,400",
+   "served": true
+  },
+  "Martel": {
+   "designers": [
+    "Dan Reynolds"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2015-04-20",
+   "subsets": [
+    "devanagari",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "200",
+    "300",
+    "400",
+    "600",
+    "700",
+    "800",
+    "900"
+   ],
+   "url": "https://fonts.google.com/specimen/Martel",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/martel/METADATA.pb",
+   "query": "wght@200;300;400;600;700;800;900",
+   "served": true
+  },
+  "Zen Kaku Gothic New": {
+   "designers": [
+    "Yoshimichi Ohira"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2021-10-22",
+   "subsets": [
+    "cyrillic",
+    "japanese",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "300",
+    "400",
+    "500",
+    "700",
+    "900"
+   ],
+   "url": "https://fonts.google.com/specimen/Zen+Kaku+Gothic+New",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenkakugothicnew/METADATA.pb",
+   "query": "wght@300;400;500;700;900",
+   "served": true
+  },
+  "Zen Old Mincho": {
+   "designers": [
+    "Yoshimichi Ohira"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2021-10-22",
+   "subsets": [
+    "cyrillic",
+    "greek",
+    "japanese",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "500",
+    "600",
+    "700",
+    "900"
+   ],
+   "url": "https://fonts.google.com/specimen/Zen+Old+Mincho",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/zenoldmincho/METADATA.pb",
+   "query": "wght@400;500;600;700;900",
+   "served": true
+  },
+  "Noto Serif SC": {
+   "designers": [
+    "Google"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2018-12-03",
+   "subsets": [
+    "chinese-simplified",
+    "cyrillic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 200,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Noto+Serif+SC",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/METADATA.pb",
+   "query": "wght@200..900",
+   "served": true
+  },
+  "Ma Shan Zheng": {
+   "designers": [
+    "Ma ShanZheng"
+   ],
+   "license": "OFL",
+   "category": "HANDWRITING",
+   "added": "2019-03-18",
+   "subsets": [
+    "chinese-simplified",
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Ma+Shan+Zheng",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Nanum Myeongjo": {
+   "designers": [
+    "Sandoll Communication"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2012-05-09",
+   "subsets": [
+    "korean",
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400",
+    "700",
+    "800"
+   ],
+   "url": "https://fonts.google.com/specimen/Nanum+Myeongjo",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/METADATA.pb",
+   "query": "wght@400;700;800",
+   "served": true
+  },
+  "Black Han Sans": {
+   "designers": [
+    "Zess Type"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2018-02-23",
+   "subsets": [
+    "korean",
+    "latin"
+   ],
+   "axes": [],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Black+Han+Sans",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/METADATA.pb",
+   "query": "",
+   "served": true
+  },
+  "Sarabun": {
+   "designers": [
+    "Suppakit Chalermlarp"
+   ],
+   "license": "OFL",
+   "category": "SANS_SERIF",
+   "added": "2013-10-28",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "thai",
+    "vietnamese"
+   ],
+   "axes": [],
+   "styles": [
+    "100",
+    "100i",
+    "200",
+    "200i",
+    "300",
+    "300i",
+    "400",
+    "400i",
+    "500",
+    "500i",
+    "600",
+    "600i",
+    "700",
+    "700i",
+    "800",
+    "800i"
+   ],
+   "url": "https://fonts.google.com/specimen/Sarabun",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/sarabun/METADATA.pb",
+   "query": "ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800",
+   "served": true
+  },
+  "Frank Ruhl Libre": {
+   "designers": [
+    "Yanek Iontef"
+   ],
+   "license": "OFL",
+   "category": "SERIF",
+   "added": "2016-06-20",
+   "subsets": [
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300,
+     "max": 900
+    }
+   ],
+   "styles": [
+    "400"
+   ],
+   "url": "https://fonts.google.com/specimen/Frank+Ruhl+Libre",
+   "record": "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/METADATA.pb",
+   "query": "wght@300..900",
+   "served": true
+  }
+ },
+ "missing": []
+}

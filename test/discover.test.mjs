@@ -91,7 +91,7 @@ sec('what the model writes, held to shape and to the brief’s rules');
   ok('lettering can come from every graphics face (wood type, blackletter), not only the website list', wood.modules[0].aid?.options.map((x) => x.display).join() === 'Rye,UnifrakturMaguntia,Anton', J(wood.modules[0].aid));
   const site = S.normalizePlan(raw({ modules: [m('type', 'Lettering', 'Which lettering?', { kind: 'type', faces: WOOD })] }), { ...c, mode: 'website' });
   ok('…but a website is offered only faces a website can load (here too few remain: the question stands in words)', site.modules[0].aid === null && site.modules[0].kind === 'text', J(site.modules[0]));
-  ok('the instructions list every graphics face with its character, marking those a website cannot use', /UnifrakturMaguntia \(serif, display only, not for websites; a blackletter/.test(S.discoverSystem()) && /Anton \(sans, display only; tall condensed/.test(S.discoverSystem()));
+  ok('the instructions list every graphics face by name (no standing description), marking display faces and those a website cannot use', /UnifrakturMaguntia \[display\] \[not web\]/.test(S.discoverSystem()) && /Anton \[display\](?! \[not web\])/.test(S.discoverSystem()) && !/tall condensed/.test(S.discoverSystem()));
   const lone = S.normalizePlan(raw({ modules: [m('type', 'Lettering', 'Which lettering?', { kind: 'type', faces: [FACES[0], FACES[2]] })] }), c);
   ok('…with fewer than two real options, the question stands, answered in words', lone.modules[0].kind === 'text' && lone.modules[0].aid === null);
   const choice = S.normalizePlan(raw({ modules: [m('cloud', 'Atmosphere', 'Which kind of cloud?', { kind: 'choice', options: ['Ethereal and airy', 'Dark and dramatic', 'Abstract and futuristic'] })] }), c);

@@ -174,6 +174,7 @@ const STAGE_WORDS: Record<CallKind, string> = {
   'design-look': 'Looking at the result',
   'graphic-review': 'Looking at the result',
   'studio-questions': 'Thinking about what to ask',
+  'design-explore': 'Looking at the design',
   image: 'Making the picture',
 };
 const secondsOf = (ms: number) => Math.max(1, Math.round(ms / 1000));

@@ -6,6 +6,7 @@
 // on as it streams. The bench takes pictures with lib/ux-v0/design/export.ts and measures an artboard by drawing it
 // in a hidden sandboxed frame whose own script reports what is cut off or outside (frame.ts INTERACT_SOURCE).
 
+import { developmentSigns, facesNotLoaded, formSaid, normalizeForm, type Form } from '@/lib/ux-v0/design/form';
 import { getArtifact } from '@/lib/ux-v0/store';
 import { makeNonce } from '@/lib/ux-v0/sandbox';
 import type { DesignArtboard, DesignAsset, DesignDoc } from '@/lib/ux-v0/design/doc';
@@ -15,7 +16,7 @@ import { contrastFacts, contrastSaid, type TextBox } from '@/lib/ux-v0/design/co
 import { brandFacts, brandSaid, integrityFacts, logoFacts, type Allowed, type BrandBasis, type ImageBox } from '@/lib/ux-v0/design/brandcheck';
 import { layoutSignature, motionFacts, placementFacts, repeatedLayout, repetitionSaid, resolutionFacts } from '@/lib/ux-v0/design/production';
 import { freezeAt, freezeCss } from '@/lib/ux-v0/design/motion';
-import type { Bench, Sent, Transport, WriteBody } from '@/lib/ux-v0/design/flow';
+import type { Bench, Sent, Told, Transport, WriteBody } from '@/lib/ux-v0/design/flow';
 import { operationId, post } from '../api';
 
 export const parseHtml = (html: string) => new DOMParser().parseFromString(html, 'text/html');
@@ -24,7 +25,7 @@ export const parseHtml = (html: string) => new DOMParser().parseFromString(html,
 export function routeTransport(projectId: string): Transport {
   return {
     async send(body: WriteBody, onText, signal): Promise<Sent> {
-      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown>; tier?: string; effort?: string; why?: string[]; notice?: string }>(
+      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown>; tier?: string; effort?: string; why?: string[]; notice?: string; told?: unknown }>(
         '/api/ux-v0/design',
         { ...body, projectId },
         { signal, onText, operationId: operationId(body.mode === 'look' ? 'design-look' : 'design'), timeoutMs: 300_000 }
@@ -39,6 +40,7 @@ export function routeTransport(projectId: string): Transport {
         effort: typeof r.data.effort === 'string' ? r.data.effort : null,
         why: Array.isArray(r.data.why) ? r.data.why.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
         notice: typeof r.data.notice === 'string' ? r.data.notice : null,
+        told: readTold(r.data.told),
       };
     },
   };
@@ -74,7 +76,7 @@ export async function assetData(assets: readonly DesignAsset[]): Promise<Map<str
 }
 
 /** An artboard drawn in a hidden frame and measured by its own script; nothing when it does not answer in time. */
-export function measureOffscreen(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, timeoutMs = 4000): Promise<{ issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null> {
+export function measureOffscreen(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, timeoutMs = 4000): Promise<{ issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[]; form?: Form | null } | null> {
   return new Promise((resolve) => {
     const f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts');
@@ -82,7 +84,7 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
     f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:-${a.width + 100}px;top:0;width:${a.width}px;height:${a.height}px;border:0;visibility:hidden;pointer-events:none`;
     let done = false;
-    const finish = (v: { issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[] } | null) => {
+    const finish = (v: { issues: { id: string; kind: string; text: string; by?: number }[]; height: number; texts: TextBox[]; images: ImageBox[]; form?: Form | null } | null) => {
       if (done) return;
       done = true;
       window.removeEventListener('message', on);
@@ -108,7 +110,7 @@ export function measureOffscreen(a: DesignArtboard, tokens: string, assets: Read
             .slice(0, 30)
             .map((x: any) => ({ id: x.id, nw: n(x.nw), nh: n(x.nh), w: n(x.w), h: n(x.h), fit: String(x.fit ?? '').slice(0, 20), filter: String(x.filter ?? '').slice(0, 80), opacity: typeof x.opacity === 'number' ? x.opacity : 1, blend: String(x.blend ?? '').slice(0, 20), tilt: x.tilt === true, clip: String(x.clip ?? '').slice(0, 40), vec: x.vec === true }))
         : [];
-      finish({ issues, height: Number(m.height) || a.height, texts, images });
+      finish({ issues, height: Number(m.height) || a.height, texts, images, form: normalizeForm(m.form) });
     };
     const timer = setTimeout(() => finish(null), timeoutMs);
     window.addEventListener('message', on);
@@ -217,9 +219,26 @@ export async function brandOf(a: DesignArtboard, tokens: string, assets: Readonl
   return [...logoFacts(imgs, a.html, ctx.protectedIds, ctx.basis), ...integrityFacts(imgs, a.html, real), ...brandFacts(a, tokens, ctx.basis, ctx.allowed)];
 }
 
+/** What the route says it told the designer from the library, held to shape (null when it said nothing). */
+function readTold(v: unknown): Told | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const strs = (x: unknown, n: number) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string').map((y) => y.slice(0, 120)).slice(0, n) : []);
+  const precedents = (Array.isArray(o.precedents) ? o.precedents : [])
+    .filter((p): p is Record<string, unknown> => !!p && typeof p === 'object' && typeof (p as { id?: unknown }).id === 'string')
+    .slice(0, 6)
+    .map((p) => ({ id: String(p.id).slice(0, 90), title: String(p.title ?? '').slice(0, 120), institution: String(p.institution ?? '').slice(0, 80), url: /^https:\/\//.test(String(p.url ?? '')) ? String(p.url) : '', ...(typeof p.dhash === 'string' && /^[0-9a-f]{16}$/.test(p.dhash) ? { dhash: p.dhash } : {}) }));
+  return { precedents, faces: strs(o.faces, 16), heuristics: strs(o.heuristics, 12) };
+}
+
 /** The browser's bench for the flow: pictures and measures of artboards. */
 export function browserBench(assets: () => Promise<Map<string, string>>, brand?: () => BrandContext | null): Bench {
+  // the development signs of the last measure, by artboard (asked for right after: lib/ux-v0/design/flow.ts lookOnce)
+  const lastSigns = new Map<string, string[]>();
   return {
+    signs(ids: string[]) {
+      return [...new Set(ids.flatMap((id) => lastSigns.get(id) ?? []))].slice(0, 6);
+    },
     async picture(a: DesignArtboard, tokens: string) {
       return lookPicture(a, tokens, await assets());
     },
@@ -232,6 +251,7 @@ export function browserBench(assets: () => Promise<Map<string, string>>, brand?:
         const a = doc.artboards.find((x) => x.id === id);
         if (!a) continue;
         const r = await measureArtboard(a, doc, map, brand?.() ?? null);
+        lastSigns.set(id, r.signs);
         if (r.facts.length) out[id] = r.facts;
       }
       return out;
@@ -260,7 +280,7 @@ export async function deckFact(doc: DesignDoc, of: DesignArtboard, assets: Reado
  * contrast of its words on the picture, a web page opened on a phone, what its place asks of it, its brand), with the
  * boxes of its words and pictures. One measurement, used by both, so the person and the designer read the same facts.
  */
-export async function measureArtboard(a: DesignArtboard, doc: DesignDoc, map: Map<string, string>, ctx: BrandContext | null): Promise<{ facts: string[]; texts: TextBox[]; images: ImageBox[]; measured: boolean }> {
+export async function measureArtboard(a: DesignArtboard, doc: DesignDoc, map: Map<string, string>, ctx: BrandContext | null): Promise<{ facts: string[]; texts: TextBox[]; images: ImageBox[]; measured: boolean; form: Form | null; signs: string[] }> {
   const facts: string[] = [];
   const m = await measureOffscreen(a, doc.tokens, map);
   if (m?.issues.length) facts.push(...issuesSaid(m.issues));
@@ -283,5 +303,12 @@ export async function measureArtboard(a: DesignArtboard, doc: DesignDoc, map: Ma
     const off = await brandOf(a, doc.tokens, map, ctx, m.images);
     if (off.length) facts.push(...off.slice(0, 8).map(brandSaid));
   }
-  return { facts, texts: m?.texts ?? [], images: m?.images ?? [], measured: !!m };
+  // what the sheet is made of, counted as drawn (lib/ux-v0/design/form.ts): facts to weigh against the brief, and any
+  // face the design names that did not load (a defect: a fallback is drawn in its place)
+  const form = m?.form ?? null;
+  const off = facesNotLoaded(form);
+  if (off.length) facts.push(`faces that did not load, measured: ${off.join(', ')} — a fallback is drawn instead; use a face from the library by its exact name`);
+  const said = formSaid(form);
+  if (said && !a.locked) facts.push(said);
+  return { facts, texts: m?.texts ?? [], images: m?.images ?? [], measured: !!m, form, signs: developmentSigns(form, m?.texts.length ?? 0) };
 }

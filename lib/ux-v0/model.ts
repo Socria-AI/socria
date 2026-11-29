@@ -132,7 +132,7 @@ export const DEFAULT_DEEP_MODEL = OPUS;
 /** The stages a call may ask to run on the deep tier: the designer writing (a design, a remix, a batch, a review). */
 export const DEEP_STAGES: readonly CallKind[] = ['design-write'];
 /** The stages that ask the designer something: on the question model, whatever their tier. */
-export const QUESTION_STAGES: readonly CallKind[] = ['discover', 'studio-questions'];
+export const QUESTION_STAGES: readonly CallKind[] = ['discover', 'studio-questions', 'design-explore'];
 
 /** Where each stage runs unless it is told otherwise. Refinement is economy unless it is complex (refineTier). */
 export const STAGE_TIER: Record<CallKind, Tier> = {
@@ -155,6 +155,9 @@ export const STAGE_TIER: Record<CallKind, Tier> = {
   'graphic-review': 'economy',
   // the next turn of creative discovery (studio/discover-model.ts): one question or make it, the brief, an aid — validated twice
   'studio-questions': 'economy',
+  // the creative director looking at a rendered design (or at vague feedback on one) and asking, with the interface it
+  // chooses, what would help the person decide (lib/ux-v0/design/explore.ts) — the question model
+  'design-explore': 'economy',
   // not a text stage: a picture from an image model, routed by lib/ux-v0/image-gen-server.ts
   image: 'economy',
 };
@@ -381,6 +384,7 @@ export const MAX_TOKENS: Record<CallKind, number> = {
   'design-look': 4000,
   'graphic-review': 2600,
   'studio-questions': 3600,
+  'design-explore': 3600,
   image: 0,
 };
 

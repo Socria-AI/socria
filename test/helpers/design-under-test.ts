@@ -43,3 +43,15 @@ export * as collections from '@/lib/ux-v0/design/collections';
 export * as memory from '@/lib/ux-v0/design/memory';
 export * as references from '@/lib/ux-v0/design/references';
 export * as review from '@/lib/ux-v0/design/review';
+// the design intelligence: knowledge, retrieval, typography, form, continuous questioning, discovery primitives
+export * as kschema from '@/lib/ux-v0/knowledge/schema';
+export * as kstore from '@/lib/ux-v0/knowledge/store';
+export * as kretrieve from '@/lib/ux-v0/knowledge/retrieve';
+export * as kcontext from '@/lib/ux-v0/knowledge/context';
+export * as kdesign from '@/lib/ux-v0/knowledge/for-design';
+export * as form from '@/lib/ux-v0/design/form';
+export * as explore from '@/lib/ux-v0/design/explore';
+export * as seen from '@/lib/ux-v0/design/seen';
+export * as modules from '@/lib/ux-v0/studio/modules';
+export * as brief from '@/lib/ux-v0/studio/brief';
+export * as discoverModel from '@/lib/ux-v0/studio/discover-model';

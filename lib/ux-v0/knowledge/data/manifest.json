@@ -1,0 +1,304 @@
+{
+ "precedents": {
+  "versions": [
+   {
+    "version": 1,
+    "at": "2026-11-29T17:53:56.909Z",
+    "change": "added 2 from met \"poster lithograph\""
+   },
+   {
+    "version": 2,
+    "at": "2026-11-29T17:54:44.497Z",
+    "change": "added 4 from met \"type specimen\""
+   },
+   {
+    "version": 3,
+    "at": "2026-11-29T17:55:25.615Z",
+    "change": "added 4 from met \"printer's device\""
+   },
+   {
+    "version": 4,
+    "at": "2026-11-29T17:56:16.526Z",
+    "change": "added 5 from met \"trade card\""
+   },
+   {
+    "version": 5,
+    "at": "2026-11-29T17:56:46.576Z",
+    "change": "added 3 from met \"bookplate\""
+   },
+   {
+    "version": 6,
+    "at": "2026-11-29T17:57:28.221Z",
+    "change": "added 4 from met \"book cover design\""
+   },
+   {
+    "version": 7,
+    "at": "2026-11-29T17:58:14.389Z",
+    "change": "added 4 from met \"surimono\""
+   },
+   {
+    "version": 8,
+    "at": "2026-11-29T17:58:54.433Z",
+    "change": "added 4 from met \"Qur'an folio\""
+   },
+   {
+    "version": 9,
+    "at": "2026-11-29T17:59:13.409Z",
+    "change": "added 2 from met \"tughra\""
+   },
+   {
+    "version": 10,
+    "at": "2026-11-29T18:00:06.085Z",
+    "change": "added 4 from met \"ornament print\""
+   },
+   {
+    "version": 11,
+    "at": "2026-11-29T18:00:50.314Z",
+    "change": "added 4 from met \"Posada broadside\""
+   },
+   {
+    "version": 12,
+    "at": "2026-11-29T18:01:22.332Z",
+    "change": "added 3 from met \"textile design\""
+   },
+   {
+    "version": 13,
+    "at": "2026-11-29T18:01:59.937Z",
+    "change": "added 3 from met \"sampler alphabet\""
+   },
+   {
+    "version": 14,
+    "at": "2026-11-29T18:03:34.606Z",
+    "change": "added 8 from aic \"poster\""
+   },
+   {
+    "version": 15,
+    "at": "2026-11-29T18:04:18.620Z",
+    "change": "added 4 from aic \"Japanese woodblock print\""
+   },
+   {
+    "version": 16,
+    "at": "2026-11-29T18:04:50.302Z",
+    "change": "added 3 from aic \"Plakat\""
+   },
+   {
+    "version": 17,
+    "at": "2026-11-29T18:05:31.618Z",
+    "change": "added 4 from aic \"Art Deco\""
+   },
+   {
+    "version": 18,
+    "at": "2026-11-29T18:06:14.144Z",
+    "change": "added 4 from aic \"illustrated book\""
+   },
+   {
+    "version": 19,
+    "at": "2026-11-29T18:06:47.414Z",
+    "change": "added 3 from aic \"lettering\""
+   },
+   {
+    "version": 20,
+    "at": "2026-11-29T18:07:21.973Z",
+    "change": "added 3 from aic \"Chinese calligraphy\""
+   },
+   {
+    "version": 21,
+    "at": "2026-11-29T18:07:44.506Z",
+    "change": "added 2 from aic \"Islamic manuscript\""
+   },
+   {
+    "version": 22,
+    "at": "2026-11-29T18:08:05.293Z",
+    "change": "added 2 from aic \"Mexican print\""
+   },
+   {
+    "version": 23,
+    "at": "2026-11-29T18:08:32.872Z",
+    "change": "added 3 from aic \"textile\""
+   },
+   {
+    "version": 24,
+    "at": "2026-11-29T18:09:06.598Z",
+    "change": "added 3 from aic \"advertisement\""
+   },
+   {
+    "version": 25,
+    "at": "2026-11-29T18:17:01.163Z",
+    "change": "added 14 from loc \"works-progress-administration-posters\""
+   },
+   {
+    "version": 26,
+    "at": "2026-11-29T18:19:28.067Z",
+    "change": "added 8 from loc \"Du Bois Georgia Negro chart\""
+   },
+   {
+    "version": 27,
+    "at": "2026-11-29T18:21:08.345Z",
+    "change": "added 6 from loc \"world-war-i-posters\""
+   },
+   {
+    "version": 28,
+    "at": "2026-11-29T18:23:06.455Z",
+    "change": "added 4 from loc \"Japanese woodcut print\""
+   },
+   {
+    "version": 29,
+    "at": "2026-11-29T18:28:23.963Z",
+    "change": "added 4 from loc \"circus poster\""
+   },
+   {
+    "version": 30,
+    "at": "2026-11-29T18:29:50.598Z",
+    "change": "added 3 from loc \"tobacco label\""
+   },
+   {
+    "version": 31,
+    "at": "2026-11-29T18:30:41.320Z",
+    "change": "added 2 from loc \"panoramic map\""
+   },
+   {
+    "version": 32,
+    "at": "2026-11-29T18:31:36.633Z",
+    "change": "added 3 from loc \"Yiddish poster\""
+   },
+   {
+    "version": 33,
+    "at": "2026-11-29T18:34:28.744Z",
+    "change": "added 3 from loc \"chromolithograph advertisement\""
+   },
+   {
+    "version": 34,
+    "at": "2026-11-29T18:36:46.176Z",
+    "change": "added 3 from loc \"Chinese New Year print\""
+   },
+   {
+    "version": 35,
+    "at": "2026-11-29T18:39:01.912Z",
+    "change": "added 3 from commons \"book\""
+   },
+   {
+    "version": 36,
+    "at": "2026-11-29T22:44:41.488Z",
+    "change": "added 3 from met \"adinkra cloth\""
+   },
+   {
+    "version": 37,
+    "at": "2026-11-29T22:44:53.459Z",
+    "change": "added 1 from met \"kente\""
+   },
+   {
+    "version": 38,
+    "at": "2026-11-29T22:45:25.283Z",
+    "change": "added 3 from met \"Ethiopian manuscript\""
+   },
+   {
+    "version": 39,
+    "at": "2026-11-29T22:45:56.140Z",
+    "change": "added 3 from aic \"African textile\""
+   },
+   {
+    "version": 40,
+    "at": "2026-11-29T22:46:22.541Z",
+    "change": "added 2 from met \"Burmese manuscript\""
+   },
+   {
+    "version": 41,
+    "at": "2026-11-29T22:46:43.056Z",
+    "change": "added 2 from met \"Thai manuscript\""
+   },
+   {
+    "version": 42,
+    "at": "2026-11-29T22:47:02.295Z",
+    "change": "added 2 from aic \"Indonesian textile\""
+   },
+   {
+    "version": 43,
+    "at": "2026-11-29T22:47:28.712Z",
+    "change": "added 3 from met \"Jain manuscript\""
+   },
+   {
+    "version": 44,
+    "at": "2026-11-29T22:47:48.437Z",
+    "change": "added 2 from met \"Indian block printed textile\""
+   },
+   {
+    "version": 45,
+    "at": "2026-11-29T22:48:30.976Z",
+    "change": "added 4 from met \"crest design book\""
+   },
+   {
+    "version": 46,
+    "at": "2026-11-29T22:49:01.693Z",
+    "change": "added 3 from met \"katagami stencil\""
+   },
+   {
+    "version": 47,
+    "at": "2026-11-29T22:49:29.188Z",
+    "change": "added 3 from aic \"Japanese ink painting\""
+   },
+   {
+    "version": 48,
+    "at": "2026-11-29T22:49:48.138Z",
+    "change": "added 2 from met \"Peruvian textile\""
+   },
+   {
+    "version": 49,
+    "at": "2026-11-29T22:49:57.825Z",
+    "change": "added 1 from met \"Ottoman calligraphy\""
+   },
+   {
+    "version": 50,
+    "at": "2026-11-29T22:59:33.855Z",
+    "change": "added 3 from met \"alphabet\""
+   },
+   {
+    "version": 51,
+    "at": "2026-11-29T23:01:15.974Z",
+    "change": "added 3 from met \"Zen calligraphy\""
+   },
+   {
+    "version": 52,
+    "at": "2026-11-29T23:01:27.468Z",
+    "change": "added 1 from aic \"Zen calligraphy\""
+   },
+   {
+    "version": 53,
+    "at": "2026-11-29T23:01:50.185Z",
+    "change": "added 2 from met \"Hiroshige snow\""
+   },
+   {
+    "version": 54,
+    "at": "2026-11-29T23:04:07.444Z",
+    "change": "added 4 from loc \"WPA poster\""
+   },
+   {
+    "version": 55,
+    "at": "2026-11-29T23:04:57.245Z",
+    "change": "added 3 from loc \"silkscreen poster 1938\""
+   },
+   {
+    "version": 56,
+    "at": "2026-11-29T23:05:27.920Z",
+    "change": "added 2 from met \"Korean calligraphy\""
+   },
+   {
+    "version": 57,
+    "at": "2026-11-29T23:05:58.271Z",
+    "change": "added 3 from aic \"Japanese family crest\""
+   },
+   {
+    "version": 58,
+    "at": "2026-11-29T23:06:25.952Z",
+    "change": "removed prec.aic.109694: off-target search result: furniture returned by the search for Japanese family crests, filed under 'mark' by the plan; not a mark"
+   },
+   {
+    "version": 59,
+    "at": "2026-11-29T23:06:26.011Z",
+    "change": "removed prec.aic.107681: off-target search result: furniture returned by the search for Japanese family crests, filed under 'mark' by the plan; not a mark"
+   }
+  ],
+  "version": 59,
+  "active": 191,
+  "removed": 2
+ }
+}
