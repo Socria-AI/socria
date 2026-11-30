@@ -769,7 +769,8 @@ typography, but no change of idea.
 
   They were updated to the new intended behaviour.
 - **Typecheck.** `npx tsc --noEmit` is clean.
-- **Build.** `next build`: `[see the addendum]`.
+- **Build.** `next build` completes (exit 0) with every change in place, including the generated common-faces list
+  that the designer's instructions import.
 - **Unchanged.** Exact property changes still bypass models and retrieval. Locks, pins and versions are unchanged.
 
 ## 24. Cost and latency implications — Verified
