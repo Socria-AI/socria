@@ -68,3 +68,5 @@ export * as Space from '../../lib/new-logos/space';
 export * as CompCheck from '../../lib/new-logos/composition-check';
 export * as Device from '../../lib/new-logos/device-record';
 export * as Prompt from '../../lib/new-logos/represent-prompt';
+// the navigation dock's outline: a canvas's structure, read from its state
+export * as Outline from '../../lib/new-logos/outline';

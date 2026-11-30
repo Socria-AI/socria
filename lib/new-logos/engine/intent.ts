@@ -364,7 +364,29 @@ const MATH_RULES: Rule[] = [
   { re: /^(?:graph|plot|draw|sketch)(?: the)?(?: graph of)?(?: the)?(?: function)? (.+)$/i, make: (m) => mathOr(m[1], { command: 'graph', args: { expr: /^(?:it|this|that|this function|the function)$/i.test(m[1]) ? 'this' : m[1] } }) },
 ];
 
+/** The navigation dock, in words (lib/new-logos/engine/commands.ts 'dock', 'collapse-all', 'expand-all'). */
+const DOCK_RULES: Rule[] = [
+  { re: /^(?:open|show|display|bring up|see)(?: me)? (?:the )?outline(?: of (?:this|the) (?:canvas|workspace))?$|^(?:what is|what's) the structure of (?:this|the) (?:canvas|workspace)\??$/i, make: () => ({ command: 'dock', args: { panel: 'outline' } }) },
+  { re: /^(?:find|search(?: for)?|look for)(?: me)? (?:everything|anything|all(?: the)? things|things|what(?:ever)?(?: there is)?) (?:related to|relating to|about|to do with|on|mentioning|that mentions?) (.+?)\.?$/i, make: (m) => ({ command: 'dock', args: { panel: 'search', query: m[1] } }) },
+  { re: /^(?:collapse|fold|close)(?: up)? (?:all|every)(?: of)?(?: the)? groups?$|^collapse everything$/i, make: () => ({ command: 'collapse-all', args: {} }) },
+  { re: /^(?:expand|unfold|open)(?: up)? (?:all|every)(?: of)?(?: the)? groups?$|^expand everything$/i, make: () => ({ command: 'expand-all', args: {} }) },
+  {
+    re: /^(?:show|open|list|see)(?: me)? (?:my |the |all (?:my )?)?saved(?: (artifacts?|knowledge|findings?|decisions?|questions?|items?|things|work))?$|^(?:show|open|list)(?: me)? (?:my |the )?(artifacts?|knowledge|findings?|decisions?|questions?) (?:i(?:'ve| have)? )?(?:saved|kept)$/i,
+    make: (m) => {
+      const w = (m[1] ?? m[2] ?? '').toLowerCase();
+      const filter = /artifact/.test(w) ? 'artifact' : /knowledge|finding/.test(w) ? 'knowledge' : /decision/.test(w) ? 'decision' : /question/.test(w) ? 'question' : undefined;
+      return { command: 'dock', args: { panel: 'saved', ...(filter ? { filter } : {}) } };
+    },
+  },
+  { re: /^(?:go|take me|bring me)(?: back)? (?:to )?(?:my |the )?(?:workspaces|home|start|objectives|matrix)$|^back to (?:my )?workspaces$/i, make: () => ({ command: 'navigate-home', args: {} }) },
+  { re: /^(?:show|open|list)(?: me)? (?:my |all (?:my )?|the )?workspaces$/i, make: () => ({ command: 'dock', args: { panel: 'workspaces' } }) },
+  { re: /^(?:hide|close|collapse|put away) (?:the )?(?:navigation(?: dock| bar| panel)?|dock|sidebar|side bar)$|^(?:go |enter |switch to )?(?:immersive|zen|focus|full ?screen) mode$|^(?:go )?immersive$/i, make: () => ({ command: 'dock', args: { show: false } }) },
+  { re: /^(?:show|open|bring back|restore) (?:the )?(?:navigation(?: dock| bar| panel)?|dock|sidebar|side bar)$|^(?:leave|exit|stop|end) (?:immersive|zen|focus|full ?screen) mode$/i, make: () => ({ command: 'dock', args: { show: true } }) },
+  { re: /^(?:open|show)(?: me)? (?:the )?(settings|account|search|create)(?: panel)?$/i, make: (m) => ({ command: 'dock', args: { panel: m[1].toLowerCase() } }) },
+];
+
 const RULES: Rule[] = [
+  ...DOCK_RULES,
   ...MANIPULATION_RULES,
   ...MATH_RULES,
   ...REASONING_RULES,

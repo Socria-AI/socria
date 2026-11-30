@@ -20,7 +20,7 @@ import { compositionOf, itemById, KIND_COUNT, KIND_WORD, REL_WORD, sanitizeRepre
 import { valuesOf } from '@/lib/new-logos/representation-ops';
 import { estimateSize, isRepRef, placeRep, repRef } from '@/lib/new-logos/rep-layout';
 import { contentsInWords, frames as framesOf, groupBounds, groupsAround, hiddenBy, membersOf, movePatch, tiles } from '@/lib/new-logos/groups';
-import { COMMANDS, SLASH, commandById, compareEmphasis, interpret, planFromModel, selInfo, type AskTask, type Emphasis, type Plan, type UiIntent } from '@/lib/new-logos/engine/commands';
+import { COMMANDS, SLASH, commandById, compareEmphasis, interpret, planFromModel, selInfo, type Args, type AskTask, type Emphasis, type Plan, type UiIntent } from '@/lib/new-logos/engine/commands';
 import { compareReps } from '@/lib/new-logos/scenarios';
 import { eventAt, type ReplayEvent } from '@/lib/new-logos/replay';
 import { ACROSS_WORD, type Across } from '@/lib/new-logos/across';
@@ -32,6 +32,8 @@ import { linksOf } from '@/lib/new-logos/compose';
 import { rippleEdges, rippleOrder } from '@/lib/new-logos/living';
 import { referencesOf, tryParse } from '@/lib/new-logos/expr';
 import { motionMs, setCanvasPrefs } from '../living/prefs';
+import { useDock, type DockPanel, type OutlineAction } from '../dock/state';
+import { outlineOf } from '@/lib/new-logos/outline';
 import { control, hasPlayer } from '../living/playback';
 import type { NodeRow } from '@/lib/new-logos/model';
 import type { CanvasFrame, CanvasLine, CanvasObject } from '../canvas/Canvas';
@@ -53,6 +55,8 @@ import { useEngine } from './useEngine';
 export interface WorkspaceOpts {
   /** c:<conversation id> or o:<objective node id> */
   wsKey: string;
+  /** what the workspace is called (the outline's root) */
+  title?: string;
   enabled: boolean;
   /** the objective what is kept here goes into: the conversation's objective, or the objective whose space this is */
   container?: string | null;
@@ -87,6 +91,9 @@ const words = (k: string, n: number) => {
 
 export function useWorkspace(o: WorkspaceOpts) {
   const router = useRouter();
+  const dock = useDock();
+  const dockRef = useRef(dock);
+  dockRef.current = dock;
   const { nodes, relations, createNode, nodeAction, link, unlink, say, conversations } = useNL();
   const { sources, openViewer, openLibrary } = useSources();
   const R = useRepresentation(o.wsKey, o.enabled);
@@ -319,6 +326,17 @@ export function useWorkspace(o: WorkspaceOpts) {
         case 'ink':
           setSel([]);
           return setInkMode(u.mode);
+        case 'dock': {
+          // the navigation dock: hidden, shown, or a panel opened (which shows it)
+          const d = dockRef.current;
+          if (u.show === false) {
+            setCanvasPrefs({ dock: false } as never);
+            return d?.close();
+          }
+          if (u.show === true || u.panel) setCanvasPrefs({ dock: true } as never);
+          if (u.panel && d) d.open(u.panel as DockPanel, { ...(u.query ? { query: u.query } : {}), ...(u.filter ? { filter: u.filter } : {}) });
+          return;
+        }
         case 'connect': {
           const el = document.querySelector(`[data-ref="${CSS.escape(u.to)}"]`)?.getBoundingClientRect();
           return setConnecting({ from: u.from, to: u.to, screen: { x: el ? el.left : window.innerWidth / 2, y: el ? el.top : window.innerHeight / 2 } });
@@ -1142,6 +1160,93 @@ export function useWorkspace(o: WorkspaceOpts) {
     });
     if (!ok) await nodeAction(r.node.id, 'archive');
   }
+
+  // ── the navigation dock: this workspace's outline (read from what is here, never stored), acted on through the
+  //    same engine as everything else, so each change is checked, saved and undone like any other ──
+  const outline = useMemo(
+    () =>
+      outlineOf({
+        title: o.title ?? '',
+        layout: L.layout,
+        rep: R.rep,
+        nodes: nodes.filter((n) => !!L.layout.items[`n:${n.id}`]).map((n) => ({ id: n.id, type: n.type, title: n.title })),
+        sources: sources.filter((x) => !!L.layout.items[`s:${x.id}`]).map((x) => ({ id: x.id, name: x.name })),
+      }),
+    [o.title, L.layout, R.rep, nodes, sources]
+  );
+  const outlineAct = useRef<(a: OutlineAction) => void>(() => {});
+  outlineAct.current = (a: OutlineAction) => {
+    const c = ctxRef.current;
+    const run = (id: string, args: Args, selection: string[]) => {
+      const cmd = commandById(id);
+      if (!cmd) return;
+      const p = cmd.plan({ ...c, selection }, args);
+      if ('error' in p) return setNote({ summary: p.error });
+      void runPlan(p);
+    };
+    switch (a.do) {
+      case 'locate':
+        if (!a.ref.startsWith('@')) select([a.ref]);
+        return o.setFocus({ ref: a.refs?.[0] ?? a.ref, ...(a.refs?.length ? { refs: a.refs } : {}), nonce: Date.now() });
+      case 'select':
+        return select([a.ref]);
+      case 'rename':
+        return run('rename', { target: a.ref, name: a.name }, [a.ref]);
+      case 'regroup': {
+        // a group named by its id (a drop on its entry) or by its ref
+        const into = a.into ? (a.into.startsWith('g:') ? a.into : `g:${a.into}`) : null;
+        return run('regroup', { refs: a.refs, ...(into ? { into } : {}) }, a.refs);
+      }
+      case 'pin':
+        return run('lock', { target: a.ref }, [a.ref]);
+      case 'unpin':
+        return run('lock', { target: a.ref, unlock: true }, [a.ref]);
+      case 'collapse':
+      case 'expand':
+        return run(a.do, { target: a.ref }, [a.ref]);
+      case 'ungroup':
+        return run('ungroup', { target: a.ref }, [a.ref]);
+      case 'inspect':
+        setSel([a.ref]);
+        return setInspect({ ref: a.ref });
+      case 'remove':
+        return run('delete', { refs: [a.ref] }, [a.ref]);
+    }
+  };
+  const makeRef = useRef(makeAt);
+  makeRef.current = makeAt;
+  const stableAct = useCallback((a: OutlineAction) => outlineAct.current(a), []);
+  const stableMake = useCallback((kind: string) => {
+    const v = L.layout.view ?? { x: window.innerWidth / 2, y: window.innerHeight / 2, k: 1 };
+    makeRef.current(kind, { x: Math.round((window.innerWidth / 2 - v.x) / v.k), y: Math.round((window.innerHeight / 2 - 48 - v.y) / v.k) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [L.layout.view]);
+  const layoutRef = useRef(L.layout);
+  layoutRef.current = L.layout;
+  const groupOf = useCallback((ref: string) => {
+    const l = layoutRef.current;
+    if (ref.startsWith('g:')) return l.groups?.[ref.slice(2)]?.parent ? `g:${l.groups[ref.slice(2)].parent}` : null;
+    const g = l.items[ref]?.group;
+    return g ? `g:${g}` : null;
+  }, []);
+  // a link straight to a component (?focus=r:<id>, from a search across workspaces): selected and brought into view, once
+  const focusedFromLink = useRef(false);
+  useEffect(() => {
+    if (focusedFromLink.current || !R.loaded || !L.loaded) return;
+    const want = new URLSearchParams(window.location.search).get('focus');
+    if (!want || !/^r:[a-z0-9_]{1,60}$/i.test(want)) return void (focusedFromLink.current = true);
+    if (!R.rep.items.some((i) => `r:${i.id}` === want)) return;
+    focusedFromLink.current = true;
+    select([want]);
+    window.setTimeout(() => o.setFocus({ ref: want, nonce: Date.now() }), 120);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [R.loaded, L.loaded, R.rep.items]);
+  const setDockCanvas = dock?.setCanvas;
+  useEffect(() => {
+    if (!setDockCanvas || !o.enabled) return;
+    setDockCanvas({ key: o.wsKey, title: o.title ?? '', outline, selection: sel, groupOf, act: stableAct, make: stableMake });
+  }, [setDockCanvas, o.enabled, o.wsKey, o.title, outline, sel, groupOf, stableAct, stableMake]);
+  useEffect(() => () => setDockCanvas?.(null), [setDockCanvas]);
 
   return {
     R,

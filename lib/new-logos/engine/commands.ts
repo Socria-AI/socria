@@ -45,12 +45,16 @@ import {
   renamePatch,
   ungroupPatch,
   type LayoutPatch,
+  regroupPatch,
 } from '../groups';
 import { analyticalFor, viewNamed, viewsFor } from './transforms';
 import { nameOf, relatedTo, resolve, visibleRefs, type WorkspaceCtx } from './resolve';
 import { readIntent, type Step } from './intent';
 
 // ── what a command does ──────────────────────────────────────────────
+
+/** The navigation dock's panels, as they are named in words. */
+export const DOCK_PANEL_WORDS = { workspaces: 'Workspaces', create: 'Create', search: 'Search', outline: 'Outline', sources: 'Sources', saved: 'Saved', settings: 'Settings', account: 'Account' } as const;
 
 export type UiIntent =
   | { do: 'select'; refs: string[] }
@@ -80,7 +84,9 @@ export type UiIntent =
    *  makes), the values before the latest change ('previous'), or none */
   | { do: 'ghost'; of: string | 'previous' | null }
   /** freehand ink: draw, rub out, or stop */
-  | { do: 'ink'; mode: 'off' | 'pen' | 'erase' };
+  | { do: 'ink'; mode: 'off' | 'pen' | 'erase' }
+  /** the navigation dock: a panel opened (with what it is asked to look for), or the dock hidden or shown */
+  | { do: 'dock'; panel?: string; show?: boolean; query?: string; filter?: string };
 
 export type NodeIntent =
   | { do: 'create'; type: 'objective'; title: string; then?: 'navigate' }
@@ -774,6 +780,59 @@ export const COMMANDS: CommandDef[] = [
     plan: () => ({ label: 'The library', ui: [{ do: 'library' }] }),
   },
   { id: 'history', title: 'History', hint: 'Every change, each reversible', needs: 'none', available: always, plan: () => ({ label: 'History', ui: [{ do: 'history' }] }) },
+  {
+    // the navigation dock, in words: a panel opened (the outline, sources, saved work, search), or the dock hidden
+    id: 'dock',
+    title: 'Navigation',
+    hint: 'Open the outline, search, sources or saved work; hide or show the navigation dock',
+    needs: 'none',
+    available: () => false,
+    plan(_ctx, a) {
+      const panel = typeof a.panel === 'string' && (DOCK_PANEL_WORDS as Record<string, string>)[a.panel] ? a.panel : undefined;
+      const show = typeof a.show === 'boolean' ? a.show : undefined;
+      if (!panel && show === undefined) return err('Open which part of the navigation?');
+      const query = typeof a.query === 'string' && a.query.trim() ? clip(a.query.trim(), 120) : undefined;
+      const filter = typeof a.filter === 'string' && a.filter.trim() ? clip(a.filter.trim(), 30) : undefined;
+      const label = show === false ? 'Navigation hidden (Ctrl+\\ brings it back)' : panel ? `${(DOCK_PANEL_WORDS as Record<string, string>)[panel]}${query ? `: “${query}”` : ''}` : 'Navigation shown';
+      return { label, ui: [{ do: 'dock', ...(panel ? { panel } : {}), ...(show !== undefined ? { show } : {}), ...(query ? { query } : {}), ...(filter ? { filter } : {}) }] };
+    },
+  },
+  { id: 'navigate-home', title: 'Workspaces', hint: 'Back to every workspace', needs: 'none', available: () => false, plan: () => ({ label: 'Your workspaces', ui: [{ do: 'navigate', href: '/new-logos' }] }) },
+  {
+    // into a group, or out of every group (the outline's drag and drop, or words)
+    id: 'regroup',
+    title: 'Move into a group',
+    hint: 'Put it in a group, or take it out of its group',
+    needs: 'some',
+    available: () => false,
+    plan(ctx, a) {
+      const refs = a.refs ?? (a.target ? [a.target] : ctx.selection);
+      if (!refs.length) return err('Move what?');
+      const into = typeof a.into === 'string' && isGroupRef(a.into) ? a.into : null;
+      if (a.into && !into) return err('Into which group?');
+      const p = regroupPatch(ctx.layout, refs, into ? into.slice(2) : null);
+      if (!p) return err(into ? 'That cannot go there: it is already in it, it would be a group inside itself, or too deep.' : 'It is not in a group.');
+      const what = plural(refs.length, nameOf(refs[0], ctx), 'things');
+      return { label: into ? `Moved ${what} into ${nameOf(into, ctx)}` : `Took ${what} out of its group`, layout: p, result: refs };
+    },
+  },
+  ...(['collapse-all', 'expand-all'] as const).map(
+    (k): CommandDef => ({
+      id: k,
+      title: k === 'collapse-all' ? 'Collapse all groups' : 'Expand all groups',
+      hint: k === 'collapse-all' ? 'Fold every group into its tile' : 'Show what every group holds',
+      needs: 'none',
+      available: () => false,
+      plan(ctx) {
+        const gs = ctx.layout.groups ?? {};
+        const want = k === 'collapse-all';
+        if (!Object.keys(gs).length) return err('There are no groups here.');
+        const changing = Object.entries(gs).filter(([, g]) => !!g.collapsed !== want);
+        if (!changing.length) return { label: `Every group is already ${want ? 'collapsed' : 'expanded'}` };
+        return { label: `${want ? 'Collapsed' : 'Expanded'} ${plural(changing.length, 'a group', 'groups')}`, layout: { groups: Object.fromEntries(changing.map(([id, g]) => [id, { ...g, collapsed: want || undefined }])) }, result: changing.map(([id]) => `g:${id}`) };
+      },
+    })
+  ),
   { id: 'undo', title: 'Undo', slash: 'undo', hint: 'Undo the last change', needs: 'none', available: always, plan: (_, a) => ({ label: 'Undo', history: { undo: a.burst ? 'burst' : Number(a.steps) || 1 } }) },
   { id: 'redo', title: 'Redo', hint: 'Redo what was undone', needs: 'none', available: always, plan: () => ({ label: 'Redo', history: { redo: true } }) },
   ...REASONING_COMMANDS(),
@@ -1041,6 +1100,10 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
     case 'revolve':
     case 'ink':
     case 'ink-clear':
+    case 'dock':
+    case 'navigate-home':
+    case 'collapse-all':
+    case 'expand-all':
       return { args: { ...(s as Args) } };
     case 'merge-scenario':
     case 'restore-previous':
@@ -1180,7 +1243,7 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   // practice is the student's: the assistant may set a problem or summarise progress, never answer, hint or reveal
   if (cmd && ['practice-answer', 'practice-hint', 'practice-solution'].includes(cmd.id)) return err('Answering, hints and solutions are the student’s to ask for.');
   // other versions and the history are the person's to make, bring back, discard or restore
-  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear', 'dock', 'navigate-home'].includes(cmd.id)) return err('Not a command the assistant may run.');
   // a version (a frozen model) is the person's to make
   if (cmd.id === 'freeze' && o.model === true) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);

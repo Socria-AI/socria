@@ -107,6 +107,7 @@ export function ConversationCanvas({ id }: { id: string }) {
   const beginRef = useRef<(text: string) => Promise<string | false | true>>(async () => true);
   const WS = useWorkspace({
     wsKey: `c:${convId}`,
+    title,
     enabled: !isNew || created,
     container: container?.id ?? null,
     L,

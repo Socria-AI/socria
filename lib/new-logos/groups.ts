@@ -274,3 +274,37 @@ export function contentsInWords(kinds: readonly string[], words: (k: string, n: 
   const parts = [...n].map(([k, c]) => words(k, c));
   return parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
+
+/**
+ * Objects and groups moved into a group (or out of every group, `null`): objects change only which group they sit in
+ * (nothing moves on the canvas); a group moved inside another keeps its members. Refused when it would put a group
+ * inside itself or nest groups too deep.
+ */
+export function regroupPatch(l: CanvasLayout, refs: readonly string[], target: string | null): LayoutPatch | null {
+  const gs = groupsOf(l);
+  if (target !== null && !gs[target]) return null;
+  const items: Record<string, Partial<ItemLayout> | null> = {};
+  const groups: Record<string, Group | null> = {};
+  for (const r of refs) {
+    if (isGroupRef(r)) {
+      const gid = r.slice(2);
+      const g = gs[gid];
+      if (!g || gid === target) return null;
+      if (target !== null && (descendants(l, gid).includes(target) || ancestors(l, target).length + 1 + depthBelow(l, gid) > GROUP_LIMITS.depth)) return null;
+      if ((g.parent ?? null) === target) continue;
+      groups[gid] = { ...g, ...(target ? { parent: target } : {}) };
+      if (!target) delete (groups[gid] as Group).parent;
+    } else if (l.items[r]) {
+      if ((l.items[r].group ?? null) === target) continue;
+      items[r] = { group: target ?? undefined };
+    }
+  }
+  if (!Object.keys(items).length && !Object.keys(groups).length) return null;
+  return { ...(Object.keys(items).length ? { items } : {}), ...(Object.keys(groups).length ? { groups } : {}) };
+}
+
+/** How many levels of groups sit inside a group (0 for none). */
+function depthBelow(l: CanvasLayout, gid: string): number {
+  const kids = childGroups(l, gid);
+  return kids.length ? 1 + Math.max(...kids.map((k) => depthBelow(l, k))) : 0;
+}

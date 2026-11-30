@@ -37,6 +37,7 @@ function apply(p: CanvasPrefs) {
   el.dataset.nlRelations = p.relations;
   el.dataset.nlSound = p.sound ? 'on' : 'off';
   el.dataset.nlSnap = p.snapping ? 'on' : 'off';
+  el.dataset.nlDock = p.dock ? 'shown' : 'hidden';
 }
 
 export function usePrefs(): { prefs: CanvasPrefs; set: (patch: Partial<CanvasPrefs>) => void; motion: MotionLevel } {

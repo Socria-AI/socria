@@ -454,9 +454,9 @@ The rules:
 
 ### The library (`components/new-logos/sources/Library.tsx`)
 
-The library is a compact button in the bottom-left corner. Pressing it opens a popover above the button. Opening it
-moves nothing: the canvas keeps its size, place and camera. It takes no part in panning or zooming, and closes on a
-click elsewhere or on Escape.
+The library is the navigation dock's Sources panel: its icon in the dock, or "show my sources" in the Omnibox, opens
+it beside the dock. There is no corner button. Opening it moves nothing: the canvas keeps its size, place and camera.
+It takes no part in panning or zooming, and closes on a click elsewhere, on Escape, or on its icon again.
 
 In the library you can:
 
@@ -1338,6 +1338,103 @@ it; the assistant can still lay a problem out from the shared parts, but nothing
 | Universal natural language | plain-English rules tested for every model and computation; anything else goes to the assistant, which can only ask for the same commands | Partially: only the phrasings listed are read without the assistant |
 | Validation | the suites below, the browser harness, this matrix | — |
 
+## The navigation dock and the outline
+
+The dock gives orientation, the outline gives the structure, the canvas gives spatial freedom, and the Omnibox does
+everything. The dock (`components/new-logos/dock`) is a column of icons at the left edge, 46px wide on a desktop and
+40px on a phone. It has no words beside the icons, no list of conversations and no timestamps. Each icon names itself
+on hover.
+
+| Upper | Lower |
+| --- | --- |
+| Workspaces · Create · Search · Outline · Sources · Saved | Settings · Account |
+
+### The panels
+
+Each icon opens one small panel beside the dock, over the canvas. The canvas keeps its size, place, camera and zoom,
+and nothing on the page shifts. Only one panel is open at a time.
+
+- **Closing.** A panel closes on its icon again, on Escape (which closes the panel first, before anything on the
+  canvas reacts), or on a click elsewhere. The Outline stays open while things on the canvas are chosen, or while
+  something is asked in the Omnibox, so it can show what is selected. A click on the empty canvas closes it.
+- **Phones.** On a phone, panels open as sheets along the bottom.
+- **What each panel holds:**
+  - **Workspaces:** the objectives, all workspaces and the archive.
+  - **Create:** a new workspace, objective or artifact, and components made where you are looking.
+  - **Search:** this canvas's outline, workspaces, what you kept, sources, and what is inside your other workspaces
+    (`GET /api/new-logos/representations/search?q=`, which reads only your own workspaces and changes nothing). A
+    result elsewhere links to `?focus=r:<id>`, which opens that workspace with the component selected and in view.
+  - **Sources:** the library.
+  - **Saved:** kept artifacts, knowledge, decisions and questions, with a way to locate them on this canvas.
+  - **Settings:** how the canvas looks and moves, and the dock itself.
+  - **Account:** signing out.
+- **The top bar** keeps only Home, Conversations and Archive.
+
+### The outline (`lib/new-logos/outline.ts`, `dock/Outline.tsx`)
+
+The outline is worked out from the workspace's own state each time it changes. It is never stored and never edited as
+a list of its own. In reading order (top to bottom, left to right) it shows:
+
+- objectives first;
+- the person's groups, nested as they nest (a group that holds nothing any more is left out);
+- each model as one entry named for what it works out (its graph, 3D view or equation), with its variables and measures
+  folded inside;
+- every other component, artifact and source;
+- what is still open and what is pinned, gathered at the end.
+
+It is not ordered by time and is not a transcript.
+
+**Interactions.** Choosing an entry selects it on the canvas and brings it into view. Selecting on the canvas marks
+the entry, opens what is above it and scrolls to it. You can also:
+
+- fold and unfold entries, or fold or unfold everything;
+- search (every word, in any order, keeping the way down to each match);
+- rename in place (double-click or F2);
+- drag an entry onto a group to put it there, or onto the workspace's name to take it out;
+- use the menu (right-click, or the ⋯ button): go to it, rename, pin or unpin, open it up, fold or unfold a group,
+  ungroup, take it out of its group, or remove it;
+- move with the keyboard: arrow keys, Enter and the context-menu key.
+
+Every change goes through the workspace's operation engine, as the same commands the person and the Omnibox use:
+
+| Action | Command |
+| --- | --- |
+| Rename | `rename` |
+| Regroup | `regroup` (with cycles and depth refused) |
+| Pin, unpin | `lock` |
+| Fold, unfold | `collapse`, `expand` |
+| Ungroup | `ungroup` |
+| Remove | `delete` |
+
+So each change is validated, saved and undone like any other.
+
+### In words
+
+Every dock operation can also be asked for in the Omnibox (`engine/intent.ts` `DOCK_RULES`; the commands are `dock`,
+`regroup`, `collapse-all`, `expand-all` and `navigate-home`):
+
+- "open the outline";
+- "show my sources";
+- "take me to the revenue model" (focus, selected);
+- "find everything related to pricing" (Search, looking for it);
+- "collapse all groups" and "expand all groups";
+- "show my saved artifacts";
+- "go back to my workspaces";
+- "hide the navigation dock" and "show the navigation dock";
+- "open settings".
+
+The assistant may regroup what is in a workspace, as the person can. It may not open the person's panels or take them
+to another page.
+
+### Immersive
+
+Hiding the dock gives the canvas the whole window.
+
+- **Hiding it:** "hide the navigation dock", Ctrl or Cmd+\, or the Settings panel.
+- **Bringing it back:** a small handle at the left edge, the same shortcut, or "show the navigation dock".
+- **Remembered:** the choice is kept on the device (`nl.prefs` `dock`; `html[data-nl-dock]`).
+- **Layout:** what sits at the canvas's left edge follows the dock's width, which is 0 when it is hidden.
+
 ## The living canvas
 
 The canvas is where the reasoning is done by hand: numbers are dragged, symbols in an equation are pulled, graphs are
@@ -1628,6 +1725,14 @@ The relaunch gate (`lib/takeover.ts`) treats `/new-logos` as part of the app. Th
     the route's local turn;
   - a composition laid out around its visual;
   - the prompt's contract.
+- `test/new-logos-dock.test.mjs` (49 checks), the navigation dock and the outline:
+  - the outline read from a workspace: objectives first, nested groups, models as one entry, open questions and
+    pinned things at the end, and empty groups left out;
+  - searching, flattening, finding an object again, and search across workspaces;
+  - regrouping through the engine (cycles refused, undone exactly) and collapsing or expanding every group;
+  - every dock phrase read into its command;
+  - the assistant kept out of the person's panels;
+  - the dock's visibility as a preference.
 - `test/new-logos-engine.test.mjs` (95 checks), the operation engine:
   - groups in the layout: nesting, collapse, move whole, ungroup without deleting, and exact inverses;
   - plain English read deterministically, including compound instructions;

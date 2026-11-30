@@ -14,6 +14,7 @@ import { SCENARIO_ID_RE, restoreOps, sanitizeScenarios } from './scenarios';
 import { timelineOf, type ReplayEvent } from './replay';
 import { ACROSS_LIMITS, acrossOf, type Across } from './across';
 import { WORKSPACE_KEY_RE, type RepresentationStore } from './representation-store';
+import { findAcross, searchWords } from './outline';
 
 export const CONVERSATION_ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
 export { WORKSPACE_KEY_RE };
@@ -219,6 +220,14 @@ export async function acrossFor(store: RepresentationStore, userId: string, key:
   const rows = await store.list(userId, ACROSS_LIMITS.workspaces + 1);
   const others = rows.filter((r) => r.key !== key).map((r) => ({ key: r.key, rep: cleanRecord(r.record).rep }));
   return done({ found: acrossOf(at.record.rep, key, others, { ids: ids?.filter((x) => typeof x === 'string' && /^[a-z0-9_]{1,60}$/i.test(x)).slice(0, 60) }), looked: others.length });
+}
+
+/** Components across the person's own workspaces that hold every word searched for (the dock's Search panel). */
+export async function searchWorkspaces(store: RepresentationStore, userId: string, q: string): Promise<Result<{ found: ReturnType<typeof findAcross>; looked: number }>> {
+  const words = searchWords(String(q ?? '').slice(0, 200));
+  if (!words.length) return done({ found: [], looked: 0 });
+  const rows = await store.list(userId, 100);
+  return done({ found: findAcross(rows.map((r) => ({ key: r.key, rep: cleanRecord(r.record).rep })), words, 30), looked: rows.length });
 }
 
 /** Back to how it was just after a logged change, as a change of its own (so it can be undone in turn). */

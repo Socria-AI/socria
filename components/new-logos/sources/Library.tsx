@@ -1,8 +1,8 @@
 'use client';
-// components/new-logos/sources/Library.tsx — THE SOURCE LIBRARY: a small button in the bottom-left corner, and, when
-// it is pressed, a popover above it. Nothing else: no page, no panel, no tab. It is laid over whatever is there and
-// moves nothing (the canvas keeps its size, place and camera), takes no part in panning or zooming, and closes on a
-// click elsewhere or Escape.
+// components/new-logos/sources/Library.tsx — THE SOURCE LIBRARY: the navigation dock's Sources panel, opened from its
+// icon (or in words: "show my sources"), beside the dock. Nothing else: no page, no tab, no button of its own where
+// the dock is. It is laid over whatever is there and moves nothing (the canvas keeps its size, place and camera),
+// takes no part in panning or zooming, and closes on a click elsewhere, Escape, or its icon again.
 //
 // In it: bring files in (choose or drop; each is kept and read — sources.ts says how), find a source by name and narrow
 // by kind or by whether it is in use, see how well each was read, open one in focus, rename it, see what uses it
@@ -11,7 +11,8 @@
 // offered too, so nothing brought in before is out of view.
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDock } from '../dock/state';
 import { displayTitle } from '@/lib/new-logos/convo';
 import { SOURCE_DRAG, statusLabel, usesOf, type SourceMeta } from '@/lib/new-logos/sources';
 import { useNL } from '../state';
@@ -53,7 +54,18 @@ const canvasHref = (key: string) => (key.startsWith('o:') ? `/new-logos/w/${enco
 export function SourceLibrary() {
   const { nodes, conversations, say } = useNL();
   const { setup, sources, refs, placements, pending, uploading, upload, adopt, rename, remove, openViewer, placer, libraryAsk } = useSources();
-  const [open, setOpen] = useState(false);
+  // opened from the navigation dock (its Sources panel), where there is one; else from its own button
+  const dock = useDock();
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = dock ? dock.panel === 'sources' : ownOpen;
+  const dockRef = useRef(dock);
+  dockRef.current = dock;
+  const setOpen = useCallback((v: boolean) => {
+    const d = dockRef.current;
+    if (!d) return setOwnOpen(v);
+    if (v) d.open('sources');
+    else if (d.panel === 'sources') d.close();
+  }, []);
   const [query, setQuery] = useState('');
   const [since, setSince] = useState<number | null>(null);
   // asked to open by a command ("find the document I uploaded yesterday"): open, looking for that
@@ -62,7 +74,7 @@ export function SourceLibrary() {
     setOpen(true);
     setQuery(libraryAsk.query ?? '');
     setSince(libraryAsk.since ?? null);
-  }, [libraryAsk]);
+  }, [libraryAsk, setOpen]);
   const [filter, setFilter] = useState<Filter>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -76,6 +88,8 @@ export function SourceLibrary() {
     if (!open) return;
     const away = (e: PointerEvent) => {
       if (confirming) return;
+      // the dock's own icons decide for themselves (its Sources icon toggles; another opens its own panel)
+      if ((e.target as HTMLElement | null)?.closest?.('.nl-dock')) return;
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
     };
     const esc = (e: KeyboardEvent) => {
@@ -87,7 +101,7 @@ export function SourceLibrary() {
       document.removeEventListener('pointerdown', away, true);
       document.removeEventListener('keydown', esc);
     };
-  }, [open, confirming, renaming]);
+  }, [open, confirming, renaming, setOpen]);
 
   const used = useMemo(() => {
     const out = new Map<string, ReturnType<typeof usesOf>>();
@@ -117,7 +131,7 @@ export function SourceLibrary() {
   };
 
   return (
-    <div className={`nl-lib nl-cv-ui${open ? ' is-open' : ''}`} ref={boxRef}>
+    <div className={`nl-lib nl-cv-ui${open ? ' is-open' : ''}${dock ? ' is-docked' : ''}`} ref={boxRef}>
       {open ? (
         <div
           className={`nl-lib-pop${dragging ? ' is-dragging' : ''}${dropping ? ' is-drop' : ''}`}
@@ -276,11 +290,13 @@ export function SourceLibrary() {
           ) : null}
         </div>
       ) : null}
-      <button type="button" className="nl-lib-btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)} title="Sources">
-        <SourceGlyph kind="document" size={15} />
-        <span>Sources</span>
-        {sources.length ? <span className="nl-lib-count">{sources.length}</span> : null}
-      </button>
+      {dock ? null : (
+        <button type="button" className="nl-lib-btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)} title="Sources">
+          <SourceGlyph kind="document" size={15} />
+          <span>Sources</span>
+          {sources.length ? <span className="nl-lib-count">{sources.length}</span> : null}
+        </button>
+      )}
       {confirming ? (
         <ConfirmDialog
           title="Delete this source?"

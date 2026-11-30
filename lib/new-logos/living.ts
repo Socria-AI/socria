@@ -34,8 +34,10 @@ export interface CanvasPrefs {
   snapping: boolean;
   /** connections drawn faintly until something they join is selected or pointed at, or always */
   relations: 'quiet' | 'all';
+  /** the navigation dock at the left edge: shown, or hidden for an uninterrupted canvas (immersive) */
+  dock: boolean;
 }
-export const DEFAULT_PREFS: CanvasPrefs = { motion: 'system', sound: false, background: 'dots', snapping: true, relations: 'quiet' };
+export const DEFAULT_PREFS: CanvasPrefs = { motion: 'system', sound: false, background: 'dots', snapping: true, relations: 'quiet', dock: true };
 
 export function sanitizePrefs(raw: unknown): CanvasPrefs {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
@@ -45,6 +47,7 @@ export function sanitizePrefs(raw: unknown): CanvasPrefs {
     background: BACKGROUNDS.find((b) => b === o.background) ?? DEFAULT_PREFS.background,
     snapping: o.snapping !== false,
     relations: o.relations === 'all' ? 'all' : 'quiet',
+    dock: o.dock !== false,
   };
 }
 

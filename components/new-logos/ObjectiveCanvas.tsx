@@ -53,6 +53,7 @@ export function ObjectiveCanvas({ id }: { id: string }) {
   const thinkRef = useRef<(text: string, about: About | undefined, refs: string[]) => void>(() => {});
   const WS = useWorkspace({
     wsKey: `o:${id}`,
+    title: objective?.title ?? '',
     enabled: !!objective && setup !== false,
     container: id,
     L,
