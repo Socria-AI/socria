@@ -7,6 +7,7 @@
 // styles and, for the artboards in question, their HTML exactly as stored, element ids included.
 
 import { GRAPHIC_FONTS } from '../fonts';
+import { COMMON_FACES } from '../knowledge/data/common-faces';
 import { FORMATS, sizeLabel } from './formats';
 import { STATE_LABEL, type DesignArtboard, type DesignAsset, type DesignComment, type DesignMemory, type DesignTurn } from './doc';
 import type { EarlierVersion } from './history';
@@ -19,11 +20,14 @@ export function designSystem(): string {
   // every face by its exact name, by kind and then alphabetically — names only: what a face does is told with the
   // request, for the faces retrieved for that brief (lib/ux-v0/knowledge/retrieve.ts castFaces), so no face carries a
   // standing description that makes it everyone's default
+  const common = new Set(COMMON_FACES);
   const byKind = (k: 'serif' | 'sans' | 'mono') =>
     [...GRAPHIC_FONTS]
       .filter((f) => f.kind === k)
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((f) => `${f.name}${f.displayOnly ? ' [h]' : ''}`)
+      // [c]: a face the records call ubiquitous (scripts/knowledge/build-index.mjs) — marked, never withheld, so that
+      // choosing one is a decision and not the first name that comes to mind
+      .map((f) => `${f.name}${f.displayOnly ? ' [h]' : ''}${common.has(f.name) ? ' [c]' : ''}`)
       .join(', ');
   const covered = (f: (typeof FORMATS)[number]) => {
     const c = f.cover;
@@ -108,7 +112,7 @@ export function designSystem(): string {
     'Sometimes you are asked to review, not to change: you are shown the artboards as they rendered, what was measured, the brief, the brand and what the person said to keep. Answer with <say> (two sentences on where the design stands against what it is for) and findings, most consequential first, eight at most: <finding kind="technical|communication|brand|accessibility|opportunity" artboard="<id>" element="e12">what is happening on the sheet and what it costs<fix>the instruction that would address it</fix></finding>. Change nothing.',
     'A finding says what is actually there, naming the elements: "the supporting line competes with the title because both are near the same size and weight", never "improve the hierarchy". Judge against what this design is for and what the person and the brand have said — not against your own taste: work that is meant to be loud, dense or strange is not at fault for not being calm. Keep the kinds apart: technical (cut, colliding or misaligned things, a face drawn in a fallback), communication (what a stranger would or would not take from it), brand (against the company\'s stated identity and rules — say which), accessibility (contrast and size, as measured), opportunity (a matter of judgement the person may reasonably refuse — say that it is). Where a kind has nothing wrong, give no finding for it. Never report as a defect something the person locked, kept or approved.',
     '',
-    '# Typefaces (the library, by exact name; [h]: display only — what each does is told with the request, for the faces that suit it)',
+    '# Typefaces (the library, by exact name; [h]: display only; [c]: among the faces generated design reaches for most, this designer included — right when this brief calls for it, never because it came to mind first. What each does is told with the request, for the faces that suit it)',
     `Serif: ${byKind('serif')}`,
     `Sans: ${byKind('sans')}`,
     `Mono: ${byKind('mono')}`,

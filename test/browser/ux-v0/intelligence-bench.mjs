@@ -6,6 +6,7 @@
 //   node test/browser/ux-v0/intelligence-bench.mjs look    <run> <config>           (prepares the look pass for E)
 //   node test/browser/ux-v0/intelligence-bench.mjs apply-look <run> <config>        (applies the looks, renders again)
 //   node test/browser/ux-v0/intelligence-bench.mjs report  <run> [configs…]
+//   node test/browser/ux-v0/intelligence-bench.mjs habits                           (every rendered design, every run)
 //
 // CONFIGURATIONS
 //   A  the previous engine (commit 0d081f6): its instructions and request, no retrieved knowledge
@@ -26,7 +27,7 @@
 // builder clears that folder on every full run. IBENCH_DIR moves it.)
 
 import { build } from 'esbuild';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -79,7 +80,7 @@ function seenFrom(dirs) {
     if (!existsSync(join(d, 'metrics.json'))) continue;
     const m = JSON.parse(readFileSync(join(d, 'metrics.json'), 'utf8'));
     const meta = JSON.parse(readFileSync(join(d, 'meta.json'), 'utf8'));
-    s = T.seen.addSeen(s, { faces: m.artboards.flatMap((a) => a.faces.map((f) => f.name)), precedents: meta.told?.precedents?.map((p) => p.id), heuristics: meta.told?.heuristics });
+    s = T.seen.addSeen(s, { faces: m.artboards.flatMap((a) => a.faces.map((f) => f.name)), precedents: meta.told?.precedents?.map((p) => p.id), heuristics: meta.told?.heuristics, idea: m.said });
   }
   return s;
 }
@@ -92,7 +93,8 @@ async function prepare() {
   for (const b of pick) {
     const dir = join(OUT, config, b.id);
     mkdirSync(dir, { recursive: true });
-    const seen = config === 'E' && seenRuns.length ? seenFrom(seenRuns.map((r) => join(r, b.id))) : undefined;
+    // the ledger of this configuration's earlier runs of the same brief, as the browser would have kept it
+    const seen = config === 'E' && seenRuns.length ? seenFrom(seenRuns.map((r) => join(r, config, b.id))) : undefined;
     const body = bodyOf(b, seen);
     const know = BUDGET[config] ? (x, signs) => T.kdesign.knowledgeFor(x, signs, BUDGET[config]) : undefined;
     const r = old ? old.readDesignRequest(body, () => null) : T.request.readDesignRequest(body, () => null, know);
@@ -221,6 +223,32 @@ async function look() {
   }
 }
 
+/** A refinement as the workspace sends it after the creative director's triage: the person's words, and the direction
+ *  read from them (DesignWorkspace: "Art direction from SocriaUX's creative director …"), on the design as drawn. */
+async function refine() {
+  const id = rest.find((x) => !x.startsWith('--'));
+  const dir = join(OUT, config, id);
+  const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8'));
+  const doc = JSON.parse(readFileSync(join(dir, 'doc.json'), 'utf8'));
+  const words = flag('--words');
+  const direction = flag('--direction-file') ? readFileSync(flag('--direction-file'), 'utf8').trim() : '';
+  const designerWords = direction ? `${words}\n\nArt direction from SocriaUX's creative director, read from what the person chose or said (carry it out; it keeps every locked element and every kept face and colour): ${direction}` : words;
+  const body = { ...bodyOf(meta.brief), doc, words: designerWords, ...(direction ? { say: words } : {}) };
+  const know = BUDGET[config] ? (x, signs) => T.kdesign.knowledgeFor(x, signs, BUDGET[config]) : undefined;
+  const r = T.request.readDesignRequest(body, () => null, know);
+  if (!r.ok) throw new Error(r.error);
+  writeFileSync(join(dir, 'refine-system.txt'), r.system);
+  writeFileSync(join(dir, 'refine-user.txt'), r.user);
+  console.log(`${config}/${id}: refinement prepared (${r.tier}/${r.effort}; user ${r.user.length} chars)`);
+}
+
+async function applyRefine() {
+  const id = rest.find((x) => !x.startsWith('--'));
+  const dir = join(OUT, config, id);
+  const m = await renderDir(dir, 'refine-answer.txt', '-refined');
+  console.log(`${config}/${id}: refined — ${m.artboards.length} artboard(s), signs ${m.artboards.reduce((s, a) => s + a.signs.length, 0)}`);
+}
+
 async function applyLook() {
   for (const id of readdirSync(join(OUT, config)).sort()) {
     const dir = join(OUT, config, id);
@@ -252,7 +280,9 @@ function stats(cfgDir, suffix = '') {
     if (!a) continue;
     rows.push({ id, a, all: m.artboards });
   }
-  const faces = rows.flatMap((r) => r.all.flatMap((a) => a.faces));
+  // each face as the records describe it now (a record relabelled on later evidence counts as relabelled), not as it
+  // was described when the design was drawn
+  const faces = rows.flatMap((r) => r.all.flatMap((a) => a.faces)).map((f) => ({ ...f, ...(ubiquity.get(f.name.toLowerCase()) ?? {}) }));
   const names = faces.map((f) => f.name.toLowerCase());
   const counts = names.reduce((o, n) => ((o[n] = (o[n] ?? 0) + 1), o), {});
   const pairs = rows.map((r) => [...new Set(r.a.faces.map((f) => f.name))].sort().join(' + '));
@@ -313,12 +343,70 @@ async function report() {
 }
 
 try {
+/** The designer's own habits, from every design rendered in every run: the faces it drew, how often each was drawn
+ *  without having been offered for that brief, and how many designs set words in a monospace. A face drawn unoffered in
+ *  a large share of designs is a default, not a choice: the evidence for a record's ubiquity (and its [c] mark). */
+function habits() {
+  const root = join(BENCH, 'ibench');
+  const mono = /mono|courier|cutive|special elite|vt323/i;
+  const drawn = new Map();
+  const unoffered = new Map();
+  const runs = [];
+  const answers = new Set();
+  let designs = 0;
+  const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
+  for (const r of readdirSync(root).sort().filter((x) => isDir(join(root, x)))) {
+    for (const c of readdirSync(join(root, r)).sort()) {
+      const dir = join(root, r, c);
+      if (!isDir(dir) || existsSync(join(dir, 'meta.json'))) continue;
+      let n = 0;
+      let monos = 0;
+      for (const b of readdirSync(dir)) {
+        const m = join(dir, b, 'metrics.json');
+        if (!existsSync(m) || !existsSync(join(dir, b, 'meta.json'))) continue;
+        // a run may reuse another run's answer for a shared brief: the same design counts once
+        const answer = existsSync(join(dir, b, 'answer.txt')) ? readFileSync(join(dir, b, 'answer.txt'), 'utf8') : `${r}/${c}/${b}`;
+        if (answers.has(answer)) continue;
+        answers.add(answer);
+        const metrics = JSON.parse(readFileSync(m, 'utf8'));
+        const meta = JSON.parse(readFileSync(join(dir, b, 'meta.json'), 'utf8'));
+        const told = new Set((meta.told?.faces ?? []).map((f) => (typeof f === 'string' ? f : f.name)));
+        const faces = [...new Set(metrics.artboards.flatMap((a) => a.faces.filter((f) => f.loaded).map((f) => f.name)))];
+        n++;
+        if (faces.some((f) => mono.test(f))) monos++;
+        for (const f of faces) {
+          drawn.set(f, (drawn.get(f) ?? 0) + 1);
+          if (!told.has(f)) unoffered.set(f, (unoffered.get(f) ?? 0) + 1);
+        }
+      }
+      if (n) runs.push(`${r}/${c} ${monos}/${n}`), (designs += n);
+    }
+  }
+  const rows = [...drawn].sort((a, b) => b[1] - a[1]).slice(0, 20);
+  const lines = [
+    `# The designer's habits — ${designs} rendered designs`,
+    '',
+    `Designs setting words in a monospace, by run: ${runs.join(', ')}.`,
+    '',
+    '| face | designs | drawn without being offered | share of all designs | the records say |',
+    '|---|---|---|---|---|',
+    ...rows.map(([f, k]) => `| ${f} | ${k} | ${unoffered.get(f) ?? 0} | ${Math.round(((unoffered.get(f) ?? 0) / designs) * 100)}% | ${ubiquity.get(f.toLowerCase())?.ubiquity ?? 'not in the library'} |`),
+    '',
+    'A face drawn unoffered in at least a tenth of the designs is a default rather than a choice: its record should say so (ubiquity "ubiquitous", the evidence as its first caution), which marks it [c] in the library list.',
+  ];
+  writeFileSync(join(root, 'habits.md'), lines.join('\n'));
+  console.log(lines.join('\n'));
+}
+
   if (cmd === 'prepare') await prepare();
   else if (cmd === 'render') await render();
   else if (cmd === 'look') await look();
   else if (cmd === 'apply-look') await applyLook();
+  else if (cmd === 'refine') await refine();
+  else if (cmd === 'apply-refine') await applyRefine();
   else if (cmd === 'report') await report();
-  else console.log('prepare | render | look | apply-look | report');
+  else if (cmd === 'habits') habits();
+  else console.log('prepare | render | look | apply-look | refine | apply-refine | report | habits');
 } finally {
   if (browser) await browser.close();
 }

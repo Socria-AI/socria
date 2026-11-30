@@ -69,6 +69,7 @@ export function knowledgeLines(k: KnowledgePack): string[] {
     }
   }
   if (k.recentFaces.length) out.push(`Faces used in recent work for this person: ${k.recentFaces.join(', ')} — vary from them unless this brief needs them.`);
+  if (k.recentIdeas.length) out.push(`Ideas in this person's recent work, in the designer's own words: ${k.recentIdeas.map((i) => `“${i}”`).join('; ')} — if this brief is one of theirs again, find a different idea, not the same one redrawn, unless the person asks for it.`);
   if (p.richness === 'rich') out.push('The brief asks for richness: develop relationships, layers, fine detail and a graphic language — complexity that serves the idea, never scattered decoration.');
   if (p.scripts.length) out.push(`The words need these writing systems: ${p.scripts.join(', ')} — choose faces that cover them.`);
   return out;

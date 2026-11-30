@@ -247,5 +247,63 @@ console.log('\n=== the library is searched on the subject, never on SocriaUX’s
   ok('a genre word gives at most three of its faces; the rest answer other words, set text, or are range', perWord.length <= 3, N.faces.map((f) => `${f.name}(${f.basis})`).join(', '));
 }
 
+console.log('\n=== faces for supporting words come from the brief, not from a fallback list ===');
+{
+  const briefs = [
+    'A cover for the first issue of an independent quarterly about architecture and the city',
+    'A museum exhibition poster about maps, empire and the people who made them',
+    'A poster for a family-owned bank founded in 1871, announcing a new branch',
+    'A campaign poster for an experimental fashion label, for a collection made from salt-crusted sailcloth',
+    'A cover for an independent literary journal of short fiction and poetry',
+    'A cover for a travel magazine built around photography; this issue is about the far north',
+    'A cover for a scientific journal about the boundaries between ecosystems',
+    'A public information poster on how to recognise heatstroke and what to do',
+    'A poster for an independent film festival in a small coastal town in November',
+    'A poster for the reopening of a contemporary museum about everyday objects',
+    'A menu for a family restaurant in Oaxaca that grows its own maize',
+    'A poster for a chamber music series in a converted church',
+  ];
+  const offered = new Map();
+  const commonText = [];
+  for (const words of briefs) {
+    const K = T.kretrieve.retrieve({ words, purpose: 'write' });
+    for (const f of K.faces.filter((x) => x.basis === 'text')) {
+      offered.set(f.name, (offered.get(f.name) ?? 0) + 1);
+      if (f.ubiquity === 'ubiquitous') commonText.push(f.name);
+    }
+  }
+  const most = [...offered].sort((a, b) => b[1] - a[1]);
+  ok('across twelve unlike briefs no face is offered for supporting words in more than four', (most[0]?.[1] ?? 0) <= 4, most.slice(0, 6).map(([n, c]) => `${n} ${c}`).join(', '));
+  ok('…and the offers are many different faces, not a handful', offered.size >= 15, `${offered.size} distinct`);
+  const textFaces = T.kstore.knowledge().faces.filter((d) => d.rec.reading?.roles.text && !d.rec.font.displayOnly && d.rec.renders !== false);
+  const baseShare = textFaces.filter((d) => d.rec.reading.ubiquity === 'ubiquitous').length / textFaces.length;
+  const slots = [...offered.values()].reduce((a, b) => a + b, 0);
+  ok('faces common in generated design are offered for supporting words no more often than their share of the library (their weight holds in kinship too)', commonText.length / slots <= baseShare, `${commonText.length}/${slots} offered (${commonText.join(', ')}) vs ${(baseShare * 100).toFixed(1)}% of text faces`);
+}
+
+console.log('\n=== faces common in generated design are marked where the designer chooses ===');
+{
+  const ubiquitous = T.kstore.knowledge().faces.filter((d) => d.rec.reading?.ubiquity === 'ubiquitous').map((d) => d.rec.name).sort();
+  const listed = [...T.commonFaces.COMMON_FACES].sort();
+  ok('the generated list is exactly the faces the records call ubiquitous (regenerate with scripts/knowledge/build-index.mjs)', JSON.stringify(listed) === JSON.stringify(ubiquitous), `listed ${listed.join(', ')} | records ${ubiquitous.join(', ')}`);
+  const sys = T.prompts.designSystem();
+  const library = sys.slice(sys.indexOf('# Typefaces'));
+  const marked = [...library.matchAll(/([A-Z][\w ]+?)(?: \[h\])? \[c\]/g)].map((m) => m[1].trim()).sort();
+  ok('the library list marks each of them [c], and no other face', JSON.stringify(marked) === JSON.stringify(listed.filter((n) => T.fonts.GRAPHIC_FONTS.some((f) => f.name === n))), marked.join(', '));
+  ok('…and says what the mark means: a decision, not a ban', /\[c\]: among the faces generated design reaches for most/.test(library) && /right when this brief calls for it/.test(library));
+  const habit = T.kstore.knowledge().faces.filter((d) => /SocriaUX’s own designer reached for most often/.test(d.rec.reading?.cautions[0] ?? '')).map((d) => d.rec.name).sort();
+  ok('the faces measured as the designer’s own habits carry that evidence as their first caution (the one the request shows)', habit.join() === 'Anton,Archivo,IBM Plex Mono', habit.join(', '));
+}
+
+console.log('\n=== a second design for the same brief is a second idea ===');
+{
+  const S = T.seen;
+  const s1 = S.addSeen(S.emptySeen(), { faces: ['Archivo'], idea: 'A launch poster built on one line: Hold the line, over the flown path of a spraying pass. Then more.' });
+  ok('the ledger keeps the idea as the designer said it (its first sentence)', s1.ideas.length === 1 && s1.ideas[0].startsWith('A launch poster built on one line') && !s1.ideas[0].includes('Then more'), s1.ideas);
+  ok('…held to shape when read back', S.normalizeSeen(JSON.parse(JSON.stringify(s1))).ideas.length === 1 && S.normalizeSeen({ ideas: [42, 'x'.repeat(400)] }).ideas.length === 0);
+  const K = T.kdesign.knowledgeFor({ words: 'A launch poster for drone software', purpose: 'write', seen: { faces: s1.faces, ideas: s1.ideas } });
+  ok('the designer is told the recent ideas, to find another for the same brief', K.lines.some((l) => /Ideas in this person's recent work/.test(l) && l.includes('Hold the line')), K.lines.slice(-3));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

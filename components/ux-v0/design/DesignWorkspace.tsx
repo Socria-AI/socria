@@ -579,7 +579,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       if (out.kind === 'done' && (out.applied.made.length || out.told)) {
         const madeBoards = out.state.doc.artboards.filter((x) => out.applied.made.includes(x.id) || out.applied.touched.includes(x.id));
         const usedFaces = [...new Set(madeBoards.flatMap((x) => faceHeads(x, out.state.doc.tokens)))];
-        saveSeen(addSeen(loadSeen(), { faces: usedFaces, precedents: out.told?.precedents.map((p) => p.id), heuristics: out.told?.heuristics }));
+        saveSeen(addSeen(loadSeen(), { faces: usedFaces, precedents: out.told?.precedents.map((p) => p.id), heuristics: out.told?.heuristics, ...(out.applied.made.length ? { idea: out.turn.text } : {}) }));
       }
       // (with the document this request made: it is not rendered into the workspace's state yet)
       if (out.kind === 'done') void checkCloseness([...new Set([...out.applied.made, ...out.applied.touched])], out.state.doc, out.told?.precedents ?? []);

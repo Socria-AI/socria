@@ -47,7 +47,7 @@ export interface ProblemInput {
   /** routing read the request as an exact change to something named */
   exact?: boolean;
   /** what was retrieved and used before, most recent first (precedent ids, face names, heuristic ids) */
-  seen?: { precedents?: string[]; faces?: string[]; heuristics?: string[] };
+  seen?: { precedents?: string[]; faces?: string[]; heuristics?: string[]; ideas?: string[] };
   /** the moment the knowledge is for */
   purpose?: 'write' | 'look' | 'review' | 'explore';
 }
@@ -221,6 +221,9 @@ const seenWeight = (id: string, seen?: string[]) => {
 
 interface FaceScored extends Scored<FaceRecord> {
   hit: Set<string>;
+  /** the face's own weight (how common it is, its writing system, what the person turned away from, recent use),
+   *  apart from how well its description answers the words — kinship is scored with it too */
+  w: number;
 }
 
 export interface FaceCandidate {
@@ -248,6 +251,8 @@ export interface KnowledgePack {
   faces: FaceCandidate[];
   /** faces used in recent work, to vary from */
   recentFaces: string[];
+  /** what recent designs were (the designer's own first sentence), to find another idea for the same brief */
+  recentIdeas: string[];
 }
 
 export interface Budget {
@@ -308,15 +313,16 @@ export function castFaces(p: Problem, n: number, seenFaces: readonly string[] = 
   const scored: FaceScored[] = s.faces.map((d) => {
     const r = d.rec.reading;
     const scripts = r?.scripts ?? d.rec.source?.subsets ?? ['latin'];
-    if (p.scripts.length && !p.scripts.every((sc) => covers(scripts, sc))) return { d, s: 0, hit: none };
+    if (p.scripts.length && !p.scripts.every((sc) => covers(scripts, sc))) return { d, s: 0, hit: none, w: 0 };
     // a face seen to draw as a fallback in the render audit (which loads exactly the library's own request) is never
     // offered, unless the person requires it; the source record's own fullest request being refused is not that
-    if (d.rec.renders === false && !required.has(d.rec.name.toLowerCase())) return { d, s: 0, hit: none };
+    if (d.rec.renders === false && !required.has(d.rec.name.toLowerCase())) return { d, s: 0, hit: none, w: 0 };
     // which of the brief's words this face answers: two faces that answer the same words are alternatives, not range
     // (by its labels — tradition, voice, what it evokes, its tags — not by chance words in a paragraph about it)
     const labels = r ? labelTerms(r) : none;
     const hit = new Set(p.faceTerms.filter((t) => labels.has(t) && !FACE_NOISE.has(t) && (faceDf().get(t) ?? 0) <= s.faces.length * 0.1));
-    let score = 0.25 + bm25(d, p.faceTerms, avg);
+    const answers = 0.25 + bm25(d, p.faceTerms, avg);
+    let score = answers;
     if (r) {
       // what the person turned away from counts against a face whose own description answers it
       if (p.rejected.some((t) => labelTerms(r).has(t) && (s.df.get(t) ?? 0) < s.docs * 0.25)) score *= 0.5;
@@ -330,7 +336,7 @@ export function castFaces(p: Problem, n: number, seenFaces: readonly string[] = 
     }
     const recent = seenFaces.findIndex((f) => f.toLowerCase() === d.rec.name.toLowerCase());
     if (recent >= 0) score *= recent < 6 ? 0.4 : 0.7;
-    return { d, s: score, hit };
+    return { d, s: score, hit, w: score / answers };
   });
   // range across the brief: a face is near one already chosen when it shares its tradition or answers the same words
   // (a "techno" brief is not offered six techno faces, but faces for its other words too: the night, the depot, the beat)
@@ -341,16 +347,11 @@ export function castFaces(p: Problem, n: number, seenFaces: readonly string[] = 
   };
   const req = scored.filter((x) => required.has(x.d.rec.name.toLowerCase()));
   const pool = scored.filter((x) => !required.has(x.d.rec.name.toLowerCase()));
-  // nearly every piece has supporting words (a date, a caption, a paragraph) as well as a voice: a few of the
-  // candidates are faces that can set them, so a loud brief is not offered display faces alone
+  // the faces the brief's own words point to first; at most three answer the same word, so a genre word ("techno",
+  // "luxury") gives its three best answers and the rest of the room goes to the brief's other words
   const textWanted = n >= 8 ? 3 : n >= 5 ? 1 : 0;
-  const texts = textWanted ? pick(pool.filter((x) => x.d.rec.reading?.roles.text && !x.d.rec.font.displayOnly), textWanted, 0.7, 0.05, answersAlike) : [];
-  // the rest only where the brief's own words point (nothing is padded with faces chosen for nothing); among them,
-  // faces answering words not yet answered come before more answers to the same word
-  const room = Math.max(0, n - req.length - texts.length);
-  // at most three faces answer the same word: a genre word ("techno", "luxury") gives its three best answers, and
-  // the rest of the room goes to the brief's other words, or to range
-  const briefPicks = pick(pool.filter((x) => x.hit.size && !texts.includes(x)), room + 6, 0.7, 0.05, answersAlike);
+  const room = Math.max(0, n - req.length - textWanted);
+  const briefPicks = pick(pool.filter((x) => x.hit.size), room + 6, 0.7, 0.05, answersAlike);
   const perWord = new Map<string, number>();
   const brief = briefPicks
     .filter((x) => {
@@ -360,10 +361,38 @@ export function castFaces(p: Problem, n: number, seenFaces: readonly string[] = 
       return k < 3;
     })
     .slice(0, room);
+  // nearly every piece has supporting words (a date, a caption, a paragraph) as well as a voice, so a few candidates
+  // can set them — but only for a reason: the brief's own words point to them, or they share a distinctive trait
+  // (a tradition, a period, a construction) with the faces this brief was offered. With neither, none are offered:
+  // a fixed fallback would hand every brief the same few text faces, a favourite list by another name.
+  // kinship is with one face: the traits a candidate shares with the single offered face it is closest to (summed
+  // over all of them, a face loosely like several would beat one that truly pairs with one, and turn up everywhere)
+  const distinctive = (x: FaceScored) => new Set(x.d.rec.reading ? [...labelTerms(x.d.rec.reading)].filter((t) => (faceDf().get(t) ?? 0) <= s.faces.length * 0.1 && !FACE_NOISE.has(t)) : []);
+  const offered = brief.map(distinctive);
+  const idf = (t: string) => Math.log(1 + s.faces.length / (faceDf().get(t) ?? 1));
+  const textPool = pool
+    // (a face excluded above — it cannot set the writing system, or did not draw as itself — scored 0 and stays out)
+    .filter((x) => x.s > 0 && !brief.includes(x) && x.d.rec.reading?.roles.text && !x.d.rec.font.displayOnly)
+    .map((x) => {
+      const own = distinctive(x);
+      let shared: string[] = [];
+      let kin = 0;
+      for (const o of offered) {
+        const both = [...own].filter((t) => o.has(t));
+        const k = both.reduce((sum, t) => sum + idf(t), 0);
+        if (k > kin) (kin = k), (shared = both);
+      }
+      // weighed like any other score: a face common in generated design, drawn first for another writing system or
+      // turned away from is not let back in by a shared label
+      return { ...x, s: (x.hit.size ? x.s : 0) + x.w * kin, hit: x.hit.size ? x.hit : new Set(shared) };
+    })
+    .filter((x) => x.s > 0);
+  const texts = textWanted ? pick(textPool, textWanted, 0.7, 0.05, answersAlike) : [];
   // when the words point at almost nothing, a few faces from other traditions, offered as range and said to be so
   // (so the field is not left to habit), never presented as answers to the brief
-  const rangeWanted = Math.min(room - brief.length, Math.max(0, 4 - brief.length));
-  const range = rangeWanted > 0 ? pick(pool.filter((x) => !x.hit.size && !texts.includes(x)), rangeWanted, 0.8, 0.05) : [];
+  const rangeWanted = Math.min(Math.max(0, n - req.length - brief.length - texts.length), Math.max(0, 4 - brief.length));
+  const taken = new Set([...brief, ...texts].map((x) => x.d.rec.name));
+  const range = rangeWanted > 0 ? pick(pool.filter((x) => x.s > 0 && !x.hit.size && !taken.has(x.d.rec.name)), rangeWanted, 0.8, 0.05) : [];
   const basis = new Map<FaceScored, FaceCandidate['basis']>([...brief.map((x) => [x, 'brief'] as const), ...texts.map((x) => [x, 'text'] as const), ...range.map((x) => [x, 'range'] as const)]);
   const rest = [...brief, ...texts].sort((a, b) => b.s - a.s).concat(range);
   return [...req, ...rest].map((x) => {
@@ -391,7 +420,7 @@ export function retrieve(x: ProblemInput, budget?: Partial<Budget>): KnowledgePa
   const p = readProblem(x);
   const purpose = x.purpose ?? 'write';
   const b: Budget = { ...BUDGETS[purpose], ...budget };
-  const empty: KnowledgePack = { problem: p, heuristics: [], precedents: [], history: [], comparisons: [], media: [], faces: [], recentFaces: (x.seen?.faces ?? []).slice(0, 8) };
+  const empty: KnowledgePack = { problem: p, heuristics: [], precedents: [], history: [], comparisons: [], media: [], faces: [], recentFaces: (x.seen?.faces ?? []).slice(0, 8), recentIdeas: [] };
   if (p.scope === 'property') return empty;
   const s = knowledge();
   // a light change gets only what it is about
@@ -435,5 +464,6 @@ export function retrieve(x: ProblemInput, budget?: Partial<Budget>): KnowledgePa
     media: s.media.filter((d) => p.media.includes(d.rec.medium)).slice(0, b.media ?? 2).map((d) => d.rec),
     faces: castFaces(p, b.faces, x.seen?.faces ?? []),
     recentFaces: (x.seen?.faces ?? []).slice(0, 8),
+    recentIdeas: (x.seen?.ideas ?? []).slice(0, 4),
   };
 }
