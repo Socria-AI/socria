@@ -762,13 +762,12 @@ typography, but no change of idea.
 
 ## 23. Existing functionality regression results — Verified
 
-- **Full suite.** `npm test` ran 422 suites. 419 passed. The 3 failures were assertions that encoded the old
-  behaviour:
+- **Full suite.** The final `npm test` ran 425 suites and all passed: design 281, discover 59, ux-v0 963, ux-v0 routes
+  238, knowledge 85. On the first full run, 3 of 422 had failed on assertions that encoded the old behaviour:
   - the face list with standing descriptions (in two suites);
   - the routing table without the new `design-explore` stage.
 
-  They were updated to the new intended behaviour and pass: design 281, discover 59, ux-v0 963. The knowledge suite
-  passes 78 checks.
+  They were updated to the new intended behaviour.
 - **Typecheck.** `npx tsc --noEmit` is clean.
 - **Build.** `next build`: `[see the addendum]`.
 - **Unchanged.** Exact property changes still bypass models and retrieval. Locks, pins and versions are unchanged.
