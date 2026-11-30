@@ -205,10 +205,18 @@ function MotifSketch({ mo }: { mo: Motif }) {
   switch (mo.motif) {
     case 'lines':
     case 'stripes':
-    case 'crosshatch':
-      for (let i = -H; i < W + H; i += gap) line(i, i, 0, i + H * Math.tan(((mo.angle - 90) * Math.PI) / 180), H, mo.motif === 'stripes' ? gap * 0.45 : 0.8);
-      if (mo.motif === 'crosshatch') for (let i = -H; i < W + H; i += gap) line(1000 + i, i, H, i + H * Math.tan(((mo.angle - 90) * Math.PI) / 180), 0);
+    case 'crosshatch': {
+      // upright lines over a field wide enough to cover the sheet at any turn, turned to the angle (0 lies them flat,
+      // 90 stands them up); a slope computed with tan() collapsed every line onto the top edge at 0
+      const family = (from: number, turn: number) => {
+        const lines: JSX.Element[] = [];
+        for (let x = -W; x <= W * 2; x += gap) lines.push(<line key={from + x} x1={x} y1={-W} x2={x} y2={H + W} stroke="currentColor" strokeWidth={mo.motif === 'stripes' ? gap * 0.45 : 0.8} />);
+        els.push(<g key={`g${from}`} transform={`rotate(${turn} ${W / 2} ${H / 2})`}>{lines}</g>);
+      };
+      family(0, mo.angle - 90);
+      if (mo.motif === 'crosshatch') family(10000, mo.angle);
       break;
+    }
     case 'grid':
       for (let x = 0; x <= W; x += gap) line(x, x, 0, x, H, 0.5);
       for (let y = 0; y <= H; y += gap) line(500 + y, 0, y, W, y, 0.5);
