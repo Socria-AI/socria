@@ -442,7 +442,8 @@ is always written for when they would rather it decided.
 
 **What did not work:**
 
-- **Bubbles every time.** In 18 of 18 triage and explore calls, Luna chose word bubbles. That includes after I removed
+- **Bubbles every time.** In 18 of 18 triage and explore calls, Luna chose word bubbles (19 of 19 with the Socria
+  refinement's triage, section 21). That includes after I removed
   the instruction that funnelled it there ("one question whose options are those readings"). For "the font looks AI",
   a type specimen would answer better. Visual primitives on a rendered design remain unused in practice.
 
@@ -731,7 +732,31 @@ the new emphasis on supporting detail gives more places to appear (section 17).
 - Keep the idea ledger.
 - Do not claim the knowledge layer changes concepts. It does not.
 
-**The Socria brand redesign** (s01, deep tier, Opus stand-ins, A and E): `[see the addendum]`.
+**The Socria brand redesign** (s01, deep tier, Opus stand-ins). The brief: a green-led visual system for a
+human-first technology company, "serious technology, not another generic AI startup — thoughtful, warm, with real
+character and depth".
+
+![The Socria redesign: previous engine, whole system, and the refinement](design-intelligence/socria-redesign.jpg)
+
+- **Previous engine (A):** a logo sheet with a square-and-circle mark beside a Familjen Grotesk wordmark, on a grid
+  of green panels.
+- **Whole system (E):** a logo sheet with an S built from two arcs around an open centre, in Alegreya Sans, the mark
+  enlarged on a deep green panel. Both are restrained and on brief, and both lean on a grid of rectangles: plain
+  rectangles cover 52% of E's sheet.
+- **The refinement, end to end.** The person says "This feels too boxy and simple." That is vague, so it went to
+  triage on live Luna (4.7 s, $0.0008). Luna noted that "the sheet uses a few large panels, while the mark itself has
+  a distinctive open-centre curve" and asked: "Is it mainly the large panels, or does the S mark itself need more
+  character?", with three answers (the panels, the mark, both). It also kept a note for the project: avoid relying on
+  large rectangular panels for interest. Choosing "both" sent the designer its direction: keep the green palette and
+  wordmark; rework the panel-led composition and develop the S's curve language together.
+- **What the designer did** (Opus stand-in, through the product's refinement request): it took the panels out and let
+  the S lead the sheet, drawn at sheet scale down the right edge — the upper half in contour lines, the lower half in
+  solid green carrying the reversed lockup. Measured: plain rectangles went from 3 (52% of the sheet) to 0, and small
+  elements from 71 to 78. The face and the greens are unchanged, as the direction required. All of its edits applied;
+  none was refused.
+
+This is the loop the brief asked for: a vague reaction became one grounded question, the answer became a precise
+direction, and the change kept what was not criticised. It is one run on one brief, by a stand-in designer.
 
 ## 22. Human review results — Blocked
 
@@ -837,7 +862,7 @@ present.
 1. **Concepts converge for identical briefs** unless memory intervenes. The library changes execution and type, not
    the idea. A person's first request for a brief gets the designer's first idea.
 2. **Luna under-uses the visual primitives.** No slider, study or swatch was chosen in 63 discovery considerations,
-   and only bubbles were chosen in 18 triage calls. There is no second step from a word answer to a visual one.
+   and only bubbles were chosen in 19 triage and explore calls. There is no second step from a word answer to a visual one.
 3. **A typographic habit of role persists.** The designer sets small supporting words (dates, captions, labels) in a
    monospace in 6 of 10 designs even after its favourite faces were marked, and it moves to whichever monospace is
    unmarked. Marking more faces would chase it from face to face. The next step is to measure the role in the frame
