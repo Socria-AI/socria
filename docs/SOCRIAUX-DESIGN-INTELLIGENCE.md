@@ -50,17 +50,17 @@ Statuses used below:
 | 8 | Ingestion counts | Verified: 191 active precedents, 2 removed |
 | 9 | Licensing and provenance | Verified |
 | 10 | Contextual retrieval | Verified |
-| 11 | Retrieval diversity | Verified |
+| 11 | Retrieval diversity | Verified; a convergence in the supporting-text offers, found on 20 briefs, is fixed |
 | 12 | Creative synthesis | Verified (stand-in designers) |
 | 13 | Copying safeguards | Partial: verified in code; no design came close to a precedent, but the threshold was not stress-tested |
 | 14 | Humanized questioning | Verified (live Luna) |
 | 15 | Continuous discovery | Verified in code and live; interface choice is weak (see 14, 27) |
 | 16 | Visual evaluation | Verified (stand-in look passes) |
-| 17 | Typography selection | Partial: wider typography, but per-brief habits persist |
-| 18 | Rendered outputs | Verified: 53 designs and revisions rendered |
+| 17 | Typography selection | Partial: the designer's own face habits are measured and marked, and the marked faces fell from 7 uses to 1 in ten designs; a monospace for small supporting words persists (6 of 10) |
+| 18 | Rendered outputs | Verified: 78 distinct designs, 4 look revisions and 1 refinement rendered |
 | 19 | Before and after | Verified, pictures below |
-| 20 | Same-prompt diversity | Verified: memory produces new ideas; without it, ideas converge |
-| 21 | Ablation | Verified on 5 briefs; small sample |
+| 20 | Same-prompt diversity | Verified: memory produces new ideas; without it, ideas converge (2 briefs; then 8 of 10 in two further independent runs) |
+| 21 | Ablation | Verified on 5 briefs (small sample), plus a 20-brief comparison with the previous engine and the Socria redesign |
 | 22 | Human review | Blocked: no reviewers |
 | 23 | Regression | Verified: full suite, typecheck, build |
 | 24 | Cost and latency | Verified |
@@ -84,10 +84,15 @@ Measured against the previous engine on the same briefs, the new system:
 
 It does **not** stop the designer converging on the same core idea for the same brief. Every configuration drew the
 same concept for a given brief: a compass-rose sea chart, a serpentine flight path, an heirloom-corn cob, growing
-letters. A per-brief typeface habit survived on two of five briefs. What reliably produced a different idea for a
-repeated brief is memory: the recent-use ledger, which now remembers the ideas the person has already been given.
-That result held on both briefs tested. Luna asks good, grounded questions but chooses word bubbles far more often
-than the visual primitives the interface now supports.
+letters, an M ruled off with an accountant's double line. Two further independent runs of ten briefs agreed on the
+core idea for eight of them. What reliably produced a different idea for a repeated brief is memory: the recent-use
+ledger, which now remembers the ideas the person has already been given. That result held on both briefs tested.
+
+The designer also has typeface habits of its own, now measured across 78 rendered designs: IBM Plex Mono, Archivo
+and Anton were each drawn in 13–18% of them without ever having been offered. Their records now say so, and the
+designer's library list marks them; on a re-run of ten briefs their use fell from 7 to 1. The habit underneath —
+setting small supporting words in a monospace — persists (6 of 10) and moved to other monospaces. Luna asks good,
+grounded questions but chooses word bubbles far more often than the visual primitives the interface now supports.
 
 ---
 
@@ -255,9 +260,10 @@ Every entry is written as principles to learn, never as a costume, and carries c
   Arabic, Devanagari, CJK, Hebrew and Thai faces.
 - **Axes restored.** The 38 website faces whose axes were not being requested now are, and 45 new faces were added.
 - **Ubiquity is knowledge, not a ban.** Inter, Geist, Space Grotesk, DM Sans, Sora, Manrope and Plus Jakarta Sans
-  are among 10 rated `ubiquitous`. Sora, Manrope and Plus Jakarta Sans were raised from `common` because you named all
-  seven. The remaining ratings are judgement:
-  - 69 common;
+  are among 13 rated `ubiquitous`. Sora, Manrope and Plus Jakarta Sans were raised from `common` because you named all
+  seven. IBM Plex Mono, Archivo and Anton were raised later on measured evidence: they are the faces the designer
+  drew most often without being offered (section 17). The remaining ratings are judgement:
+  - 66 common;
   - 99 uncommon;
   - 11 rare.
 
@@ -342,7 +348,7 @@ Scoring is BM25 over stemmed terms and word pairs, with medium and domain weight
 critique-only principles, and a look or review favours them. Each list has a relevance floor, so nothing weakly
 related is added to fill a budget.
 
-Two retrieval bugs were found by reading what the designer was actually sent, and both are fixed and tested:
+Three retrieval bugs were found by reading what the designer was actually sent, and all are fixed and tested:
 
 - **The library was searched on SocriaUX's own instructions.** The brief handed to the designer contains its
   handoff note ("write short stand-in words … dates, places, prices, names of people"), and retrieval matched on
@@ -351,6 +357,10 @@ Two retrieval bugs were found by reading what the designer was actually sent, an
 - **Faces matched by name and by format words.** "SALT" pulled in Rock Salt, "wet earth" pulled in Rubik Wet Paint,
   and "cover"/"magazine" pulled one Art Deco face into unrelated briefs. Faces are now matched on their character
   labels only: tradition, voice, what they evoke, and tags.
+- **The stock first request was searched as if the person had said it.** A first design is sent with the
+  workspace's own request ("Make the first design from the brief"). Retrieval read its words alongside the brief's.
+  It is now left out of the query (`request.ts`, `ownWords`), so only the person's words and the brief's subject
+  are searched.
 
 ## 11. Retrieval diversity mechanisms — Verified
 
@@ -361,8 +371,19 @@ Two retrieval bugs were found by reading what the designer was actually sent, an
   - **text**: can set its supporting words;
   - **range**: other traditions, labelled as such, and only when the brief points at almost nothing.
 
-  At most three faces answer the same word. A "techno" brief is no longer offered seven techno faces. Across the 22
-  benchmark briefs, 106 distinct faces were offered in 204 slots, and the most frequent face appeared for 7 briefs.
+  At most three faces answer the same word. A "techno" brief is no longer offered seven techno faces.
+
+  **A convergence found on 20 briefs, and fixed.** The 20-brief run showed that the faces offered "to set its
+  supporting words" came from a fallback whenever the brief's words pointed at none: Chivo was offered for 15 of 20
+  briefs, Bodoni Moda for 14, Xanh Mono for 13 — a favourite list by another name. Those faces are now offered only
+  for a reason: the brief's own words point to them, or they share a distinctive trait (tradition, period,
+  construction) with one of the faces the brief was offered. Kinship is measured against the single closest offered
+  face, not summed over all of them (summed, a face loosely like several won everywhere). A face's own weight — how
+  common it is in generated design, its writing system, what the person turned away from, recent use — now holds in
+  kinship too; before, a shared label let Space Grotesk back in at full weight. On the same 20 briefs: 103 distinct
+  faces in 186 slots, and no face offered for more than 6 (Libre Bodoni, Baskervville). A test holds this across
+  twelve unlike briefs, and checks that the faces common in generated design are offered for supporting words no more
+  often than their share of the library.
 - **The recent-use ledger** (`seen.ts`, kept in the browser).
   - Faces actually set, and precedents and principles offered, are down-weighted in later retrieval.
   - New: the designer's own first sentence describing what it made is kept as an *idea*. A later request is told
@@ -428,8 +449,9 @@ is always written for when they would rather it decided.
 ## 15. Continuous discovery improvements — Verified in code and live; interface choice weak
 
 **Discovery acceptance.** I ran 17 scenarios through the spatial brief with live Luna, three times
-(`discover-bench.mjs --live`, with the library knowledge the route adds). That was 85 Luna calls, under $0.09 in
-total, with a median of about 2.6 s.
+(`discover-bench.mjs --live`; the second and third runs included the library knowledge the route adds). The counted
+calls in the three runs were 85, for $0.089, with a median of about 2.6 s. The first run was interrupted by a bench
+bug and resumed, so its earlier calls are not in that count.
 
 Confirmed:
 
@@ -443,7 +465,7 @@ Confirmed:
   replaced the earlier reading.
 - **No subject was asked twice.**
 
-Weak: over the last two runs, 74 considerations were shown:
+Weak: over the last two runs, 63 considerations were shown:
 
 | Interface | Times chosen |
 |---|---|
@@ -495,7 +517,8 @@ In the benchmark, the full system's look pass ran on four designs:
 - **Required faces are exact.**
 
 **What was measured.** Faces actually rendered on the four shared briefs, as recorded by the frame from
-`document.fonts`:
+`document.fonts` (common/ubiquitous as the records rated them when these were drawn; three faces were relabelled
+since, below):
 
 | Config | Distinct faces / uses | Uses of common faces | Traditions |
 |---|---|---|---|
@@ -511,17 +534,72 @@ In the benchmark, the full system's look pass ran on four designs:
 - **Oaxaca restaurant (b12).** Fraunces in four of six; the full system used three of its suggested faces instead.
 - **Repeat runs of the full system with no memory** switched to its suggested faces (Saira, Saira Stencil One, Azeret
   Mono, IBM Plex Serif; Libre Caslon Text, DM Mono, Besley).
-- **Ubiquitous faces.** No configuration set a face rated ubiquitous on these briefs.
+- **Ubiquitous faces.** Under the ratings of the time, no configuration set a face rated ubiquitous on these briefs.
+  The measurement below showed why that was the wrong reassurance: the designer's real habits were faces then rated
+  only "common".
+
+**The designer's own habits, measured.** `intelligence-bench.mjs habits` reads every design rendered in every run
+(78 distinct designs; an answer reused by two runs counts once) and counts, for each face, how often it was drawn
+without having been offered for that brief:
+
+| Face | Designs | Drawn without being offered | Share of all designs |
+|---|---|---|---|
+| IBM Plex Mono | 14 | 14 | 18% |
+| Archivo | 14 | 14 | 18% |
+| Anton | 10 | 10 | 13% |
+| Fraunces | 7 | 7 | 9% |
+| Space Mono | 10 | 6 | 8% |
+| DM Mono | 6 | 6 | 8% |
+
+The full table is `docs/design-intelligence/habits.md`. These habits are the model's, not the library's: the previous
+engine, with no library, drew the same three (Anton ×3, IBM Plex Mono ×2, Archivo ×2 in its ten 20-brief designs).
+
+**What changed, from that evidence:**
+
+- **The records.** A face drawn unoffered in at least a tenth of the designs is a default, not a choice. IBM Plex
+  Mono, Archivo and Anton are now rated ubiquitous, and their first caution — the one a request shows — says they
+  are the faces SocriaUX's own designer reached for most often when nothing pointed to them. For the other
+  ubiquitous faces (Manrope, Sora, Bebas Neue), the caution about being common now comes first too; before, the
+  request showed "no italic".
+- **The library list marks them.** The designer's instructions list every face by name. Faces the records rate
+  ubiquitous are now marked `[c]`: "among the faces generated design reaches for most, this designer included —
+  right when this brief calls for it, never because it came to mind first". They are marked, never withheld. The list
+  is generated from the records (`scripts/knowledge/build-index.mjs` writes `data/common-faces.ts`, small enough for
+  the instructions, which also reach the browser), and a test fails if it drifts from them.
+
+**What it did.** The same ten briefs, three independent runs (Sonnet stand-ins):
+
+| Run | Monospace for words | `[c]` faces drawn | Faces from the offered list | Distinct faces | Repeated |
+|---|---|---|---|---|---|
+| First (fallback text faces) | 9/10 | 4 | 15/25 | 17 | Space Mono 5 |
+| After the retrieval fix | 7/10 | 7 | 12/23 | 17 | IBM Plex Mono 4 |
+| After the marks | **6/10** | **1** | **15/25** | **19** | Anybody 4 |
+
+![Ten briefs before and after the marks](design-intelligence/faces-marked-1.jpg)
+
+![Ten briefs before and after the marks, continued](design-intelligence/faces-marked-2.jpg)
+
+- **The marked faces nearly stopped appearing unasked:** 7 uses to 1. Nothing looked worse in the pictures.
+- **The habit underneath did not move much.** Setting small supporting words — dates, captions, labels — in a
+  monospace fell only from 9 to 6 of 10, and moved to unmarked monospaces (Space Mono, DM Mono, Xanh Mono).
+  Marking more faces would chase it from face to face. It is a habit of role, not of a face, and a name list cannot
+  reach it (section 27).
+- **The fix to the offers alone changed little in the designs.** When nothing it was offered could set a date, the
+  designer brought its own monospace from outside the list (IBM Plex Mono, 4 of 10).
 
 ## 18. Actual rendered outputs — Verified
 
-**53 designs and revisions were rendered and measured.** Everything is under `test/.bench/ibench/`: answers,
-documents, PNGs and metrics.
+**78 distinct designs, 4 look-pass revisions and 1 refinement were rendered and measured.** A design that two runs
+share for the same brief counts once. Everything is under `test/.bench/ibench/`: answers, documents, PNGs and
+metrics.
 
 - **Ablation:** 30 designs, six configurations × five briefs.
-- **Repeat runs:** 6.
+- **Repeat runs** (the same brief again, with and without memory): 6.
+- **The 20-brief comparison:** 20 more — 5 by the previous engine and 15 by the whole system. The previous engine ran
+  on ten of the briefs; five of each configuration's designs are the ablation's, reused.
+- **Two further runs of ten briefs** (after the retrieval fix, then with the marks; section 17): 20.
+- **The Socria brand redesign:** 2 designs (section 21) and 1 refinement through the creative director's question.
 - **Look-pass revisions:** 4.
-- **Socria brand redesign:** 2 (section 21).
 - **Discovery and questioning traces:** Luna's own answers.
 
 Contact sheets are in `docs/design-intelligence/`. No answer failed to parse or apply, and every face drew as itself:
@@ -547,7 +625,7 @@ What I see, as a designer looking at the pictures (not a human panel):
 - **The full system shows the clearest typographic departures.** On "LOUDER" it builds a grotesque crescendo against
   Didone dynamics markings. On the restaurant it pairs a vertical stencil name, an illustrated heirloom cob and a seal.
 
-## 20. Same-prompt diversity results — Verified (2 briefs)
+## 20. Same-prompt diversity results — Verified (2 briefs; then 10 briefs, twice)
 
 The two most convergent briefs, each requested a second time.
 
@@ -563,12 +641,20 @@ The two most convergent briefs, each requested a second time.
 | E, run 2, no memory | **the same idea**, new faces from its suggestions | **the same idea**, IM Fell again |
 | E, run 2, with the ledger | **a new idea:** a turbulent gust field with one calm disc of true rows and a hold point; "The wind moves. The drone holds." | **a new idea:** a printer's proof, one invented coast pulled four times, each in a different ink and technique |
 
+**A larger check.** The two further runs of ten briefs in section 17 are independent runs of the same briefs (they
+differ only in the face marks). They agreed on the core idea for 8 of the 10: the architecture quarterly as a stair
+drawn in section, the techno night as the depot's overhead wires, the bank as "one more door", the fashion label's
+sail, the literary journal's lantern, the ecology journal's transect, the film festival's lighthouse beam as a
+projector beam, the museum's paperclip. They differed on two: the heatstroke poster (a thermometer, then a sheet that
+cools as you read down) and, in part, the travel cover (a weather map, then a contour map standing in for the
+photograph).
+
 **The conclusion.** For an identical brief, both engines converge on one concept when they run independently. The
 knowledge layer varies typography and finish, not the idea. The idea ledger, which tells the designer what this
 person was already given, produced a genuinely different concept, composition and type on both briefs. It does so
 by remembering, not by chance. It is deterministic given the memory: no randomness was added.
 
-## 21. Ablation testing results — Verified on 5 briefs (small sample)
+## 21. Ablation testing results — Verified on 5 briefs (small sample), with a 20-brief comparison
 
 **The configurations:**
 
@@ -612,9 +698,31 @@ measures how different the briefs' designs are from one another, so higher means
 - **The library's clearest measured effect is on typography.** E sets fewer common faces and more traditions, and it
   was the only configuration to break the Anton and Fraunces habits on both briefs where they appeared.
 - **Principles alone (B) or precedents alone (C)** gave no consistent advantage over P on these numbers.
-- **The minimal identity (b19)** is the brief that tests restraint. `[b19 result: see the addendum at the end]`
+- **The minimal identity (b19)** is the brief that tests restraint, and every configuration kept it. All six drew
+  the same idea — an M ruled off with the double line an accountant draws under a final total — in one or two inks,
+  with no added decoration. The new emphasis on development did not make a brief that asked for simplicity busy.
+  The full system set its wordmark in Fragment Mono capitals; the others in Public Sans, Archivo or Libre Franklin.
+  `docs/design-intelligence/ablation-b19.jpg`.
 - **Too small to separate B, C and D.** Five briefs with one run each cannot statistically separate those three.
   Treat their columns as indicative only.
+
+**The 20-brief comparison.** The previous engine ran ten of the twenty briefs; the whole system ran all twenty
+(the identities, such as the fragrance identity for Vetiver Nocturne, at the deep tier on Opus). On the ten briefs both ran:
+
+| | Previous engine | Whole system |
+|---|---|---|
+| Plain-rectangle cover (mean) | 0.21 | 0.10 |
+| SVG forms | 16.6 | 24.9 |
+| Small elements | 14.2 | 24.1 |
+| Treatments | 0.9 | 4.1 |
+| Distinct faces / uses | 13 / 18 | 17 / 23 |
+| Uses of faces now rated ubiquitous | 8 | 5 |
+| Designs setting words in a monospace | 2 | 5 |
+| Designs with a development sign | 1 | 1 |
+
+The pattern of the ablation holds at twice the size: more drawn form and detail, less sheet left to plain
+rectangles, a wider set of faces. The one measure that went the wrong way is the monospace for small words, which
+the new emphasis on supporting detail gives more places to appear (section 17).
 
 **Recommendation:**
 
@@ -627,8 +735,30 @@ measures how different the briefs' designs are from one another, so higher means
 
 ## 22. Human review results — Blocked
 
-No human reviewers were available. A blinded comparison by a fresh model session, given anonymised A/E pairs without
-knowing which is which, is recorded in the addendum. It is not a human review.
+No human reviewers were available.
+
+**As a substitute, I ran a blinded model review.** It is not a human review. A fresh session was told to review as an
+experienced art director. It was given four anonymised pairs (A and E for b02, b07, b12 and b18, randomly assigned to
+X and Y) and the briefs, and nothing else. It judged each pair on five criteria: fidelity, originality, development,
+typography and overall. The key stayed outside its reach.
+
+| Brief | Preferred overall | Criteria won (E : A : equal) |
+|---|---|---|
+| Ink and Empire (b02) | **E** | 4 : 1 : 0 |
+| Kestrel (b07) | **E** | 5 : 0 : 0 |
+| Casa Tlali (b12) | **A** | 1 : 3 : 1 |
+| LOUDER (b18) | **E** | 3 : 1 : 1 |
+| **Total** | **E 3, A 1** | **13 : 5 : 2** |
+
+Two points from its notes:
+
+- **The same idea, independently noticed.** In three of the four pairs, it said the two designs were "the same idea
+  executed differently".
+- **E lost on the restaurant.** It called E's sunburst, cartoon cob and rubber stamp "the familiar Mexican-restaurant
+  poster", and preferred A's full-bleed kernel field with one sentence.
+
+One model's judgement on four pairs is weak evidence. It agrees with the measurements: more development and stronger
+typography, but no change of idea.
 
 ## 23. Existing functionality regression results — Verified
 
@@ -661,8 +791,9 @@ knowing which is which, is recorded in the addendum. It is not a human review.
 **Knowledge, new:**
 
 - `lib/ux-v0/knowledge/`: `schema.ts`, `store.ts`, `retrieve.ts`, `context.ts`, `for-design.ts`, `data/*`
-- `scripts/knowledge/`: validate, build-index, font-metadata, font-audit, fonts-upgrade, ingest, and the three
-  precedent plans
+  (including the generated `data/common-faces.ts`)
+- `scripts/knowledge/`: validate, build-index (which also writes the common-faces list), font-metadata, font-audit,
+  fonts-upgrade, ingest, and the three precedent plans
 - `docs/knowledge/AUTHORING.md`
 
 **Designer and request:**
@@ -690,8 +821,9 @@ knowing which is which, is recorded in the addendum. It is not a human review.
 - `test/knowledge.test.mjs` (new)
 - `test/design.test.mjs`, `test/discover.test.mjs`, `test/ux-v0.test.mjs`, `test/graphics-ceiling.test.mjs`
 - `test/helpers/design-under-test.ts`
-- `test/browser/ux-v0/` (new): `intelligence-bench.mjs`, `intelligence-briefs.json`, `questioning-bench.mjs`,
-  `bench-bundle.mjs`, `bench-sheet.mjs`
+- `test/browser/ux-v0/` (new): `intelligence-bench.mjs` (prepare, render, look, refine, report, and `habits`, the
+  tally of the designer's own face habits), `intelligence-briefs.json`, `questioning-bench.mjs`, `bench-bundle.mjs`,
+  `bench-sheet.mjs`
 - `discover-bench.mjs`: answers through every primitive, adds the route's knowledge, and has new acceptance scenarios
 - `test/.gitignore`: benchmark output goes to `test/.bench/`, which the suite's builder does not clear
 
@@ -704,10 +836,13 @@ present.
 
 1. **Concepts converge for identical briefs** unless memory intervenes. The library changes execution and type, not
    the idea. A person's first request for a brief gets the designer's first idea.
-2. **Luna under-uses the visual primitives.** 0 sliders, studies or swatches were chosen in 85 discovery calls, and
-   only bubbles were chosen in 18 triage calls. There is no second step from a word answer to a visual one.
-3. **Per-brief typeface habits persist** on some briefs: IBM Plex Mono and Archivo for serious engineering, IM Fell
-   for old maps. Ubiquity ratings catch the global habits, not brief-specific ones.
+2. **Luna under-uses the visual primitives.** No slider, study or swatch was chosen in 63 discovery considerations,
+   and only bubbles were chosen in 18 triage calls. There is no second step from a word answer to a visual one.
+3. **A typographic habit of role persists.** The designer sets small supporting words (dates, captions, labels) in a
+   monospace in 6 of 10 designs even after its favourite faces were marked, and it moves to whichever monospace is
+   unmarked. Marking more faces would chase it from face to face. The next step is to measure the role in the frame
+   (which face sets only small words) and put it to the creative director as a question when the brief gives no
+   reason for it — a decision for the person, not a rule. Per-brief habits also remain: IM Fell for old maps.
 4. **The precedent library is skewed** towards the 19th century, Europe and North America, and dense work (4 sparse
    of 191). That follows from what open collections hold.
 5. **Nothing has been reviewed by a person.** All 308 principles, 65 history entries and 189 readings were drafted by
@@ -716,6 +851,8 @@ present.
    There are no embeddings.
 7. **The legacy website engine still has fixed name fallbacks** (Fraunces and Inter).
 8. **The idea ledger lives in one browser.** It does not follow the person across devices or into an organisation.
+9. **Different people with the same brief get the same idea.** The ledger varies the idea for one person's repeated
+   brief. Two strangers sending the same brief still receive the designer's first idea, 8 times in 10.
 
 ## 28. Blocked functionality
 
@@ -727,9 +864,10 @@ present.
 ## 29. Future knowledge-base expansion opportunities
 
 - **Human review of the library**, starting with the flagged records and the medium-confidence ones.
-- **A measured habit ledger.** Count, across all designs (anonymised, organisation-scoped), which faces and ideas the
-  designer actually uses for which kinds of brief. Feed that into ubiquity and the idea ledger, so habit is measured
-  rather than guessed.
+- **A measured habit ledger in the product.** The benchmark now measures the designer's face habits
+  (`intelligence-bench.mjs habits`), and the records were relabelled from it. The same count could run over real use
+  (anonymised and organisation-scoped): which faces, roles and ideas the designer reaches for, by kind of brief, fed
+  back into ubiquity and the idea ledger, so habit is measured rather than guessed.
 - **Make the discovery interface choice visible.** Log which primitives Luna chooses for which questions, and test
   whether asking for two interfaces and choosing in code gives better spread than prompt wording alone.
 - **More sources, with keys:** Cooper Hewitt, the Smithsonian and Europeana. Also more restrained, contemporary,

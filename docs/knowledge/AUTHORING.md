@@ -41,10 +41,32 @@ The shape of every record is `lib/ux-v0/knowledge/schema.ts`. Check a file with:
 - `practice` is for widely documented professional practice with no single source. `by` names who wrote it, for
   example `"Claude (model-drafted for SocriaUX), not yet reviewed by a person"`.
 - `source` is for a claim that rests on published works. List them in `sources` with titles and authors you are certain of.
-- `interpretation` is for a reading of something, such as a precedent's analysis.
+- `interpretation` is for a reading of something, such as a precedent's analysis. It is also the honest label for a
+  record drafted from general knowledge where no source you are certain of covers the topic. Do not keep a standard
+  work as a citation for a subject it barely treats: several world and recent-web history records were relabelled for
+  that reason.
+
+## Reviewing
+
+Every record drafted by a model says so in `by`. A person reviewing a record changes `by` to name themselves and
+keeps the record's version history (`version`). Start with medium-confidence records, the `source` records whose
+citations were paraphrased, and records that name works, people or dates.
 
 Set confidence to `high` for long-established practice, `medium` for informed judgement that reasonable designers
 weigh differently, and `low` for an interpretation that is worth considering.
+
+## Ubiquity, from evidence
+
+A typeface's `ubiquity` says how common it is in generated design, SocriaUX's own included. Revise it from what the
+designer actually does, not from impressions:
+
+    node test/browser/ux-v0/intelligence-bench.mjs habits
+
+counts, over every rendered benchmark design, the faces drawn without having been offered for that brief. A face drawn
+unoffered in at least a tenth of the designs is a default rather than a choice: rate it `ubiquitous` and make the
+evidence its first caution (a request shows only the first). Then run `node scripts/knowledge/build-index.mjs`, which
+regenerates `data/common-faces.ts`; the designer's library list marks those faces `[c]`. A mark is never a ban: the
+face stays in the library and is right when the brief calls for it.
 
 ## Ids
 

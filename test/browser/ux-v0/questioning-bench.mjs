@@ -38,7 +38,9 @@ const V = await bundled('test/helpers/ux-v0-under-test.ts');
 const { tracked } = await bundled('lib/openai-usage.ts');
 const { default: OpenAI } = await import('openai');
 
-const REACTIONS = [
+// QB_REACTIONS="a|b" asks only those (the Socria refinement: "This feels too boxy and simple.")
+const ONLY = process.env.QB_REACTIONS ? process.env.QB_REACTIONS.split('|').map((x) => x.trim()).filter(Boolean) : null;
+const ALL_REACTIONS = [
   'I want it to feel more expensive.',
   'This feels too basic.',
   'Make it more interesting.',
@@ -48,6 +50,7 @@ const REACTIONS = [
   'I want something historical but still futuristic.',
   'I don’t know what I want, but this isn’t it.',
 ];
+const REACTIONS = ONLY ?? ALL_REACTIONS;
 
 const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8'));
 const metrics = JSON.parse(readFileSync(join(dir, 'metrics.json'), 'utf8'));
@@ -124,7 +127,7 @@ const said = (m) => {
   const opts = m.options?.length ? m.options.map((o) => (typeof o === 'string' ? o : o.name ?? JSON.stringify(o))).join(' / ') : m.slider ? `${m.slider.low} ↔ ${m.slider.high}` : m.refs?.length ? m.refs.map((r) => r.id).join(', ') : m.details?.length ? m.details.map((d) => d.id).join(', ') : '';
   return `**${m.kind}** (${m.size ?? 'm'}): “${m.question}”${opts ? ` — ${opts}` : ''}`;
 };
-for (const w of [null, ...REACTIONS]) {
+for (const w of ONLY ? REACTIONS : [null, ...REACTIONS]) {
   const vague = w ? T.explore.isVague(w) : null;
   const mode = w ? (vague ? 'triage' : null) : 'explore';
   if (!mode) {

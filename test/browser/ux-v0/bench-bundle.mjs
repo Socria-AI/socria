@@ -13,7 +13,8 @@ import { ROOT } from './env.mjs';
 const helpers = join(ROOT, 'test', 'helpers');
 
 /** Bundle `entry` (relative to the repository) and import it. */
-export async function bundled(entry, dir = join(process.env.IBENCH_DIR ?? join(ROOT, 'test', '.bench'), 'bundles')) {
+// (always inside the repository, whatever IBENCH_DIR says: a bundle resolves its external packages from where it sits)
+export async function bundled(entry, dir = join(ROOT, 'test', '.bench', 'bundles')) {
   mkdirSync(dir, { recursive: true });
   const out = join(dir, `${entry.split('/').pop().replace(/\.tsx?$/, '')}.mjs`);
   await build({

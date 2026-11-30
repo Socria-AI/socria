@@ -2018,8 +2018,8 @@
     "sizes": "Reliable from about 12 px in interfaces up to headlines; the lightest weights look wiry at small sizes.",
     "pairing": "Its squarish geometric-grotesque blend pairs with a contrasting serif or a characterful display face; beside other neutral neo-grotesques it looks almost the same and offers no contrast.",
     "cautions": [
-      "no italic",
-      "very common in generated and software-product design"
+      "very common in generated and software-product design",
+      "no italic"
     ],
     "ubiquity": "ubiquitous",
     "scripts": [
@@ -2044,7 +2044,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.space-grotesk",
@@ -2417,8 +2417,8 @@
     "sizes": "Readable from about 13 px; the wide set suits headlines and short interface text, but long lines grow quickly.",
     "pairing": "Its extended, rounded forms contrast with condensed or high-contrast display faces; beside other wide geometrics it looks generic.",
     "cautions": [
-      "no italic",
       "one of the faces generated and vibecoded design converges on (named so by the person who commissioned this library)",
+      "no italic",
       "common in crypto and tech templates",
       "Latin only (latin, latin-ext)"
     ],
@@ -2440,7 +2440,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.archivo",
@@ -2482,11 +2482,12 @@
     "sizes": "Normal widths work for text from about 13 px; condensed widths come into their own at headline sizes; extended widths need size and space.",
     "pairing": "One family can cover headlines (condensed) and text (normal width); beside a serif it is a sturdy workhorse. Mixing it with another grotesque of similar construction adds nothing.",
     "cautions": [
+      "the face SocriaUX’s own designer reached for most often when nothing in the brief pointed to it (its 2026 benchmarks): choose it for this brief, not by habit",
       "the condensed and extended extremes are display-only",
       "width changes need the wdth axis in the font request",
       "Latin and Vietnamese only"
     ],
-    "ubiquity": "common",
+    "ubiquity": "ubiquitous",
     "scripts": [
       "latin",
       "latin-ext",
@@ -2506,7 +2507,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.public-sans",
@@ -3138,11 +3139,12 @@
     "sizes": "Headlines from about 24 px; it cannot carry running text.",
     "pairing": "One loud, condensed face is enough: pair it with a light, normal-width sans or serif so the width and weight contrast stays clear.",
     "cautions": [
-      "one weight only",
+      "the face SocriaUX’s own designer reached for most often when nothing in the brief pointed to it (its 2026 benchmarks): choose it for this brief, not by habit",
       "very common in posters and video thumbnails",
+      "one weight only",
       "closed apertures: e, c and s close up at small sizes"
     ],
-    "ubiquity": "common",
+    "ubiquity": "ubiquitous",
     "scripts": [
       "latin",
       "latin-ext",
@@ -3162,7 +3164,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.big-shoulders-display",
@@ -3979,9 +3981,9 @@
     "sizes": "Display from about 20 px, with slightly opened tracking; not for text.",
     "pairing": "As a tall capital headline it pairs with a normal-width lowercase face for everything else; beside another condensed capital face the contrast collapses.",
     "cautions": [
+      "one of the most used display faces in templates and thumbnails",
       "capitals only",
-      "one weight only",
-      "one of the most used display faces in templates and thumbnails"
+      "one weight only"
     ],
     "ubiquity": "ubiquitous",
     "scripts": [
@@ -4002,7 +4004,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.archivo-black",
@@ -4435,9 +4437,10 @@
     "sizes": "Clear from 11-12 px in code and tables up to display sizes; the lightest weights are fragile small. Comfortable for code and short passages rather than long prose.",
     "pairing": "Drawn as one system with a sans and a serif of the same construction; beside other faces it brings a technical, typewritten note to captions, data and code.",
     "cautions": [
+      "the face SocriaUX’s own designer reached for most often when nothing in the brief pointed to it (its 2026 benchmarks): choose it for this brief, not by habit",
       "static family: each weight and style is a separate file"
     ],
-    "ubiquity": "common",
+    "ubiquity": "ubiquitous",
     "scripts": [
       "latin",
       "latin-ext",
@@ -4458,7 +4461,7 @@
       "by": "Claude (model-drafted for SocriaUX), not yet reviewed by a person"
     },
     "confidence": "high",
-    "version": 1
+    "version": 2
   },
   {
     "id": "face.jetbrains-mono",

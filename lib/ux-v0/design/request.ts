@@ -14,6 +14,7 @@ import type { Effort } from '../../model-params';
 import type { DesignKnowledge } from '../knowledge/for-design';
 import type { ProblemInput } from '../knowledge/retrieve';
 import { briefSubject } from '../studio/discover';
+import { firstRequest } from './start';
 
 /**
  * The knowledge for a call, given by the caller (the route and the benchmark pass lib/ux-v0/knowledge/for-design.ts
@@ -135,8 +136,11 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
   const company = readCompany(b.company);
   // what the request is, for retrieval: the person's words, the brief, the kind and format, what was turned down and
   // what must be used (kept faces, faces allowed beyond the brand), and what was told before (to vary from it)
+  // the stock first request ("Make the first design from the brief.") is SocriaUX's wording, not the person's: the
+  // library is searched on the brief alone then (otherwise "design" alone pulled the same faces into every brief)
+  const ownWords = words === firstRequest(state.kind) ? '' : words;
   const problem = (purpose: ProblemInput['purpose'], extra: Partial<ProblemInput> = {}): ProblemInput => ({
-    words,
+    words: ownWords,
     // the subject alone: the brief's own instructions to the designer are not what the library is searched on
     brief: briefSubject(state.memory.brief).slice(0, 4000),
     kind: state.kind,

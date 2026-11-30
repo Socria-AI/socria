@@ -49,6 +49,7 @@ export * as kstore from '@/lib/ux-v0/knowledge/store';
 export * as kretrieve from '@/lib/ux-v0/knowledge/retrieve';
 export * as kcontext from '@/lib/ux-v0/knowledge/context';
 export * as kdesign from '@/lib/ux-v0/knowledge/for-design';
+export * as commonFaces from '@/lib/ux-v0/knowledge/data/common-faces';
 export * as form from '@/lib/ux-v0/design/form';
 export * as explore from '@/lib/ux-v0/design/explore';
 export * as seen from '@/lib/ux-v0/design/seen';
