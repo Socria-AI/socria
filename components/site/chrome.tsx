@@ -201,7 +201,7 @@ export function SiteFoot({ middle }: { middle?: React.ReactNode }) {
     <footer className="s-colophon">
       <div className="s-colophon-head">
         <span className="s-colophon-sign">
-          Socria · <em>Think For Yourself.</em>
+          Socria™ · <em>Think For Yourself.</em>
         </span>
         {middle && <span className="s-colophon-mid">{middle}</span>}
         <span className="s-colophon-year">

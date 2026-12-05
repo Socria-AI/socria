@@ -380,7 +380,7 @@ console.log('\n=== the homepage ===');
   const html = renderToStaticMarkup(h(UI.Landing, {}));
   ok('exactly one h1', h1Count(html) === 1, String(h1Count(html)));
   ok('it says the line', /Come out sharper\./.test(h1Of(html)), h1Of(html));
-  ok('…and, first, what Socria is', /^Socria · The Human-First AI that helps you think for yourself Come out sharper\.$/.test(h1Of(html).replace(/\s+/g, ' ').trim()), h1Of(html));
+  ok('…and, first, what Socria is (its name marked as a trademark)', /^Socria™ · The Human-First AI that helps you think for yourself Come out sharper\.$/.test(h1Of(html).replace(/\s+/g, ' ').trim()), h1Of(html));
   ok('What it does: six things, each a link to where it is explained, as many as the structured data names', (html.match(/<div class="s-does-item">/g) ?? []).length === UI.CAPABILITIES_COUNT && UI.CAPABILITIES_COUNT === LD.FEATURES.length && ['/socratic-ai', '/docs/thinking-map', '/docs/mathematics', '/docs/logos-5', '/docs/drafts-grounding', '/for-students'].every((x) => hrefs(html).includes(x)));
   ok('…a heading for each section, the plans included', /<h2[^>]*>A thinking environment, <em>not an answer machine\.<\/em><\/h2>/.test(html) && /<h2 class="sr-only">Plans<\/h2>/.test(html));
   ok('…and a way to the five uses', hrefs(html).includes('/explore'));

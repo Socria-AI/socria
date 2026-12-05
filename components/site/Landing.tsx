@@ -322,7 +322,7 @@ export function Landing() {
             <div className="s-cover-top">
               <h1 id="s-cover-h">
                 {/* what Socria is, in the words someone searching would use; the line under it is the voice */}
-                <span className="s-cover-k">Socria · The Human-First AI that helps you think for yourself</span>{' '}
+                <span className="s-cover-k">Socria™ · The Human-First AI that helps you think for yourself</span>{' '}
                 Come out <em>sharper.</em>
               </h1>
               <div className="s-cover-side">
