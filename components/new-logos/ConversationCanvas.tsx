@@ -21,6 +21,8 @@
 // device and composed exactly the same way (lib/new-logos/device-record.ts). Only a consented study's
 // conversation-only condition answers in words, as its control.
 
+import { recordEvent, summaryFor } from './allocator/session';
+import { signalOfMove } from '@/lib/new-logos/allocator/feedback';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -253,10 +255,30 @@ export function ConversationCanvas({ id }: { id: string }) {
         sourceIds: srcRefs.map((r) => r.slice(2)),
         docIds: docIdsIn([...before, mine]),
         ...(selection.length ? { selection } : {}),
-        ...(task ? { task } : {}),
+        // an analytical task, or an allocation control said in the Omnibox (simpler, deeper, the maths…)
+        ...(typeof task === 'string' ? { task } : task?.adjust ? { adjust: task.adjust } : {}),
+        // the session's tentative signals and what was said in words, for the components this turn is about
+        ...(() => {
+          const state = summaryFor(`c:${convId}`, [...selection.map((id) => `r:${id}`), ...(typeof task === 'object' ? task.adjust.target : [])]);
+          return state ? { state } : {};
+        })(),
       },
       ctrl.signal
     );
+    if (res.ok) {
+      // what was said in words is kept for the session (for the components it was about, else the workspace); a
+      // control is also a tentative signal about detail
+      const adj = typeof task === 'object' ? task.adjust : null;
+      const ex = res.allocation?.explicit;
+      if (ex && Object.keys(ex).length) {
+        const targets = adj?.target.length ? adj.target : [];
+        if (targets.length) for (const ref of targets) recordEvent(`c:${convId}`, { type: 'explicit', ref, explicit: ex as never, at: Date.now() });
+        else recordEvent(`c:${convId}`, { type: 'explicit', explicit: ex as never, at: Date.now() });
+      }
+      const sig = adj ? signalOfMove(adj.move) : null;
+      if (sig) recordEvent(`c:${convId}`, { type: 'signal', kind: sig, ...(adj?.target[0] ? { ref: adj.target[0] } : {}), at: Date.now() });
+      else if (selection.length && /\?\s*$/.test(mine.content)) recordEvent(`c:${convId}`, { type: 'signal', kind: 'clarify', ref: `r:${selection[0]}`, at: Date.now() });
+    }
     abort.current = null;
     setWorking(null);
     if (res.ok) {

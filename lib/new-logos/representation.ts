@@ -29,6 +29,9 @@
 //
 // Pure: no I/O.
 
+import { clip } from './clip';
+import { ATTENTIONS, ROLES as ALLOC_ROLES, sanitizeLevels, type Attention, type Levels, type Role as AllocRole } from './allocator/contract';
+import { sanitizeWorkspaceAllocation, type WorkspaceAllocation } from './allocator/state';
 import { PRIMITIVE_ID_RE, PRIMITIVE_LIMITS, sanitizePrimitive, sanitizeVariable, type Composition, type Primitive, type PrimitiveType, type Variable } from './primitives';
 
 // ── vocabulary ───────────────────────────────────────────────────────
@@ -193,6 +196,33 @@ interface ItemBase {
   review?: Review;
   /** a component in another of the person's workspaces it is kept in step with (lib/new-logos/crossws.ts) */
   linked?: Linked;
+  /** its allocation (lib/new-logos/allocator): its role in the answer, its place in the person's attention, and levels
+   *  of its own where they differ from the workspace's. Absent: essential and shown. Presentation and purpose only —
+   *  folding a component away never changes or removes it. */
+  alloc?: ItemAlloc;
+}
+
+/** A component's allocation, as kept with it. `attention` absent means shown. */
+export interface ItemAlloc {
+  role?: AllocRole;
+  attention?: Exclude<Attention, 'visible'>;
+  levels?: Partial<Levels>;
+}
+
+/** An item's allocation, checked (nothing unknown kept; an empty one is none). */
+export function sanitizeItemAlloc(raw: unknown): ItemAlloc | undefined {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  if (!o) return undefined;
+  const out: ItemAlloc = {};
+  if (typeof o.role === 'string' && (ALLOC_ROLES as readonly string[]).includes(o.role)) out.role = o.role as AllocRole;
+  if (typeof o.attention === 'string' && o.attention !== 'visible' && (ATTENTIONS as readonly string[]).includes(o.attention)) out.attention = o.attention as ItemAlloc['attention'];
+  if (o.levels && typeof o.levels === 'object') {
+    const full = sanitizeLevels(o.levels);
+    const raw = o.levels as Record<string, unknown>;
+    const levels = Object.fromEntries(Object.entries(full).filter(([d, v]) => raw[d] === v)) as Partial<Levels>;
+    if (Object.keys(levels).length) out.levels = levels;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** Why an item is to be reconsidered: which items changed, through what kind of dependency, and — when asked — the
@@ -296,6 +326,9 @@ export interface Representation {
   turns: string[];
   /** connections the person rejected (relation ids): never suggested again */
   rejected?: string[];
+  /** the workspace's allocation: its objective, standing instructions given in words, concepts deferred for later
+   *  (lib/new-logos/allocator/state.ts) */
+  allocation?: WorkspaceAllocation;
 }
 
 export const EMPTY_REPRESENTATION: Representation = { subtype: 'representation', v: 1, items: [], relations: [], variables: [], turns: [] };
@@ -410,16 +443,7 @@ export function freshId(kind: RepKind, wanted: unknown, taken: ReadonlySet<strin
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Words for display: control characters out, whitespace collapsed, cut at a word boundary with an ellipsis. */
-export function clip(v: unknown, max: number, multiline = false): string {
-  if (typeof v !== 'string') return '';
-  let s = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
-  s = multiline ? s.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : s.replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max - 1);
-  const at = cut.lastIndexOf(' ');
-  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.–—-]+$/, '')}…`;
-}
+export { clip };
 
 function cleanCites(v: unknown): Cite[] | undefined {
   if (!Array.isArray(v)) return undefined;
@@ -533,6 +557,8 @@ export function sanitizeItem(raw: unknown): RepItem | null {
   const lk = obj(o.linked);
   if (lk && typeof lk.key === 'string' && /^(c|o):[A-Za-z0-9_-]{1,120}$/.test(lk.key) && typeof lk.id === 'string' && /^[a-z][a-z0-9_]{1,39}$|^p_[A-Za-z0-9]{1,30}$/.test(lk.id))
     base.linked = { key: lk.key, id: lk.id, text: clip(lk.text, 300), at: finite(lk.at) ? Math.round(lk.at) : 0 };
+  const alloc = sanitizeItemAlloc(o.alloc);
+  if (alloc) base.alloc = alloc;
   switch (kind) {
     case 'question':
     case 'entity':
@@ -649,7 +675,8 @@ export function sanitizeRepresentation(raw: unknown): Representation {
   }
   const turns = (Array.isArray(o.turns) ? o.turns : []).filter((t): t is string => typeof t === 'string' && TURN_RE.test(t));
   const rejected = [...new Set((Array.isArray(o.rejected) ? o.rejected : []).filter((t): t is string => typeof t === 'string' && t.length <= 120 && /^[A-Za-z0-9_]+>[a-z_]+>[A-Za-z0-9_]+$/.test(t)))].slice(-REP_LIMITS.rejected);
-  return { subtype: 'representation', v: 1, items, relations, variables, turns: [...new Set(turns)].slice(-REP_LIMITS.turns), ...(rejected.length ? { rejected } : {}) };
+  const allocation = sanitizeWorkspaceAllocation(o.allocation);
+  return { subtype: 'representation', v: 1, items, relations, variables, turns: [...new Set(turns)].slice(-REP_LIMITS.turns), ...(rejected.length ? { rejected } : {}), ...(allocation ? { allocation } : {}) };
 }
 
 export const representationBytes = (r: Representation) => JSON.stringify(r).length;

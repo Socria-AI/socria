@@ -78,7 +78,7 @@ export function shorten(text: string, limit: number): { text: string; rest: stri
 }
 
 /** Questions about quantities that move together, in any field: amounts, rates, change, dependence, curves. */
-const QUANTITATIVE =
+export const QUANTITATIVE =
   /\b(how (much|many|fast|far|long|quickly)|rates?|grow(s|th|ing)?|declin\w*|increas\w*|decreas\w*|ris(e|es|ing)|fall(s|ing)?|shift\w*|curves?|graphs?|plot\w*|slopes?|proportional|inversely|exponential\w*|linear(ly)?|functions? of|equilibri\w*|elastic\w*|marginal|depends? on|affect\w*|effects? of|impact of|relationship between|trade-?offs?|sensitiv\w*|per ?cent\w*|percentage|prices?|costs?|revenue|profit|interest|returns?|demand|supply|speed|velocity|accelerat\w*|force|energy|power|pressure|temperature|concentration|dose|probabilit\w*|distribution|population|volume|area|yield|output|wages?|inflation|rate of)\b|%/i;
 const NOT_VISUAL_KINDS = /^(emotional|interpersonal|creative|philosophical)\b/i;
 

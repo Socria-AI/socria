@@ -70,3 +70,11 @@ export * as Device from '../../lib/new-logos/device-record';
 export * as Prompt from '../../lib/new-logos/represent-prompt';
 // the navigation dock's outline: a canvas's structure, read from its state
 export * as Outline from '../../lib/new-logos/outline';
+// the cognitive allocator: contract, signals, policies, temporary state, validation, the turn, feedback
+export * as Alloc from '../../lib/new-logos/allocator/allocator';
+export * as AllocContract from '../../lib/new-logos/allocator/contract';
+export * as AllocSignals from '../../lib/new-logos/allocator/signals';
+export * as AllocPolicies from '../../lib/new-logos/allocator/policies';
+export * as AllocState from '../../lib/new-logos/allocator/state';
+export * as AllocValidator from '../../lib/new-logos/allocator/validator';
+export * as AllocFeedback from '../../lib/new-logos/allocator/feedback';

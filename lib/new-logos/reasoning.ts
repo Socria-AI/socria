@@ -338,7 +338,8 @@ export const RECONSIDERED = new Set<RepKind>(['statement', 'hypothesis', 'assump
 /** What an item says, without its presentation or its history: a change here is a change of substance. */
 function substance(it: RepItem): string {
   const o = { ...it } as Record<string, unknown>;
-  for (const k of ['review', 'view', 'kept', 'edited', 'was', 'at', 'detail', 'turn', 'by', 'linked']) delete o[k];
+  // presentation and allocation are not substance: folding a component away reaches nothing
+  for (const k of ['review', 'view', 'kept', 'edited', 'was', 'at', 'detail', 'turn', 'by', 'linked', 'alloc']) delete o[k];
   return JSON.stringify(o);
 }
 export const substantiallyChanged = (before: RepItem, after: RepItem) => substance(before) !== substance(after);

@@ -708,6 +708,190 @@ browser (`device-record.ts`), as the canvas layout already is (`canvas/useLayout
 - The History drawer says the picture is kept on this device. Another device does not see it until the scripts are
   run. There, the conversation's messages wait in History.
 
+## Proportional complexity: the cognitive allocator
+
+Composing the canvas fixed one failure: an answer in a box of prose. It left another. The model was free to put
+everything it knew on the canvas, so "Explain supply and demand" could come back as a full tax-and-welfare simulation:
+five sliders, nine equations, surpluses and a deadweight loss. The allocator decides, before anything is made, what a
+turn is for and how far it goes. It then holds what the model proposes to that decision.
+
+The principle: maximum intelligence, proportional complexity, minimum unnecessary cognitive load.
+
+### What it reuses, and what is new
+
+The earlier allocators (Core 4, the Logos 5 runtime, MR) were audited first.
+
+- **Reused.** The explicit asks about how directly to help are read by the same Human-First reader the chat product
+  uses (`lib/core4/signals.ts`, `readSignals`). That covers "just tell me", "don't tell me", "hints only", "let me try
+  it first", graded work, "from now on" and the safety gate. A phrasing patched there is patched here.
+- **Kept as rules.** The Human-First rules carry over:
+  - an inference never withholds anything;
+  - work stays with the person only when they have said so, and their words are quoted in the justification;
+  - "decide for me" is answered with a view, its reasons and what would change it, and the choice stays theirs;
+  - safety overrides everything.
+- **Not reused.** `core4/turn.ts`, the runtime's `allocate` and MR's policy are server-only, tied to the chat product,
+  or name the product in their rationale strings. New Logos is unbranded.
+- **New.** Depth, mathematics, vocabulary, representation, interaction and attention. The chat allocators never
+  needed these.
+
+### The parts (`lib/new-logos/allocator/`)
+
+| Module | What it does |
+| --- | --- |
+| `contract.ts` | The allocation contract. It is versioned (`v: 1`), checked by a hand-written sanitiser and read back by the model as compact lines. It holds the objective, the intent, the responsibility and the scope (essential, supporting, deferred, excluded). It also holds seven ordinal levels with their allowed bounds, the disclosures that must stay visible, the target components, whether to evolve what is there, allocations per component, the justification for each decision, any reallocations, and the rules applied. `LIMITS` turns each level into structural limits. |
+| `signals.ts` | What a request and its context say, read without a model. It finds the intent (fact, concept, calculate, practice, explore, decide, diagnose, create, support, clarify, refine). It reads explicit asks (simpler, deeper, technical or plain, the maths, an interactive model, brevity) and what the person said they are. It reads stakes, distress, interpersonal questions, quantities, and what moves a relationship. It also finds the options named, what to leave out, and how the request relates to what is on the canvas. |
+| `policies.ts` | The deterministic draft. Each intent has defaults. They are then adjusted, in a fixed order: the person's words this turn, which lock a dimension; the stakes; the workspace's standing instructions; and, last and only tentatively, recent behaviour (one step at most, never past anything said in words). Every decision records the rule that made it and why. It also sets the budget: a small, single pass for a fact, and the deeper model only for a high-stakes question. |
+| `state.ts` | The workspace's allocation and the temporary cognitive state. The workspace's allocation (its objective, the standing instructions given in words, deferred concepts) is kept with the representation and changed through the operation engine. The cognitive state (recent signals and instructions this session) is held in the page's `sessionStorage` (`components/new-logos/allocator/session.ts`). Signals decay after 30 minutes and need three agreeing before anything moves. Nothing is a profile, and nothing about ability, expertise or feeling is inferred. |
+| `validator.ts` | The proposal measured against the contract. Each finding is either narrowed here or repaired (below). |
+| `allocator.ts` | One turn, shared by the route, the browser harness and the evaluation runner: `allocate` (the draft), `refineContract` (the model's allocation merged), and `runTurn` (one call, at most one repair, the narrowed result, metrics). |
+| `feedback.ts` | The Omnibox controls and canvas actions. It reads controls, applies them locally where the canvas already holds what they need, and turns canvas actions into tentative signals. |
+
+### A turn
+
+1. **Draft.** Signals, then policies, give a draft contract. This step is deterministic.
+2. **One call.** The model composes the answer and returns its own `allocation` in the same JSON. There is no separate
+   intent call.
+   - The prompt's ALLOCATION section defines the levels, the scope, the seven responsibilities and attention.
+   - Each turn's user message carries the contract, with the levels fixed by the person's words marked as fixed.
+3. **Refine.** The model may complete the scope and move levels within the bounds. It may move past a bound only by
+   asking for a reallocation, with a reason. That is accepted for one step at most, never on a dimension the person
+   fixed in words, and never on a safety question. It may add a disclosure, never remove one, and may hold an answer
+   back only when the person is working it out.
+4. **Validate.** The proposal is checked against the contract (below).
+5. **Narrow, or repair once.** Narrowing is the fallback; it never truncates text.
+   - Things are folded to their name, folded away, held back, deferred into reach, converted to what they honestly
+     are, or, when outside the scope altogether, left out.
+   - When something essential is missing, the model is asked once more, told exactly what does not fit. The better of
+     the two answers is kept.
+6. **Commit.** The result goes through the operation engine like any turn, so it is undoable as one change.
+7. **Report.** The route answers with an `allocation` summary: the contract's binding parts, the findings and the
+   metrics (latency, calls, repairs, findings repaired and narrowed, what reached the canvas). It logs one
+   `new-logos allocation:` line.
+
+### What the validator checks
+
+These are structural checks, plus checks on the concepts the contract names. They never depend on a subject's
+content.
+
+- **Scope.**
+  - Components about an excluded concept are left out. Deferred concepts are kept within reach.
+  - In a foundational explanation or calculation, concepts nobody asked about (and the contract does not name) are
+    deferred. A plot keeps the curves in scope and gives up the rest, so "Supply with the tax" and "Deadweight loss"
+    leave a supply-and-demand graph.
+  - This check does not apply to diagnoses, decisions or explorations, whose observations, possibilities and options
+    are new by nature, nor to "what moves it", whose factors are the answer.
+- **Load.** Each kind is held to its own dimension:
+  - visible controls to the interaction level (0, 0, 2, 7);
+  - equations to the mathematics level (0, 0, 3, 10);
+  - primary visuals to the visual level (0, 0, 1, 2, 3);
+  - everything else to the density (2, 5, 9, 14 shown; 45, 100, 170, 280 words).
+  
+  What gives way first is supporting material and notes. Disclosures never give way.
+- **Redundancy and decoration.** A component restating another is left out. Relations beyond what the components need
+  are cut, generic ones first.
+- **Responsibility.** For a person working it out, the answer is concealed, not deleted. A conclusion about someone's
+  mind ("she is clearly insecure") becomes a possibility. Nothing is decided for the person.
+- **Disclosure.** Assumptions, uncertainty (unknowns, possibilities held open, an important caveat) and where to get
+  help must be visible when the contract says so. If they are missing, the model is asked again.
+- **Sufficiency.** These are also repaired:
+  - an answer that adds nothing;
+  - one component where an explanation needs more;
+  - only questions when coaching;
+  - words where the allocation calls for a picture (a decision described in words is asked for as a comparison);
+  - a stack of prose.
+- **Models built by the engine.** `model-of` commands are held to the contract. A market is built only to the level the
+  question reaches. Its parts are added folded to their names where the levels say so, except the parts that carry the
+  question.
+
+### On the canvas
+
+- **Attention per component.** An item's `alloc` holds its role (essential or supporting), its attention, and levels
+  of its own. Attention is shown (absent), `inspect` (folded to its name), `expandable` (supporting, collapsed) or
+  `concealed` (an answer held back until asked for).
+  - It is presentation and purpose only. Folding is not a change of substance, so nothing resting on it is marked to
+    reconsider.
+  - A folded component is a one-line chip with Open, or Show for a held-back answer. Lenses and impact badges still
+    reach it.
+- **The Details tile.** Three or more model parts folded by one turn sit together in one collapsed layout group,
+  Details, beside the visible components. A control that shows them opens the tile.
+- **Operations.** `attend` (a component's place in attention) and `allocate` (the workspace's objective, its standing
+  instructions, deferred concepts) are ordinary operations. They are logged, carried in the history's before-image
+  (`Patch.allocation`), undone like any change, and accepted from the person through the representation's route.
+- **Kept for later.** Deferred concepts appear in the Outline under "Kept for later", off the canvas. Choosing one
+  explores it as a turn of its own.
+
+### The Omnibox controls
+
+Controls are resolved against the selection, or the whole canvas, by the `allocate` command
+(`lib/new-logos/engine/allocate-commands.ts`):
+
+- "Make this simpler"
+- "Explain this more technically"
+- "Just give me the answer"
+- "Show me the maths behind this"
+- "Let me play with this" ("Make this interactive" stays the engine's own operation)
+- "Remove the unnecessary details"
+- "Walk me through it"
+- "Let me figure this out myself"
+- "Show me the assumptions"
+- "Go deeper into …"
+
+Where the canvas already holds what a control needs, it applies at once, with no model call. Examples: folded
+equations shown, assumptions unfolded, an answer concealed or revealed, supporting details folded away. The scope
+includes the model a selected component computes with.
+
+Otherwise the control becomes a reallocation turn for those components. Its moves lock the dimensions they name, and
+the session keeps what was said for those components.
+
+"From now on, …" makes a control the workspace's standing instruction, with no model call. "Fold this away" and
+"Open this up" (also in the action bar) place a component by hand.
+
+With nothing on the canvas to refine, a control is read as what it asks for in a new request.
+
+### Progressive complexity: a market as far as the question goes
+
+The market template has levels: `basic`, `shift`, `tax` and `welfare`. Asked again for more, it evolves the market
+already on the canvas in place. Its values and the person's changes are kept, its curves and relationships are
+revised, new parts go beside their own kind, and folded parts join its Details tile.
+
+1. "supply and demand graph" (or the model's basic market): demand, supply and the equilibrium.
+2. "What happens if demand increases?": the shift control, with the old demand curve dashed.
+3. "What happens if the government introduces a tax?": what buyers pay and sellers keep, and the revenue.
+4. "Calculate the deadweight loss": the surpluses and the deadweight loss, computed by the engine.
+
+All four are deterministic. Never all four at once. "Build an interactive tax incidence and deadweight loss model"
+builds the welfare level directly, with every control shown. Asked for a whole market again, a second one is built
+beside the first.
+
+### Evaluation
+
+- **Deterministic.**
+  - `test/new-logos-allocator.test.mjs`: the contract, signals, policies across the acceptance examples, state,
+    operations and undo, market levels and evolution, the controls, the validator across domains, a whole turn with
+    its repair, the prompt. It includes regressions for both failures: a simulation for a simple question, and a
+    reply in a box.
+  - The route test (`test/new-logos-represent-route.test.mjs`): allocation, metrics, the fast path, one repair, a
+    control on a selection, the person's own attention operations.
+  - The browser harness: the canvas as it appears, the Details tile, the Outline's "Kept for later", the controls, the
+    session signals, the progressive market.
+- **Live.** `scripts/eval-allocator-live.mjs` runs twelve cross-domain cases through `runTurn` against the real model
+  the route would choose:
+  - factual, foundational, advanced, mathematics and practice;
+  - interpersonal, decision, emotional, creative and ambiguous;
+  - a mixed workspace and safety;
+  - plus engine-only operations.
+  
+  It scores what reaches the canvas: objective, exposure, form, uncertainty, responsibility, whether the maths
+  computes, and cost. `--offline` checks only the deterministic drafts. It has not yet been run against the real
+  model: the development environment has no API key.
+
+### Limits, as they stand
+
+- The scope narrowing relies on the model declaring its scope. When it declares none, only components sharing nothing
+  with the request give way, which is a thin scope.
+- Signal and intent cues are English and regex-based, like the Human-First reader they extend.
+- Only the market model has levels so far. Other templates fold their parts by the levels but are built whole.
+
 ## Workspaces and their components
 
 A **workspace** is either:
@@ -1196,7 +1380,7 @@ It is placed beside what is already there, never over it, and brought into view.
 
 | Course | Model | Asked as (examples) |
 |---|---|---|
-| Microeconomics | Market with a per-unit tax: equilibrium, prices paid and kept, revenue, surpluses, deadweight loss, shaded on the diagram | "What happens if the government taxes sellers by $5?" |
+| Microeconomics | A market as far as the question goes: supply, demand and the equilibrium; a demand shift; a per-unit tax (prices paid and kept, revenue); the welfare cost (surpluses, deadweight loss), each evolving the market already there | "supply and demand graph", "What happens if demand increases?", "What happens if the government taxes sellers by $5?", "Calculate the deadweight loss" |
 | Macroeconomics | AD–AS with a central-bank rate change or fiscal policy | "What happens when the central bank raises rates?" |
 | Physics | Newton's second law; a projectile with its trajectory | "Simulate a projectile at 45 degrees at 20 m/s" |
 | Calculus | Related rates (a ladder, the rate left to the student); Taylor polynomials with a degree slider; tangent with a draggable point | "Help me understand related rates", "Tangent to x^2 at x = 3" |

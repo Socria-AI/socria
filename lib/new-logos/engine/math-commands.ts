@@ -9,6 +9,7 @@
 //
 // Pure: no I/O.
 
+import { groupPatch, newGroupId, type LayoutPatch } from '../groups';
 import { formatNumber, referencesOf, tryParse, type Ast } from '../expr';
 import { freshId, itemById, type RepItem } from '../representation';
 import type { Primitive } from '../primitives';
@@ -26,7 +27,7 @@ import { formulaFor } from '../models/formulas';
 import type { WorkspaceCtx } from './resolve';
 
 type Args = Record<string, unknown> & { refs?: string[] };
-type Plan = { label: string; rep?: RepOp[]; result?: string[]; ui?: unknown[]; command?: string; layout?: { items: Record<string, { x: number; y: number }> } };
+type Plan = { label: string; rep?: RepOp[]; result?: string[]; ui?: unknown[]; command?: string; layout?: { items: Record<string, { x: number; y: number }>; groups?: LayoutPatch['groups'] } };
 
 /** Where a model's parts go, around the middle of the view: its plot (or diagram) in the centre, the inputs to its
  *  left, the definitions to its right, the measures in a row beneath, what it assumes below them. One glance shows
@@ -77,6 +78,51 @@ function arrange(ctx: WorkspaceCtx, ops: RepOp[]): { items: Record<string, { x: 
   }
   return { items };
 }
+/** Where an evolving model's new parts go: each under its own kind's column, beside the parts already there (new
+ *  controls under the controls, new relationships under the relationships, new measures after the measures), never on
+ *  top of them; a part with no column of its own yet is arranged as a fresh model's would be. */
+function arrangeBeside(ctx: WorkspaceCtx, ops: RepOp[], have: readonly string[]): { items: Record<string, { x: number; y: number }> } {
+  const classOf = (kind: string) => (['plot', 'diagram', 'matrix', 'sequence'].includes(kind) ? 'centre' : kind === 'variable' ? 'inputs' : kind === 'equation' ? 'defs' : kind === 'metric' ? 'measures' : 'notes');
+  const tall = (item: Record<string, unknown>) => ((item.alloc as { attention?: string } | undefined)?.attention ? 40 : item.kind === 'variable' ? 92 : item.kind === 'equation' ? 120 : item.kind === 'metric' ? 84 : 110);
+  const cols = new Map<string, { x: number; bottom: number }>();
+  for (const id of have) {
+    const ref = repRef(id);
+    const at = ctx.layout.items[ref];
+    const it = itemById(ctx.rep, id);
+    if (!at || !it) continue;
+    const c = classOf(it.kind);
+    const col = cols.get(c);
+    cols.set(c, { x: col ? Math.min(col.x, at.x) : at.x, bottom: Math.max(col?.bottom ?? -Infinity, at.y + ctx.sizeOf(ref).h) });
+  }
+  const items: Record<string, { x: number; y: number }> = {};
+  const rest: RepOp[] = [];
+  for (const o of ops) {
+    if (o.op !== 'add') continue;
+    const item = (o as { item: Record<string, unknown> }).item;
+    const col = cols.get(classOf(String(item.kind)));
+    if (!col) {
+      rest.push(o);
+      continue;
+    }
+    items[repRef(String(item.id))] = { x: col.x, y: col.bottom + 16 };
+    col.bottom += 16 + tall(item);
+  }
+  if (rest.length) Object.assign(items, arrange({ ...ctx, layout: { ...ctx.layout, items: { ...ctx.layout.items, ...Object.fromEntries(Object.entries(items).map(([r, p]) => [r, { ...p }])) } } } as WorkspaceCtx, rest).items);
+  return { items };
+}
+
+/** The model's parts the allocation folded away, kept together in one collapsed tile ("Details"): a new tile for a new
+ *  model with three or more of them, or the tile the model's earlier parts are already in. */
+function foldedTile(ctx: WorkspaceCtx, items: Record<string, { x: number; y: number }>, ops: RepOp[], have: readonly string[]): LayoutPatch | null {
+  const folded = ops.filter((o) => o.op === 'add' && !!((o as { item: Record<string, unknown> }).item.alloc as { attention?: string } | undefined)?.attention).map((o) => repRef(String((o as { item: Record<string, unknown> }).item.id)));
+  if (!folded.length) return null;
+  const existing = have.map((id) => ctx.layout.items[repRef(id)]?.group).find((g): g is string => !!g && ctx.layout.groups?.[g]?.name === 'Details');
+  if (existing) return { items: Object.fromEntries(folded.map((r) => [r, { ...(items[r] ?? {}), group: existing }])) };
+  if (folded.length < 3) return null;
+  const merged = { ...ctx.layout, items: { ...ctx.layout.items, ...Object.fromEntries(Object.entries(items).map(([r, p]) => [r, { ...p }])) } } as typeof ctx.layout;
+  return groupPatch(merged, folded, { gid: newGroupId(new Set(Object.keys(ctx.layout.groups ?? {}))), name: 'Details', collapsed: true });
+}
+
 type Def = { id: string; title: string; hint: string; needs: 'none'; available: (ctx: WorkspaceCtx, sel: { items: RepItem[] }) => boolean; plan: (ctx: WorkspaceCtx, a: Args) => Plan | { error: string } };
 const err = (error: string) => ({ error });
 /** A model component's primitive, if it has one. */
@@ -203,6 +249,39 @@ function odeFrom(a: Args, mctx: M.ModelCtx): M.BuiltModel | { error: string } {
   return M.odeModel({ f, ...(a.x0 !== undefined ? { x0: num(a.x0, 0) } : {}), ...(a.y0 !== undefined ? { y0: num(a.y0, 1) } : {}), t: usesT }, mctx);
 }
 
+/** A market, as far as asked: built, or — when one is already on the canvas — extended in place (its values and the
+ *  person's changes kept, its curves revised). */
+function marketFrom(ctx: WorkspaceCtx, a: Args): M.BuiltModel {
+  // taken further (a level asked for: demand shifting, a tax, its welfare cost) the market here evolves; asked for
+  // again as a whole, a second market is built beside the first
+  const evolving = a.level !== undefined || a.evolve === true;
+  const have = new Set(evolving ? ctx.rep.items.map((i) => i.id).filter((id) => id in M.MARKET_IDS) : []);
+  const fixed = new Map<string, string>();
+  for (const it of ctx.rep.items) {
+    if (!have.has(it.id)) continue;
+    const tname = M.MARKET_IDS[it.id];
+    if (!tname || !('prim' in it)) continue;
+    const p = it.prim;
+    const actual = p.type === 'control' ? p.data.variable : p.type === 'equation' ? p.data.name : '';
+    if (actual) fixed.set(tname, actual);
+  }
+  const features: M.MarketFeature[] = [...(have.has('p_mktS') ? ['shift' as const] : []), ...(have.has('p_mktT') ? ['tax' as const] : []), ...(have.has('p_mktDWL') ? ['welfare' as const] : [])];
+  const level = (M.MARKET_LEVELS as readonly string[]).includes(String(a.level)) ? (a.level as M.MarketLevel) : a.tax !== undefined ? 'tax' : 'basic';
+  const own = new Set(fixed.values());
+  const takenNames = new Set([...namesTaken(ctx)].filter((n) => !own.has(n)));
+  return M.market(
+    { level, features, have, ...(a.tax !== undefined ? { tax: num(a.tax, 0) } : {}), ...(a.on === 'buyers' ? { on: 'buyers' } : {}), ...(a.shift !== undefined && !have.has('p_mktS') ? { shift: num(a.shift, 20) } : {}) },
+    { taken: takenNames, fixed }
+  );
+}
+
+/** The kinds of a model's parts added folded to their names ("variable equation"): opened on inspection. */
+function allocOf(raw: unknown): Record<string, 'inspect'> {
+  const out: Record<string, 'inspect'> = {};
+  for (const k of typeof raw === 'string' ? raw.split(/[\s,]+/) : []) if (/^(variable|equation|metric)$/.test(k)) out[k] = 'inspect';
+  return out;
+}
+
 // ── the commands ─────────────────────────────────────────────────────
 
 export function MATH_COMMANDS(): Def[] {
@@ -217,7 +296,7 @@ export function MATH_COMMANDS(): Def[] {
         const mctx = { taken: namesTaken(ctx) };
         const which = String(a.model ?? '');
         const built: M.BuiltModel | { error: string } =
-          which === 'market' ? M.market({ ...(a.tax !== undefined ? { tax: num(a.tax, 0) } : {}), ...(a.on === 'buyers' ? { on: 'buyers' } : {}) }, mctx)
+          which === 'market' ? marketFrom(ctx, a)
           : which === 'adas' ? M.adas({ ...(a.shock === 'rate' || a.shock === 'spending' ? { shock: a.shock } : {}) }, mctx)
           : which === 'newton' ? M.newton({}, mctx)
           : which === 'projectile' ? M.projectile({ ...(a.v0 !== undefined ? { v0: num(a.v0, 20) } : {}), ...(a.angle !== undefined ? { angle: num(a.angle, 45) } : {}) }, mctx)
@@ -244,6 +323,9 @@ export function MATH_COMMANDS(): Def[] {
             })()
           : err('There is no model of that here yet.');
         if ('error' in built) return built;
+        // where the allocation folds a kind of part away (controls, equations not asked for): added folded to its
+        // name, opened on inspection — present, computed, and out of the way
+        const fold = allocOf(a.fold);
         // the template's ids, made unique here so the plan knows what it made
         const used = taken(ctx);
         const remap = new Map<string, string>();
@@ -253,10 +335,19 @@ export function MATH_COMMANDS(): Def[] {
           const id = freshId(item.kind as Parameters<typeof freshId>[0], String(item.id), used);
           used.add(id);
           remap.set(String(item.id), id);
-          return { ...o, item: { ...item, id } } as RepOp;
+          const attention = built.primary?.includes(String(item.id)) ? undefined : fold[String(item.kind)];
+          return { ...o, item: { ...item, id, ...(attention ? { alloc: { attention, role: 'supporting' } } : {}) } } as RepOp;
         }).map((o) => (o.op === 'relate' ? ({ ...o, from: remap.get((o as { from: string }).from) ?? (o as { from: string }).from, to: remap.get((o as { to: string }).to) ?? (o as { to: string }).to } as RepOp) : o));
         const focus = remap.get(built.focus) ?? built.focus;
-        return placed(ctx, built.label, ops, focus);
+        // an evolving model's new parts go beside their own kind; folded parts sit together in one tile
+        const have = (built.evolves ?? []).filter((id) => !!itemById(ctx.rep, id));
+        const layoutItems = have.length ? arrangeBeside(ctx, ops, have).items : arrange(ctx, ops).items;
+        const tile = foldedTile(ctx, layoutItems, ops, have);
+        const items: Record<string, Record<string, unknown>> = Object.fromEntries(Object.entries(layoutItems).map(([r, p]) => [r, { ...p }]));
+        for (const [r, v] of Object.entries(tile?.items ?? {})) items[r] = { ...(items[r] ?? {}), ...(v ?? {}) };
+        const refs = ops.filter((o) => o.op === 'add').map((o) => repRef(String((o as { item: Record<string, unknown> }).item.id)));
+        const focusRef = repRef(have.includes(built.focus) ? built.focus : focus);
+        return { label: built.label, rep: ops, layout: { items, ...(tile?.groups ? { groups: tile.groups } : {}) } as Plan['layout'], result: [focusRef], ui: [{ do: 'focus', ref: focusRef, refs: refs.length ? refs : [focusRef], top: true }] };
       },
     },
     {

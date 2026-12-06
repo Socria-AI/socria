@@ -12,7 +12,7 @@ import { useDock, type CanvasLink } from './state';
 
 const DRAG = 'application/x-nl-outline';
 const RENAMEABLE = (ref: string) => /^(r|g|n):/.test(ref);
-const MOVABLE = (n: OutlineNode) => n.kind !== 'workspace' && n.kind !== 'section' && n.refs.length > 0;
+const MOVABLE = (n: OutlineNode) => n.kind !== 'workspace' && n.kind !== 'section' && n.kind !== 'deferred' && n.refs.length > 0;
 const dragRefsOf = (n: OutlineNode) => (n.kind === 'group' ? [n.ref] : n.kind === 'model' ? n.refs : [n.ref]);
 
 function Glyph({ kind }: { kind: OutlineNode['kind'] }) {
@@ -136,6 +136,8 @@ function OutlineTree({ canvas }: { canvas: CanvasLink }) {
 
   const locate = (n: OutlineNode) => {
     if (n.kind === 'section' || n.kind === 'workspace') return;
+    // a concept kept for later is taken up: explored, beside what it belongs to
+    if (n.kind === 'deferred') return canvas.act({ do: 'explore', concept: n.label, ...(n.refs[0] ? { near: n.refs[0] } : {}) });
     canvas.act({ do: 'locate', ref: n.ref, refs: n.refs });
   };
   const fold = (n: OutlineNode, to?: boolean) => setOpen((o) => ({ ...o, [n.ref + n.kind]: to ?? !isOpen(n) }));

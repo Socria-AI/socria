@@ -24,10 +24,17 @@ export interface BuiltModel {
   ops: RepOp[];
   /** the component to look at first */
   focus: string;
+  /** the parts that carry this level of the question (its meaningful controls, the relationship asked about): never
+   *  folded away when the rest of a kind is */
+  primary?: string[];
+  /** the template's parts already on the canvas when it evolves one there (their ids): new parts go beside them */
+  evolves?: string[];
 }
 export interface ModelCtx {
   /** names already used in the workspace (variables and equation names) */
   taken: ReadonlySet<string>;
+  /** the names an evolving model's parts already have on the canvas (template name → name there) */
+  fixed?: ReadonlyMap<string, string>;
 }
 
 type Item = Record<string, unknown>;
@@ -35,10 +42,16 @@ const add = (item: Item): RepOp => ({ op: 'add', item } as RepOp);
 const rel = (from: string, to: string, kind: string): RepOp => ({ op: 'relate', from, to, kind, status: 'established' } as RepOp);
 
 /** Rename a model's names where the workspace already uses them, in every expression of every operation. */
-function settle(ops: RepOp[], names: string[], taken: ReadonlySet<string>): RepOp[] {
+function settle(ops: RepOp[], names: string[], taken: ReadonlySet<string>, fixed?: ReadonlyMap<string, string>): RepOp[] {
   const map = new Map<string, string>();
   const used = new Set(taken);
+  // names an evolving model already has on the canvas keep the names they were given there
+  for (const [n, to] of fixed ?? []) {
+    if (n !== to) map.set(n, to);
+    used.add(to);
+  }
   for (const n of names) {
+    if (fixed?.has(n)) continue;
     if (!used.has(n)) {
       used.add(n);
       continue;
@@ -88,50 +101,128 @@ const pt = (x: string, y: string, label = '') => ({ kind: 'point', x, y, label }
 const area = (top: string, bottom: string, from: string, to: string, label: string) => ({ kind: 'area', top, bottom, from, to, label });
 const path = (pts: [string, string][], opts: { closed?: boolean; arrow?: boolean; label?: string; style?: string } = {}) => ({ kind: 'path', pts: pts.map(([x, y]) => ({ x, y })), closed: !!opts.closed, arrow: !!opts.arrow, label: opts.label ?? '', style: opts.style ?? 'solid' });
 
-// ── microeconomics: a market, with a tax ────────────────────────────
+// ── microeconomics: a market, built up as far as the question goes ──
 
-export function market(o: { tax?: number; on?: 'sellers' | 'buyers' } = {}, ctx: ModelCtx): BuiltModel {
-  const tax = o.tax ?? 0;
+/**
+ * A market is built as far as the question goes, and no further: supply and demand meeting at an equilibrium; demand
+ * shifting, with where it was drawn dashed; a tax, with what buyers pay and sellers keep; and only when asked, the
+ * welfare measures (surpluses and the deadweight loss). Asked again for more, the market already on the canvas is
+ * extended in place (`have`): what is there keeps its values and the person's changes, the curves gain what is new.
+ */
+export type MarketFeature = 'shift' | 'tax' | 'welfare';
+export const MARKET_LEVELS = ['basic', 'shift', 'tax', 'welfare'] as const;
+export type MarketLevel = (typeof MARKET_LEVELS)[number];
+export const featuresOf = (level: MarketLevel): MarketFeature[] => (level === 'shift' ? ['shift'] : level === 'tax' ? ['tax'] : level === 'welfare' ? ['tax', 'welfare'] : []);
+
+/** The market template's components, by id, with the name each defines (what evolving a market reads back). */
+export const MARKET_IDS: Record<string, string> = {
+  p_mktA: 'a', p_mktB: 'b', p_mktC: 'c', p_mktD: 'd', p_mktS: 'shift', p_mktT: 'tax',
+  p_mktQ0: 'Q0', p_mktQ: 'Q', p_mktPb: 'Pb', p_mktPs: 'Ps', p_mktRev: 'revenue', p_mktCS: 'CS', p_mktPS: 'PS', p_mktDWL: 'DWL',
+  m_mkt_pb: '', m_mkt_ps: '', m_mkt_q: '', m_mkt_rev: '', m_mkt_dwl: '', p_mktPlot: '', a_mkt_linear: '', a_mkt_comp: '', c_mkt_incidence: '', c_mkt_nowedge: '',
+};
+
+export function market(
+  o: { tax?: number; on?: 'sellers' | 'buyers'; level?: MarketLevel; features?: MarketFeature[]; shift?: number; have?: ReadonlySet<string> } = {},
+  ctx: ModelCtx
+): BuiltModel {
+  const level: MarketLevel = o.level ?? (o.tax !== undefined ? 'tax' : 'basic');
+  const f = new Set<MarketFeature>([...featuresOf(level), ...(o.features ?? [])]);
+  if (o.shift !== undefined) f.add('shift');
+  if (f.has('welfare')) f.add('tax');
+  const shift = f.has('shift');
+  const taxed = f.has('tax');
+  const welfare = f.has('welfare');
+  const tax = o.tax ?? (taxed ? 10 : 0);
+  const on = o.on ?? 'sellers';
+  const have = o.have ?? new Set<string>();
+  const D = shift ? 'a + shift - b*x' : 'a - b*x';
+  const intercept = shift ? 'a + shift' : 'a';
   const ops: RepOp[] = [
     V('p_mktA', 'a', 100, 20, 200, 'Demand: price at which nobody buys', '$'),
     V('p_mktB', 'b', 1, 0.1, 5, 'Demand: how steeply price falls per unit', '$', 0.05),
     V('p_mktC', 'c', 10, 0, 100, 'Supply: lowest price sellers accept', '$'),
     V('p_mktD', 'd', 1, 0.1, 5, 'Supply: how steeply price rises per unit', '$', 0.05),
-    V('p_mktT', 'tax', tax, 0, 60, `Tax per unit (collected from ${o.on ?? 'sellers'})`, '$', 0.5),
-    EQ('p_mktQ0', 'Q0 = max(0, (a - c) / (b + d))', 'Quantity with no tax'),
-    EQ('p_mktQ', 'Q = max(0, (a - c - tax) / (b + d))', 'Quantity traded'),
-    EQ('p_mktPb', 'Pb = a - b * Q', 'Price buyers pay'),
-    EQ('p_mktPs', 'Ps = Pb - tax', 'Price sellers keep'),
-    EQ('p_mktRev', 'revenue = tax * Q', 'Tax revenue'),
-    EQ('p_mktCS', 'CS = (a - Pb) * Q / 2', 'Consumer surplus'),
-    EQ('p_mktPS', 'PS = (Ps - c) * Q / 2', 'Producer surplus'),
-    EQ('p_mktDWL', 'DWL = tax * (Q0 - Q) / 2', 'Deadweight loss'),
-    MET('m_mkt_pb', 'Buyers pay', 'Pb', '$'),
-    MET('m_mkt_ps', 'Sellers keep', 'Ps', '$'),
+    ...(shift ? [V('p_mktS', 'shift', o.shift ?? 20, -60, 60, 'Shift in demand: more (or less) wanted at every price', '$')] : []),
+    ...(taxed ? [V('p_mktT', 'tax', tax, 0, 60, `Tax per unit (collected from ${on})`, '$', 0.5)] : []),
+    ...(taxed ? [EQ('p_mktQ0', `Q0 = max(0, (${intercept} - c) / (b + d))`, 'Quantity with no tax')] : []),
+    EQ('p_mktQ', `Q = max(0, (${intercept} - c${taxed ? ' - tax' : ''}) / (b + d))`, taxed ? 'Quantity traded' : 'Equilibrium quantity'),
+    EQ('p_mktPb', `Pb = ${intercept} - b * Q`, taxed ? 'Price buyers pay' : 'Equilibrium price'),
+    ...(taxed ? [EQ('p_mktPs', 'Ps = Pb - tax', 'Price sellers keep'), EQ('p_mktRev', 'revenue = tax * Q', 'Tax revenue')] : []),
+    ...(welfare ? [EQ('p_mktCS', `CS = (${intercept} - Pb) * Q / 2`, 'Consumer surplus'), EQ('p_mktPS', 'PS = (Ps - c) * Q / 2', 'Producer surplus'), EQ('p_mktDWL', 'DWL = tax * (Q0 - Q) / 2', 'Deadweight loss')] : []),
+    MET('m_mkt_pb', taxed ? 'Buyers pay' : 'Price', 'Pb', '$'),
+    ...(taxed ? [MET('m_mkt_ps', 'Sellers keep', 'Ps', '$')] : []),
     MET('m_mkt_q', 'Quantity', 'Q'),
-    MET('m_mkt_rev', 'Tax revenue', 'revenue', '$'),
-    MET('m_mkt_dwl', 'Deadweight loss', 'DWL', '$'),
-    PLOT('p_mktPlot', 'The market', {
+    ...(taxed ? [MET('m_mkt_rev', 'Tax revenue', 'revenue', '$')] : []),
+    ...(welfare ? [MET('m_mkt_dwl', 'Deadweight loss', 'DWL', '$')] : []),
+    PLOT('p_mktPlot', taxed ? 'The market' : shift ? 'Supply and demand: demand shifts' : 'Supply and demand', {
       x: { min: 0, max: 110, label: 'Quantity' },
       y: { min: 0, max: 110, label: 'Price ($)', auto: false },
       series: [
-        fn('a - b*x', 'Demand'),
+        ...(shift ? [fn('a - b*x', 'Demand before', 'dashed')] : []),
+        fn(D, 'Demand'),
         fn('c + d*x', 'Supply'),
-        fn('c + d*x + tax', 'Supply with the tax', 'dashed'),
-        area('a - b*x', 'Pb', '0', 'Q', 'Consumer surplus'),
-        area('Ps', 'c + d*x', '0', 'Q', 'Producer surplus'),
-        area('Pb', 'Ps', '0', 'Q', 'Tax revenue'),
-        area('a - b*x', 'c + d*x', 'Q', 'Q0', 'Deadweight loss'),
-        pt('Q', 'Pb', 'Buyers'),
+        ...(taxed ? [fn('c + d*x + tax', 'Supply with the tax', 'dashed')] : []),
+        ...(welfare ? [area(D, 'Pb', '0', 'Q', 'Consumer surplus'), area('Ps', 'c + d*x', '0', 'Q', 'Producer surplus')] : []),
+        ...(taxed ? [area('Pb', 'Ps', '0', 'Q', 'Tax revenue')] : []),
+        ...(welfare ? [area(D, 'c + d*x', 'Q', 'Q0', 'Deadweight loss')] : []),
+        pt('Q', 'Pb', taxed ? 'Buyers' : 'Equilibrium'),
       ],
     }),
-    ASSUME('a_mkt_linear', 'Demand and supply are straight lines'),
-    ASSUME('a_mkt_comp', 'The market is competitive: no buyer or seller sets the price'),
-    NOTE('c_mkt_incidence', 'Who bears a tax depends on the slopes, not on who hands it over: try moving b and d.'),
-    rel('a_mkt_linear', 'p_mktQ', 'supports'),
-    rel('a_mkt_comp', 'p_mktQ', 'supports'),
+    ...(taxed
+      ? [
+          ASSUME('a_mkt_linear', 'Demand and supply are straight lines'),
+          ASSUME('a_mkt_comp', 'The market is competitive: no buyer or seller sets the price'),
+          NOTE('c_mkt_incidence', 'Who bears a tax depends on the slopes, not on who hands it over: try moving b and d.'),
+          rel('a_mkt_linear', 'p_mktQ', 'supports'),
+          rel('a_mkt_comp', 'p_mktQ', 'supports'),
+        ]
+      : []),
+    ...(welfare && tax === 0 && !have.has('p_mktT') ? [NOTE('c_mkt_nowedge', 'With no tax there is no deadweight loss: move the tax to see it open up.')] : []),
   ];
-  return { label: `A market with ${tax ? `a $${tax} tax on ${o.on ?? 'sellers'}` : 'supply and demand'}: move the tax or the slopes and every measure follows`, ops: settle(ops, ['a', 'b', 'c', 'd', 'tax', 'Q0', 'Q', 'Pb', 'Ps', 'revenue', 'CS', 'PS', 'DWL'], ctx.taken), focus: 'p_mktPlot' };
+  const names = ['a', 'b', 'c', 'd', ...(shift ? ['shift'] : []), ...(taxed ? ['tax', 'Q0'] : []), 'Q', 'Pb', ...(taxed ? ['Ps', 'revenue'] : []), ...(welfare ? ['CS', 'PS', 'DWL'] : [])];
+  const label = welfare
+    ? 'What the tax costs: what buyers and sellers keep, the revenue raised, and the trades that no longer happen'
+    : taxed
+      ? `A $${tax} tax on ${on}: who bears it depends on the slopes, not on who hands it over`
+      : shift
+        ? 'Demand shifts: the dashed line is where it was; the equilibrium moves along supply'
+        : 'Supply and demand: the market settles where the two curves cross';
+  const primary = welfare ? ['p_mktT', 'p_mktB', 'p_mktD', 'p_mktDWL'] : taxed ? ['p_mktT'] : shift ? ['p_mktS'] : [];
+  return { label, ops: evolveIn(settle(ops, names, ctx.taken, ctx.fixed), have), focus: 'p_mktPlot', primary, ...(have.size ? { evolves: [...have] } : {}) };
+}
+
+/**
+ * A template's operations, applied to the parts of it already on the canvas: what is there is left as it is (its
+ * values, the person's changes), except that a plot's curves and an equation's relationship are revised in place to
+ * what the template now draws, and a measure's name follows. Nothing is added twice.
+ */
+function evolveIn(ops: RepOp[], have: ReadonlySet<string>): RepOp[] {
+  if (!have.size) return ops;
+  const out: RepOp[] = [];
+  for (const o of ops) {
+    if (o.op !== 'add') {
+      out.push(o);
+      continue;
+    }
+    const item = (o as { item: Item }).item;
+    const id = String(item.id);
+    if (!have.has(id)) {
+      out.push(o);
+      continue;
+    }
+    if (item.kind === 'plot') {
+      const data = ((item.prim as Item | undefined)?.data ?? {}) as Item;
+      out.push({ op: 'model', ops: [{ op: 'update', id, data: { series: data.series } }] } as RepOp);
+      out.push({ op: 'update', id, set: { text: item.text } } as RepOp);
+    } else if (item.kind === 'equation') {
+      const expr = String(item.expr ?? '');
+      const k = expr.indexOf('=');
+      if (k > 0) out.push({ op: 'model', ops: [{ op: 'update', id, data: { name: expr.slice(0, k).trim(), params: [], expr: expr.slice(k + 1).trim() } }] } as RepOp);
+      if (item.text) out.push({ op: 'update', id, set: { text: item.text } } as RepOp);
+    } else if (item.kind === 'metric') out.push({ op: 'update', id, set: { text: item.text } } as RepOp);
+    // variables, assumptions and notes already there are left exactly as they are
+  }
+  return out;
 }
 
 // ── macroeconomics: aggregate demand and supply ─────────────────────

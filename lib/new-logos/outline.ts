@@ -19,7 +19,7 @@ import { linksOf, type PrimitiveLink } from './compose';
 import { referencesOf, tryParse } from './expr';
 import { KIND_WORD, compositionOf, type RepItem, type Representation } from './representation';
 
-export type OutlineKind = 'workspace' | 'objective' | 'group' | 'model' | 'section' | 'artifact' | 'node' | 'source' | 'exchange' | RepItem['kind'];
+export type OutlineKind = 'workspace' | 'objective' | 'group' | 'model' | 'section' | 'artifact' | 'node' | 'source' | 'exchange' | 'deferred' | RepItem['kind'];
 
 export interface OutlineNode {
   /** the object it stands for (r:, n:, s:, x:, g:), or a section's own id (@open, @pinned) */
@@ -193,6 +193,16 @@ export function outlineOf(input: OutlineInput): OutlineNode {
   if (open.length) sections.push({ ref: '@open', label: 'Unresolved questions', kind: 'section', children: open.map((i) => leaf(`r:${i.id}`)!).filter(Boolean), refs: open.map((i) => `r:${i.id}`) });
   const pinned = Object.keys(layout.items).filter((r) => layout.items[r].locked && (r.startsWith('r:') ? items.has(r.slice(2)) : true)).sort((a, b) => pos(a) - pos(b));
   if (pinned.length) sections.push({ ref: '@pinned', label: 'Pinned', kind: 'section', children: pinned.map((r) => leaf(r)).filter((x): x is OutlineNode => !!x), refs: pinned });
+  // concepts kept for later by the allocation: within reach, off the canvas (taken up from here, they are explored)
+  const later = input.rep.allocation?.deferred ?? [];
+  if (later.length)
+    sections.push({
+      ref: '@later',
+      label: 'Kept for later',
+      kind: 'section',
+      children: later.map((d, k) => ({ ref: `@later:${k}`, label: clip(d.concept), kind: 'deferred' as const, children: [], refs: d.near && input.rep.items.some((i) => i.id === d.near) ? [`r:${d.near}`] : [] })),
+      refs: [],
+    });
 
   const all = [...top, ...sections];
   return { ref: '@workspace', label: clip(input.title || 'This workspace'), kind: 'workspace', children: all, refs: [...new Set(top.flatMap((c) => c.refs))] };

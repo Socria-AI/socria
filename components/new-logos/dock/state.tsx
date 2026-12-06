@@ -20,7 +20,9 @@ export type OutlineAction =
   | { do: 'pin' | 'unpin'; ref: string }
   | { do: 'collapse' | 'expand' | 'ungroup'; ref: string }
   | { do: 'inspect'; ref: string }
-  | { do: 'remove'; ref: string };
+  | { do: 'remove'; ref: string }
+  /** a concept kept for later, taken up: explored beside what it belongs to */
+  | { do: 'explore'; concept: string; near?: string };
 
 /** The open workspace, as the dock sees it. */
 export interface CanvasLink {

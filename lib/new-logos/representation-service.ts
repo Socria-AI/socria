@@ -66,7 +66,9 @@ export async function loadRepresentation(store: RepresentationStore, userId: str
 // 'turn': a message of the person's carried out by a command here (a model, a computation), taken in so it is not
 // shown again as an exchange still waiting. Only one, and only with the change made in answer to it: a message is
 // never marked as taken in on its own.
-const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view', 'reviewed', 'put', 'tension', 'reject', 'link', 'unlink', 'turn']);
+// 'attend' and 'allocate': where the person puts a component in their attention (opened, folded away) and the
+// workspace's standing instructions ("from now on, keep it simple"): presentation and purpose, undone like any change.
+const PERSON_OPS = new Set(['add', 'update', 'status', 'answer', 'remove', 'merge', 'relate', 'unrelate', 'model', 'keep', 'view', 'reviewed', 'put', 'tension', 'reject', 'link', 'unlink', 'turn', 'attend', 'allocate']);
 
 /** The person's operations, in shape: a list of known operations, within the batch limit. Their content is checked when applied. */
 export function parsePersonOps(raw: unknown): { ok: true; ops: RepOp[] } | { ok: false; error: string } {

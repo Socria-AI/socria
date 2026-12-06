@@ -16,6 +16,8 @@
 // "them" is the new group), and run as one change. The assistant never touches persistent state directly: what it
 // asks for is planned here, by the same rules, and saved through the same validated routes. Pure: no I/O.
 
+import { ALLOCATE_COMMANDS } from './allocate-commands';
+import type { Adjustment } from '../allocator/signals';
 import { GAP, placeNear } from '../canvas';
 import { renameIn } from '../expr';
 import { ASSUMPTION_WORD, DECISION_WORD, KIND_WORD, REL_KINDS, REL_WORD, STATUS_WORD, clip, freshId, isModelKind, itemById, relationId, type RelKind, type RepItem, type Representation } from '../representation';
@@ -126,7 +128,9 @@ export type ScenarioIntent =
   | { do: 'discard'; id: string }
   | { do: 'rename'; id: string; name: string };
 
-export type AskTask = 'assess' | 'contradictions';
+/** What kind of answer an ask wants: an assessment of what is marked, contradictions to suggest, or an allocation
+ *  control (simpler, deeper, the maths… lib/new-logos/engine/allocate-commands.ts) for the components it names. */
+export type AskTask = 'assess' | 'contradictions' | { adjust: Adjustment };
 
 /** What stands out, and why: a lens, a trace, or what a change would reach. Keyed by ref (r:<id>). */
 export interface Emphasis {
@@ -1054,6 +1058,10 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
       a.refs = t;
       return { args: a };
     }
+    // an allocation control resolves its own scope (the selection, or the whole canvas)
+    case 'allocate':
+    case 'fold-away':
+    case 'open-up':
     // quantitative commands take their words as written (an expression is not a reference to resolve)
     case 'model-of':
     case 'graph':
@@ -1232,7 +1240,7 @@ export const COMMANDS_FOR_MODEL = `WORKSPACE COMMANDS (for instructions about th
 { "command": "transform", "target": "r:…", "as": "plot|table|bars|metrics|timeline|steps" } · { "command": "filter", "refs": ["r:…"] } · { "command": "focus", "target": "r:…" }
 { "command": "delete", "refs": ["r:…"] } · { "command": "duplicate", "refs": ["r:…"] } · { "command": "rename", "target": "r:…|g:…", "name": "…" } · { "command": "set", "target": "r:<variable>", "value": 30 }
 { "command": "lens", "lens": "risk|evidence|unsupported|uncertainty|financial|unresolved|decisions|weakest|contradictions|dependencies" } (what to bring forward) · { "command": "trace", "target": "r:…" } (where it comes from) · { "command": "impact", "target": "r:…" } (what changing it would reach)
-LIVING MODELS AND COMPUTATION (deterministic, never your own arithmetic): { "command": "model-of", "model": "market|adas|newton|projectile|ladder|beam|resistors|logic|linear-map|money|reaction|sort|search|binomial|normal|ode|rc|depreciation|accounting", "tax": 5, "expr": "A and (B or not C)", "equation": "H2 + O2 -> H2O", "algorithm": "bubble|insertion|selection", "values": "5, 3, 8, 1", "find": 7, "f": "x - y" } · { "command": "practice", "topic": "the chain rule" } (a problem at the student's level, checked by the engine; never answer it for them) · { "command": "practice-progress" }
+LIVING MODELS AND COMPUTATION (deterministic, never your own arithmetic): { "command": "model-of", "model": "market|adas|newton|projectile|ladder|beam|resistors|logic|linear-map|money|reaction|sort|search|binomial|normal|ode|rc|depreciation|accounting", "level": "basic|shift|tax|welfare" (a market only as far as asked: basic = supply, demand and the equilibrium; shift = demand moving, the old curve dashed; tax = a tax and who bears it; welfare = surpluses and deadweight loss), "tax": 5, "expr": "A and (B or not C)", "equation": "H2 + O2 -> H2O", "algorithm": "bubble|insertion|selection", "values": "5, 3, 8, 1", "find": 7, "f": "x - y" } · { "command": "practice", "topic": "the chain rule" } (a problem at the student's level, checked by the engine; never answer it for them) · { "command": "practice-progress" }
 MANIPULATION (the same operations the person has; what each component supports: ${capabilityText()}): { "command": "instrument", "target": "r:…", "as": "dial|scrub|lever|switch|time|number|pad|vector" } · { "command": "extract", "target": "r:…", "independent": false } · { "command": "decompose", "target": "r:…" } · { "command": "overlay", "refs": ["r:<graph>", "r:…"] } · { "command": "combine", "refs": ["r:…", "r:…"] } · { "command": "freeze", "target": "r:…" } or { "command": "freeze", "model": true } · { "command": "compare-values", "refs": ["r:…", "r:…"] } · { "command": "isolate", "refs": ["r:…"], "depth": 1 } · { "command": "animate", "target": "r:…" } · { "command": "copy-independent", "target": "r:…" } · { "command": "graph", "expr": "x^2 - 3" } · { "command": "differentiate", "expr": "…", "plot": true } · { "command": "integrate", "expr": "…", "lo": "0", "hi": "2" } · { "command": "solve", "equation": "x^2 - 5x + 6 = 0" } · { "command": "limit", "expr": "…", "at": "0" } · { "command": "features", "expr": "…" } · { "command": "tangent", "expr": "…", "at": 2 } · { "command": "taylor", "expr": "exp(x)", "at": 0 } · { "command": "convert", "value": 36, "from": "km/h", "to": "m/s" }
 GEOMETRY AND 3D (solids are sized by the model's variables; their volumes are equations): { "command": "model-of", "model": "circle", "r": 2 } · { "command": "model-of", "model": "solid", "solid": "sphere|cube|box|cylinder|cone|prism", "r": 2, "h": 3, "a": 2, "n": 6 } · { "command": "model-of", "model": "solid", "solid": "sphere", "same": true } (the radius already here) · { "command": "model-of", "model": "solid", "solid": "surface", "expr": "sin(x)*cos(y)" } · { "command": "model-of", "model": "solid", "solid": "vector", "tx": 1, "ty": 2, "tz": 3 } · { "command": "revolve", "target": "r:<graph or equation>", "from": 0, "to": 2 } or { "command": "revolve", "expr": "sqrt(x)", "from": 0, "to": 4 } · { "command": "slice", "target": "r:<3D view>", "axis": "z", "at": 1 } · { "command": "to-3d", "target": "r:…" }`;
 
@@ -1253,7 +1261,7 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   for (const k of ['target', 'from', 'to', 'beside', 'below'] as const) if (ok(o[k])) args[k] = o[k] as string;
   for (const k of ['name', 'kind', 'as', 'lens'] as const) if (typeof o[k] === 'string') args[k] = clip(o[k], 120);
   // a computation or a model: its own words and numbers (checked by the command itself)
-  for (const k of ['model', 'expr', 'equation', 'for', 'var', 'lo', 'hi', 'at', 'side', 'how', 'n', 'rule', 'degree', 'tax', 'on', 'v0', 'angle', 'shock', 'value', 'matrix', 'op', 'data', 'steps', 'algorithm', 'values', 'find', 'p', 'mu', 'sigma', 'f', 'x0', 'y0', 'topic', 'as', 'which', 'with', 'into', 'lead', 'of', 'action', 'depth', 'speed', 'solid', 'r', 'h', 'a', 'w', 'd', 'tx', 'ty', 'tz', 'axis'] as const) {
+  for (const k of ['model', 'expr', 'equation', 'for', 'var', 'lo', 'hi', 'at', 'side', 'how', 'n', 'rule', 'degree', 'tax', 'on', 'v0', 'angle', 'shock', 'value', 'matrix', 'op', 'data', 'steps', 'algorithm', 'values', 'find', 'p', 'mu', 'sigma', 'f', 'x0', 'y0', 'topic', 'as', 'which', 'with', 'into', 'lead', 'of', 'action', 'depth', 'speed', 'solid', 'r', 'h', 'a', 'w', 'd', 'tx', 'ty', 'tz', 'axis', 'level', 'fold', 'shift'] as const) {
     const v = o[k];
     const out = args as Record<string, unknown>;
     if (typeof v === 'string') out[k] = clip(v, 300);
@@ -1483,6 +1491,7 @@ function REASONING_COMMANDS(): CommandDef[] {
     ...(PRACTICE_COMMANDS() as unknown as CommandDef[]),
     ...(MANIPULATE_COMMANDS() as unknown as CommandDef[]),
     ...(GEOMETRY_COMMANDS() as unknown as CommandDef[]),
+    ...(ALLOCATE_COMMANDS() as unknown as CommandDef[]),
     {
       id: 'keep-tension',
       title: 'Keep the tension open',

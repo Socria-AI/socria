@@ -8,6 +8,7 @@
 // collapse them") become several steps, run as one change. What is not an instruction is a question or a thought for
 // the intelligence layer; an instruction this cannot read is passed to it too, never guessed at.
 // Pure: no I/O.
+import { readAdjustment } from '../allocator/feedback';
 import { tryParse } from '../expr';
 import { tidyMath } from './math-commands';
 import { formulaFor } from '../models/formulas';
@@ -300,7 +301,14 @@ const GEOMETRY_RULES: Rule[] = [
 const MATH_RULES: Rule[] = [
   // living models
   { re: /^what (?:happens|would happen) (?:to (?:the market )?)?if (?:the )?government (?:taxes|puts a tax on|imposes a tax on|places a tax on) (sellers|buyers|producers|consumers)(?: by| of)? \$?(\d+(?:\.\d+)?)(?: (?:per unit|a unit|each))?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', tax: Number(m[2]), on: /buyers|consumers/i.test(m[1]) ? 'buyers' : 'sellers' } }) },
-  { re: /^(?:(?:build|make|create|show|set up|draw|give) )?(?:me )?(?:(?:an?|the) )?(?:interactive )?(?:supply[- ]and[- ]demand|demand[- ]and[- ]supply|market)(?: model| diagram| graph| curves?)?(?: with an? \$?(\d+(?:\.\d+)?) (?:per[- ]unit )?tax)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', ...(m[1] ? { tax: Number(m[1]) } : {}) } }) },
+  // a market as far as asked: a graph is a graph (its controls and equations folded to their names, opened on
+  // inspection); a model is operated (its controls shown)
+  { re: /^(?:(?:build|make|create|show|set up|draw|give) )?(?:me )?(?:(?:an?|the) )?(?:interactive )?(?:supply[- ]and[- ]demand|demand[- ]and[- ]supply|market)(?: model| diagram| graph| curves?)?(?: with an? \$?(\d+(?:\.\d+)?) (?:per[- ]unit )?tax)?$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', ...(m[1] ? { tax: Number(m[1]) } : {}), ...(/\b(?:model|interactive)\b/i.test(m.input ?? '') || m[1] ? {} : { fold: 'variable equation' }) } }) },
+  // the market taken one step further, in place: demand shifting, a tax, the welfare cost of it
+  { re: /^(?:so |and |now )?what (?:happens|would happen)(?: to (?:the )?(?:price|market|equilibrium|quantity))? (?:if|when) (?:the )?demand (increases|rises|grows|goes up|shifts (?:right|out(?:wards?)?)|falls|decreases|drops|goes down|shifts (?:left|in(?:wards?)?))\??$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', level: 'shift', shift: /increase|rise|grow|up|right|out/i.test(m[1]) ? 20 : -20, fold: 'variable equation' } }) },
+  { re: /^(?:so |and |now )?what (?:happens|would happen)(?: to (?:the )?(?:price|market|equilibrium|quantity))? (?:if|when) (?:the )?government (?:introduces|imposes|adds|puts|places|levies|brings in) (?:a )?tax(?: on (sellers|buyers|producers|consumers))?\??$/i, make: (m) => ({ command: 'model-of', args: { model: 'market', level: 'tax', ...(m[1] && /buyers|consumers/i.test(m[1]) ? { on: 'buyers' } : {}), fold: 'variable equation' } }) },
+  { re: /^(?:now |and |so )?(?:calculate|compute|work out|find|show(?: me)?|what is|what's) (?:the )?(?:deadweight|dead-weight|dead weight) loss\??$/i, make: () => ({ command: 'model-of', args: { model: 'market', level: 'welfare', fold: 'equation' } }) },
+  { re: /^(?:build|make|create|show|give|set up)(?: me)? (?:an? |the )?(?:interactive )?(?:model of |simulation of )?(?:tax incidence|(?:the )?deadweight loss|the welfare (?:cost|effects?) of a tax)(?:(?: and|,| &) (?:tax incidence|(?:the )?deadweight loss|welfare))*(?: model| simulation| diagram)?$/i, make: () => ({ command: 'model-of', args: { model: 'market', level: 'welfare', tax: 10 } }) },
   { re: /^(?:(?:build|make|create|show|set up|draw) )?(?:me )?(?:(?:an?|the) )?(?:ad[- ]?as|aggregate demand(?: and|[- ])aggregate supply|aggregate supply and demand|aggregate demand and supply)(?: model| diagram)?$/i, make: () => ({ command: 'model-of', args: { model: 'adas' } }) },
   { re: /^what (?:happens|would happen) (?:if|when) the central bank (?:raises|increases|lifts|cuts|lowers|reduces) (?:the )?(?:interest )?rates?$/i, make: () => ({ command: 'model-of', args: { model: 'adas', shock: 'rate' } }) },
   { re: /^(?:explore|show|model|what happens with|what if there is)(?: me)? (?:a )?(?:change in )?fiscal (?:policy|stimulus|expansion|contraction)(?: change)?$/i, make: () => ({ command: 'model-of', args: { model: 'adas', shock: 'spending' } }) },
@@ -517,6 +525,13 @@ export function readIntent(text: string): Reading {
   // a quantitative request is read whole first: "find the derivative and plot it", "check my work: a; b; c" are one
   // instruction, not clauses to split
   const whole = clean(t);
+  // an allocation control is the whole of what is said ("make this simpler", "show me the maths behind this", "let me
+  // figure this out myself"): resolved against the selection by the allocate command
+  const adj = readAdjustment(t);
+  if (adj) return { kind: 'steps', steps: [{ command: 'allocate', args: { move: adj.move, ...(adj.concept ? { concept: adj.concept } : {}), ...(adj.standing ? { standing: true } : {}), said: t } }] };
+  // a component's place in attention, by hand: folded away to a line, or opened up again
+  if (/^(?:fold|tuck) (?:this|it|that|these|them)(?: away)?[.!]?$|^put (?:this|it|that|these|them) away[.!]?$/i.test(t)) return { kind: 'steps', steps: [{ command: 'fold-away', args: { target: 'this' } }] };
+  if (/^(?:unfold|open up) (?:this|it|that|these|them)[.!]?$|^show (?:this|it|that) in full[.!]?$/i.test(t)) return { kind: 'steps', steps: [{ command: 'open-up', args: { target: 'this' } }] };
   for (const r of [...GEOMETRY_RULES, ...MATH_RULES]) {
     const m = r.re.exec(whole);
     if (m) {

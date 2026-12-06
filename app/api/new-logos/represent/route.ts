@@ -53,7 +53,9 @@ import { applyRepOps, valuesOf } from '@/lib/new-logos/representation-ops';
 import { readModelOutput } from '@/lib/new-logos/represent-model';
 import { REPAIR_NOTE, REPRESENT_SYSTEM, representUser, type TurnContext } from '@/lib/new-logos/represent-prompt';
 import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, localTurn, logLines } from '@/lib/new-logos/representation-service';
-import { better, checkComposition, composeNote } from '@/lib/new-logos/composition-check';
+import { allocate, allocationSummary, allocationText, runTurn } from '@/lib/new-logos/allocator/allocator';
+import { ADJUST_MOVES, type Adjustment } from '@/lib/new-logos/allocator/signals';
+import { sanitizeSummary } from '@/lib/new-logos/allocator/state';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,6 +102,18 @@ export const POST = withMeter(async function POST(req: NextRequest) {
   // a turn in a scenario: read and changed there, the original untouched (its message still taken in by the conversation)
   const scenario = typeof b.scenario === 'string' && /^sc_[a-z0-9]{4,24}$/.test(b.scenario) ? b.scenario : undefined;
   const docIds = (Array.isArray(b.docIds) ? b.docIds : []).filter((x): x is string => typeof x === 'string' && DOC_ID_RE.test(x)).slice(0, 6);
+  // an allocation control said in the Omnibox ("make this simpler", "show me the maths"), and the page's temporary
+  // session signals (lib/new-logos/allocator/state.ts): shapes checked, nothing in them trusted beyond that
+  const adj = obj(b.adjust);
+  const adjust: Adjustment | null =
+    adj && typeof adj.move === 'string' && (ADJUST_MOVES as readonly string[]).includes(adj.move)
+      ? {
+          move: adj.move as Adjustment['move'],
+          target: (Array.isArray(adj.target) ? adj.target : []).filter((x): x is string => typeof x === 'string' && /^r:([a-z][a-z0-9_]{1,39}|p_[A-Za-z0-9]{1,30})$/.test(x)).slice(0, 40),
+          ...(clip(adj.concept, 60) ? { concept: clip(adj.concept, 60) } : {}),
+        }
+      : null;
+  const cognitive = sanitizeSummary(b.state);
 
   const store = supabaseRepresentationStore();
   const key = `c:${convId}`;
@@ -182,17 +196,20 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     }
 
     const { values } = valuesOf(rep);
-    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said, ...(selected ? { selected: { ids: chosen, lines: selected.lines } } : {}), ...(task ? { task } : {}), ...(sc ? { scenario: { name: sc.name, ...(sc.assuming ? { assuming: sc.assuming } : {}) } } : {}) });
+    // THE ALLOCATION (lib/new-logos/allocator): what this turn is for and how far it goes, drafted by deterministic
+    // policies from what is said and what is here; the model refines it in the same call that composes the answer
+    const allocated = allocate({ said, rep, selection: chosen, about, docs: docs?.length ?? 0, ...(task ? { task } : {}), adjust, state: cognitive, workspace: rep.allocation ?? null });
+    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said, ...(selected ? { selected: { ids: chosen, lines: selected.lines } } : {}), ...(task ? { task } : {}), ...(sc ? { scenario: { name: sc.name, ...(sc.assuming ? { assuming: sc.assuming } : {}) } } : {}), allocation: allocationText(allocated) });
     const openai = tracked(new OpenAI({ apiKey }), 'new-logos/represent');
-    // by tier (lib/model-router.ts), as the other aux routes choose
-    const routed = chooseAuxModel(tierOf(userId, plan), 'standard', process.env, process.env.OPENAI_MODEL_LOGOS_REPRESENT || process.env.OPENAI_MODEL_LOGOS || LOGOS_MODEL);
+    // by tier (lib/model-router.ts), as the other aux routes choose; deeper only where the allocation asks for rigour
+    const routed = chooseAuxModel(tierOf(userId, plan), allocated.draft.budget.reasoning, process.env, process.env.OPENAI_MODEL_LOGOS_REPRESENT || process.env.OPENAI_MODEL_LOGOS || LOGOS_MODEL);
     const warn = (from: string, to: string, why: string) => console.warn('new-logos represent: %s refused (%s); asking %s', from, why, to);
-    const ask = (previous?: string, note: string = REPAIR_NOTE) => (model: string) =>
+    const ask = (previous?: string, note: string = REPAIR_NOTE, maxTokens = 3600) => (model: string) =>
       openai.chat.completions.create(
         {
           model,
           temperature: 0.3,
-          max_tokens: 3600,
+          max_tokens: maxTokens,
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: REPRESENT_SYSTEM },
@@ -202,44 +219,33 @@ export const POST = withMeter(async function POST(req: NextRequest) {
         },
         { timeout: Math.max(8000, DEADLINE_MS - (Date.now() - started)), maxRetries: 0 }
       );
-    const first = await firstAccepted(routed.ladder, ask(), warn);
-    let text = first.result.choices?.[0]?.message?.content ?? '';
-    let turn = readModelOutput(text);
-    const usable = (t: typeof turn) => t.parsed && applyRepOps(rep, t.ops, { by: 'ai', at: Date.now(), turn: msgId }).rep.items.length > 0 && (t.ops.length > 0 || rep.items.length > 0);
-    if (!usable(turn) && Date.now() - started < DEADLINE_MS - 10_000) {
-      // our own second attempt: never counted against the person
-      const again = await uncounted(() => firstAccepted([first.model], ask(text), warn));
-      text = again.result.choices?.[0]?.message?.content ?? '';
-      const second = readModelOutput(text);
-      if (usable(second)) turn = second;
-    }
-    if (!usable(turn)) {
+    // one turn through the allocator: the person's call, then at most one of our own (unreadable, or not fitting its
+    // allocation), never counted against them
+    let firstModel = '';
+    const outcome = await runTurn(
+      { allocated, rep, said, turn: msgId },
+      {
+        now: Date.now,
+        left: () => DEADLINE_MS - (Date.now() - started),
+        fatal: (e) => !!sleepAnswer(e),
+        ask: async ({ attempt, previous, note, maxTokens }) => {
+          if (attempt === 0 || !firstModel) {
+            const r = await firstAccepted(routed.ladder, ask(previous, note, maxTokens), warn);
+            firstModel = r.model;
+            return r.result.choices?.[0]?.message?.content ?? '';
+          }
+          const r = await uncounted(() => firstAccepted([firstModel], ask(previous, note, maxTokens), warn));
+          return r.result.choices?.[0]?.message?.content ?? '';
+        },
+      }
+    );
+    const turn = outcome.turn;
+    if (!outcome.ok) {
       console.warn('new-logos represent: no usable answer (%d operations read, %d unreadable)', turn.ops.length, turn.dropped);
       return NextResponse.json({ ok: false, error: 'The assistant’s answer could not be used. Your message is kept; try again.', code: 'model' }, { status: 502 });
     }
-
-    // the answer as a composition: echoes dropped, long lines into detail; a gap asked for once more, composed
-    const checkOf = (t: typeof turn) => checkComposition(t.ops, { said, read: t.read, rep, commands: t.commands });
-    let checked = checkOf(turn);
-    if (checked.gaps.length && Date.now() - started < DEADLINE_MS - 15_000) {
-      try {
-        const again = await uncounted(() => firstAccepted([first.model], ask(text, composeNote(checked.gaps)), warn));
-        const second = readModelOutput(again.result.choices?.[0]?.message?.content ?? '');
-        if (usable(second)) {
-          const c2 = checkOf(second);
-          if (better(c2, checked)) {
-            turn = second;
-            checked = c2;
-          }
-        }
-      } catch (e) {
-        // the first answer stands; only the week's tokens running out is said as such
-        if (sleepAnswer(e)) throw e;
-        console.warn('new-logos represent: composing again failed; the first answer stands');
-      }
-    }
-    if (checked.gaps.length) console.warn('new-logos represent: composed with gaps (%s)', checked.gaps.map((g) => g.kind).join(', '));
-    if (usable({ ...turn, ops: checked.ops })) turn = { ...turn, ops: checked.ops };
+    const am = outcome.metrics;
+    console.info('new-logos allocation: %s', JSON.stringify({ intent: am.intent, responsibility: outcome.contract.responsibility, levels: outcome.contract.levels, ms: am.ms, calls: am.calls, repairs: am.repairs, needed: am.needed, narrowed: am.narrowed, fast: am.fast, measure: am.measure, rules: outcome.contract.rules.slice(0, 8) }));
 
     const tctx = { at: Date.now(), turn: msgId, read: turn.read, alsoTaken: alsoTaken.slice(-40) };
     const held = local ? localTurn({ rep, log: [] }, turn.ops, tctx) : null;
@@ -265,6 +271,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       skipped: result.skipped.length,
       alternatives: turn.alternatives,
       commands: turn.commands,
+      allocation: allocationSummary(outcome),
       persisted: !local,
       // kept on the device: the page applies the same operations to the record it holds (its history, its undo)
       ...(held ? { local: { ops: held.all, at: tctx.at, turn: msgId, read: turn.read } } : {}),

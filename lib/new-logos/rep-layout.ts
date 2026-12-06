@@ -46,7 +46,11 @@ export const REP_WIDTH: Record<RepKind, number> = {
 };
 
 /** A fair estimate of an item's drawn size before it is measured: its width, and its words wrapped at ~7px a character. */
+/** Folded to its name, kept for inspection, or held back until asked for: a component takes a line, not its full room. */
+export const FOLDED = { w: 220, h: 40 } as const;
+
 export function estimateSize(it: RepItem): { w: number; h: number } {
+  if (it.alloc?.attention) return { w: Math.min(REP_WIDTH[it.kind], FOLDED.w), h: FOLDED.h };
   const w = REP_WIDTH[it.kind];
   const lines = (text: string, fontW = 7.2, pad = 28) => Math.max(1, Math.ceil((text.length * fontW) / Math.max(60, w - pad)));
   switch (it.kind) {

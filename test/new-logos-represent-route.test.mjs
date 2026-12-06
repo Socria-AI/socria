@@ -400,6 +400,84 @@ console.log('\n=== what is selected, contradictions, and assessing what is marke
   ok('the person cannot write the assistant’s assessment', ass.status === 200 ? X.Rep.itemById(ass.json.representation, 'a_price').review?.verdict === 'doubtful' : ass.status === 400);
 }
 
+console.log('\n=== the allocation: proportional, validated, repaired at most once ===');
+{
+  as('una');
+  // the over-built answer the earlier pipeline gave to a simple question: a full tax-and-welfare simulation
+  const said = 'Explain supply and demand';
+  await putConv({ id: 'lg_sd', title: 'Markets', messages: [{ id: 'm_sd1', at: t0, role: 'user', content: said }], updatedAt: t0, base: null, known: false });
+  const overbuilt = {
+    allocation: { objective: 'how prices are set', essential: ['demand', 'supply', 'equilibrium'], levels: { visual: 'diagram', interaction: 'inspect' } },
+    read: { kind: 'scientific', goal: 'understand supply and demand' },
+    ops: [
+      { op: 'add', id: 'v_a', kind: 'variable', name: 'a', value: 100, min: 20, max: 200, text: 'Demand intercept' },
+      { op: 'add', id: 'v_b', kind: 'variable', name: 'b', value: 1, min: 0.1, max: 5, text: 'Demand slope' },
+      { op: 'add', id: 'v_c', kind: 'variable', name: 'c', value: 10, min: 0, max: 100, text: 'Supply intercept' },
+      { op: 'add', id: 'v_d', kind: 'variable', name: 'd', value: 1, min: 0.1, max: 5, text: 'Supply slope' },
+      { op: 'add', id: 'v_t', kind: 'variable', name: 'tax', value: 10, min: 0, max: 60, text: 'Tax per unit' },
+      { op: 'add', id: 'e_q', kind: 'equation', expr: 'Q = (a - c - tax) / (b + d)', text: 'Quantity traded' },
+      { op: 'add', id: 'e_q0', kind: 'equation', expr: 'Q0 = (a - c) / (b + d)', text: 'Quantity with no tax' },
+      { op: 'add', id: 'e_dwl', kind: 'equation', expr: 'DWL = tax * (Q0 - Q) / 2', text: 'Deadweight loss' },
+      { op: 'add', id: 'm_dwl', kind: 'metric', text: 'Deadweight loss', expr: 'DWL' },
+      { op: 'add', id: 'p_m', kind: 'plot', text: 'The market', x: { min: 0, max: 110, label: 'Quantity' }, series: [{ expr: 'a - b*x', label: 'Demand' }, { expr: 'c + d*x', label: 'Supply' }, { expr: 'c + d*x + tax', label: 'Supply with the tax', style: 'dashed' }, { kind: 'area', top: 'a - b*x', bottom: 'c + d*x', from: 'Q', to: 'Q0', label: 'Deadweight loss' }, { kind: 'point', x: 'Q0', y: 'a - b*Q0', label: 'Equilibrium' }] },
+      { op: 'add', id: 's_dem', kind: 'statement', text: 'Demand is how much buyers want at each price.' },
+      { op: 'add', id: 's_sup', kind: 'statement', text: 'Supply is how much sellers offer at each price.' },
+      { op: 'add', id: 's_eq', kind: 'statement', text: 'At equilibrium the two meet and the market clears.' },
+    ],
+  };
+  script(overbuilt);
+  const t = await turn({ conversationId: 'lg_sd', message: { id: 'm_sd1', content: said } });
+  const budgetOf = (c) => c?.max_completion_tokens ?? c?.max_tokens ?? 0;
+  const sdBudget = budgetOf(calls()[0]);
+  const rep = t.json.representation;
+  const shown = rep.items.filter((i) => !i.alloc?.attention);
+  ok('a simple question: one model call, and the answer it gave held to the allocation', t.status === 200 && calls().length === 1 && t.json.allocation?.intent === 'concept' && t.json.allocation.responsibility === 'explain', JSON.stringify(t.json).slice(0, 300));
+  ok('…the model was told the allocation, binding, before what was said', /ALLOCATION \(binding/.test(userOf(calls()[0])) && /visual diagram/.test(userOf(calls()[0])) && /responsibility \(explain\)/.test(userOf(calls()[0])));
+  ok('…no controls and no equations in front of the person (folded to their names, all still there)', shown.every((i) => i.kind !== 'variable' && i.kind !== 'equation') && rep.items.filter((i) => i.kind === 'variable').length === 5);
+  ok('…the graph shows demand, supply and the equilibrium; the tax and the deadweight loss are not shown', rep.items.find((i) => i.kind === 'plot').prim.data.series.map((x) => x.label).join('|') === 'Demand|Supply|Equilibrium' && !shown.some((i) => /tax|deadweight/i.test(i.text)));
+  ok('…what was kept back stays within reach, off the canvas', (rep.allocation?.deferred ?? []).some((d) => /deadweight/i.test(d.concept)) && rep.allocation.objective === 'how prices are set');
+  ok('…the narrowing is recorded in the metrics (allocation latency, calls, repairs, findings)', t.json.allocation.metrics.calls === 1 && t.json.allocation.metrics.repairs === 0 && t.json.allocation.metrics.narrowed > 0 && typeof t.json.allocation.metrics.ms === 'number');
+  const u = await undo('lg_sd', t.json.entry.id);
+  ok('…and undone as one change, the workspace’s allocation with it', u.status === 200 && u.json.representation.items.length === 0 && !u.json.representation.allocation);
+
+  // a fact: one small call, nothing more
+  await putConv({ id: 'lg_jp', title: 'Japan', messages: [{ id: 'm_jp1', at: t0, role: 'user', content: 'What is the capital of Japan?' }], updatedAt: t0, base: null, known: false });
+  script({ read: { kind: 'factual' }, ops: [{ op: 'add', id: 's_tokyo', kind: 'statement', role: 'answer', basis: 'known', text: 'Tokyo.' }] });
+  const jp = await turn({ conversationId: 'lg_jp', message: { id: 'm_jp1', content: 'What is the capital of Japan?' } });
+  ok('the capital of Japan: one call with a small budget (2,000 tokens below an explanation’s), the answer in a sentence', jp.status === 200 && calls().length === 1 && sdBudget - budgetOf(calls()[0]) >= 2000 && jp.json.representation.items.length === 1 && jp.json.allocation.responsibility === 'answer', JSON.stringify({ sd: sdBudget, jp: budgetOf(calls()[0]) }));
+
+  // the person's own place in attention, and a standing instruction, through the representation's route
+  const v0 = jp.json.version;
+  const folded = await ops('lg_jp', { ops: [{ op: 'attend', id: 's_tokyo', attention: 'expandable' }], version: v0 });
+  ok('the person folds a component away through the representation route (presentation only, undoable)', folded.status === 200 && X.Rep.itemById(folded.json.representation, 's_tokyo').alloc?.attention === 'expandable' && X.Rep.itemById(folded.json.representation, 's_tokyo').text === 'Tokyo.', JSON.stringify(folded.json).slice(0, 200));
+  const standing = await ops('lg_jp', { ops: [{ op: 'allocate', set: { explicit: { depth: 'core' } } }], version: folded.json.version });
+  ok('…and gives the workspace a standing instruction', standing.status === 200 && standing.json.representation.allocation?.explicit?.depth === 'core');
+  const back = await undo('lg_jp', standing.json.entry.id);
+  ok('…undone like any change', back.status === 200 && !back.json.representation.allocation?.explicit);
+
+  // a decision described in words: asked once more, for the comparison
+  const dq = 'Should we target startups or university students?';
+  await putConv({ id: 'lg_dq', title: 'Market', messages: [{ id: 'm_dq1', at: t0, role: 'user', content: dq }], updatedAt: t0, base: null, known: false });
+  const words = { read: { kind: 'decision' }, ops: [{ op: 'add', id: 's_1', kind: 'statement', text: 'Startups pay more.' }, { op: 'add', id: 's_2', kind: 'statement', text: 'Students are easier to reach.' }] };
+  const composed = { allocation: { essential: ['willingness to pay', 'reach'] }, read: { kind: 'decision' }, ops: [{ op: 'add', id: 'p_cmp', kind: 'matrix', text: 'Startups or university students', columns: ['Option', 'Willingness to pay', 'Reach'], rows: [['Startups', 'High', 'Low'], ['University students', 'Low', 'High']] }, { op: 'add', id: 'a_budget', kind: 'assumption', text: 'Startups have budget for tools', status: 'held' }, { op: 'add', id: 'u_goal', kind: 'unknown', text: 'Is revenue or growth the goal this year?' }, { op: 'add', id: 's_crit', kind: 'statement', text: 'The criteria that decide between them: willingness to pay and reach.' }] };
+  script(words, composed);
+  const d = await turn({ conversationId: 'lg_dq', message: { id: 'm_dq1', content: dq } });
+  ok('a choice described in words: asked once more (uncounted), told what does not fit, the comparison kept', d.status === 200 && calls().length === 2 && /does not fit/.test(calls()[1].messages.at(-1).content) && d.json.representation.items.some((i) => i.kind === 'matrix') && d.json.allocation.metrics.repairs === 1, JSON.stringify(d.json.allocation?.metrics));
+  ok('…the decision stays the person’s: options, criteria and assumptions, nothing decided', d.json.allocation.responsibility === 'collaborate' && !d.json.representation.items.some((i) => i.kind === 'decision' && i.status === 'made'));
+
+  // an Omnibox control reaching the route: the components it is about, made simpler
+  script({ allocation: { essential: ['demand'] }, read: { kind: 'scientific' }, ops: [{ op: 'update', id: 's_dem', text: 'Demand: how much people want to buy.' }] });
+  await putConv({ id: 'lg_sd', title: 'Markets', messages: [{ id: 'm_sd1', at: t0, role: 'user', content: said }, { id: 'm_sd2', at: t0 + 1, role: 'user', content: 'Make this simpler' }], updatedAt: t0 + 1, base: null, known: false });
+  script(overbuilt);
+  const again = await turn({ conversationId: 'lg_sd', message: { id: 'm_sd1', content: said } });
+  script({ read: { kind: 'scientific' }, ops: [{ op: 'update', id: 's_dem', text: 'Demand: how much people want to buy.' }] });
+  const simp = await turn({ conversationId: 'lg_sd', message: { id: 'm_sd2', content: 'Make this simpler' }, selection: ['s_dem'], adjust: { move: 'simpler', target: ['r:s_dem'] }, state: { tendency: { detail: 'less' } } });
+  ok('“make this simpler” on a selection: a reallocation of that component, simpler on every dimension it has', again.status === 200 && simp.status === 200 && simp.json.allocation.intent === 'refine' && simp.json.allocation.target.join() === 'r:s_dem' && /target|about these components only/.test(userOf(calls()[0])) && simp.json.allocation.explicit?.depth, JSON.stringify(simp.json.allocation).slice(0, 400));
+  script({ read: { kind: 'scientific' }, ops: [{ op: 'update', id: 's_dem', text: 'Demand: what people want to buy at each price.' }] });
+  const bogus = await turn({ conversationId: 'lg_sd', message: { id: 'm_sd2', content: 'Make this simpler' }, adjust: { move: 'take over', target: ['javascript:x'] }, state: { tendency: { detail: 'genius' } } });
+  ok('…an unknown control or a malformed session state is ignored, never trusted', bogus.status === 200 && bogus.json.allocation.intent !== 'refine', JSON.stringify({ s: bogus.status, j: bogus.json }).slice(0, 300));
+}
+
 console.log('\n=== gated as every route that asks a model for the person ===');
 {
   const src = readFileSync(join(root, 'app/api/new-logos/represent/route.ts'), 'utf8');

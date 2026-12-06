@@ -62,6 +62,7 @@ export function RepObject({
   badge,
   tension,
   fromWords,
+  onAttend,
 }: {
   item: RepItem;
   model: RepModel;
@@ -80,6 +81,8 @@ export function RepObject({
   tension?: 'open' | 'kept';
   /** when marked to reconsider: what changed, in words */
   fromWords?: string[];
+  /** its place in the person's attention changed by the person (opened, folded, the answer shown) */
+  onAttend?: (attention: 'visible' | 'expandable') => void;
 }) {
   const it = item;
   const cls = [
@@ -104,6 +107,21 @@ export function RepObject({
     </button>
   ) : null;
 
+  // folded to its name, kept for inspection, or an answer held back: a line that opens when the person wants it
+  const folded = it.alloc?.attention;
+  if (folded) {
+    const held = folded === 'concealed';
+    return (
+      <div className={`nl-r nl-r-fold is-${it.kind} is-fold-${folded}${selected ? ' is-on' : ''}`} data-drag>
+        <span className="nl-r-fold-name">{held ? 'An answer, held back until you want it' : `${KIND_WORD[it.kind]} · ${it.text || 'details'}`}</span>
+        {/* a lens, a trace or an impact still reaches it while it is folded */}
+        {badge && !held ? <span className="nl-r-badge">{badge}</span> : null}
+        <button type="button" className="nl-linkish nl-r-fold-open" onClick={() => onAttend?.('visible')} aria-label={held ? 'Show the answer' : `Open ${spokenOf(it)}`}>
+          {held ? 'Show' : 'Open'}
+        </button>
+      </div>
+    );
+  }
   let body: React.ReactNode;
   switch (it.kind) {
     case 'question':

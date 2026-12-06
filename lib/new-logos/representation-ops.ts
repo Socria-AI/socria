@@ -18,6 +18,8 @@
 // Pure: no I/O.
 
 import { applyOps, type ArtifactOp } from './artifact-ops';
+import { ATTENTIONS, ROLES as ALLOC_ROLES, type Attention, type Levels, type Role as AllocRole } from './allocator/contract';
+import { WORKSPACE_LIMITS, sameConcept, sanitizeWorkspaceAllocation, type Deferred, type Explicit, type WorkspaceAllocation } from './allocator/state';
 import { propagate } from './reasoning';
 import { SCENARIO_LIMITS, deltaOf, materialise, newScenarioId, sanitizeScenarios, type Scenario } from './scenarios';
 import { evalIn, evaluateScope, type Scope } from './compose';
@@ -37,6 +39,7 @@ import {
   STATUS_WORD,
   TEXT_MAX,
   clip,
+  sanitizeItemAlloc,
   compositionOf,
   freshId,
   isModelKind,
@@ -86,7 +89,22 @@ export type RepOp =
   | { op: 'reject'; from: string; to: string; kind?: RelKind }
   /** kept in step with a component of another workspace, or no longer */
   | { op: 'link'; id: string; to: { key: string; id: string; text: string; at: number } }
-  | { op: 'unlink'; id: string };
+  | { op: 'unlink'; id: string }
+  /** a component's allocation: its place in the person's attention (shown, folded to its name, expandable, held back
+   *  until asked for), its role, levels of its own — presentation and purpose only, the component itself untouched */
+  | { op: 'attend'; id: string; attention?: Attention; role?: AllocRole; levels?: Partial<Levels> }
+  /** the workspace's allocation: its objective, standing instructions given in words, concepts deferred and taken up */
+  | { op: 'allocate'; set: AllocateSet };
+
+export interface AllocateSet {
+  objective?: string | null;
+  /** merged into the standing instructions (null clears them) */
+  explicit?: Partial<Omit<Explicit, 'at'>> | null;
+  /** concepts kept within reach, off the canvas */
+  defer?: Omit<Deferred, 'at'>[];
+  /** concepts taken up (or dismissed): no longer deferred */
+  undefer?: string[];
+}
 
 export const REP_OP_LIMIT = 80;
 
@@ -97,9 +115,11 @@ export interface Patch {
   relations: [string, RepRelation | null][];
   variables: Variable[] | null;
   turns: string[] | null;
+  /** the workspace's allocation as it was, when the batch changed it (null: there was none) */
+  allocation?: { was: WorkspaceAllocation | null };
 }
 export const EMPTY_PATCH: Patch = { items: [], relations: [], variables: null, turns: null };
-export const patchIsEmpty = (p: Patch) => !p.items.length && !p.relations.length && p.variables === null && p.turns === null;
+export const patchIsEmpty = (p: Patch) => !p.items.length && !p.relations.length && p.variables === null && p.turns === null && !p.allocation;
 
 export interface RepApply {
   rep: Representation;
@@ -166,7 +186,13 @@ export function diff(before: Representation, after: Representation): { patch: Pa
       related++;
     }
   return {
-    patch: { items, relations, variables: same(before.variables, after.variables) ? null : copy(before.variables), turns: same(before.turns, after.turns) ? null : [...before.turns] },
+    patch: {
+      items,
+      relations,
+      variables: same(before.variables, after.variables) ? null : copy(before.variables),
+      turns: same(before.turns, after.turns) ? null : [...before.turns],
+      ...(same(before.allocation ?? null, after.allocation ?? null) ? {} : { allocation: { was: before.allocation ? copy(before.allocation) : null } }),
+    },
     changes: { added, revised, removed, related, unrelated },
   };
 }
@@ -195,7 +221,12 @@ export function revertPatch(rep: Representation, patch: Patch): Representation {
     else relations.push(copy(prev));
   }
   relations = relations.filter((r) => ids.has(r.from) && ids.has(r.to)).slice(0, REP_LIMITS.relations);
-  return { ...rep, items, relations, variables: patch.variables ? copy(patch.variables) : rep.variables, turns: patch.turns ? [...patch.turns] : rep.turns };
+  const out: Representation = { ...rep, items, relations, variables: patch.variables ? copy(patch.variables) : rep.variables, turns: patch.turns ? [...patch.turns] : rep.turns };
+  if (patch.allocation) {
+    if (patch.allocation.was) out.allocation = copy(patch.allocation.was);
+    else delete out.allocation;
+  }
+  return out;
 }
 
 // ── building an item from what was asked for ────────────────────────
@@ -412,7 +443,18 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
     rep.items[k] = it;
   };
 
+  // an item added with its allocation: added, then allocated (one path for every kind, model kinds included)
+  const batch: { op: RepOp; index: number }[] = [];
   (ops.slice(0, REP_OP_LIMIT) as RepOp[]).forEach((op, index) => {
+    const item = op && op.op === 'add' ? obj((op as { item?: unknown }).item) : null;
+    if (!item || item.alloc === undefined) return void batch.push({ op, index });
+    const { alloc, ...rest } = item;
+    batch.push({ op: { ...op, item: rest } as RepOp, index });
+    const a = obj(alloc);
+    if (a && typeof rest.id === 'string' && rest.id)
+      batch.push({ op: { op: 'attend', id: rest.id, ...(typeof a.attention === 'string' ? { attention: a.attention as Attention } : {}), ...(typeof a.role === 'string' ? { role: a.role as AllocRole } : {}), ...(obj(a.levels) ? { levels: a.levels as Partial<Levels> } : {}) }, index });
+  });
+  batch.forEach(({ op, index }) => {
     const o = op as unknown as Record<string, unknown>;
     switch (op.op) {
       case 'turn': {
@@ -741,6 +783,58 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         put(k, next);
         return;
       }
+      case 'attend': {
+        const k = indexOf(ref(op.id));
+        if (k < 0) return skip(index, 'no such item');
+        const it = rep.items[k];
+        const next = { ...(it.alloc ?? {}) };
+        if (op.attention !== undefined) {
+          if (!(ATTENTIONS as readonly string[]).includes(op.attention)) return skip(index, 'not a place in attention');
+          if (op.attention === 'visible') delete next.attention;
+          else next.attention = op.attention;
+        }
+        if (op.role !== undefined) {
+          if (!(ALLOC_ROLES as readonly string[]).includes(op.role)) return skip(index, 'not a role');
+          next.role = op.role;
+        }
+        if (op.levels && typeof op.levels === 'object') {
+          const lv = sanitizeItemAlloc({ levels: op.levels })?.levels;
+          if (lv) next.levels = { ...(next.levels ?? {}), ...lv };
+        }
+        const alloc = sanitizeItemAlloc(next);
+        if (same(alloc ?? null, it.alloc ?? null)) return;
+        const updated = { ...it } as RepItem;
+        if (alloc) updated.alloc = alloc;
+        else delete updated.alloc;
+        put(k, updated);
+        return;
+      }
+      case 'allocate': {
+        const set = obj(op.set);
+        if (!set) return skip(index, 'nothing to allocate');
+        const cur: WorkspaceAllocation = rep.allocation ? copy(rep.allocation) : { deferred: [] };
+        const next: Record<string, unknown> = { ...cur, deferred: [...cur.deferred] };
+        if (set.objective === null) delete next.objective;
+        else if (typeof set.objective === 'string') next.objective = set.objective;
+        if (set.explicit === null) delete next.explicit;
+        else if (obj(set.explicit)) next.explicit = { ...(cur.explicit ?? {}), ...(set.explicit as Record<string, unknown>), at: ctx.at };
+        const gone = (Array.isArray(set.undefer) ? set.undefer : []).filter((x): x is string => typeof x === 'string');
+        let deferred = (next.deferred as Deferred[]).filter((d) => !gone.some((g) => sameConcept(g, d.concept)));
+        for (const d of Array.isArray(set.defer) ? set.defer : []) {
+          const x = obj(d);
+          if (!x || typeof x.concept !== 'string' || !x.concept.trim()) continue;
+          // what is on the canvas already, or deferred already, is not deferred again
+          if (deferred.some((e) => sameConcept(e.concept, x.concept as string))) continue;
+          deferred.push({ ...(x as unknown as Deferred), at: ctx.at });
+        }
+        deferred = deferred.slice(-WORKSPACE_LIMITS.deferred);
+        next.deferred = deferred;
+        const clean = sanitizeWorkspaceAllocation(next);
+        if (same(clean ?? null, rep.allocation ?? null)) return;
+        if (clean) rep.allocation = clean;
+        else delete rep.allocation;
+        return;
+      }
       default:
         skip(index, `not an operation: ${String(o.op).slice(0, 20)}`);
     }
@@ -794,6 +888,13 @@ export function appendLog(log: readonly LogEntry[], entry: Omit<LogEntry, 'id'>)
   return next;
 }
 
+/** A stored patch's allocation part, checked. */
+function allocationPatch(raw: unknown): { allocation?: Patch['allocation'] } {
+  const a = obj(raw);
+  if (!a || !('was' in a)) return {};
+  return { allocation: { was: a.was === null ? null : sanitizeWorkspaceAllocation(a.was) ?? null } };
+}
+
 export function sanitizeLog(raw: unknown): LogEntry[] {
   if (!Array.isArray(raw)) return [];
   const out: LogEntry[] = [];
@@ -831,7 +932,7 @@ export function sanitizeLog(raw: unknown): LogEntry[] {
       summary: clip(o.summary, 300) || 'A change.',
       ...(typeof o.read === 'string' ? { read: clip(o.read, 200) } : {}),
       ...(Array.isArray(o.undoes) ? { undoes: o.undoes.filter((x): x is string => typeof x === 'string' && /^[a-z0-9]{1,40}$/.test(x)).slice(0, LOG_LIMITS.entries) } : {}),
-      before: { items, relations, variables, turns },
+      before: { items, relations, variables, turns, ...allocationPatch(b.allocation) },
       ...(Array.isArray(o.scenarios) ? { scenarios: sanitizeScenarios(o.scenarios) } : {}),
       ...(typeof o.scenario === 'string' && /^sc_[a-z0-9]{4,24}$/.test(o.scenario) ? { scenario: o.scenario } : {}),
     });

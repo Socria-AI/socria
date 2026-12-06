@@ -25,22 +25,24 @@ function run(text, rep = O.EMPTY_RECORD.rep, selection = []) {
 }
 const setVar = (rep, name, value) => O.applyRepOps(rep, [{ op: 'model', ops: [{ op: 'var.set', name, value }] }], { by: 'person', at: NOW }).rep;
 
-console.log('microeconomics: a market with a tax');
+console.log('microeconomics: a market with a tax, built as far as asked');
 {
   const m = run('What happens if the government taxes sellers by $5?');
   ok('built from the question, nothing skipped', m.p.kind === 'plan' && m.skipped.length === 0 && m.p.plan.command === 'model-of', JSON.stringify(m.skipped).slice(0, 200));
   const v = m.values;
-  ok('a $5 tax: quantity 42.5, buyers pay 57.5, sellers keep 52.5', near(v.Q, 42.5) && near(v.Pb, 57.5) && near(v.Ps, 52.5), JSON.stringify(v));
-  ok('…tax revenue 212.5, deadweight loss 6.25, surpluses 903.125 each', near(v.revenue, 212.5) && near(v.DWL, 6.25) && near(v.CS, 903.125) && near(v.PS, 903.125));
-  const r10 = O.valuesOf(setVar(m.rep, 'tax', 10)).values;
+  ok('a $5 tax: quantity 42.5, buyers pay 57.5, sellers keep 52.5, revenue 212.5', near(v.Q, 42.5) && near(v.Pb, 57.5) && near(v.Ps, 52.5) && near(v.revenue, 212.5), JSON.stringify(v));
+  ok('…and nothing it did not ask about: no surpluses, no deadweight loss (until asked)', !('DWL' in v) && !('CS' in v) && !('PS' in v));
+  const w = run('Calculate the deadweight loss', m.rep);
+  ok('asked for the deadweight loss: the same market extended — deadweight loss 6.25, surpluses 903.125 each', near(w.values.DWL, 6.25) && near(w.values.CS, 903.125) && near(w.values.PS, 903.125) && w.rep.items.filter((i) => i.kind === 'plot').length === 1, JSON.stringify(w.values));
+  const r10 = O.valuesOf(setVar(w.rep, 'tax', 10)).values;
   ok('the tax moved to $10: everything follows, consistently (wedge = tax, revenue = tax × Q)', near(r10.Q, 40) && near(r10.Pb - r10.Ps, 10) && near(r10.revenue, 400) && near(r10.DWL, 25));
   const steep = O.valuesOf(setVar(m.rep, 'b', 3)).values;
   ok('less elastic demand (steeper): buyers bear more of the tax', steep.Pb - O.valuesOf(setVar(setVar(m.rep, 'b', 3), 'tax', 0)).values.Pb > 2.5);
   ok('the assumptions are components that can be questioned', m.rep.items.filter((i) => i.kind === 'assumption').length >= 2);
-  const plot = m.rep.items.find((i) => i.kind === 'plot');
+  const plot = w.rep.items.find((i) => i.kind === 'plot');
   ok('the diagram is backed by the equations: curves and shaded welfare regions read the same names', plot && plot.prim.data.series.some((s) => s.kind === 'area' && s.label === 'Deadweight loss') && plot.prim.data.series.some((s) => s.kind === 'fn' && s.expr === 'c + d*x + tax'));
   const again = run('build a supply and demand model', m.rep);
-  ok('a second market beside the first: its names do not collide (renamed everywhere)', again.skipped.length === 0 && 'tax2' in again.values && near(again.values.Q, 42.5) && near(again.values.Q2 ?? NaN, 45), Object.keys(again.values).join(','));
+  ok('a second market beside the first: its names do not collide (renamed everywhere)', again.skipped.length === 0 && 'a2' in again.values && near(again.values.Q, 42.5) && near(again.values.Q2 ?? NaN, 45), Object.keys(again.values).join(','));
 }
 
 console.log('\nmacroeconomics: AD–AS');

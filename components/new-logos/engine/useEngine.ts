@@ -16,7 +16,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { invertPatch, type LayoutPatch } from '@/lib/new-logos/groups';
 import type { CanvasLayout } from '@/lib/new-logos/canvas';
-import type { NodeIntent, Plan, UiIntent } from '@/lib/new-logos/engine/commands';
+import type { AskTask, NodeIntent, Plan, UiIntent } from '@/lib/new-logos/engine/commands';
 import type { RepApi } from '../represent/useRepresentation';
 
 type Part =
@@ -46,8 +46,8 @@ export interface EngineDeps {
     titleOf: (id: string) => string;
   };
   ui: (intent: UiIntent) => void;
-  /** an analytical transformation: a question for the intelligence layer about these objects */
-  ask: (text: string, refs: string[], task?: 'assess' | 'contradictions') => void;
+  /** an analytical transformation or an allocation control: a question for the intelligence layer about these objects */
+  ask: (text: string, refs: string[], task?: AskTask) => void;
 }
 
 export interface RunResult {

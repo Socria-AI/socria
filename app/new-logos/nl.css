@@ -6258,3 +6258,35 @@ html[data-nl-dock='hidden'] .nl-root {
     left: calc(var(--nl-dock-w) + 8px);
   }
 }
+
+/* ── allocation: a component folded to its name, kept for inspection, or an answer held back ──────────────── */
+.nl-r.nl-r-fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--nl-line);
+  background: var(--nl-bg);
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--nl-muted);
+}
+.nl-r-fold-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nl-r-fold-open {
+  flex: none;
+  font-size: 12px;
+}
+.nl-r.nl-r-fold.is-fold-concealed {
+  border-style: solid;
+}
+.nl-r.nl-r-fold.is-on {
+  color: var(--nl-text);
+}

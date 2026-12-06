@@ -11,6 +11,8 @@
 // what they might mean; a question, a thought, or an instruction not read here goes to the intelligence layer
 // (`think`: in a conversation, a turn; in an objective's space, a new conversation).
 
+import { groupPatch, newGroupId } from '@/lib/new-logos/groups';
+import { recordEvent } from '../allocator/session';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SIZE, type CanvasLayout, type Stroke } from '@/lib/new-logos/canvas';
@@ -160,7 +162,34 @@ export function useWorkspace(o: WorkspaceOpts) {
     const origin = v ? { x: Math.round((window.innerWidth / 2 - v.x) / v.k - 210), y: Math.round((window.innerHeight / 2 - 120 - v.y) / v.k) } : { x: 0, y: 0 };
     const placed = placeRep(L.layout, R.rep, missing, nearRef.current, sizeOf, origin);
     const patch = Object.fromEntries(missing.filter((id) => placed.items[repRef(id)]).map((id) => [repRef(id), placed.items[repRef(id)]]));
-    if (Object.keys(patch).length) L.setItems(patch);
+    if (!Object.keys(patch).length) return;
+    // the parts of a model the allocation folded away (controls and equations not asked for) sit together in one
+    // collapsed tile beside it, not as a line each: present, computed, opened when wanted
+    const parts = missing.filter((id) => {
+      const it = R.rep.items.find((i) => i.id === id);
+      return !!it && it.alloc?.attention === 'inspect' && (it.kind === 'variable' || it.kind === 'equation') && !!patch[repRef(id)];
+    });
+    if (parts.length >= 3) {
+      // the tile beside what is shown, never under the dock or over it: the parts' block moves right of the visible
+      // components placed with them
+      const shown = Object.keys(patch).filter((r) => !parts.includes(r.slice(2)));
+      if (shown.length) {
+        const right = Math.max(...shown.map((r) => patch[r].x + sizeOf(r).w));
+        const top = Math.min(...shown.map((r) => patch[r].y));
+        const px = Math.min(...parts.map((id) => patch[repRef(id)].x));
+        const py = Math.min(...parts.map((id) => patch[repRef(id)].y));
+        for (const id of parts) patch[repRef(id)] = { ...patch[repRef(id)], x: patch[repRef(id)].x - px + right + 48, y: patch[repRef(id)].y - py + top };
+      }
+      const next = { ...L.layout, items: { ...L.layout.items, ...patch } } as typeof L.layout;
+      const gp = groupPatch(next, parts.map(repRef), { gid: newGroupId(new Set(Object.keys(L.layout.groups ?? {}))), name: 'Details', collapsed: true });
+      if (gp) {
+        const items = { ...patch } as Record<string, Partial<(typeof patch)[string]> | null>;
+        for (const [r, v] of Object.entries(gp.items ?? {})) items[r] = { ...(items[r] ?? {}), ...(v ?? {}) };
+        L.apply({ items: items as never, groups: gp.groups });
+        return;
+      }
+    }
+    L.setItems(patch);
   }, [L, R.loaded, R.rep, sizeOf]);
 
   // what changed fades after a moment
@@ -443,6 +472,8 @@ export function useWorkspace(o: WorkspaceOpts) {
         return false;
       }
       if (by === 'person' && plan.command) study.record({ kind: plan.history?.undo !== undefined ? 'undo' : 'command', command: plan.command });
+      // folding away by hand, through the Omnibox or the action bar: a tentative signal for this session
+      if (by === 'person' && plan.command === 'fold-away') recordEvent(o.wsKey, { type: 'signal', kind: 'fold', ...(plan.result?.[0] ? { ref: plan.result[0] } : {}), at: Date.now() });
       const r = await engine.run(plan, { by, confirmed });
       if (r.confirm) {
         setNote({ summary: r.confirm, confirm: { yes: () => (setNote(null), void runPlan(plan, by, true)), no: () => setNote(null) } });
@@ -718,7 +749,18 @@ export function useWorkspace(o: WorkspaceOpts) {
             badge={emphasis?.badges[ref]}
             tension={inTension.has(it.id) ? (inTension.get(it.id) ? 'open' : 'kept') : undefined}
             fromWords={it.review ? it.review.from.map((f) => itemById(V, f)?.text).filter((x): x is string => !!x) : undefined}
-            run={(ops) => (looking ? setNote({ summary: LOOKING_BACK }) : !flags.interactive ? setNote({ summary: READ_ONLY }) : emphasis?.preview ? previewEdit(ops) : R.modelEdit(ops, (entry) => engine.record(entry.summary, entry.id, 'person')))}
+            run={(ops) => {
+              if (looking) return setNote({ summary: LOOKING_BACK });
+              if (!flags.interactive) return setNote({ summary: READ_ONLY });
+              if (emphasis?.preview) return previewEdit(ops);
+              // a variable moved: a tentative signal for this session (never a conclusion about the person)
+              if (ops.some((x) => x.op === 'var.set')) recordEvent(o.wsKey, { type: 'signal', kind: 'vary', ref, at: Date.now() });
+              R.modelEdit(ops, (entry) => engine.record(entry.summary, entry.id, 'person'));
+            }}
+            onAttend={(attention) => {
+              recordEvent(o.wsKey, { type: 'signal', kind: attention === 'visible' ? 'open' : 'fold', ref, at: Date.now() });
+              void runPlan({ label: attention === 'visible' ? (it.alloc?.attention === 'concealed' ? 'Showing the answer' : `Opened ‘${it.text.slice(0, 40) || 'it'}’`) : 'Folded away', command: attention === 'visible' ? 'open-up' : 'fold-away', rep: [{ op: 'attend', id: it.id, attention }], result: [ref] });
+            }}
             onSource={openSource}
             sourceName={sourceName}
           />
@@ -1211,6 +1253,10 @@ export function useWorkspace(o: WorkspaceOpts) {
         return setInspect({ ref: a.ref });
       case 'remove':
         return run('delete', { refs: [a.ref] }, [a.ref]);
+      case 'explore': {
+        const refs = a.near ? [a.near] : [];
+        return o.think(`Go deeper into ${a.concept}`, aboutOf(refs), refs, 'instruction', { adjust: { move: 'explore', target: refs, concept: a.concept } });
+      }
     }
   };
   const makeRef = useRef(makeAt);

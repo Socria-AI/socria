@@ -25,6 +25,9 @@ export interface ModelTurn {
   dropped: number;
   /** whether any JSON was found */
   parsed: boolean;
+  /** the allocation the model proposed (raw: lib/new-logos/allocator/allocator.ts refines the draft with it, within the
+   *  policies' bounds) */
+  allocation: Record<string, unknown> | null;
 }
 
 /** A lookup table with no prototype: a word like "constructor" finds nothing. */
@@ -352,7 +355,7 @@ export function normalizeOp(raw: unknown): RepOp[] {
 /** The assistant's whole answer to a turn, read. */
 export function readModelOutput(text: string): ModelTurn {
   const { value, dropped } = extractTurn(text);
-  if (!value) return { read: '', ops: [], alternatives: [], commands: [], dropped, parsed: false };
+  if (!value) return { read: '', ops: [], alternatives: [], commands: [], dropped, parsed: false, allocation: null };
   const r = obj(value.read);
   const read = r ? clip([str(r.kind), str(r.goal ?? r.intent ?? r.summary)].filter(Boolean).join(': '), 200) : clip(value.read, 200);
   const rawOps: unknown[] = Array.isArray(value.ops) ? value.ops : Array.isArray(value.operations) ? value.operations : Array.isArray(value.changes) ? value.changes : [];
@@ -371,5 +374,5 @@ export function readModelOutput(text: string): ModelTurn {
     if (label && ask && alternatives.length < 3) alternatives.push({ label, ask });
   }
   const commands = (Array.isArray(value.commands) ? value.commands : []).filter((c) => obj(c) && typeof (c as Record<string, unknown>).command === 'string').slice(0, 12);
-  return { read, ops, alternatives, commands, dropped: bad, parsed: true };
+  return { read, ops, alternatives, commands, dropped: bad, parsed: true, allocation: obj(value.allocation) };
 }

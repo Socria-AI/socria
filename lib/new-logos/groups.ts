@@ -172,7 +172,7 @@ export function invertPatch(before: CanvasLayout, p: LayoutPatch): LayoutPatch {
  * inside it; otherwise it is at the top. Objects already in other groups move into the new one; groups grouped keep
  * their own members.
  */
-export function groupPatch(l: CanvasLayout, refs: readonly string[], opts: { gid: string; name?: string }): LayoutPatch | null {
+export function groupPatch(l: CanvasLayout, refs: readonly string[], opts: { gid: string; name?: string; collapsed?: boolean }): LayoutPatch | null {
   const objects = refs.filter((r) => !isGroupRef(r) && l.items[r]);
   const inner = refs.filter(isGroupRef).map((r) => r.slice(2)).filter((g) => groupsOf(l)[g]);
   if (objects.length + inner.length < 1) return null;
@@ -181,7 +181,7 @@ export function groupPatch(l: CanvasLayout, refs: readonly string[], opts: { gid
   if (parent && ancestors(l, parent).length + 2 > GROUP_LIMITS.depth) return null;
   const items: Record<string, Partial<ItemLayout> | null> = {};
   for (const r of objects) items[r] = { group: opts.gid };
-  const groups: Record<string, Group | null> = { [opts.gid]: { ...(opts.name ? { name: opts.name } : {}), ...(parent ? { parent } : {}) } };
+  const groups: Record<string, Group | null> = { [opts.gid]: { ...(opts.name ? { name: opts.name } : {}), ...(parent ? { parent } : {}), ...(opts.collapsed ? { collapsed: true } : {}) } };
   for (const g of inner) if (g !== opts.gid && !ancestors(l, opts.gid).includes(g)) groups[g] = { ...groupsOf(l)[g], parent: opts.gid };
   return { items, groups };
 }
