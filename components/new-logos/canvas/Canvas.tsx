@@ -254,10 +254,12 @@ export function Canvas(p: CanvasProps) {
       if (inView(centred)) return commitView(centred);
       const f = fitInto(many, el.clientWidth, el.clientHeight - BOTTOM_BAND);
       if (f.k >= 0.8 || !p.focus.top) return commitView(f);
-      // a whole model, too much to fit at a legible size: its top, at a size that can be read, and the rest below
+      // a whole model, too much to fit at a legible size: its top, at a size that can be read, and the rest below (its
+      // left edge beside the navigation dock, which floats over the canvas, never under it)
       const k = Math.max(0.8, Math.min(1, v.k));
-      const wide = (u.r - u.x) * k > el.clientWidth - 48;
-      commitView({ k, x: Math.round(wide ? 24 - u.x * k : el.clientWidth / 2 - ((u.x + u.r) / 2) * k), y: Math.round(TOP_INSET + 8 - u.y * k) });
+      const left = (parseFloat(getComputedStyle(el).getPropertyValue('--nl-dock-w')) || 0) + 16;
+      const wide = (u.r - u.x) * k > el.clientWidth - left - 24;
+      commitView({ k, x: Math.round(wide ? left - u.x * k : el.clientWidth / 2 - ((u.x + u.r) / 2) * k), y: Math.round(TOP_INSET + 8 - u.y * k) });
       return;
     }
     const b = boxOf(p.focus.ref);

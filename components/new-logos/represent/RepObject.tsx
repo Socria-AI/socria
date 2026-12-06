@@ -93,6 +93,7 @@ export function RepObject({
     it.kind === 'caveat' ? `is-${it.weight}` : '',
     it.kind === 'unknown' && it.answer ? 'is-answered' : '',
     it.kind === 'assumption' || it.kind === 'decision' ? `is-${it.status}` : '',
+    it.kind === 'candidate' ? `is-form-${it.form} is-${it.status}` : '',
     it.by === 'person' ? 'is-mine' : '',
     fresh ? `is-fresh is-${fresh}` : '',
     selected ? 'is-on' : '',
@@ -205,6 +206,44 @@ export function RepObject({
                 ))
               ) : (
                 IDEA_BASIS_WORD[it.basis]
+              )}
+            </span>
+          ) : null}
+        </>
+      );
+      break;
+    case 'candidate':
+      // a possibility set in type by what it is (a name a word, a line a line, a concept a short title); what it is
+      // like and what it means only when it is selected, the meaning said as checked or not
+      body = (
+        <>
+          <p className="nl-cand-text">
+            {it.text}
+            {cites}
+          </p>
+          {it.status === 'shortlisted' ? <span className="nl-cand-mark">Shortlisted</span> : null}
+          {selected && (it.traits?.length || it.meaning) ? (
+            <div className="nl-cand-more">
+              {it.traits?.length ? <span className="nl-cand-traits">{it.traits.join(' · ')}</span> : null}
+              {it.meaning ? (
+                <span className={`nl-cand-meaning${it.meaning.checked ? ' is-checked' : ''}`}>
+                  {it.meaning.text} <em>{it.meaning.checked ? 'Checked' : 'Not checked'}</em>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {it.links?.length || (it.basis === 'project' && it.from) ? (
+            <span className={`nl-r-from is-${it.basis}`}>
+              {it.basis === 'project' && it.from ? (
+                <a href={it.from.key.startsWith('n:') ? `/new-logos/n/${encodeURIComponent(it.from.id)}` : `/new-logos/${it.from.key.startsWith('o:') ? 'w' : 'c'}/${encodeURIComponent(it.from.key.slice(2))}?focus=${encodeURIComponent(`r:${it.from.id}`)}`} title={it.from.text}>
+                  From your work
+                </a>
+              ) : (
+                it.links!.slice(0, 2).map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" title={l.title}>
+                    {l.site}
+                  </a>
+                ))
               )}
             </span>
           ) : null}

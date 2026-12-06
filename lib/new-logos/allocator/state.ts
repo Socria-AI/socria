@@ -47,6 +47,123 @@ export interface WorkspaceAllocation {
   explicit?: Explicit;
   /** concepts kept within reach without occupying the canvas */
   deferred: Deferred[];
+  /** a creative exploration's preferences (lib/new-logos/generation/prefs.ts): this workspace's only, never the person's */
+  creative?: CreativePrefs;
+}
+
+// ── a creative exploration's preferences ──────────────────────────────
+//
+// Kept with the workspace (so they belong to this exploration, never to the person: preferring classical names for one
+// product says nothing about the next), changed through the operation engine like anything else, and undone like
+// anything else. What the person said is kept as said; what is inferred from what they shortlisted and set aside is
+// never stored, only read from the canvas when needed (lib/new-logos/generation/prefs.ts), so a reset needs only a time.
+
+/** A direction generation can be steered in, between two poles the task makes meaningful ("Playful" and
+ *  "Sophisticated" for a name), and where it sits: 0 at the first pole, 1 at the second, 0.5 leaning neither way. */
+export interface SteerDim {
+  id: string;
+  low: string;
+  high: string;
+  at: number;
+  /** moved by the person: their lean, kept when new poles are proposed */
+  set?: boolean;
+}
+export interface CreativePrefs {
+  /** the poles this exploration can be steered between (two to four, chosen for the task) */
+  dims: SteerDim[];
+  /** preferences and constraints said in words ("shorter", "less corporate"), newest last */
+  said: string[];
+  /** what not to propose: characteristics, words and directions the person set aside */
+  avoid: string[];
+  /** what was shortlisted and set aside before this counts for nothing inferred (a reset) */
+  since?: number;
+  /** the person asked that nothing be inferred */
+  noInference?: boolean;
+}
+export const CREATIVE_LIMITS = { dims: 4, pole: 24, said: 8, avoid: 12, phrase: 60 } as const;
+
+const phraseList = (v: unknown, n: number): string[] => {
+  const out: string[] = [];
+  for (const x of Array.isArray(v) ? v : []) {
+    const t = clip(x, CREATIVE_LIMITS.phrase);
+    if (t && !out.some((o) => o.toLowerCase() === t.toLowerCase())) out.push(t);
+  }
+  return out.slice(-n);
+};
+const dimId = (low: string, high: string) => `${low}-${high}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'dim';
+
+export function sanitizeSteerDims(raw: unknown): SteerDim[] {
+  const out: SteerDim[] = [];
+  for (const d of Array.isArray(raw) ? raw : []) {
+    const x = obj(d);
+    const low = clip(x?.low, CREATIVE_LIMITS.pole);
+    const high = clip(x?.high, CREATIVE_LIMITS.pole);
+    if (!low || !high || low.toLowerCase() === high.toLowerCase()) continue;
+    const id = typeof x?.id === 'string' && /^[a-z0-9-]{1,40}$/.test(x.id) ? x.id : dimId(low, high);
+    if (out.some((o) => o.id === id || (o.low.toLowerCase() === low.toLowerCase() && o.high.toLowerCase() === high.toLowerCase()))) continue;
+    const at = finite(x?.at) ? Math.min(1, Math.max(0, x!.at as number)) : 0.5;
+    out.push({ id, low, high, at: Math.round(at * 100) / 100, ...(x?.set === true ? { set: true } : {}) });
+    if (out.length >= CREATIVE_LIMITS.dims) break;
+  }
+  return out;
+}
+
+export function sanitizeCreative(raw: unknown): CreativePrefs | undefined {
+  const o = obj(raw);
+  if (!o) return undefined;
+  const dims = sanitizeSteerDims(o.dims);
+  const said = phraseList(o.said, CREATIVE_LIMITS.said);
+  const avoid = phraseList(o.avoid, CREATIVE_LIMITS.avoid);
+  const since = finite(o.since) ? Math.round(o.since) : undefined;
+  if (!dims.length && !said.length && !avoid.length && since === undefined && o.noInference !== true) return undefined;
+  return { dims, said, avoid, ...(since !== undefined ? { since } : {}), ...(o.noInference === true ? { noInference: true } : {}) };
+}
+
+/** "more X" and "less X" are one preference said two ways: the newer replaces the older. */
+const opposite = (a: string, b: string) => {
+  const m = (s: string) => /^(more|less|a bit more|a bit less|much more|much less)\s+(.+)$/i.exec(s.trim());
+  const x = m(a), y = m(b);
+  return !!x && !!y && x[2].toLowerCase() === y[2].toLowerCase();
+};
+
+/**
+ * A change to the creative preferences (the allocate operation's `creative`):
+ *  - dims: poles proposed for this task (the person's own leans are kept; new poles take the places of unmoved ones)
+ *  - at: where the person put a pole ({ id: 0..1 })
+ *  - say / unsay: preferences said in words, added or taken back ("more X" replaces "less X")
+ *  - avoid / unavoid: what not to propose, added or taken back
+ *  - reset: 'inferred' (what was shortlisted and set aside until now counts for nothing) or 'all' (everything said too)
+ *  - noInference: infer nothing
+ */
+export function mergeCreative(cur: CreativePrefs | undefined, set: Record<string, unknown>, at: number): CreativePrefs | undefined {
+  const base: CreativePrefs = cur ? { ...cur, dims: cur.dims.map((d) => ({ ...d })), said: [...cur.said], avoid: [...cur.avoid] } : { dims: [], said: [], avoid: [] };
+  if (set.reset === 'all') {
+    base.dims = base.dims.map((d) => ({ id: d.id, low: d.low, high: d.high, at: 0.5 }));
+    base.said = [];
+    base.avoid = [];
+    base.since = at;
+  } else if (set.reset === 'inferred') base.since = at;
+  if (Array.isArray(set.dims)) {
+    const proposed = sanitizeSteerDims(set.dims);
+    const kept = base.dims.filter((d) => d.set);
+    const next = [...kept];
+    for (const d of proposed) if (!next.some((k) => k.id === d.id || (k.low.toLowerCase() === d.low.toLowerCase() && k.high.toLowerCase() === d.high.toLowerCase()))) next.push({ ...d, at: base.dims.find((b) => b.id === d.id)?.at ?? 0.5 });
+    base.dims = next.slice(0, CREATIVE_LIMITS.dims);
+  }
+  const ats = obj(set.at);
+  if (ats) base.dims = base.dims.map((d) => (finite(ats[d.id]) ? { ...d, at: Math.round(Math.min(1, Math.max(0, ats[d.id] as number)) * 100) / 100, set: true } : d));
+  for (const t of phraseList(set.say, CREATIVE_LIMITS.said)) {
+    base.said = base.said.filter((x) => x.toLowerCase() !== t.toLowerCase() && !opposite(x, t));
+    base.said.push(t);
+  }
+  const unsay = new Set(phraseList(set.unsay, CREATIVE_LIMITS.said).map((x) => x.toLowerCase()));
+  base.said = base.said.filter((x) => !unsay.has(x.toLowerCase())).slice(-CREATIVE_LIMITS.said);
+  for (const t of phraseList(set.avoid, CREATIVE_LIMITS.avoid)) if (!base.avoid.some((x) => x.toLowerCase() === t.toLowerCase())) base.avoid.push(t);
+  const unavoid = new Set(phraseList(set.unavoid, CREATIVE_LIMITS.avoid).map((x) => x.toLowerCase()));
+  base.avoid = base.avoid.filter((x) => !unavoid.has(x.toLowerCase())).slice(-CREATIVE_LIMITS.avoid);
+  if (set.noInference === true) base.noInference = true;
+  else if (set.noInference === false) delete base.noInference;
+  return sanitizeCreative(base);
 }
 
 export const WORKSPACE_LIMITS = { deferred: 24, objective: 140, concept: 60, why: 120 } as const;
@@ -84,8 +201,9 @@ export function sanitizeWorkspaceAllocation(raw: unknown): WorkspaceAllocation |
   }
   const objective = clip(o.objective, WORKSPACE_LIMITS.objective);
   const explicit = sanitizeExplicit(o.explicit);
-  if (!objective && !explicit && !deferred.length) return undefined;
-  return { ...(objective ? { objective } : {}), ...(explicit ? { explicit } : {}), deferred };
+  const creative = sanitizeCreative(o.creative);
+  if (!objective && !explicit && !deferred.length && !creative) return undefined;
+  return { ...(objective ? { objective } : {}), ...(explicit ? { explicit } : {}), deferred, ...(creative ? { creative } : {}) };
 }
 
 /** A deferred concept matched loosely (case, articles, plural). */

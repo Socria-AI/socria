@@ -19,13 +19,14 @@
 
 import { applyOps, type ArtifactOp } from './artifact-ops';
 import { ATTENTIONS, ROLES as ALLOC_ROLES, type Attention, type Levels, type Role as AllocRole } from './allocator/contract';
-import { WORKSPACE_LIMITS, sameConcept, sanitizeWorkspaceAllocation, type Deferred, type Explicit, type WorkspaceAllocation } from './allocator/state';
+import { WORKSPACE_LIMITS, mergeCreative, sameConcept, sanitizeWorkspaceAllocation, type Deferred, type Explicit, type WorkspaceAllocation } from './allocator/state';
 import { propagate } from './reasoning';
 import { SCENARIO_LIMITS, deltaOf, materialise, newScenarioId, sanitizeScenarios, type Scenario } from './scenarios';
 import { evalIn, evaluateScope, type Scope } from './compose';
 import { keyFrom, newPrimitive, sanitizeVariable, type Composition, type PlotSeries, type TableColumn, type TableRow, type Variable } from './primitives';
 import {
   ASSUMPTION_WORD,
+  CANDIDATE_WORD,
   DECISION_WORD,
   KIND_WORD,
   NO_CHANGES,
@@ -67,7 +68,7 @@ import {
 export type RepOp =
   | { op: 'add'; item: Record<string, unknown>; near?: string }
   | { op: 'update'; id: string; set: Record<string, unknown> }
-  | { op: 'status'; id: string; status: HypothesisStatus | 'held' | 'questioned' | 'wrong' | 'proposed' | 'made' | 'reversed'; because?: string }
+  | { op: 'status'; id: string; status: HypothesisStatus | 'held' | 'questioned' | 'wrong' | 'proposed' | 'made' | 'reversed' | 'shortlisted' | 'rejected'; because?: string }
   | { op: 'answer'; id: string; answer: string }
   | { op: 'remove'; id: string }
   | { op: 'merge'; ids: string[]; into: string; text?: string }
@@ -104,6 +105,21 @@ export interface AllocateSet {
   defer?: Omit<Deferred, 'at'>[];
   /** concepts taken up (or dismissed): no longer deferred */
   undefer?: string[];
+  /** a creative exploration's preferences, changed (lib/new-logos/allocator/state.ts mergeCreative) */
+  creative?: CreativeChange;
+}
+
+/** A change to a creative exploration's preferences: poles proposed or moved, what was said or taken back, what to
+ *  avoid, a reset. */
+export interface CreativeChange {
+  dims?: { id?: string; low: string; high: string; at?: number }[];
+  at?: Record<string, number>;
+  say?: string[];
+  unsay?: string[];
+  avoid?: string[];
+  unavoid?: string[];
+  reset?: 'inferred' | 'all';
+  noInference?: boolean;
 }
 
 export const REP_OP_LIMIT = 80;
@@ -405,6 +421,7 @@ const SETTABLE: Record<RepKind, string[]> = {
   decision: ['text', 'detail', 'cites'],
   goal: ['text', 'detail'],
   idea: ['text', 'detail', 'cites'],
+  candidate: ['text', 'detail', 'traits', 'meaning', 'links', 'cites'],
   observation: ['text', 'detail', 'from', 'cites'],
   entity: ['text', 'detail'],
   unknown: ['text', 'detail'],
@@ -572,15 +589,18 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         const it = rep.items[k];
         const allowed = it ? STANDINGS[it.kind] : undefined;
         if (!it || !allowed || !('status' in it)) return skip(index, 'only a possibility, an assumption or a decision has a standing to change');
-        const status = allowed.find((s) => s === op.status);
+        // "ruled out" said of a candidate is setting it aside (one word for both, read without knowing the kind)
+        const status = allowed.find((s) => s === (it.kind === 'candidate' && op.status === 'ruled_out' ? 'rejected' : op.status));
         if (!status) return skip(index, 'not a standing');
         // the person's assumptions and decisions are theirs; and only the person makes or reverses a decision
         if (ai && it.by === 'person' && it.kind !== 'hypothesis') return skip(index, 'made by the person: the assistant does not change its standing');
         if (ai && it.kind === 'decision' && status !== 'proposed') return skip(index, 'only the person makes or reverses a decision');
+        // the person shortlists and brings back; the assistant only sets aside what the person asked to have set aside
+        if (ai && it.kind === 'candidate' && status !== 'rejected') return skip(index, 'only the person shortlists or brings back a candidate');
         const because = clip(op.because, REP_LIMITS.because);
         const cur = it as RepItem & { status: string; because?: string };
         if (status === cur.status && (because || '') === (cur.because || '')) return;
-        const word = it.kind === 'hypothesis' ? STATUS_WORD[cur.status as HypothesisStatus] : it.kind === 'assumption' ? ASSUMPTION_WORD[cur.status as keyof typeof ASSUMPTION_WORD] : DECISION_WORD[cur.status as keyof typeof DECISION_WORD];
+        const word = it.kind === 'hypothesis' ? STATUS_WORD[cur.status as HypothesisStatus] : it.kind === 'assumption' ? ASSUMPTION_WORD[cur.status as keyof typeof ASSUMPTION_WORD] : it.kind === 'candidate' ? CANDIDATE_WORD[cur.status as keyof typeof CANDIDATE_WORD] : DECISION_WORD[cur.status as keyof typeof DECISION_WORD];
         const was = `${word}${cur.because ? ` — ${cur.because}` : ''}`;
         const next = withWas({ ...it, status, ...(because ? { because } : { because: undefined }), edited: ctx.at } as RepItem, was, ctx.by, ctx.at);
         if (!ai) delete next.review;
@@ -830,6 +850,12 @@ export function applyRepOps(input: Representation, ops: readonly RepOp[], ctx: {
         }
         deferred = deferred.slice(-WORKSPACE_LIMITS.deferred);
         next.deferred = deferred;
+        // a creative exploration's preferences (lib/new-logos/allocator/state.ts mergeCreative)
+        if (obj(set.creative)) {
+          const creative = mergeCreative(cur.creative, set.creative as Record<string, unknown>, ctx.at);
+          if (creative) next.creative = creative;
+          else delete next.creative;
+        }
         const clean = sanitizeWorkspaceAllocation(next);
         if (same(clean ?? null, rep.allocation ?? null)) return;
         if (clean) rep.allocation = clean;

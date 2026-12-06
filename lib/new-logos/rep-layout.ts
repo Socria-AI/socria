@@ -15,7 +15,7 @@
 // representation itself. Pure: no I/O.
 
 import { GAP, placeNear, withItem, type Box, type CanvasLayout } from './canvas';
-import { itemById, otherEnd, type RepItem, type RepKind, type Representation } from './representation';
+import { itemById, otherEnd, type CandidateForm, type RepItem, type RepKind, type Representation } from './representation';
 
 export const repRef = (id: string) => `r:${id}`;
 export const isRepRef = (ref: string) => ref.startsWith('r:');
@@ -33,6 +33,7 @@ export const REP_WIDTH: Record<RepKind, number> = {
   decision: 300,
   goal: 300,
   idea: 250,
+  candidate: 200,
   metric: 200,
   timeline: 400,
   sequence: 360,
@@ -87,10 +88,19 @@ export function estimateSize(it: RepItem): { w: number; h: number } {
       return { w, h: 64 + (it.prim.type === 'table' ? it.prim.data.rows.length : 3) * 30 };
     case 'unknown':
       return { w, h: 26 + lines(it.text) * 20 + (it.answer ? lines(it.answer) * 20 + 8 : 0) };
+    case 'candidate': {
+      // set in type by what it is: a name is a word, a line a line, a concept a short title
+      const cw = CANDIDATE_WIDTH[it.form];
+      const cl = (fontW: number) => Math.max(1, Math.ceil((it.text.length * fontW) / Math.max(60, cw - 24)));
+      return it.form === 'name' || it.form === 'term' ? { w: cw, h: 30 + cl(14) * 30 } : it.form === 'phrase' ? { w: cw, h: 18 + cl(9) * 25 } : { w: cw, h: 22 + cl(7.6) * 21 };
+    }
     default:
       return { w, h: 26 + lines(it.text) * 21 };
   }
 }
+
+/** A candidate's width by what it is. */
+export const CANDIDATE_WIDTH: Record<CandidateForm, number> = { name: 200, term: 220, phrase: 300, concept: 280, narrative: 300, solution: 280 };
 
 type Side = 'right' | 'left' | 'below' | 'above';
 const SIDES: Record<RepKind, Side[]> = {
@@ -105,6 +115,7 @@ const SIDES: Record<RepKind, Side[]> = {
   decision: ['below', 'right'],
   goal: ['above', 'right'],
   idea: ['right', 'below'],
+  candidate: ['right', 'below'],
   metric: ['right', 'below'],
   timeline: ['below', 'right'],
   sequence: ['below', 'right'],
@@ -178,6 +189,69 @@ export function anchorFor(rep: Representation, id: string, near: ReadonlyMap<str
   return linked[0] ?? (qs.length ? qs[qs.length - 1].id : null);
 }
 
+/** Whether an idea is a creative direction: candidates are part of it. */
+export const isDirection = (rep: Representation, id: string) => rep.relations.some((r) => r.to === id && r.kind === 'part_of' && itemById(rep, r.from)?.kind === 'candidate');
+
+/**
+ * A creative collection is laid out as columns, one per direction: the directions side by side beneath what they serve
+ * (the objective, read as the collection's heading), each direction's candidates beneath it, the newest at the bottom. A variation, blend or
+ * refinement goes in a lane to the right of the collection, level with what it grew from. Nothing placed is moved.
+ */
+function collectionSpot(
+  rep: Representation,
+  it: RepItem,
+  layout: CanvasLayout,
+  size: { w: number; h: number },
+  sizeOf: (ref: string) => { w: number; h: number },
+  free: (b: Box) => boolean,
+  placed: (id: string) => boolean
+): { x: number; y: number } | null {
+  const boxOf = (id: string): Box | null => {
+    const at = layout.items[repRef(id)];
+    return at ? { x: at.x, y: at.y, ...sizeOf(repRef(id)) } : null;
+  };
+  const down = (x: number, y: number) => {
+    for (let k = 0; k < 60; k++) {
+      const p = { x, y: y + k * (GAP / 2) };
+      if (free({ ...p, ...size })) return p;
+    }
+    return null;
+  };
+  const members = (dir: string) => rep.relations.filter((r) => r.to === dir && r.kind === 'part_of' && placed(r.from) && itemById(rep, r.from)?.kind === 'candidate').map((r) => r.from);
+  const collection = () => rep.items.filter((i) => placed(i.id) && (i.kind === 'candidate' || (i.kind === 'idea' && isDirection(rep, i.id))));
+  const rightEdge = (ids: string[]) => Math.max(...ids.map((id) => boxOf(id)).filter((b): b is Box => !!b).map((b) => b.x + b.w));
+  if (it.kind === 'candidate') {
+    const dir = rep.relations.find((r) => r.from === it.id && r.kind === 'part_of' && placed(r.to) && itemById(rep, r.to)?.kind === 'idea')?.to;
+    if (dir) {
+      const d = boxOf(dir)!;
+      const bottom = Math.max(d.y + d.h, ...members(dir).map((m) => boxOf(m)).filter((b): b is Box => !!b).map((b) => b.y + b.h));
+      return down(d.x, bottom + GAP / 2);
+    }
+    const parents = rep.relations.filter((r) => r.from === it.id && r.kind === 'derives' && placed(r.to) && itemById(rep, r.to)?.kind === 'candidate').map((r) => r.to);
+    if (parents.length) {
+      const ys = parents.map((p) => boxOf(p)!.y);
+      const all = collection().map((i) => i.id);
+      return down(Math.round(rightEdge(all) + GAP * 1.5), Math.min(...ys));
+    }
+    return null;
+  }
+  if (it.kind === 'idea' && isDirection(rep, it.id)) {
+    const goal = rep.relations.find((r) => r.from === it.id && r.kind === 'part_of' && placed(r.to))?.to;
+    const siblings = rep.items.filter((i) => i.kind === 'idea' && i.id !== it.id && placed(i.id) && isDirection(rep, i.id) && (!goal || rep.relations.some((r) => r.from === i.id && r.kind === 'part_of' && r.to === goal))).map((i) => i.id);
+    if (siblings.length) {
+      const top = Math.min(...siblings.map((id) => boxOf(id)!.y));
+      return down(Math.round(rightEdge([...siblings, ...siblings.flatMap(members)]) + GAP * 1.5), top);
+    }
+    if (goal) {
+      // the objective reads as the collection's heading; the directions run beneath it, left to right
+      const g = boxOf(goal)!;
+      return down(g.x, Math.round(g.y + g.h + GAP * 1.5));
+    }
+    return null;
+  }
+  return null;
+}
+
 /**
  * Places for the items in `ids` that have none, in the representation's order, each beside its anchor on its kind's
  * side, never over anything already on the canvas (of any kind). Deterministic: the same inputs give the same places.
@@ -204,9 +278,11 @@ export function placeRep(
     if (placed(it.id)) continue;
     const ref = repRef(it.id);
     const size = sizeOf(ref);
-    let spot: { x: number; y: number } | null = null;
-    const anchor = anchorFor(rep, it.id, nearMap, placed) ?? (lead && lead !== it && placed(lead.id) ? lead.id : null);
-    if (anchor) {
+    let spot: { x: number; y: number } | null = collectionSpot(rep, it, next, size, sizeOf, free, placed);
+    const anchor = spot ? null : anchorFor(rep, it.id, nearMap, placed) ?? (lead && lead !== it && placed(lead.id) ? lead.id : null);
+    if (spot) {
+      // a creative collection's place: a direction's column, or the lane beside what a variation grew from
+    } else if (anchor) {
       const at = next.items[repRef(anchor)];
       const a = { x: at.x, y: at.y, ...sizeOf(repRef(anchor)) };
       const anchorKind = itemById(rep, anchor)?.kind;

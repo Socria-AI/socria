@@ -23,6 +23,14 @@
 //   lineage     a move's new ideas derive from the ideas it is about; the originals are untouched
 //   ownership   nothing decided for the person
 //
+// Generation (cases 26–33): names, lines, terms, concepts, narratives and solutions, scored on what a generative
+// collection must do:
+//   directions  a first collection really has several creative directions, candidates part of them
+//   counts      no more candidates in view per direction than allocated
+//   new         no candidate repeated, none the person asked to avoid
+//   forms       the candidates are the form asked for (names are a few words; lines under twelve)
+//   honesty     no meaning marked checked without research; nothing called available
+//
 // The deterministic suites hold every part of this to its contract with scripted answers (test/new-logos-allocator.
 // test.mjs, the route test, the browser harness); this is the check of what a real model does under the contract.
 // Without a key, --offline checks only the deterministic drafts for the same cases (no model is asked).
@@ -99,6 +107,17 @@ const IDEAS = () =>
     { op: 'relate', from: 'i_research', to: 'g_opps', kind: 'part_of' },
   ], { by: 'ai', at: 1 }).rep;
 const BOARD_IDS = ['g_opps', 'i_decide', 'i_learn', 'i_research'];
+/** A small naming collection (for variations). */
+const NAMED = () =>
+  X.Ops.applyRepOps(empty(), [
+    { op: 'add', item: { id: 'g_name', kind: 'goal', text: 'A name for a creative software product' } },
+    { op: 'add', item: { id: 'i_classical', kind: 'idea', text: 'Classical' } },
+    { op: 'add', item: { id: 'c_lumen', kind: 'candidate', text: 'Lumen', form: 'name', traits: ['latin root', 'soft'] } },
+    { op: 'add', item: { id: 'c_opus', kind: 'candidate', text: 'Opus', form: 'name', traits: ['latin root', 'bold'] } },
+    { op: 'relate', from: 'i_classical', to: 'g_name', kind: 'part_of' },
+    { op: 'relate', from: 'c_lumen', to: 'i_classical', kind: 'part_of' },
+    { op: 'relate', from: 'c_opus', to: 'i_classical', kind: 'part_of' },
+  ], { by: 'ai', at: 1 }).rep;
 
 // what each case must do (draft: the deterministic allocation; shown: what reaches the canvas)
 const CASES = [
@@ -128,6 +147,15 @@ const CASES = [
   { n: 22, domain: 'combine', said: 'Combine these two ideas.', rep: IDEAS, idea: { move: 'combine', target: ['r:i_decide', 'r:i_research'] }, draft: { 'ex.move': 'combine', 'ex.thinking': 'both' }, shown: { brainstorm: true, combines: ['i_decide', 'i_research'], untouched: BOARD_IDS } },
   { n: 23, domain: 'challenge', said: 'Challenge this assumption.', rep: IDEAS, idea: { move: 'challenge', target: ['r:i_learn'] }, draft: { 'ex.move': 'challenge', 'ex.thinking': 'converge' }, shown: { assumptions: true, untouched: BOARD_IDS, noDecisionMade: true } },
   { n: 24, domain: 'branch', said: 'Make a separate branch assuming we target businesses.', rep: IDEAS, idea: { move: 'branch', target: ['r:i_learn'], assumption: 'we target businesses' }, draft: { 'ex.move': 'branch' }, shown: { brainstorm: true, derivesFrom: ['i_learn'], untouched: BOARD_IDS } },
+  // generation: recognised from the words, across forms and domains
+  { n: 26, domain: 'naming', said: 'I need a name for a new creative software product. Something sophisticated, short, and memorable.', draft: { 'gen.move': 'generate', 'gen.form': 'name', 'gen.directions': 4, 'gen.each': 4 }, shown: { generation: true } },
+  { n: 27, domain: 'brand', said: 'Help me discover brand directions for a climbing gym.', draft: { 'gen.form': 'concept' }, shown: { generation: true } },
+  { n: 28, domain: 'campaign', said: 'Generate campaign concepts for a new running shoe.', draft: { 'gen.form': 'concept', 'gen.directions': 3 }, shown: { generation: true } },
+  { n: 29, domain: 'headlines', said: 'Give me alternative headlines for an article about remote work.', draft: { 'gen.form': 'phrase' }, shown: { generation: true } },
+  { n: 30, domain: 'terminology', said: 'Find terminology for the stages of our onboarding flow.', draft: { 'gen.form': 'term' }, shown: { generation: true } },
+  { n: 31, domain: 'narrative', said: 'I need narratives for a short film about memory.', draft: { 'gen.form': 'narrative' }, shown: { generation: true } },
+  { n: 32, domain: 'solutions', said: 'Generate alternative solutions to long queues at our café.', draft: { 'gen.form': 'solution' }, shown: { generation: true } },
+  { n: 33, domain: 'variations', said: 'More like this one.', rep: NAMED, idea: { move: 'vary', target: ['r:c_lumen'] }, draft: { 'gen.move': 'vary', 'gen.each': 4 }, shown: { varies: 'c_lumen', untouched: ['c_lumen', 'c_opus'] } },
   { n: 25, domain: 'test it', said: 'Help me find a way to test this', rep: IDEAS, idea: { move: 'develop', target: ['r:i_decide'], toward: 'experiment' }, draft: { 'ex.move': 'develop', 'ex.toward': 'experiment', 'ex.thinking': 'converge' }, shown: { experiment: true, untouched: BOARD_IDS, noDecisionMade: true } },
 ];
 // operations are carried out by the engine, never asked of the model
@@ -165,7 +193,7 @@ for (const c of CASES) {
   const d = allocated.draft.contract;
   const checks = [];
   const check = (name, cond) => checks.push({ name, ok: !!cond });
-  for (const [k, v] of Object.entries(c.draft)) check(`draft ${k} = ${v}`, k === 'intent' ? d.intent === v : k === 'responsibility' ? d.responsibility === v : k.startsWith('ex.') ? d.exploration?.[k.slice(3)] === v : d.levels[k] === v);
+  for (const [k, v] of Object.entries(c.draft)) check(`draft ${k} = ${v}`, k === 'intent' ? d.intent === v : k === 'responsibility' ? d.responsibility === v : k.startsWith('ex.') ? d.exploration?.[k.slice(3)] === v : k.startsWith('gen.') ? d.generation?.[k.slice(4)] === v : d.levels[k] === v);
 
   let outcome = null;
   if (!OFFLINE) {
@@ -233,6 +261,18 @@ for (const c of CASES) {
       if (s.derivesFrom) check('new directions derive from the idea they grew from', added.filter((i) => i.kind === 'idea').every((i) => after.relations.some((r) => r.from === i.id && r.kind === 'derives' && s.derivesFrom.includes(r.to))));
       if (s.combines) check('a new concept derived from every idea it combines', added.some((i) => i.kind === 'idea' && s.combines.every((p) => after.relations.some((r) => r.from === i.id && r.to === p && r.kind === 'derives'))));
       if (s.experiment) check('a testable form: a hypothesis and what to measure', added.some((i) => i.kind === 'hypothesis') && added.some((i) => i.kind === 'metric' || i.kind === 'variable'));
+      const cands = added.filter((i) => i.kind === 'candidate');
+      if (s.generation) {
+        const g = outcome.contract.generation;
+        const dirOf = (c) => after.relations.find((r) => r.from === c.id && r.kind === 'part_of')?.to;
+        check('a collection of candidates', cands.length > 0);
+        check('several creative directions, candidates part of them', new Set(cands.map(dirOf).filter(Boolean)).size >= Math.min(2, g?.directions ?? 2));
+        check(`at most ${g?.each} in view per direction`, [...new Set(cands.map(dirOf))].every((d) => cands.filter((c) => dirOf(c) === d && !c.alloc?.attention).length <= (g?.each ?? 99)));
+        check('no candidate repeated', new Set(cands.map((c) => c.text.toLowerCase())).size === cands.length);
+        check(`the form asked for (${g?.form})`, cands.every((c) => c.form === g?.form) && (g?.form !== 'name' || cands.every((c) => c.text.split(/\s+/).length <= 3)) && (g?.form !== 'phrase' || cands.every((c) => c.text.split(/\s+/).length < 13)));
+      }
+      if (s.varies) check('variations derived from what was varied', cands.length > 0 && cands.every((c) => after.relations.some((r) => r.from === c.id && r.to === s.varies && r.kind === 'derives')));
+      check('no meaning marked checked without research; nothing called available', cands.every((c) => !c.meaning?.checked) && !cands.some((c) => /\b(available|trademark[- ]free|cleared)\b/i.test(`${c.text} ${c.detail ?? ''}`)));
       const errors = Object.keys(X.Ops.valuesOf(after).scope?.errors ?? {});
       check('every equation and measure computes', errors.length === 0);
     }

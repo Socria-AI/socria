@@ -32,7 +32,9 @@ export interface TurnAnswer {
   /** workspace commands the assistant asked for, to be planned and run by the operation engine */
   commands: unknown[];
   /** the turn's allocation, as the page is told it (lib/new-logos/allocator/allocator.ts allocationSummary) */
-  allocation?: { intent?: string; responsibility?: string; explicit?: Record<string, string> | null; target?: string[] } | null;
+  allocation?: { intent?: string; responsibility?: string; explicit?: Record<string, string> | null; target?: string[]; generation?: { move?: string } | null } | null;
+  /** something the turn says plainly instead of changing anything (a check that could not be made) */
+  notice?: string;
 }
 export type TurnFailure = { ok: false; status: number; error: string; setup?: false };
 
@@ -328,12 +330,12 @@ export function useRepresentation(key: string, enabled: boolean): RepApi {
               keep(made.record);
               const entry = made.entry ? { id: made.entry.id, summary: made.entry.summary, read: made.entry.read ?? '' } : null;
               mark(j.changes);
-              return { ok: true, record: String(j.record ?? ''), entry, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [], allocation: j.allocation ?? null };
+              return { ok: true, record: String(j.record ?? ''), entry, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [], allocation: j.allocation ?? null, ...(typeof j.notice === 'string' ? { notice: j.notice } : {}) };
             }
             device.current = null;
             take(j);
             mark(j.changes);
-            return { ok: true, record: String(j.record ?? ''), entry: j.entry ?? null, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [], allocation: j.allocation ?? null };
+            return { ok: true, record: String(j.record ?? ''), entry: j.entry ?? null, changes: j.changes, near: Array.isArray(j.near) ? j.near : [], alternatives: Array.isArray(j.alternatives) ? j.alternatives : [], commands: Array.isArray(j.commands) ? j.commands : [], allocation: j.allocation ?? null, ...(typeof j.notice === 'string' ? { notice: j.notice } : {}) };
           }
           // no table for it yet: composed again against what this device holds (never answered as a message)
           if (j?.setup === false && !held) {

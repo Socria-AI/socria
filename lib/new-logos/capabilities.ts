@@ -21,6 +21,7 @@ import type { RepItem } from './representation';
 /** The representations the registry knows, as the canvas draws them. */
 export type Rep =
   | 'idea'
+  | 'candidate'
   | 'variable'
   | 'vector'
   | 'pair'
@@ -101,6 +102,7 @@ export const REPRESENTATIONS: Record<Rep, RepInfo> = {
   thought: { label: 'A thought', ops: ['isolate', 'lock'] },
   possibility: { label: 'A possibility', ops: ['isolate', 'lock'] },
   idea: { label: 'An idea', ops: ['isolate', 'lock'] },
+  candidate: { label: 'A candidate', ops: ['isolate', 'lock'] },
   source: { label: 'A source', ops: ['isolate', 'lock'] },
   list: { label: 'Steps or events', ops: ['transform', 'isolate', 'lock'] },
   other: { label: 'A component', ops: ['isolate', 'lock'] },
@@ -141,6 +143,8 @@ export function representationOf(it: RepItem): Rep {
       return 'possibility';
     case 'idea':
       return 'idea';
+    case 'candidate':
+      return 'candidate';
     case 'document':
       return 'source';
     case 'timeline':
@@ -234,6 +238,10 @@ export function dropFor(source: RepItem, target: RepItem): { op: string; label: 
   if (s === 'variable' && t === 'variable') return { op: 'link', label: 'Link: make this follow that one' };
   if ((s === 'equation' || s === 'function') && (t === 'equation' || t === 'function')) return { op: 'combine', label: 'Make a system of equations' };
   if (s === 'source' && (t === 'finding' || t === 'thought' || t === 'possibility' || t === 'question')) return { op: 'connect', label: 'Attach as evidence' };
+  // one candidate brought onto another: an offer to blend them (made only when the person chooses it); onto a creative
+  // direction: moved into it
+  if (s === 'candidate' && t === 'candidate') return { op: 'blend-candidates', label: 'Blend these…' };
+  if (s === 'candidate' && t === 'idea') return { op: 'move-to-direction', label: 'Move into this direction' };
   // one idea brought onto another: an offer to combine them (made only when the person chooses it, never by overlap)
   if (s === 'idea' && (t === 'idea' || t === 'possibility' || t === 'thought')) return { op: 'combine-ideas', label: 'Combine these ideas…' };
   if (t === 'idea' && (s === 'possibility' || s === 'thought')) return { op: 'combine-ideas', label: 'Combine these ideas…' };

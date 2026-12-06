@@ -27,6 +27,7 @@ const SHORT: Record<string, string> = {
   explore: 'What if it is wrong?', across: 'Elsewhere', 'merge-scenario': 'Bring into the original', 'restore-previous': 'Earlier wording',
   instrument: 'Control with…', extract: 'Pull out', decompose: 'Break into parts', overlay: 'Overlay', combine: 'Combine', freeze: 'Freeze', 'compare-values': 'Compare', link: 'Link',
   'combine-ideas': 'Combine', 'explore-idea': 'Explore', 'challenge-idea': 'Challenge', 'develop-idea': 'Develop', 'keep-idea': 'Keep', 'branch-idea': 'Branch', 'discover-idea': 'Across fields',
+  'vary-candidates': 'More like this', 'blend-candidates': 'Blend', 'shortlist-candidates': 'Shortlist', 'reject-candidates': 'Set aside', 'steer-candidates': 'Steer', 'compare-candidates': 'Compare', 'develop-candidate': 'Develop', 'meaning-candidate': 'What it means',
   isolate: 'Isolate', animate: 'Animate', 'copy-independent': 'Independent copy', lock: 'Pin', graph: 'Plot it', differentiate: 'Derivative', solve: 'Solve', regression: 'Fit a line', slice: 'Slice', revolve: 'Revolve', 'to-3d': 'Show in 3D',
 };
 const INSTRUMENT_LABEL: Record<string, string> = { scrub: 'As a number to drag', dial: 'As a dial', lever: 'As a slider', time: 'As a time scrubber', number: 'As a typed number', switch: 'As a switch' };
@@ -79,6 +80,13 @@ function entries(ctx: WorkspaceCtx): { primary: Act[]; more: { label: string; ac
   return { primary, more, label };
 }
 
+/** The navigation dock's width as drawn (none when it is hidden): what floats over the canvas starts beside it. */
+export function dockWidth(): number {
+  if (typeof document === 'undefined') return 0;
+  const root = document.querySelector('.nl-root');
+  return root ? parseFloat(getComputedStyle(root).getPropertyValue('--nl-dock-w')) || 0 : 0;
+}
+
 export function ActionBar({ ctx, onAct, hidden }: { ctx: WorkspaceCtx; onAct: (a: Act) => void; hidden?: boolean }) {
   const box = useSelectionBox(ctx.selection);
   const [more, setMore] = useState(false);
@@ -88,9 +96,11 @@ export function ActionBar({ ctx, onAct, hidden }: { ctx: WorkspaceCtx; onAct: (a
   if (!primary.length && !rest.length) return null;
   const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
   const top = box.top > 140 ? box.top - 44 : Math.min(window.innerHeight - 150, box.bottom + 10);
-  const left = narrow ? 8 : Math.max(8, Math.min(window.innerWidth - 360, box.left));
+  // never under the navigation dock (it sits above the canvas and would take the bar's presses)
+  const edge = dockWidth() + 8;
+  const left = narrow ? edge : Math.max(edge, Math.min(window.innerWidth - 360, box.left));
   return (
-    <div className="nl-actbar nl-cv-ui" role="toolbar" aria-label={`Actions for what is selected (${ctx.selection.length})`} style={narrow ? { left: 8, right: 8, top } : { left, top }}>
+    <div className="nl-actbar nl-cv-ui" role="toolbar" aria-label={`Actions for what is selected (${ctx.selection.length})`} style={narrow ? { left, right: 8, top } : { left, top }}>
       {ctx.selection.length > 1 ? <span className="nl-actbar-count">{ctx.selection.length} selected</span> : null}
       {primary.map((a, k) => (
         <button key={k} type="button" className="nl-actbar-btn" onClick={() => onAct(a)}>

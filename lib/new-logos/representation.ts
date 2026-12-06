@@ -36,7 +36,7 @@ import { PRIMITIVE_ID_RE, PRIMITIVE_LIMITS, sanitizePrimitive, sanitizeVariable,
 
 // ── vocabulary ───────────────────────────────────────────────────────
 
-export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'idea', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
+export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'idea', 'candidate', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
 export type RepKind = (typeof REP_KINDS)[number];
 export const isRepKind = (v: unknown): v is RepKind => typeof v === 'string' && (REP_KINDS as readonly string[]).includes(v);
 
@@ -85,6 +85,7 @@ export const KIND_WORD: Record<RepKind, string> = {
   decision: 'Decision',
   goal: 'Goal',
   idea: 'Idea',
+  candidate: 'Candidate',
   metric: 'Measure',
   timeline: 'Timeline',
   sequence: 'Steps',
@@ -109,6 +110,7 @@ export const KIND_COUNT: Record<RepKind, [string, string]> = {
   decision: ['decision', 'decisions'],
   goal: ['goal', 'goals'],
   idea: ['idea', 'ideas'],
+  candidate: ['candidate', 'candidates'],
   metric: ['measure', 'measures'],
   timeline: ['timeline', 'timelines'],
   sequence: ['set of steps', 'sets of steps'],
@@ -125,10 +127,11 @@ export const STATUS_WORD: Record<HypothesisStatus, string> = { open: 'Open', str
 export const ASSUMPTION_WORD: Record<AssumptionStatus, string> = { held: 'Held', questioned: 'Questioned', wrong: 'Wrong' };
 export const DECISION_WORD: Record<DecisionStatus, string> = { proposed: 'Proposed', made: 'Made', reversed: 'Reversed' };
 /** The standings an item of a kind may take, when it has one. */
-export const STANDINGS: Partial<Record<RepKind, readonly string[]>> = { hypothesis: STATUSES, assumption: ASSUMPTION_STATUSES, decision: DECISION_STATUSES };
-/** Whether an item still stands: a possibility not ruled out, an assumption not known to be wrong, a decision not reversed. */
+export const STANDINGS: Partial<Record<RepKind, readonly string[]>> = { hypothesis: STATUSES, assumption: ASSUMPTION_STATUSES, decision: DECISION_STATUSES, candidate: ['open', 'shortlisted', 'rejected'] };
+/** Whether an item still stands: a possibility not ruled out, an assumption not known to be wrong, a decision not
+ *  reversed, a candidate not set aside. */
 export const stands = (it: { kind: RepKind; status?: string }) =>
-  !((it.kind === 'hypothesis' && it.status === 'ruled_out') || (it.kind === 'assumption' && it.status === 'wrong') || (it.kind === 'decision' && it.status === 'reversed'));
+  !((it.kind === 'hypothesis' && it.status === 'ruled_out') || (it.kind === 'assumption' && it.status === 'wrong') || (it.kind === 'decision' && it.status === 'reversed') || (it.kind === 'candidate' && it.status === 'rejected'));
 export const BASIS_WORD: Record<Basis, string> = { known: 'Well established', derived: 'Worked out', sourced: 'From a source', interpretation: 'An interpretation' };
 export const FROM_WORD: Record<ObservedFrom, string> = { person: 'You said', source: 'In a source', record: 'On record' };
 export const REL_WORD: Record<RelKind, string> = {
@@ -257,6 +260,33 @@ export interface Linked {
 export const IDEA_BASES = ['suggested', 'project', 'researched'] as const;
 export type IdeaBasis = (typeof IDEA_BASES)[number];
 export const IDEA_BASIS_WORD: Record<IdeaBasis, string> = { suggested: 'A suggestion to explore', project: 'From your own work', researched: 'From research' };
+/** A CANDIDATE is a generated possibility for the person to consider, keep or develop: a name, a line (a headline, a
+ *  slogan, a tagline), a term, a concept, a narrative, a solution. Its form says what it is, and the canvas shows each
+ *  form in its own way (a name as a word, set in type; a line as a line; a concept as a short title). It keeps its
+ *  identity through variation (variations, blends and refinements are new candidates derived from it), the person's
+ *  judgement of it (its standing: open, shortlisted, set aside), a few characteristics (traits) that comparison,
+ *  steering and preferences use, and, only from research given, what it means or where it comes from. */
+export const CANDIDATE_FORMS = ['name', 'phrase', 'term', 'concept', 'narrative', 'solution'] as const;
+export type CandidateForm = (typeof CANDIDATE_FORMS)[number];
+export const CANDIDATE_STATUSES = ['open', 'shortlisted', 'rejected'] as const;
+export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
+export const CANDIDATE_WORD: Record<CandidateStatus, string> = { open: 'Open', shortlisted: 'Shortlisted', rejected: 'Set aside' };
+export const FORM_WORD: Record<CandidateForm, string> = { name: 'Name', phrase: 'Line', term: 'Term', concept: 'Concept', narrative: 'Narrative', solution: 'Solution' };
+export const CANDIDATE_LIMITS = { traits: 4, trait: 32, meaning: 220, gen: 120 } as const;
+/** What a candidate means or where it comes from: checked only when it rests on research given with it (its links);
+ *  otherwise said as unchecked, never as fact. */
+export interface Meaning {
+  text: string;
+  checked: boolean;
+}
+/** Where an idea or candidate is drawn from in the person's other work, checked (a workspace's component, or a kept node). */
+export function drawnOf(raw: unknown): Drawn | undefined {
+  const f = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  return f && typeof f.key === 'string' && /^(c|o|n):[A-Za-z0-9_-]{1,120}$/.test(f.key) && typeof f.id === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(f.id) ? { key: f.key, id: f.id, text: clip(f.text, 160) } : undefined;
+}
+/** A form for words with none said: a few words read as a name, more as a concept. */
+export const formOfWords = (text: string): CandidateForm => (text.trim().split(/\s+/).length <= 3 && text.trim().length <= 28 ? 'name' : 'concept');
+
 /** The component of the person's other work an idea draws on (a workspace's component, by key and id). */
 export interface Drawn {
   key: string;
@@ -331,6 +361,7 @@ export type RepItem = ItemBase &
     | { kind: 'decision'; text: string; status: DecisionStatus; because?: string }
     | { kind: 'goal'; text: string }
     | { kind: 'idea'; text: string; basis: IdeaBasis; from?: Drawn }
+    | { kind: 'candidate'; text: string; form: CandidateForm; status: CandidateStatus; basis: IdeaBasis; from?: Drawn; traits?: string[]; meaning?: Meaning; gen?: string }
     | { kind: 'metric'; text: string; value?: string; expr?: string; unit?: string; basis: Basis }
     | { kind: 'timeline'; text: string; events: TimelineEvent[] }
     | { kind: 'sequence'; text: string; steps: SequenceStep[] }
@@ -419,6 +450,7 @@ export const TEXT_MAX: Record<RepKind, number> = {
   decision: 240,
   goal: 200,
   idea: 160,
+  candidate: 160,
   metric: 80,
   timeline: 120,
   sequence: 120,
@@ -640,9 +672,30 @@ export function sanitizeItem(raw: unknown): RepItem | null {
       return text ? { ...base, kind, text } : null;
     case 'idea': {
       if (!text) return null;
-      const f = obj(o.from);
-      const from = f && typeof f.key === 'string' && /^(c|o|n):[A-Za-z0-9_-]{1,120}$/.test(f.key) && typeof f.id === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(f.id) ? { key: f.key, id: f.id, text: clip(f.text, 160) } : undefined;
+      const from = drawnOf(o.from);
       return { ...base, kind, text, basis: oneOf(IDEA_BASES, o.basis, 'suggested'), ...(from ? { from } : {}) };
+    }
+    case 'candidate': {
+      if (!text) return null;
+      const from = drawnOf(o.from);
+      const traits = [...new Set((Array.isArray(o.traits) ? o.traits : []).map((t) => clip(t, CANDIDATE_LIMITS.trait).toLowerCase()).filter(Boolean))].slice(0, CANDIDATE_LIMITS.traits);
+      const m = obj(o.meaning);
+      const meaningText = m ? clip(m.text, CANDIDATE_LIMITS.meaning) : typeof o.meaning === 'string' ? clip(o.meaning, CANDIDATE_LIMITS.meaning) : '';
+      // checked only when what it rests on is with it: a page found for it
+      const meaning = meaningText ? { text: meaningText, checked: !!m && m.checked === true && !!base.links?.length } : undefined;
+      const gen = clip(o.gen, CANDIDATE_LIMITS.gen);
+      return {
+        ...base,
+        kind,
+        text,
+        form: oneOf(CANDIDATE_FORMS, o.form, formOfWords(text)),
+        status: oneOf(CANDIDATE_STATUSES, o.status, 'open'),
+        basis: oneOf(IDEA_BASES, o.basis, 'suggested'),
+        ...(from ? { from } : {}),
+        ...(traits.length ? { traits } : {}),
+        ...(meaning ? { meaning } : {}),
+        ...(gen ? { gen } : {}),
+      };
     }
     case 'metric': {
       const value = clip(o.value, REP_LIMITS.value);
@@ -803,6 +856,8 @@ export function standingWords(it: RepItem): string {
       return 'Goal';
     case 'idea':
       return it.by === 'person' ? 'Your idea' : `Idea · ${IDEA_BASIS_WORD[it.basis].toLowerCase()}`;
+    case 'candidate':
+      return `${it.by === 'person' ? 'Yours · ' : ''}${CANDIDATE_WORD[it.status]}`;
     default:
       return it.by === 'person' ? 'Yours' : '';
   }
@@ -859,6 +914,10 @@ function itemLineOnly(it: RepItem, rep: Representation, values?: Record<string, 
       return `${it.id} · goal${who} · ${q(it.text)}${det}`;
     case 'idea':
       return `${it.id} · idea${who ? who : ` (${it.basis === 'project' ? 'from the person’s other work' : it.basis === 'researched' ? 'from research' : 'suggested'})`}${kept} · ${q(it.text)}${it.from ? ` — drawn from ${it.from.key}:${it.from.id}` : ''}${it.links?.length ? ` — ${it.links.map((l) => l.site).join(', ')}` : ''}${det}`;
+    case 'candidate': {
+      const dir = rep.relations.find((r) => r.from === it.id && r.kind === 'part_of');
+      return `${it.id} · candidate ${it.form} [${it.status === 'rejected' ? 'set aside by the person' : it.status === 'shortlisted' ? 'shortlisted by the person' : 'open'}]${who}${kept} · ${q(it.text)}${dir ? ` — in ${dir.to}` : ''}${it.traits?.length ? ` — traits: ${it.traits.join(', ')}` : ''}${it.meaning ? ` — meaning (${it.meaning.checked ? 'checked' : 'not checked'}): ${clip(it.meaning.text, 120)}` : ''}${it.from ? ` — drawn from ${it.from.key}:${it.from.id}` : ''}${det}`;
+    }
     case 'metric': {
       const v = it.expr && values ? values[`metric:${it.id}`] : undefined;
       return `${it.id} · measure (${it.basis})${who} · ${q(it.text)} = ${it.value ?? (it.expr ? `${it.expr}${v !== undefined && Number.isFinite(v) ? ` → ${v}` : ''}` : '')}${it.unit ? ` ${it.unit}` : ''}`;

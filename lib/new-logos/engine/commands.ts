@@ -19,6 +19,7 @@
 import { ALLOCATE_COMMANDS } from './allocate-commands';
 import type { Adjustment, IdeaRequest } from '../allocator/signals';
 import { IDEATE_COMMANDS } from './ideate-commands';
+import { GENERATE_COMMANDS } from './generate-commands';
 import { GAP, placeNear } from '../canvas';
 import { renameIn } from '../expr';
 import { ASSUMPTION_WORD, DECISION_WORD, KIND_WORD, REL_KINDS, REL_WORD, STATUS_WORD, clip, freshId, isModelKind, itemById, relationId, type RelKind, type RepItem, type Representation } from '../representation';
@@ -91,7 +92,9 @@ export type UiIntent =
   /** the navigation dock: a panel opened (with what it is asked to look for), or the dock hidden or shown */
   | { do: 'dock'; panel?: string; show?: boolean; query?: string; filter?: string }
   /** keep a component in the workspace as a node (Saved): searchable, referenceable, there to come back to */
-  | { do: 'keep'; ref: string; as: 'knowledge' | 'question' | 'decision' };
+  | { do: 'keep'; ref: string; as: 'knowledge' | 'question' | 'decision' }
+  /** the steering of a creative collection, opened beside what is selected */
+  | { do: 'steer' };
 
 export type NodeIntent =
   | { do: 'create'; type: 'objective'; title: string; then?: 'navigate' }
@@ -1065,6 +1068,7 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
     // an allocation control resolves its own scope (the selection, or the whole canvas)
     case 'allocate':
     case 'ideate':
+    case 'generate':
     case 'fold-away':
     case 'open-up':
     // quantitative commands take their words as written (an expression is not a reference to resolve)
@@ -1256,7 +1260,7 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   // practice is the student's: the assistant may set a problem or summarise progress, never answer, hint or reveal
   if (cmd && ['practice-answer', 'practice-hint', 'practice-solution'].includes(cmd.id)) return err('Answering, hints and solutions are the student’s to ask for.');
   // other versions and the history are the person's to make, bring back, discard or restore
-  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear', 'dock', 'navigate-home', 'ideate', 'allocate'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear', 'dock', 'navigate-home', 'ideate', 'generate', 'allocate'].includes(cmd.id)) return err('Not a command the assistant may run.');
   // a version (a frozen model) is the person's to make
   if (cmd.id === 'freeze' && o.model === true) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);
@@ -1498,6 +1502,7 @@ function REASONING_COMMANDS(): CommandDef[] {
     ...(GEOMETRY_COMMANDS() as unknown as CommandDef[]),
     ...(ALLOCATE_COMMANDS() as unknown as CommandDef[]),
     ...(IDEATE_COMMANDS() as unknown as CommandDef[]),
+    ...(GENERATE_COMMANDS() as unknown as CommandDef[]),
     {
       id: 'keep-tension',
       title: 'Keep the tension open',

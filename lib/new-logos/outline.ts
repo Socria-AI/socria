@@ -193,6 +193,9 @@ export function outlineOf(input: OutlineInput): OutlineNode {
   if (open.length) sections.push({ ref: '@open', label: 'Unresolved questions', kind: 'section', children: open.map((i) => leaf(`r:${i.id}`)!).filter(Boolean), refs: open.map((i) => `r:${i.id}`) });
   const pinned = Object.keys(layout.items).filter((r) => layout.items[r].locked && (r.startsWith('r:') ? items.has(r.slice(2)) : true)).sort((a, b) => pos(a) - pos(b));
   if (pinned.length) sections.push({ ref: '@pinned', label: 'Pinned', kind: 'section', children: pinned.map((r) => leaf(r)).filter((x): x is OutlineNode => !!x), refs: pinned });
+  // a creative collection's shortlist: always within reach, wherever the exploration has gone
+  const shortlist = rep.items.filter((i) => i.kind === 'candidate' && i.status === 'shortlisted' && placed(`r:${i.id}`)).map((i) => `r:${i.id}`);
+  if (shortlist.length) sections.push({ ref: '@shortlist', label: 'Shortlist', kind: 'section', children: shortlist.map((r) => leaf(r)).filter((x): x is OutlineNode => !!x), refs: shortlist });
   // concepts kept for later by the allocation: within reach, off the canvas (taken up from here, they are explored)
   const later = input.rep.allocation?.deferred ?? [];
   if (later.length)

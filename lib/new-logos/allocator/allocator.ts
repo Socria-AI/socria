@@ -145,6 +145,20 @@ function workspaceOps(a: Allocated, c: AllocationContract, rep: Representation):
   return Object.keys(set).length ? [{ op: 'allocate', set }] : [];
 }
 
+/**
+ * A creative collection's steering poles, as the model chose them for the task (two to four, each a pair of words that
+ * means something here: "Playful" and "Sophisticated" for a name). Kept when a collection starts or has none yet; the
+ * person's own leans are never replaced (lib/new-logos/allocator/state.ts mergeCreative).
+ */
+function creativeOps(c: AllocationContract, rep: Representation, turn: ModelTurn): RepOp[] {
+  const g = c.generation;
+  if (!g || !turn.steer.length) return [];
+  const have = rep.allocation?.creative?.dims ?? [];
+  if (have.length >= 2 && g.move !== 'generate') return [];
+  const dims = turn.steer.filter((d) => d.low.toLowerCase() !== d.high.toLowerCase()).slice(0, 4);
+  return dims.length >= 2 ? [{ op: 'allocate', set: { creative: { dims } } }] : [];
+}
+
 /** What the person said in words this turn, to keep for the session (the page holds it; standing ones are kept above). */
 export function explicitOf(a: Allocated, c: AllocationContract): Omit<Explicit, 'at'> | null {
   const ex: Partial<Omit<Explicit, 'at'>> = {};
@@ -258,7 +272,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
       if (deps.fatal?.(e)) throw e;
     }
   }
-  const ops = [...v.ops, ...workspaceOps(a, contract, rep)];
+  const ops = [...v.ops, ...workspaceOps(a, contract, rep), ...creativeOps(contract, rep, turn)];
   return { ok: true, turn: { ...turn, ops, commands: v.commands }, contract, findings: v.findings, metrics: metricsOf(v), explicit: explicitOf(a, contract) };
 }
 
@@ -278,6 +292,7 @@ export function allocationSummary(o: TurnOutcome) {
     reallocated: c.reallocated,
     rules: c.rules,
     exploration: c.exploration ?? null,
+    generation: c.generation ?? null,
     explicit: o.explicit,
     findings: o.findings.map((f) => ({ kind: f.kind, fix: f.fix })),
     metrics: o.metrics,

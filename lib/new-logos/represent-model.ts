@@ -28,6 +28,8 @@ export interface ModelTurn {
   /** the allocation the model proposed (raw: lib/new-logos/allocator/allocator.ts refines the draft with it, within the
    *  policies' bounds) */
   allocation: Record<string, unknown> | null;
+  /** for a creative collection: the poles it can be steered between, chosen for the task (raw; checked where kept) */
+  steer: { low: string; high: string }[];
 }
 
 /** A lookup table with no prototype: a word like "constructor" finds nothing. */
@@ -144,7 +146,8 @@ export function extractTurn(text: string): { value: Record<string, unknown> | nu
 const KIND_SYN: Record<string, RepKind> = table({
   question: 'question', central_question: 'question', focus: 'question',
   statement: 'statement', answer: 'statement', fact: 'statement', claim: 'statement', point: 'statement', finding: 'statement', conclusion: 'statement', support: 'statement', empathy: 'statement', note: 'statement', explanation_text: 'statement',
-  hypothesis: 'hypothesis', possibility: 'hypothesis', explanation: 'hypothesis', theory: 'hypothesis', interpretation: 'hypothesis', candidate: 'hypothesis',
+  hypothesis: 'hypothesis', possibility: 'hypothesis', explanation: 'hypothesis', theory: 'hypothesis', interpretation: 'hypothesis',
+  candidate: 'candidate', name_candidate: 'candidate', name_idea: 'candidate', slogan: 'candidate', tagline: 'candidate', headline: 'candidate', option_name: 'candidate', title_option: 'candidate',
   observation: 'observation', evidence: 'observation', given: 'observation', stated: 'observation', datum: 'observation',
   entity: 'entity', person: 'entity', actor: 'entity', party: 'entity', thing: 'entity', agent: 'entity', character: 'entity',
   unknown: 'unknown', missing: 'unknown', gap: 'unknown', open_question: 'unknown', clarify: 'unknown', clarifying_question: 'unknown', missing_information: 'unknown',
@@ -242,6 +245,11 @@ function itemOf(raw: Record<string, unknown>): Record<string, unknown> | null {
   if (out.from !== undefined) out.from = FROM_SYN[key(out.from)] ?? out.from;
   if (out.status !== undefined) out.status = STATUS_SYN[key(out.status)] ?? out.status;
   if (kind === 'entity' && !out.text && src.name) out.text = src.name;
+  // a candidate said as what it is ("name", "slogan", "term"): that is its form
+  if (kind === 'candidate' && !out.form) {
+    const f = /^(name_candidate|name_idea|option_name)$/.test(kindWord) ? 'name' : /^(slogan|tagline|headline|title_option)$/.test(kindWord) ? 'phrase' : '';
+    if (f) out.form = f;
+  }
   // a variable's name is its name, not its words
   if (kind === 'variable' && typeof src.name === 'string') out.name = src.name;
   if (kind === 'equation' && typeof src.name === 'string') out.name = src.name;
@@ -361,7 +369,7 @@ export function normalizeOp(raw: unknown): RepOp[] {
 /** The assistant's whole answer to a turn, read. */
 export function readModelOutput(text: string): ModelTurn {
   const { value, dropped } = extractTurn(text);
-  if (!value) return { read: '', ops: [], alternatives: [], commands: [], dropped, parsed: false, allocation: null };
+  if (!value) return { read: '', ops: [], alternatives: [], commands: [], dropped, parsed: false, allocation: null, steer: [] };
   const r = obj(value.read);
   const read = r ? clip([str(r.kind), str(r.goal ?? r.intent ?? r.summary)].filter(Boolean).join(': '), 200) : clip(value.read, 200);
   const rawOps: unknown[] = Array.isArray(value.ops) ? value.ops : Array.isArray(value.operations) ? value.operations : Array.isArray(value.changes) ? value.changes : [];
@@ -380,5 +388,11 @@ export function readModelOutput(text: string): ModelTurn {
     if (label && ask && alternatives.length < 3) alternatives.push({ label, ask });
   }
   const commands = (Array.isArray(value.commands) ? value.commands : []).filter((c) => obj(c) && typeof (c as Record<string, unknown>).command === 'string').slice(0, 12);
-  return { read, ops, alternatives, commands, dropped: bad, parsed: true, allocation: obj(value.allocation) };
+  const steer: ModelTurn['steer'] = [];
+  for (const d of Array.isArray(value.steer) ? value.steer : []) {
+    const x = obj(d);
+    const pair = x ? [str(x.low ?? x.from ?? x.left), str(x.high ?? x.to ?? x.right)] : typeof d === 'string' ? d.split(/\s*(?:↔|<->|–|—|\bto\b|\bvs\.?\b|-)\s*/i) : [];
+    if (pair.length === 2 && pair[0].trim() && pair[1].trim() && steer.length < 4) steer.push({ low: pair[0].trim().slice(0, 24), high: pair[1].trim().slice(0, 24) });
+  }
+  return { read, ops, alternatives, commands, dropped: bad, parsed: true, allocation: obj(value.allocation), steer };
 }

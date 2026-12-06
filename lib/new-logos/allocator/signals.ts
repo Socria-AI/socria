@@ -16,8 +16,8 @@
 
 import { readSignals } from '../../core4/signals';
 import { QUANTITATIVE } from '../composition-check';
-import type { RepItem, Representation } from '../representation';
-import type { IdeaMove, Intent, Responsibility, Toward } from './contract';
+import type { CandidateForm, RepItem, Representation } from '../representation';
+import type { GenMove, IdeaMove, Intent, Responsibility, Toward } from './contract';
 import type { StateSummary, WorkspaceAllocation } from './state';
 
 /** What a request asks of the allocation, in words the person used (an Omnibox control, or the request itself). */
@@ -35,11 +35,17 @@ export type AdjustMove = (typeof ADJUST_MOVES)[number];
 /** An exploratory operation asked for (lib/new-logos/engine/ideate-commands.ts): its move, the components it is about,
  *  and, for a branch, discovery or development, what it takes. */
 export interface IdeaRequest {
-  move: IdeaMove;
+  move: IdeaMove | GenMove;
   target: string[];
   assumption?: string;
   toward?: Toward;
   field?: string;
+  /** a generative move: what the candidates are, what to keep and change, the steering said with it, a fresh start */
+  form?: CandidateForm;
+  keep?: string[];
+  change?: string[];
+  steer?: string;
+  fresh?: boolean;
 }
 
 export interface TurnContext {
@@ -115,6 +121,16 @@ export interface Signals {
   state: StateSummary | null;
   workspace: WorkspaceAllocation | null;
   idea: IdeaRequest | null;
+  /** what a generative request says about itself: that it asks for candidates (names, lines, terms, concepts,
+   *  narratives, solutions), which, how many, and where to draw from */
+  generative: {
+    cue: boolean;
+    form: CandidateForm | null;
+    few: boolean;
+    many: boolean;
+    far: boolean;
+    field: string | null;
+  };
   /** what a creative or exploratory request says about itself (read from its words) */
   creative: {
     /** exploring, brainstorming, looking for ideas or opportunities */
@@ -169,6 +185,27 @@ const RESEARCHY = /\b(industr\w*|markets?|existing (products?|solutions?|tools?|
 const OPEN_ENDED = /\b((don'?t|do not) know what|anything|open[- ]ended|wherever|where (should|could) (i|we) (start|begin)|explore)\b/i;
 const COMPLEX_SCOPE = /\b(products?|opportunit\w*|business(es)?|markets?|industr\w*|research|strateg\w*|startups?|company|platform|technolog\w*|scien\w*|engineering|policy|curriculum)\b/i;
 const MANY = /\b(lots of|loads of|many|as many as|a wide range|dozens?|every (possible )?direction)\b/i;
+const FEW = /\b(a couple( of)?|two or three|one or two|a few|just one|a single|one good)\b/i;
+
+/** What a generative request asks for, by the words it uses (none: it does not ask for candidates). Names first: "a
+ *  name for a concept" asks for names. */
+const FORM_CUES: [CandidateForm, RegExp][] = [
+  ['name', /\b(names? (for|ideas?|that|which|inspired|like|from|with)\b|(a|some|new|good|better|catchy|short|memorable|possible|alternative|more|other|different|brand|product|company|project|feature|team|band|app|startup|business|shop|domain)\s+names?\b|naming\b|name (my|our|the|a|this|it|them)\b|what (should|could|can|do|would) (i|we) call|call (it|this|my|our|them)\b)/i],
+  ['phrase', /\b(slogans?|taglines?|tag lines?|strap ?lines?|headlines?|titles? (for|ideas?)|catch ?phrases?|subject lines?|(alternative|other|different|new|better) (wordings?|phrasings?|titles?|lines?)|ways to (say|phrase|word))\b/i],
+  ['term', /\b(terminolog\w*|(a|the|another|better) (word|term) for|words? for|terms? for|vocabulary for|what (do|would) you call)\b/i],
+  ['narrative', /\b(narratives?|story (ideas?|premises?|concepts?)|plot (ideas?|premises?)|premises? for)\b/i],
+  ['solution', /\b(alternative (solutions?|approaches|ways)|(possible |other |different )?(solutions?|approaches) (to|for)|other ways to (solve|approach|do))\b/i],
+  ['concept', /\b((campaign|product|feature|design|brand|logo|app|service|game|event|packaging|visual) concepts?|campaign (lines?|slogans?)|brand (directions?|identity|identities|positioning)|concepts? for)\b/i],
+];
+export function formOf(said: string): CandidateForm | null {
+  for (const [form, re] of FORM_CUES) if (re.test(said)) return form;
+  return null;
+}
+/** A source of inspiration named ("inspired by Latin", "from mythology"). */
+export function fieldOf(said: string): string | null {
+  const m = /\b(?:inspired by|drawn from|rooted in|based on|from|in the style of)\s+((?:ancient |old |classical |modern |medieval )?(?:latin|greek|old english|norse|japanese|french|german|italian|spanish|sanskrit|arabic|welsh|irish|mythology|myths?|history|historical \w+|nature|science|astronomy|music|architecture|botany|geology|physics|mathematics|poetry|literature)(?: (?:words?|roots?|terms?|names?))?)\b/i.exec(said);
+  return m ? m[1].toLowerCase() : null;
+}
 const FOLLOW_UP = /^(what (happens|would happen|if|about)|and |now |then |also |add |so |but |how about |what changes|does that|is that|why does that|why is that|okay|ok\b)/i;
 
 const STAKES: [RegExp, Signals['stakes']['areas'][number]][] = [
@@ -310,6 +347,10 @@ export function extractSignals(c: TurnContext): Signals {
   } else if (PRACTICE.test(said)) {
     kind = 'practice';
     cues.push('practice');
+  } else if (formOf(said)) {
+    // asked for candidates to consider (names, lines, terms, concepts…): generation, explored on the canvas
+    kind = 'explore';
+    cues.push('generative');
   } else if (asked.interaction === 'model') {
     kind = 'create';
     cues.push('model');
@@ -384,6 +425,14 @@ export function extractSignals(c: TurnContext): Signals {
     state: c.state ?? null,
     workspace: c.workspace ?? null,
     idea: c.idea ?? null,
+    generative: {
+      cue: !!formOf(said),
+      form: formOf(said),
+      few: FEW.test(said),
+      many: MANY.test(said),
+      far: UNCONVENTIONAL.test(said),
+      field: fieldOf(said),
+    },
     creative: {
       cue: !!c.idea || CREATIVE.test(said) || EXPLORE.test(said),
       open: OPEN_ENDED.test(said),

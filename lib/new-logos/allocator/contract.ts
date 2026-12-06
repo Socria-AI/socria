@@ -10,6 +10,7 @@
 // Pure: no I/O.
 
 import { clip } from '../clip';
+import { CANDIDATE_FORMS, type CandidateForm } from '../representation';
 
 export const ALLOCATION_VERSION = 1 as const;
 
@@ -112,6 +113,11 @@ export const LIMITS = {
     several: 5,
     many: 8,
   },
+  generation: {
+    // the most a generative turn may ever put in view (the allocation chooses fewer by the task)
+    directions: 6,
+    each: 6,
+  },
   visual: {
     // primary visuals (graphs, tables, timelines, sequences, diagrams, 3D views) and whether controls may show
     text: { primary: 0, controls: false, elements: false },
@@ -142,8 +148,8 @@ export type Research = (typeof RESEARCH)[number];
 /** The exploratory operations (lib/new-logos/engine/ideate-commands.ts). */
 export const IDEA_MOVES = ['start', 'explore', 'branch', 'diverge', 'combine', 'challenge', 'discover', 'connect', 'develop', 'organise', 'dedupe', 'practical'] as const;
 export type IdeaMove = (typeof IDEA_MOVES)[number];
-/** What an idea is developed into. */
-export const TOWARDS = ['concept', 'hypothesis', 'business', 'prototype', 'experiment', 'plan', 'decision', 'document'] as const;
+/** What an idea or a candidate is developed into. */
+export const TOWARDS = ['concept', 'hypothesis', 'business', 'prototype', 'experiment', 'plan', 'decision', 'document', 'brand'] as const;
 export type Toward = (typeof TOWARDS)[number];
 
 export interface Exploration {
@@ -160,6 +166,68 @@ export interface Exploration {
   assumption?: string;
   /** discover: the field or discipline to look in */
   field?: string;
+}
+
+// ── generation: how a creative collection is allocated ───────────────
+
+/** The generative operations (lib/new-logos/engine/generate-commands.ts): a first collection; one more direction
+ *  unlike the rest; an unexpected but relevant one; variations of what is selected; blends of several; a round steered
+ *  by what the person said; a refinement; a comparison; setting aside what matches something unwanted; what a candidate
+ *  means; whether names are already in use. */
+export const GEN_MOVES = ['generate', 'direction', 'surprise', 'vary', 'blend', 'steer', 'refine', 'compare', 'exclude', 'meaning', 'check'] as const;
+export type GenMove = (typeof GEN_MOVES)[number];
+/** How far variations move from what they come from. */
+export const REACHES = ['close', 'far'] as const;
+export type Reach = (typeof REACHES)[number];
+
+export interface Generation {
+  move: GenMove;
+  /** what the candidates are (a name, a line, a term, a concept, a narrative, a solution) */
+  form: CandidateForm;
+  /** new creative directions this turn (0: within the directions here, or around the candidates selected) */
+  directions: number;
+  /** candidates in view per direction, or per candidate varied (the rest are kept within reach) */
+  each: number;
+  reach: Reach;
+  /** characteristics to keep, and to change (variations, refinements) */
+  keep: string[];
+  change: string[];
+  /** the steering in force, in words: what the person said first, then where they put the steering poles */
+  steer: string[];
+  /** what never to propose: characteristics, words, directions set aside */
+  avoid: string[];
+  /** leanings inferred from what was shortlisted and set aside (weaker than anything said) */
+  lean: string[];
+  /** candidates kept outside the leanings, so the exploration does not close in on itself */
+  open: number;
+  research: Research;
+  /** a field or source of inspiration named ("Latin", "historical terminology") */
+  field?: string;
+  /** whether judging is wanted now (a comparison) */
+  evaluate: boolean;
+}
+
+export function sanitizeGeneration(raw: unknown): Generation | undefined {
+  const o = obj(raw);
+  if (!o) return undefined;
+  const int = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
+  const field = clip(o.field, 80);
+  return {
+    move: oneOf(GEN_MOVES, o.move, 'generate'),
+    form: oneOf(CANDIDATE_FORMS, o.form, 'concept'),
+    directions: int(o.directions, 0, LIMITS.generation.directions, 0),
+    each: int(o.each, 0, LIMITS.generation.each, 3),
+    reach: oneOf(REACHES, o.reach, 'close'),
+    keep: words(o.keep, 4, 40),
+    change: words(o.change, 4, 40),
+    steer: words(o.steer, 10, 80),
+    avoid: words(o.avoid, 12, 60),
+    lean: words(o.lean, 8, 40),
+    open: int(o.open, 0, 2, 0),
+    research: oneOf(RESEARCH, o.research, 'workspace'),
+    ...(field ? { field } : {}),
+    evaluate: o.evaluate === true,
+  };
 }
 
 // ── what must stay visible, and how components are allocated ─────────
@@ -229,6 +297,9 @@ export interface AllocationContract {
   /** a brainstorm's allocation: divergent or convergent, how many directions, how far from the obvious, whether to
    *  evaluate, where discovery may draw from, and the exploratory move (absent: not an exploration) */
   exploration?: Exploration;
+  /** a creative collection's allocation: the generative move, what the candidates are, how many directions and
+   *  candidates, the steering, what to avoid, the leanings and how open to keep it (absent: not generative) */
+  generation?: Generation;
 }
 
 /** An exploration, checked. */
@@ -325,6 +396,7 @@ export function sanitizeContract(raw: unknown): AllocationContract {
       .slice(0, 8),
     rules: words(o.rules, 24, 40),
     ...(o.exploration ? { exploration: sanitizeExploration(o.exploration) } : {}),
+    ...(o.generation ? { generation: sanitizeGeneration(o.generation) } : {}),
   };
 }
 
@@ -351,6 +423,7 @@ const TOWARD_LINE: Record<Toward, string> = {
   plan: 'an implementation plan: the steps or a timeline, the first one concrete, the dependencies and risks',
   decision: 'a decision framework: the options, the criteria that decide between them (a comparison), the assumptions; the choice stays the person’s',
   document: 'a short structured document: the essentials in a few components, ready to be kept and edited',
+  brand: 'a brand direction: what it should make people feel and think, the voice in a few words, who it speaks to, two or three lines in that voice (as candidates), what it is not, the assumptions',
 };
 
 function explorationLines(e: Exploration, target: readonly string[]): string[] {
@@ -370,6 +443,45 @@ function explorationLines(e: Exploration, target: readonly string[]): string[] {
   ];
 }
 
+const FORM_LINE: Record<CandidateForm, string> = {
+  name: 'names: one or two words (three at most), easy to say and to spell; set as candidates with form "name"',
+  phrase: 'lines (headlines, slogans, taglines): under twelve words each; form "phrase"',
+  term: 'terms: a word or a short phrase each; form "term"',
+  concept: 'concepts: a short title that carries the idea (under twelve words), how it works in "detail"; form "concept"',
+  narrative: 'narrative premises: one sentence each; form "narrative"',
+  solution: 'approaches: a short title each, how it works in "detail"; form "solution"',
+};
+
+function generationLines(g: Generation, target: readonly string[]): string[] {
+  const on = target.length ? target.join(', ') : 'the candidates selected';
+  const move: Record<GenMove, string> = {
+    generate: `a collection: ${g.directions} creative directions you name from what was asked (each an idea, part_of the goal; add one goal for the objective if there is none), each with ${g.each} candidates part_of it; the directions genuinely different in approach, the candidates within one distinct from each other`,
+    direction: `one new creative direction unlike every direction here (an idea, part_of the goal) with ${g.each} candidates part_of it`,
+    surprise: `one unexpected direction that still serves the objective, never a random one (an idea, part_of the goal, why it fits in its "detail") with ${g.each} candidates part_of it`,
+    vary: `${g.each} variations of each of ${on} (new candidates, each relate derives to the one it varies, label "variation"), ${g.reach === 'close' ? 'close to it' : 'further from it'}`,
+    blend: `${g.each} candidate${g.each === 1 ? '' : 's'} that blend what is wanted from ${on} (relate derives to each, label "blend"): a synthesis, never their words joined`,
+    steer: target.length ? `${g.each} new candidates from ${on} under the steering below (relate derives, label "steered")` : `${g.each} new candidates under the steering below, each part_of the direction here it suits (or of one new direction)`,
+    refine: `a refined version of ${on} as asked (a new candidate, relate derives, label "refined"); the original stays as it is`,
+    compare: `compare ${on} in one matrix: the candidates against criteria that matter for this task (for names: how it sounds, how easily it is remembered, what it suggests, how distinct it is, how it fits the identity); words only, never scores, ratings or percentages (the engine adds what can be counted)`,
+    exclude: `set aside (status "rejected") the open candidates here that match: ${g.avoid.at(-1) ?? 'what was asked'}; change nothing else`,
+    meaning: `what ${on} means or where it comes from, as its "meaning" (update it): from the research given only, with its "links" and "checked": true; otherwise only what is widely established, "checked": false; never make up an origin, a translation or a history`,
+    check: `whether ${on} are already in use, from the research given only; never say a name is available or cleared`,
+  };
+  return [
+    `generation (${g.move}): ${move[g.move]}`,
+    `candidates are ${FORM_LINE[g.form]}; never a numbered list, never an explanation on the canvas (reasons go in "detail"); give each candidate 2 to 4 short "traits" (its characteristics); "meaning" only from research given`,
+    ...(g.keep.length ? [`keep: ${g.keep.join('; ')}`] : []),
+    ...(g.change.length ? [`change: ${g.change.join('; ')}`] : []),
+    ...(g.steer.length ? [`steering (what the person said comes first; follow it): ${g.steer.join('; ')}`] : []),
+    ...(g.avoid.length ? [`never propose: ${g.avoid.join('; ')}; nor anything set aside`] : []),
+    ...(g.lean.length ? [`leaning (inferred from what the person shortlisted and set aside; weaker than anything said): ${g.lean.join('; ')}${g.open ? `; keep ${g.open} candidate${g.open === 1 ? '' : 's'} outside it, something they have not seen yet` : ''}`] : []),
+    ...(g.field ? [`draw on: ${g.field}`] : []),
+    g.research === 'external'
+      ? 'research: what is listed below is real; a candidate drawn from it says so (basis "researched", its "links"); everything else is your suggestion'
+      : 'research: none is available for this, so every candidate is your suggestion (basis "suggested"), and no meaning or origin is "checked"',
+  ];
+}
+
 /** The contract as the model reads it: compact lines, the binding parts first. */
 export function contractText(c: AllocationContract): string {
   const lv = DIMS.map((d) => `${d} ${c.levels[d]} (allowed ${c.bounds[d][0] === c.bounds[d][1] ? c.bounds[d][0] : `${c.bounds[d][0]}–${c.bounds[d][1]}`})`).join('; ');
@@ -385,6 +497,7 @@ export function contractText(c: AllocationContract): string {
     c.target.length ? `about these components only (leave the rest alone): ${c.target.join(', ')}` : '',
     c.evolve ? 'evolve: revise the components already here (update a plot’s series, set variables) rather than adding new ones beside them' : '',
     ...(c.exploration ? explorationLines(c.exploration, c.target) : []),
+    ...(c.generation ? generationLines(c.generation, c.target) : []),
   ];
   return lines.filter(Boolean).join('\n');
 }

@@ -11,7 +11,8 @@
 //
 // Pure: no I/O.
 
-import { ALLOCATION_VERSION, LEVELS, LIMITS, OPEN_BOUNDS, atRank, clampLevel, rank, type AllocationContract, type Bounds, type Breadth, type Dim, type Disclosure, type Exploration, type IdeaMove, type Intent, type LevelName, type Levels, type Novelty, type Research, type Responsibility, type Thinking, type Toward } from './contract';
+import { ALLOCATION_VERSION, GEN_MOVES, IDEA_MOVES, LEVELS, LIMITS, OPEN_BOUNDS, atRank, clampLevel, rank, type AllocationContract, type Bounds, type Breadth, type Dim, type Disclosure, type Exploration, type GenMove, type Generation, type IdeaMove, type Intent, type LevelName, type Levels, type Novelty, type Research, type Responsibility, type Thinking, type Toward } from './contract';
+import { prefsOf, steerWords } from '../generation/prefs';
 import type { Signals } from './signals';
 import type { Explicit } from './state';
 import type { RepItem, Representation } from '../representation';
@@ -439,7 +440,10 @@ export function draftAllocation(s: Signals, rep: Representation): Draft {
 
   // 6. an exploration: divergent or convergent, how many directions, how far from the obvious, whether to judge yet,
   // where discovery may draw from
-  const exploration = explorationFor(s, rep);
+  // (or a creative collection: generation — names, lines, terms, concepts — explored the same way, on candidates)
+  const generation = generationFor(s, rep);
+  const exploration = generation ? null : explorationFor(s, rep);
+  if (generation) shapeGeneration(w, generation, s);
   if (exploration) shapeExploration(w, exploration, s);
 
   // scope seeds the model will complete
@@ -468,8 +472,9 @@ export function draftAllocation(s: Signals, rep: Representation): Draft {
     reallocated: [],
     rules: w.rules,
     ...(exploration ? { exploration } : {}),
+    ...(generation ? { generation } : {}),
   };
-  if (exploration) contract.evolve = false;
+  if (exploration || generation) contract.evolve = false;
   return {
     contract,
     locked: [...w.locked],
@@ -487,7 +492,8 @@ const BOTH_MOVES = new Set<IdeaMove>(['combine', 'connect']);
 
 /** Whether a request is an exploration, and how it is allocated (pure; null: it is not one). */
 export function explorationFor(s: Signals, rep: Representation): Exploration | null {
-  const req = s.idea;
+  const req = s.idea && (IDEA_MOVES as readonly string[]).includes(s.idea.move) ? (s.idea as typeof s.idea & { move: IdeaMove }) : null;
+  if (s.idea && !req) return null;
   const ideasHere = rep.items.some((i) => i.kind === 'idea');
   const kind = s.intent.kind;
   if (!req) {
@@ -521,6 +527,77 @@ export function explorationFor(s: Signals, rep: Representation): Exploration | n
     ...(req?.assumption ? { assumption: req.assumption } : {}),
     ...(req?.field ? { field: req.field } : {}),
   };
+}
+
+/**
+ * Whether a request asks for candidates (names, lines, terms, concepts, narratives, solutions), and how the collection
+ * is allocated: the move, what the candidates are, how many directions and candidates are worth seeing at once (by
+ * what they are: a name is a word, a concept a paragraph's worth), how far variations go, the steering in force (what
+ * the person said first, then where they put the poles), what never to propose, the leanings inferred from what they
+ * shortlisted and set aside, and how much to keep outside those leanings. Pure; null: not generative.
+ */
+export function generationFor(s: Signals, rep: Representation): Generation | null {
+  const req = s.idea && (GEN_MOVES as readonly string[]).includes(s.idea.move) ? s.idea : null;
+  if (!req && (s.idea || !s.generative.cue)) return null;
+  if (!req && ['support', 'refine', 'practice'].includes(s.intent.kind)) return null;
+  const move = (req?.move ?? 'generate') as GenMove;
+  const here = rep.items.filter((i) => i.kind === 'candidate');
+  const targets = (req?.target ?? []).map((r) => r.replace(/^r:/, '')).map((id) => rep.items.find((i) => i.id === id)).filter((i): i is RepItem => !!i);
+  const targetForm = targets.find((i) => i.kind === 'candidate') as (RepItem & { form?: Generation['form'] }) | undefined;
+  const form: Generation['form'] = req?.form ?? s.generative.form ?? targetForm?.form ?? (here.at(-1) as (RepItem & { form?: Generation['form'] }) | undefined)?.form ?? 'concept';
+  const light = form === 'name' || form === 'term';
+  const g = s.generative;
+  const directions = move === 'generate' ? (g.few ? 2 : g.many ? 5 : light || form === 'phrase' ? 4 : 3) : move === 'direction' || move === 'surprise' ? 1 : 0;
+  const per = light ? 4 : form === 'phrase' ? 3 : 2;
+  const each =
+    move === 'generate' || move === 'direction' || move === 'surprise'
+      ? Math.min(LIMITS.generation.each, per + (g.many ? 1 : 0))
+      : move === 'vary'
+        ? per
+        : move === 'blend'
+          ? (light ? 3 : 1)
+          : move === 'steer'
+            ? targets.length ? Math.max(2, per - 1) : light ? 6 : 3
+            : move === 'refine'
+              ? 1
+              : 0;
+  const prefs = prefsOf(rep);
+  const steer = [...new Set([...prefs.said, ...steerWords(prefs.dims), ...(req?.steer ? [req.steer] : [])])];
+  const lean = prefs.inferred ? [...prefs.likes, ...prefs.dislikes.map((t) => `away from ${t}`)] : [];
+  const research: Research = move === 'meaning' || move === 'check' || !!(req?.field ?? g.field) || /terminolog|etymolog|histor/i.test(`${req?.field ?? ''} ${s.said}`) ? 'external' : move === 'exclude' || move === 'compare' ? 'none' : 'workspace';
+  return {
+    move,
+    form,
+    directions,
+    each,
+    reach: g.far || move === 'surprise' || /\b(different|further|bolder|unexpected)\b/i.test(req?.steer ?? '') ? 'far' : 'close',
+    keep: req?.keep ?? [],
+    change: req?.change ?? [],
+    steer,
+    avoid: [...prefs.avoid],
+    lean,
+    open: ['generate', 'steer', 'direction'].includes(move) && prefs.likes.length >= 2 ? 1 : 0,
+    research,
+    ...(req?.field ?? g.field ? { field: (req?.field ?? g.field) as string } : {}),
+    evaluate: move === 'compare',
+  };
+}
+
+/** A creative collection's levels: a few words each, many at once, laid out in directions; a comparison gets its
+ *  table. The person decides: candidates are laid out, never chosen for them. */
+function shapeGeneration(w: Work, g: Generation, s: Signals) {
+  w.note('scope', `generate:${g.move}`, `generative (${g.move}): ${g.form} candidates${g.directions ? `, ${g.directions} direction${g.directions === 1 ? '' : 's'}` : ''}${g.each ? `, ${g.each} each` : ''}${g.steer.length ? `, steered: ${g.steer.slice(0, 3).join('; ')}` : ''}`);
+  if (w.responsibility !== 'support' && !s.asked.responsibility) {
+    w.responsibility = 'collaborate';
+    w.note('responsibility', 'human:creative', 'the person chooses: candidates laid out to explore, keep and develop, never one picked for them');
+  }
+  if (!w.locked.has('density')) {
+    const d = g.directions * g.each > 12 || (g.form !== 'name' && g.form !== 'term' && g.directions * g.each > 6) ? 'rich' : 'standard';
+    w.bounds.density = [w.bounds.density[0], maxL('density', w.bounds.density[1], d)];
+    w.set('density', d, `generate:${g.move}`, `${g.directions ? g.directions * g.each : g.each} candidates at most in view`);
+  }
+  w.bounds.visual = [w.bounds.visual[0], maxL('visual', w.bounds.visual[1], 'composition')];
+  if (g.move === 'compare') w.floor('visual', 'diagram', 'generate:compare', 'compared side by side: one table');
 }
 
 /** An exploration's levels: what the canvas may hold for it, justified. The person stays the author: possibilities

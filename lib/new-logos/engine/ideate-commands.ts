@@ -38,6 +38,7 @@ const IDEA = '(?: idea| ideas| direction| directions| concept| concepts| one| on
 const toward = (w: string): Toward => {
   const x = w.toLowerCase();
   if (/hypothes|research/.test(x)) return 'hypothesis';
+  if (/brand/.test(x)) return 'brand';
   if (/business/.test(x)) return 'business';
   if (/prototype|spec/.test(x)) return 'prototype';
   if (/experiment|test/.test(x)) return 'experiment';
@@ -70,7 +71,7 @@ export const IDEA_RULES: { re: RegExp; make: (m: RegExpExecArray) => IdeaRead }[
   { re: /^(?:what (?:can|could) (?:we|i) (?:learn|borrow|steal) from|bring in ideas from|look at how) (.+?)(?: (?:does|do|would) (?:it|this))?[.!?]?$/i, make: (m) => ({ act: 'discover', field: m[1] }) },
   { re: /^(?:find|look for|show me) (?:ideas|inspiration|approaches|analogies) (?:from|in) (?:other )?(industries|fields|disciplines|.+?)[.!]?$/i, make: (m) => ({ act: 'discover', ...(/^(industries|fields|disciplines)$/i.test(m[1]) ? {} : { field: m[1] }) }) },
   { re: /^(?:show me|find|what are|surface) (?:the )?(?:connections|links|relationships)(?: (?:i haven'?t considered|i might have missed|i'?m missing|between (?:these|them|my ideas|the ideas)))?[.!?]?$|^how (?:do|might|could) (?:these|my) (?:ideas )?(?:connect|relate|fit together)\??$/i, make: () => ({ act: 'connect' }) },
-  { re: new RegExp(`^(?:turn|make|develop|shape|grow) ${T}${IDEA} into (?:a |an )?(product concept|concept|product|research plan|research hypothesis|hypothesis|business model|business|prototype(?: spec(?:ification)?)?|spec(?:ification)?|experiment|test|plan|implementation plan|roadmap|decision(?: framework)?|document|doc|write-?up)[.!]?$`, 'i'), make: (m) => ({ act: 'develop', toward: toward(m[1]) }) },
+  { re: new RegExp(`^(?:turn|make|develop|shape|grow) ${T}${IDEA} into (?:a |an )?(product concept|concept|product|research plan|research hypothesis|hypothesis|business model|business|prototype(?: spec(?:ification)?)?|spec(?:ification)?|experiment|test|plan|implementation plan|roadmap|decision(?: framework)?|document|doc|write-?up|brand(?: direction| identity| positioning| story)?)[.!]?$`, 'i'), make: (m) => ({ act: 'develop', toward: toward(m[1]) }) },
   { re: new RegExp(`^develop ${T}${IDEA}[.!]?$`, 'i'), make: () => ({ act: 'develop', toward: 'concept' }) },
   { re: new RegExp(`^(?:help me )?(?:find a way to|figure out how to|work out how to|design a way to) (?:test|validate|check) ${T}${IDEA}[.!?]?$|^how (?:can|could|would|might) (?:i|we) (?:test|validate) ${T}${IDEA}\\??$`, 'i'), make: () => ({ act: 'develop', toward: 'experiment' }) },
   { re: /^(?:develop|take forward|pursue|build out) the (?:most )?(?:practical|promising|feasible|realistic|viable) (?:ideas?|ones?|directions?|options?)[.!]?$|^which (?:of these )?(?:ideas? |directions? )?(?:is|are) (?:the )?most (?:practical|promising|feasible|realistic)\??$/i, make: () => ({ act: 'practical' }) },

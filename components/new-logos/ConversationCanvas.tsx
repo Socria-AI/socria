@@ -292,11 +292,13 @@ export function ConversationCanvas({ id }: { id: string }) {
       // the turn in words, as the conversation's reply: what the other interface shows (said elsewhere and only now
       // composed here, it already has its reply there)
       if (!takingIn) await appendTurns(convId, [newMessage('assistant', res.record, Date.now())]);
-      WS.setNote({ summary: res.entry?.summary ?? 'Nothing needed changing.', undoable: !!res.entry, alternatives: res.alternatives });
+      WS.setNote({ summary: res.notice ?? res.entry?.summary ?? 'Nothing needed changing.', undoable: !!res.entry && !res.notice, alternatives: res.alternatives });
       if (res.commands.length) await WS.runFromModel(res.commands);
-      // what changed, brought into view together (only if it is not already)
+      // what changed, brought into view together (only if it is not already); a creative collection too wide to read
+      // whole on this screen is shown from its start at a size that can be read, the rest a pan away
       const touched = [...res.changes.added, ...res.changes.revised].map((id) => `r:${id}`);
-      if (touched.length) window.setTimeout(() => setFocus({ ref: touched[0], refs: touched, nonce: Date.now(), ifHidden: true }), 160);
+      const top = !!res.allocation?.generation;
+      if (touched.length) window.setTimeout(() => setFocus({ ref: touched[0], refs: touched, nonce: Date.now(), ifHidden: true, ...(top ? { top: true } : {}) }), 160);
       return;
     }
     if (res.status === 499) return WS.setNote({ summary: 'Stopped. Your words are kept.', failed: { retry: () => void represent(mine, about, srcRefs, before, placed, selection, task) } });

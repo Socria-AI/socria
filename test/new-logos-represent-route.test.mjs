@@ -531,6 +531,43 @@ console.log('\n=== exploring: the person’s other work, provenance checked, nev
   ok('…an unknown move is ignored, never trusted', bogus.status === 200 && bogus.json.allocation.exploration?.move !== 'take over', JSON.stringify(bogus.json).slice(0, 400));
 }
 
+console.log('\n=== generating: a collection of candidates, steered, checked honestly ===');
+{
+  as('una');
+  const said = 'I need a name for a new creative software product. Something sophisticated, short, and memorable.';
+  await putConv({ id: 'lg_gen', title: 'Naming', messages: [{ id: 'm_g1', at: t0, role: 'user', content: said }], updatedAt: t0, base: null, known: false });
+  const collection = { read: { kind: 'creative' }, steer: [{ low: 'Playful', high: 'Sophisticated' }, { low: 'Literal', high: 'Abstract' }], ops: [{ op: 'add', id: 'g_name', kind: 'goal', text: 'A name for a creative software product' }] };
+  for (const [d, names] of [['Classical', ['Lumen', 'Opus', 'Aurea']], ['Abstract', ['Ovo', 'Tessel', 'Mira']]]) {
+    collection.ops.push({ op: 'add', id: `i_${d.toLowerCase()}`, kind: 'idea', text: d });
+    names.forEach((n) => collection.ops.push({ op: 'add', id: `c_${n.toLowerCase()}`, kind: 'candidate', text: n, form: 'name', traits: ['short'] }, { op: 'relate', from: `c_${n.toLowerCase()}`, to: `i_${d.toLowerCase()}`, kind: 'part_of' }));
+  }
+  script(collection);
+  const t = await turn({ conversationId: 'lg_gen', message: { id: 'm_g1', content: said } });
+  const rep = t.json?.representation;
+  ok('asking for a name is generation, recognised from the words: a collection of name candidates', t.status === 200 && t.json.allocation?.generation?.move === 'generate' && t.json.allocation.generation.form === 'name' && rep.items.filter((i) => i.kind === 'candidate').length === 6, JSON.stringify(t.json?.allocation ?? t.json).slice(0, 300));
+  ok('…the model was told the generation, in words, before what was said', /generation \(generate\)/.test(userOf(calls()[0])) && /candidates are names/.test(userOf(calls()[0])));
+  ok('…the steering poles it chose for this task, kept with the workspace (one exploration’s, never the person’s)', rep.allocation?.creative?.dims?.map((d) => d.low).join() === 'Playful,Literal');
+  // the person shortlists and steers: their own changes, on the version they saw
+  const v1 = t.json.version;
+  const mine = await ops('lg_gen', { ops: [{ op: 'status', id: 'c_lumen', status: 'shortlisted' }, { op: 'allocate', set: { creative: { say: ['shorter'], avoid: ['corporate'] } } }], version: v1 });
+  ok('shortlisting and saying what is wanted: the person’s changes, kept', mine.status === 200 && X.Rep.itemById(mine.json.representation, 'c_lumen').status === 'shortlisted' && mine.json.representation.allocation.creative.said.join() === 'shorter');
+  // a steered variation from the Omnibox: the move and what it carries
+  await putConv({ id: 'lg_gen', title: 'Naming', messages: [{ id: 'm_g1', at: t0, role: 'user', content: said }, { id: 'm_g2', at: t0 + 1, role: 'user', content: 'Similar to this, but less obvious' }], updatedAt: t0 + 1, base: null, known: false });
+  script({ read: { kind: 'creative' }, ops: [{ op: 'add', id: 'c_lume', kind: 'candidate', text: 'Lume' }, { op: 'add', id: 'c_luxa', kind: 'candidate', text: 'Luxa' }] });
+  const vy = await turn({ conversationId: 'lg_gen', message: { id: 'm_g2', content: 'Similar to this, but less obvious' }, idea: { move: 'vary', target: ['r:c_lumen', 'javascript:x'], change: ['less obvious', 7], form: 'name' } });
+  const vr = vy.json?.representation;
+  ok('a variation asked for: one call, the move, its component and what changes (anything malformed left out)', vy.status === 200 && calls().length === 1 && vy.json.allocation.generation?.move === 'vary' && vy.json.allocation.generation.change.join() === 'less obvious' && vy.json.allocation.target.join() === 'r:c_lumen', JSON.stringify(vy.json?.allocation ?? vy.json).slice(0, 300));
+  ok('…the model told what was said first and what to avoid', /steering \(what the person said comes first; follow it\): shorter/.test(userOf(calls()[0])) && /never propose: corporate/.test(userOf(calls()[0])));
+  ok('…variations derived from it; the shortlist untouched', ['c_lume', 'c_luxa'].every((id) => vr.relations.some((r) => r.from === id && r.to === 'c_lumen' && r.kind === 'derives')) && X.Rep.itemById(vr, 'c_lumen').status === 'shortlisted');
+  // whether names are in use: never asked of the model, and said plainly when there is no search to ask
+  await putConv({ id: 'lg_gen', title: 'Naming', messages: [{ id: 'm_g1', at: t0, role: 'user', content: said }, { id: 'm_g2', at: t0 + 1, role: 'user', content: 'Similar to this, but less obvious' }, { id: 'm_g3', at: t0 + 2, role: 'user', content: 'Check whether these names are already being used.' }], updatedAt: t0 + 2, base: null, known: false });
+  script();
+  const ck = await turn({ conversationId: 'lg_gen', message: { id: 'm_g3', content: 'Check whether these names are already being used.' }, idea: { move: 'check', target: ['r:c_lumen', 'r:c_opus'] } });
+  ok('checking names: never asked of the model; what a search found (here, nothing) said plainly, never "available" or "cleared"', ck.status === 200 && calls().filter((c) => /COMPOSING THE CANVAS/.test(c.messages?.[0]?.content ?? '')).length === 0 && /nothing has been checked|not a trademark or domain check/.test(ck.json.notice) && !/\b(is|are) available|cleared/i.test(ck.json.notice) && !X.Rep.itemById(ck.json.representation, 'c_lumen').links && ck.json.representation.turns.includes('m_g3'), JSON.stringify(ck.json?.notice));
+  const bogus = await turn({ conversationId: 'lg_gen', message: { id: 'm_g3', content: 'x' }, idea: { move: 'take over', target: ['r:c_lumen'] } });
+  ok('…an unknown move is never trusted', bogus.json?.allocation?.generation?.move !== 'take over');
+}
+
 console.log('\n=== gated as every route that asks a model for the person ===');
 {
   const src = readFileSync(join(root, 'app/api/new-logos/represent/route.ts'), 'utf8');

@@ -20,7 +20,7 @@ import { materialise } from '@/lib/new-logos/scenarios';
 import { dropFor } from '@/lib/new-logos/capabilities';
 import { compositionOf, itemById, KIND_COUNT, KIND_WORD, REL_WORD, sanitizeRepresentation, standingWords, type RepItem, type Representation } from '@/lib/new-logos/representation';
 import { valuesOf } from '@/lib/new-logos/representation-ops';
-import { estimateSize, isRepRef, placeRep, repRef } from '@/lib/new-logos/rep-layout';
+import { estimateSize, isDirection, isRepRef, placeRep, repRef } from '@/lib/new-logos/rep-layout';
 import { contentsInWords, frames as framesOf, groupBounds, groupsAround, hiddenBy, membersOf, movePatch, tiles } from '@/lib/new-logos/groups';
 import { COMMANDS, SLASH, commandById, compareEmphasis, interpret, planFromModel, selInfo, type Args, type AskTask, type Emphasis, type Plan, type UiIntent } from '@/lib/new-logos/engine/commands';
 import { compareReps } from '@/lib/new-logos/scenarios';
@@ -46,9 +46,11 @@ import { useNL } from '../state';
 import { useSources } from '../sources/state';
 import { useRepresentation } from '../represent/useRepresentation';
 import { RepObject, spokenOf } from '../represent/RepObject';
+import { Steer } from '../represent/Steer';
+import { prefsOf } from '@/lib/new-logos/generation/prefs';
 import { RepInspector } from '../represent/RepInspector';
 import { ChangeNote, RepConnectChooser, RepFocus, Working, type Note } from '../represent/RepChrome';
-import { ActionBar, ContextMenu, type Act } from './Actions';
+import { ActionBar, ContextMenu, dockWidth, type Act } from './Actions';
 import { ReplayStrip, VersionChip } from '../represent/Versions';
 import { useStudy } from '../study';
 import { studyFlags } from '@/lib/new-logos/study';
@@ -101,8 +103,10 @@ export function useWorkspace(o: WorkspaceOpts) {
   const R = useRepresentation(o.wsKey, o.enabled);
   /** keeping a component as a node, reachable from the engine's interface intents (declared before it is defined) */
   const keepRef = useRef<(it: RepItem, as: 'knowledge' | 'question' | 'decision', o?: { place?: boolean }) => Promise<void>>(async () => {});
-  /** two ideas brought together: the offer to combine them, waiting for the person's choice */
-  const [combineOffer, setCombineOffer] = useState<{ refs: string[]; x: number; y: number } | null>(null);
+  /** two ideas (or candidates) brought together: the offer to combine (or blend) them, waiting for the person's choice */
+  const [combineOffer, setCombineOffer] = useState<{ refs: string[]; x: number; y: number; op: string; label: string } | null>(null);
+  /** a creative collection's steering, opened beside what is selected */
+  const [steering, setSteering] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!combineOffer) return;
     const away = (e: PointerEvent) => !(e.target as HTMLElement).closest?.('.nl-offer') && setCombineOffer(null);
@@ -376,6 +380,15 @@ export function useWorkspace(o: WorkspaceOpts) {
           }
           if (u.show === true || u.panel) setCanvasPrefs({ dock: true } as never);
           if (u.panel && d) d.open(u.panel as DockPanel, { ...(u.query ? { query: u.query } : {}), ...(u.filter ? { filter: u.filter } : {}) });
+          return;
+        }
+        case 'steer': {
+          // beside the first thing selected, kept on the screen
+          const first = ctxRef.current.selection.find((r) => r.startsWith('r:'));
+          const el = first ? document.querySelector(`[data-ref="${CSS.escape(first)}"]`)?.getBoundingClientRect() : null;
+          const x = Math.min(window.innerWidth - 300, Math.max(dockWidth() + 8, el ? el.left : window.innerWidth / 2 - 140));
+          const y = Math.min(window.innerHeight - 320, Math.max(64, el ? el.bottom + 10 : window.innerHeight / 3));
+          setSteering({ x: Math.round(x), y: Math.round(y) });
           return;
         }
         case 'keep': {
@@ -757,7 +770,7 @@ export function useWorkspace(o: WorkspaceOpts) {
         label: spokenOf(it),
         connectable: true,
         importance: importance.get(it.id) ?? 1,
-        className: `is-rep is-rep-${it.kind} ${classOf(ref)}${ripple?.order.has(it.id) ? ` is-ripple is-rd-${Math.min(8, ripple.order.get(it.id) ?? 0)}` : ''}${'prim' in it && model.scope.errors[it.prim.id] ? ' is-invalid' : ''}${tier ? ` is-em is-em-${tier}` : ''}${it.review ? ' has-review' : ''}${inTension.get(it.id) ? ' has-tension' : inTension.has(it.id) ? ' has-tension-kept' : ''}${diverged?.has(it.id) && !looking ? ' is-diverged' : ''}`,
+        className: `is-rep is-rep-${it.kind} ${classOf(ref)}${it.kind === 'idea' && isDirection(V, it.id) ? ' is-direction' : ''}${it.kind === 'candidate' ? ` is-cand-${it.form} is-cand-${it.status}` : ''}${ripple?.order.has(it.id) ? ` is-ripple is-rd-${Math.min(8, ripple.order.get(it.id) ?? 0)}` : ''}${'prim' in it && model.scope.errors[it.prim.id] ? ' is-invalid' : ''}${tier ? ` is-em is-em-${tier}` : ''}${it.review ? ' has-review' : ''}${inTension.get(it.id) ? ' has-tension' : inTension.has(it.id) ? ' has-tension-kept' : ''}${diverged?.has(it.id) && !looking ? ' is-diverged' : ''}`,
         content: (
           <RepObject
             item={it}
@@ -846,9 +859,23 @@ export function useWorkspace(o: WorkspaceOpts) {
   const lines: CanvasLine[] = useMemo(() => {
     const out: CanvasLine[] = [];
     const seen = new Set<string>();
+    const selected = new Set(sel);
+    // in a creative collection the columns already say what belongs to what: a candidate in its direction's column, and
+    // a direction beneath what it serves, need no line (drawn again when either end is selected, or once moved away)
+    const at = (id: string) => L.layout.items[repRef(id)];
+    const impliedByColumn = (r: (typeof V.relations)[number]) => {
+      if (r.kind !== 'part_of' || selected.has(repRef(r.from)) || selected.has(repRef(r.to))) return false;
+      const a = at(r.from), b = at(r.to);
+      if (!a || !b) return false;
+      const fromKind = itemById(V, r.from)?.kind;
+      if (fromKind === 'candidate' && itemById(V, r.to)?.kind === 'idea') return Math.abs(a.x - b.x) < 24 && a.y > b.y;
+      if (fromKind === 'idea' && isDirection(V, r.from)) return a.y > b.y;
+      return false;
+    };
     for (const r of V.relations) {
       const from = shownRef(repRef(r.from)), to = shownRef(repRef(r.to));
       if (from === to || seen.has(`${from}>${to}`)) continue;
+      if (impliedByColumn(r)) continue;
       seen.add(`${from}>${to}`);
       const onPath = emphasis?.path?.includes(r.id) || (emphasis && emphasis.kind !== 'trace' && emphasis.tiers[repRef(r.from)] && emphasis.tiers[repRef(r.to)]);
       const minor = (importance.get(r.from) ?? 1) < 2 || (importance.get(r.to) ?? 1) < 2;
@@ -868,7 +895,7 @@ export function useWorkspace(o: WorkspaceOpts) {
       if (from !== to) out.push({ id: `flow-${e.from}-${e.to}`, from, to, label: '', style: 'dotted', quiet: true, className: `is-flow is-rd-${Math.min(8, e.at)}` });
     }
     return out;
-  }, [V.relations, shownRef, sel, model.comp, emphasis, importance, ripple]);
+  }, [V, shownRef, sel, model.comp, emphasis, importance, ripple, L.layout.items]);
 
   const faded = useMemo(() => {
     if (!emphasis) return undefined;
@@ -911,14 +938,22 @@ export function useWorkspace(o: WorkspaceOpts) {
       const a = itemById(V, ref.slice(2)), b = itemById(V, target.slice(2));
       const d = a && b ? dropFor(a, b) : null;
       if (!d) return;
-      // ideas are combined only when the person says so: the drop offers it, beside the idea it was brought to
-      if (d.op === 'combine-ideas') {
+      // a candidate dropped on a direction: moved into it (as plain a move as any other, and undone like one)
+      if (d.op === 'move-to-direction') {
+        const p = commandById('generate')?.plan({ ...ctx, selection: [ref] }, { act: 'regroup', refs: [ref], into: target } as never);
+        if (!p) return;
+        if ('error' in p) return setNote({ summary: p.error });
+        return void runPlan(p as Plan);
+      }
+      // ideas are combined (and candidates blended) only when the person says so: the drop offers it, beside the one
+      // it was brought to
+      if (d.op === 'combine-ideas' || d.op === 'blend-candidates') {
         const el = document.querySelector(`[data-ref="${CSS.escape(target)}"]`)?.getBoundingClientRect();
         // centred under the idea it was brought to, kept on the screen (a phone's edge included)
         const half = Math.min(150, window.innerWidth / 2 - 8);
         const x = Math.min(window.innerWidth - half, Math.max(half, el ? el.left + el.width / 2 : window.innerWidth / 2));
         const y = Math.min(window.innerHeight - 64, el ? el.bottom + 8 : window.innerHeight / 2);
-        return setCombineOffer({ refs: [target, ref], x: Math.round(x), y: Math.round(y) });
+        return setCombineOffer({ refs: [target, ref], x: Math.round(x), y: Math.round(y), op: d.op, label: d.op === 'blend-candidates' ? 'Blend these' : 'Combine these ideas' });
       }
       const args: Record<string, unknown> = d.op === 'overlay' ? { refs: [target, ref], into: target } : d.op === 'connect' ? { from: ref, to: target, kind: 'supports', direct: true } : d.op === 'link' ? { refs: [target, ref] } : { refs: [ref, target] };
       const p = commandById(d.op)?.plan({ ...ctx, selection: [target, ref] }, args as never);
@@ -1055,7 +1090,7 @@ export function useWorkspace(o: WorkspaceOpts) {
     const o2 = combineOffer;
     setCombineOffer(null);
     if (!o2) return;
-    const p = commandById('combine-ideas')?.plan({ ...ctx, selection: o2.refs }, { refs: o2.refs } as never);
+    const p = commandById(o2.op)?.plan({ ...ctx, selection: o2.refs }, { refs: o2.refs } as never);
     if (!p) return;
     if ('error' in p) return setNote({ summary: p.error });
     void runPlan(p as Plan);
@@ -1064,14 +1099,36 @@ export function useWorkspace(o: WorkspaceOpts) {
     <>
       <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem || !!replay || !flags.interactive || !!combineOffer} />
       {combineOffer ? (
-        <div className="nl-offer nl-cv-ui" style={{ left: combineOffer.x, top: combineOffer.y }} role="group" aria-label="Combine these ideas?">
+        <div className="nl-offer nl-cv-ui" style={{ left: combineOffer.x, top: combineOffer.y }} role="group" aria-label={`${combineOffer.label}?`}>
           <button type="button" className="nl-offer-go" onClick={offerCombine} autoFocus>
-            Combine these ideas
+            {combineOffer.label}
           </button>
           <button type="button" className="nl-linkish" onClick={() => setCombineOffer(null)}>
             Not now
           </button>
         </div>
+      ) : null}
+      {steering ? (
+        <Steer
+          prefs={R.rep.allocation?.creative}
+          view={prefsOf(R.rep)}
+          at={steering}
+          onPole={(id, value) => {
+            const d = R.rep.allocation?.creative?.dims.find((x) => x.id === id);
+            void runPlan({ label: d ? (value > 0.6 ? `Leaning ${d.high.toLowerCase()}` : value < 0.4 ? `Leaning ${d.low.toLowerCase()}` : `Neither ${d.low.toLowerCase()} nor ${d.high.toLowerCase()}`) : 'Steered', command: 'generate', rep: [{ op: 'allocate', set: { creative: { at: { [id]: value } } } }] });
+          }}
+          onUnsay={(p) => void runPlan({ label: `Took back “${p}”`, command: 'generate', rep: [{ op: 'allocate', set: { creative: { unsay: [p] } } }] })}
+          onUnavoid={(p) => void runPlan({ label: `No longer avoiding “${p}”`, command: 'generate', rep: [{ op: 'allocate', set: { creative: { unavoid: [p] } } }] })}
+          onDisregard={() => void runPlan({ label: 'What was inferred from your choices is set aside', command: 'generate', rep: [{ op: 'allocate', set: { creative: { reset: 'inferred' } } }] })}
+          onGenerate={() => {
+            setSteering(null);
+            const p = commandById('generate')?.plan(ctx, { act: 'more' } as never);
+            if (!p) return;
+            if ('error' in p) return setNote({ summary: p.error });
+            void runPlan(p as Plan);
+          }}
+          onClose={() => setSteering(null)}
+        />
       ) : null}
       {inkMode !== 'off' ? (
         <div className="nl-ink-chip nl-cv-ui" role="toolbar" aria-label="Drawing on the canvas">

@@ -70,7 +70,8 @@ console.log('\n=== recognised, not switched on: exploration across domains ===')
     const e = ex(said);
     ok(`${domain}: “${said}” is an exploration, divergent`, e && e.thinking === 'diverge' && e.evaluate === false, JSON.stringify(e));
   }
-  ok('a simple creative question: a few possibilities', ex('Give me names for a bakery').breadth === 'few');
+  ok('a simple creative question: a few possibilities', ex('Give me some ideas for a bakery window').breadth === 'few');
+  ok('…while asking for names is generation, not a brainstorm (lib/new-logos/allocator/policies.ts generationFor)', !ex('Give me names for a bakery') && !!A.allocate({ said: 'Give me names for a bakery', rep: empty() }).draft.contract.generation);
   ok('a complex objective: several directions', ex('Explore new product opportunities for Socria.').breadth === 'several');
   ok('asked for many: many', ex('Give me lots of ideas for new products').breadth === 'many');
   ok('unconventional: far from the obvious', ex('Help me think of something unconventional.').novelty === 'far');

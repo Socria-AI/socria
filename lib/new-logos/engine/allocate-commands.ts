@@ -10,6 +10,7 @@ import { ADJUST_MOVES, type AdjustMove, type Adjustment } from '../allocator/sig
 import { itemById, type RepItem } from '../representation';
 import type { RepOp } from '../representation-ops';
 import type { WorkspaceCtx } from './resolve';
+import { lookupCommand } from './manipulate-commands';
 import type { LayoutPatch } from '../groups';
 
 type Args = Record<string, unknown> & { refs?: string[]; target?: string };
@@ -87,6 +88,13 @@ export function ALLOCATE_COMMANDS(): Def[] {
           const explicit = standingOf(move);
           if (!explicit) return { error: 'That cannot be made to stand for the workspace.' };
           return { label: `From now on: ${SAID[move].toLowerCase()}`, command: 'allocate', rep: [{ op: 'allocate', set: { explicit } }] };
+        }
+        // candidates are steered, not reallocated: "make these simpler" asks for simpler ones beside them
+        // (lib/new-logos/engine/generate-commands.ts), never their words rewritten
+        if (refs.length && refs.every((r) => itemById(ctx.rep, r.slice(2))?.kind === 'candidate') && (move === 'simpler' || move === 'technical' || move === 'trim')) {
+          const steer = move === 'simpler' ? 'simpler' : move === 'technical' ? 'more technical' : 'shorter';
+          const gen = (lookupCommand('generate') as unknown as { plan: (c: WorkspaceCtx, x: Args) => Plan | { error: string } } | undefined)?.plan(ctx, { act: 'steer', steer, refs, said: typeof a.said === 'string' ? a.said : steer });
+          if (gen) return gen;
         }
         const adjust: Adjustment = { move, target: refs, ...(concept ? { concept } : {}) };
         const local = localAdjust(ctx.rep, adjust);

@@ -6359,3 +6359,190 @@ html[data-nl-dock='hidden'] .nl-root {
     }
   }
 }
+
+/* ── generative exploration: candidates set in type, directions as quiet headings, steering beside the selection ── */
+/* a candidate is the thing itself: no card, its form decides its type (a name a word, a line a line, a concept a title) */
+.nl-r.is-candidate {
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.nl-r.is-candidate:hover {
+  box-shadow: inset 0 0 0 1px var(--nl-line);
+}
+.nl-r.is-candidate.is-on {
+  box-shadow: inset 0 0 0 1.5px var(--nl-focus);
+}
+.nl-cand-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.nl-r.is-candidate.is-form-name .nl-cand-text {
+  font-family: var(--nl-serif);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nl-r.is-candidate.is-form-term .nl-cand-text {
+  font-family: var(--nl-serif);
+  font-size: 21px;
+  line-height: 1.2;
+  font-style: italic;
+}
+.nl-r.is-candidate.is-form-phrase .nl-cand-text {
+  font-family: var(--nl-serif);
+  font-size: 18px;
+  line-height: 1.35;
+  font-style: italic;
+}
+.nl-r.is-candidate.is-form-concept .nl-cand-text,
+.nl-r.is-candidate.is-form-solution .nl-cand-text,
+.nl-r.is-candidate.is-form-narrative .nl-cand-text {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.nl-r.is-candidate.is-form-narrative .nl-cand-text {
+  font-weight: 500;
+  font-family: var(--nl-serif);
+}
+/* set aside: still there (it says something about what is wanted), quietly */
+.nl-r.is-candidate.is-rejected {
+  opacity: 0.42;
+}
+.nl-r.is-candidate.is-rejected .nl-cand-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.nl-cand-mark {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nl-muted);
+}
+.nl-r.is-candidate.is-shortlisted {
+  box-shadow: inset 2px 0 0 var(--nl-focus);
+}
+.nl-r.is-candidate.is-shortlisted.is-on {
+  box-shadow: inset 2px 0 0 var(--nl-focus), inset 0 0 0 1.5px var(--nl-focus);
+}
+.nl-cand-more {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--nl-muted);
+}
+.nl-cand-meaning em {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nl-faint);
+}
+.nl-cand-meaning.is-checked em {
+  color: var(--nl-text);
+}
+/* a creative direction: the heading of its column, not a card */
+.nl-cv-obj.is-direction .nl-r.is-idea {
+  background: transparent;
+  box-shadow: none;
+  padding: 2px 8px;
+}
+.nl-cv-obj.is-direction .nl-r.is-idea .nl-r-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nl-muted);
+}
+.nl-steer {
+  position: fixed;
+  z-index: 41;
+  width: 280px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--nl-line);
+  background: var(--nl-surface);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nl-steer-dims {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nl-steer-dim {
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.nl-steer-pole {
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+.nl-steer-pole:first-child {
+  text-align: right;
+}
+.nl-steer-dim input[type='range'] {
+  width: 96px;
+  accent-color: var(--nl-text);
+}
+.nl-steer-none,
+.nl-steer-inferred {
+  margin: 0;
+  color: var(--nl-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.nl-steer-said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nl-steer-chip {
+  border: 1px solid var(--nl-line);
+  border-radius: 999px;
+  background: var(--nl-bg);
+  color: var(--nl-text);
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 9px;
+  cursor: pointer;
+}
+.nl-steer-chip.is-avoid {
+  color: var(--nl-muted);
+}
+.nl-steer-go {
+  align-self: flex-start;
+  border: 1px solid var(--nl-line-strong);
+  border-radius: 8px;
+  background: var(--nl-bg);
+  color: var(--nl-text);
+  font: inherit;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .nl-steer {
+    left: calc(var(--nl-dock-w) + 8px) !important;
+    right: 8px;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nl-cv-obj.is-rep-candidate .nl-r.is-fresh.is-added {
+    animation: nl-idea-arrive 240ms ease-out both;
+  }
+}

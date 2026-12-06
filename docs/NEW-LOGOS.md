@@ -1056,6 +1056,194 @@ There is no new table and no brainstorming store.
 - Organising into themes relies on the model's group commands; there is no deterministic clustering.
 - Removing repetition is deterministic only for ideas that restate one another closely.
 
+## Generative exploration
+
+Generation is the third of the canvas's behaviours, beside reasoning (understanding and evaluating) and exploration
+(discovering possibilities and relationships). It produces candidates for the person to consider: names, lines,
+terms, concepts, narratives and solutions. The person explores those candidates the way they explore ideas. They keep
+some, vary others, blend, steer and set aside, and find out what they want by meeting real possibilities. It is not a
+mode. Asking for names is enough.
+
+### Recognised and allocated
+
+- **Signals** (`allocator/signals.ts`, `formOf`). The words say a request asks for candidates and of what form:
+  "a name for", "what should we call", slogans, headlines, terminology, brand directions, campaign or design
+  concepts, narratives, alternative solutions. "Ideas for a campaign" stays a brainstorm.
+- **The generation block** (`allocator/contract.ts`, policies `generationFor`). It sets:
+  - the move: generate, direction, surprise, vary, blend, steer, refine, compare, exclude, meaning, check;
+  - the form;
+  - how many directions and how many candidates each, by what the candidates are. Names come four directions of
+    four; concepts three of two; "a couple" is fewer and "lots" is more;
+  - how far variations reach;
+  - what to keep and what to change;
+  - the steering, the leanings, how many candidates to keep outside them, and where to draw from.
+
+  A turn is generative or exploratory, never both. The person stays the author (`human:creative`).
+- **The contract in words** tells the model the move, what the candidates are and how to give them (never a numbered
+  list, reasons only in `detail`), what was said first, what never to propose, and the leaning. It also says whether
+  research is available; with none, every candidate is a suggestion and no meaning is checked.
+
+### The candidate
+
+`kind: 'candidate'` (`representation.ts`) is the possibility itself, exactly as it would be used. Its parts:
+
+- `form`: name, phrase, term, concept, narrative or solution;
+- `status`: open, shortlisted or set aside. Only the person shortlists or brings back; the assistant sets aside only
+  what the person asked to have set aside;
+- `traits`: two to four characteristics;
+- `meaning`: checked only when it rests on a page given with it;
+- the provenance of ideas (`basis`, `from`, `links`);
+- `gen`: the generation context it was made under.
+
+Variations, blends, steers and refinements are new candidates derived from what they come from, so identity and
+history are kept. A collection is an objective (a goal), creative directions (ideas) and candidates part of them.
+
+On the canvas a candidate is set in type by its form, with no card:
+
+- a name is a large serif word;
+- a line is an italic line;
+- a term is an italic word;
+- a concept is a short title.
+
+Traits and meaning show only when the candidate is selected. A shortlisted candidate is marked; a set-aside one is
+faded and struck through, still there because it says something about what is wanted. A direction reads as the
+heading of its column.
+
+### Preferences: what was said and what is inferred
+
+The preferences are kept with the workspace (`allocator/state.ts` `creative`, changed by the allocate operation, so
+they are undone like anything else). They belong to this exploration only, never to the person:
+
+- the steering poles the model chose for this task, two to four of them ("Playful" to "Sophisticated"). The person's
+  own leans are kept when new poles are proposed;
+- what was said ("shorter", "less corporate"), newest last. "Less X" replaces "more X";
+- what to avoid: characteristics, words, and directions set aside;
+- a reset time, and a switch to infer nothing.
+
+What is inferred (`generation/prefs.ts`) is read from the canvas, never stored:
+
+- a leaning towards the traits of what was shortlisted;
+- a leaning away from traits set aside at least twice and never shortlisted. One rejection says nothing about every
+  trait of what was rejected;
+- leanings that conflict with anything said are dropped.
+
+Once a leaning forms, one candidate is kept outside it, so the collection does not close in on itself.
+
+### The operations
+
+| Operation | In words (examples) | Done by |
+|---|---|---|
+| Generate | "I need a name for…", "Give me names inspired by Latin", "Find historical terminology related to this concept" | the assistant: a collection, or a direction from that source |
+| Vary | "More like this one", "Similar to this, but less obvious", "Keep the sound but change the meaning" | the assistant: variations derived from it |
+| Blend | "Combine these two", "Combine the sophistication of this name with the simplicity of that one"; dropping one on another offers "Blend these" | the assistant: a synthesis derived from both |
+| Steer | "More sophisticated", "Find something shorter", "Make these sound less like AI companies"; the Steer control and "Generate with these" | here: the preference noted (and the pole nudged); then the assistant: a round steered by it |
+| Another direction, surprise | "Generate a completely different direction", "Surprise me" | the assistant |
+| Exclude | "Remove everything that sounds corporate" | here when traits match, and avoided from now on; otherwise the assistant says which |
+| Shortlist, set aside, bring back | "Keep these five", "Not this one", "Bring this back" | here, with no request |
+| Drop a direction | "Drop the technical direction" | here: its open candidates set aside, the direction avoided, the column folded into one tile |
+| Move between directions | "Move these into the classical direction"; dropping a candidate on a direction | here |
+| Compare | "Compare my shortlisted names" | the assistant: one table in words; never scores (sent back once if given); the letters counted by the engine |
+| Refine, develop | "Refine this", "Develop this into a brand direction" | the assistant: a refined candidate derived from it; a brand direction (or a concept) |
+| What it means | "What does this word actually mean?" | the assistant, checked only from research; otherwise said as not checked |
+| Check | "Check whether these names are already being used" | the route, never the model: what a web search found, where search is set up; otherwise said plainly that nothing was checked. Never "available" or "cleared" |
+| Start over, reset | "Start over without losing my shortlist", "Reset my preferences" | here (everything but the shortlist folded into "Earlier round", then a fresh collection asked for); here |
+
+The rules are in `engine/generate-commands.ts`. They are reached before the allocation controls. A phrase that is not
+generative where it is said goes to what it always meant:
+
+- "less technical" with no candidates here goes to the assistant as words;
+- "make this simpler" stays an allocation control, but on candidates the allocate command hands it to steering;
+- "combine these" on ideas or equations is the idea combination or the system.
+
+### The validator's generation rules
+
+`allocator/validator.ts` `genRules`:
+
+- **What is here stays.** Only open candidates can be set aside (exclude), and only a selected candidate's meaning
+  can be set (meaning).
+- **Moves that add nothing add nothing:** exclude, meaning and check. A comparison adds only its table.
+- **New candidates are new.** Never one already here or set aside, never one with what is avoided, never two alike.
+- **Provenance is real,** shared with ideas.
+- **Every candidate is the form asked for,** open, and carries its generation context.
+- **Each candidate sits where it belongs:**
+  - in a direction, the directions part of the objective;
+  - a variation derived from the one it is most like when several are varied;
+  - a blend derived from each.
+- **The counts hold.** The rest are folded within reach. A first collection with one direction is sent back once.
+- **"Shorter" is shorter.**
+- **A comparison is a table** with no invented scores, and an engine-counted letters column for names and terms.
+
+A collection's candidates and directions are held to these caps instead of the general density and word limits.
+
+### Composition
+
+`rep-layout.ts` `collectionSpot`:
+
+- The objective heads the collection, and the directions run beneath it as columns, left to right.
+- Each direction's candidates stack beneath it, the newest at the bottom.
+- A variation, blend or refinement goes in a lane to the right of the collection, level with what it grew from.
+- New directions open new columns. Nothing placed is moved.
+- The columns already say what belongs to what, so no line is drawn from a candidate in its direction's column, or
+  from a direction beneath what it serves (`useWorkspace`). The line comes back when either end is selected, or when
+  the candidate is moved out of the column.
+- What a generating turn added is brought into view at a size that can be read. When the whole collection would fit
+  only smaller than that (on a phone), its start is shown, beside the dock, and the rest is a pan away
+  (`ConversationCanvas` asks the canvas for its `top` framing).
+- The action bar and the steering popover always start beside the navigation dock, which floats over the canvas and
+  would otherwise take their presses on a narrow screen.
+- The shortlist is a section of the Outline, always within reach.
+
+### Steering by hand
+
+`components/new-logos/represent/Steer.tsx` holds:
+
+- the task's poles as sliders;
+- what was said and what is avoided, each removable;
+- what was inferred, with "Disregard";
+- "Generate with these".
+
+It is opened from the action bar ("Steer") beside the selection and closed with Escape or a click elsewhere; there is
+no permanent panel. Moving a pole changes the preference at once, with no request. New candidates come only when
+asked for.
+
+### Media
+
+The candidate architecture is ready for generated media: a form and the same operations. Nothing generates images
+here, so none is offered.
+
+### Evaluation
+
+- `test/new-logos-generate.test.mjs`: the candidate and its standings; the preferences, said and inferred; recognition
+  across ten domains; every phrasing; what is done here; whole turns (a collection, one direction sent back,
+  variations, a blend, shorter, a comparison with its repair and counted letters, exclude, meaning); placement;
+  the Outline's shortlist.
+- The route test: a collection recognised and persisted with its poles; the person's shortlist and preferences; a
+  variation with what changes; the check, never asked of the model.
+- The browser harness, the naming workflow end to end:
+  1. ask in words;
+  2. directions as columns;
+  3. select;
+  4. variations in the lane;
+  5. steer by hand (no request) and in words;
+  6. drag to blend;
+  7. drop a direction;
+  8. shortlist, with the Outline;
+  9. compare, with counted letters;
+  10. develop into a brand direction;
+  11. check honestly, then leave and return.
+
+  A second domain covers campaign concepts.
+- `scripts/eval-allocator-live.mjs` cases 26–33, scored on directions, counts, newness, form and honesty;
+  `--offline` checks the drafts. Not yet run against the real model.
+
+### Limits, as they stand
+
+- Recognition and the phrasing rules are English and regex-based.
+- External research (etymology, terminology, names in use) needs a search provider. None is configured in
+  development, so the research and check paths are tested only with search unavailable or returning nothing.
+- There is no domain or trademark service; a check is a web search at most, and says so.
+- Inferred preferences come from traits, which the model supplies; a candidate with poor traits teaches little.
+
 ## Workspaces and their components
 
 A **workspace** is either:

@@ -39,11 +39,11 @@ export interface CompositionCheck {
 export type Form = 'model' | 'structure' | 'relational' | 'text';
 const MODEL_KINDS = new Set(['variable', 'equation', 'plot', 'space']);
 const STRUCTURE_KINDS = new Set(['matrix', 'timeline', 'sequence', 'diagram', 'media']);
-const RELATIONAL_KINDS = new Set(['entity', 'hypothesis', 'decision', 'goal', 'idea']);
+const RELATIONAL_KINDS = new Set(['entity', 'hypothesis', 'decision', 'goal', 'idea', 'candidate']);
 const TEXT_KINDS = new Set(['statement', 'observation', 'caveat', 'assumption', 'unknown', 'question', 'document']);
 
 /** Words a line may hold before the rest belongs in the detail, by kind. */
-const LINE: Record<string, number> = { statement: 24, observation: 26, caveat: 26, assumption: 18, unknown: 22, decision: 16, goal: 16, hypothesis: 12, idea: 14, question: 22 };
+const LINE: Record<string, number> = { statement: 24, observation: 26, caveat: 26, assumption: 18, unknown: 22, decision: 16, goal: 16, hypothesis: 12, idea: 14, candidate: 16, question: 22 };
 
 const STOP = new Set('the a an and or of to in on for is are was were be been being what which who whom whose why how when where do does did can could should would will shall may might must it its this that these those there their they them i me my we our you your he she his her with about from as at by into than then so if not no yes any all some more most less much many very just also please tell explain show give'.split(' '));
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean);

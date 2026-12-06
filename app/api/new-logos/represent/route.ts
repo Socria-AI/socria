@@ -48,14 +48,14 @@ import { supabaseRepresentationStore } from '@/lib/new-logos/representation-stor
 import { supabaseSourceStore } from '@/lib/new-logos/source-store-supabase';
 import { passagesFor } from '@/lib/new-logos/source-ops';
 import { outlineOf } from '@/lib/new-logos/sources';
-import { briefOf, clip, recordOf, sanitizeRepresentation } from '@/lib/new-logos/representation';
-import { applyRepOps, valuesOf } from '@/lib/new-logos/representation-ops';
+import { CANDIDATE_FORMS, briefOf, clip, itemById, recordOf, sanitizeRepresentation, type CandidateForm, type ItemOf } from '@/lib/new-logos/representation';
+import { applyRepOps, valuesOf, type RepOp } from '@/lib/new-logos/representation-ops';
 import { readModelOutput } from '@/lib/new-logos/represent-model';
 import { REPAIR_NOTE, REPRESENT_SYSTEM, representUser, type TurnContext } from '@/lib/new-logos/represent-prompt';
 import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, localTurn, logLines, relatedWork } from '@/lib/new-logos/representation-service';
 import { allocate, allocationSummary, allocationText, runTurn } from '@/lib/new-logos/allocator/allocator';
 import { ADJUST_MOVES, type Adjustment, type IdeaRequest } from '@/lib/new-logos/allocator/signals';
-import { IDEA_MOVES, TOWARDS, type Toward } from '@/lib/new-logos/allocator/contract';
+import { GEN_MOVES, IDEA_MOVES, TOWARDS, type Toward } from '@/lib/new-logos/allocator/contract';
 import { discoveryOf, discoveryWords, researchFrom, workFrom, type KeptNode } from '@/lib/new-logos/ideas/discovery';
 import { runSearch, searchConfigured } from '@/lib/logos-explore';
 import { supabaseStore } from '@/lib/new-logos/store-supabase';
@@ -118,16 +118,22 @@ export const POST = withMeter(async function POST(req: NextRequest) {
         }
       : null;
   const cognitive = sanitizeSummary(b.state);
-  // an exploratory move (explore, branch, combine, challenge…) on the components it names
+  // an exploratory or generative move (explore, branch, combine… vary, blend, steer, compare…) on the components it names
   const iq = obj(b.idea);
+  const phrases = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => clip(x, 40)).filter(Boolean).slice(0, 4);
   const idea: IdeaRequest | null =
-    iq && typeof iq.move === 'string' && (IDEA_MOVES as readonly string[]).includes(iq.move)
+    iq && typeof iq.move === 'string' && ((IDEA_MOVES as readonly string[]).includes(iq.move) || (GEN_MOVES as readonly string[]).includes(iq.move))
       ? {
           move: iq.move as IdeaRequest['move'],
           target: (Array.isArray(iq.target) ? iq.target : []).filter((x): x is string => typeof x === 'string' && /^r:([a-z][a-z0-9_]{1,39}|p_[A-Za-z0-9]{1,30})$/.test(x)).slice(0, 12),
           ...(clip(iq.assumption, 160) ? { assumption: clip(iq.assumption, 160) } : {}),
           ...(typeof iq.toward === 'string' && (TOWARDS as readonly string[]).includes(iq.toward) ? { toward: iq.toward as Toward } : {}),
           ...(clip(iq.field, 80) ? { field: clip(iq.field, 80) } : {}),
+          ...(typeof iq.form === 'string' && (CANDIDATE_FORMS as readonly string[]).includes(iq.form) ? { form: iq.form as CandidateForm } : {}),
+          ...(phrases(iq.keep).length ? { keep: phrases(iq.keep) } : {}),
+          ...(phrases(iq.change).length ? { change: phrases(iq.change) } : {}),
+          ...(clip(iq.steer, 80) ? { steer: clip(iq.steer, 80) } : {}),
+          ...(iq.fresh === true ? { fresh: true } : {}),
         }
       : null;
 
@@ -217,7 +223,50 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     const allocated = allocate({ said, rep, selection: chosen, about, docs: docs?.length ?? 0, ...(task ? { task } : {}), adjust, state: cognitive, workspace: rep.allocation ?? null, idea });
     // DISCOVERY (lib/new-logos/ideas/discovery.ts): an exploration draws on the person's other work and what they
     // kept, and — only where it is warranted and a search provider is configured — on real web results
-    const ex = allocated.draft.contract.exploration;
+    // NAMES IN USE (a generative check): looked for in real web results only, never declared available or cleared, and
+    // said plainly when no search is set up; no model is asked
+    const gen = allocated.draft.contract.generation;
+    if (gen?.move === 'check') {
+      const targets = allocated.draft.contract.target.map((r) => itemById(rep, r.replace(/^r:/, ''))).filter((i): i is ItemOf<'candidate'> => i?.kind === 'candidate').slice(0, 6);
+      const ops: RepOp[] = [];
+      const seen: string[] = [];
+      let notice = 'Checking whether names are in use needs a web search, which is not set up here: nothing has been checked.';
+      if (searchConfigured()) {
+        for (const c of targets) {
+          const found = await runSearch(`"${c.text}"`, { images: false }).catch(() => null);
+          const links = (found?.results ?? []).filter((x) => /^https:\/\//i.test(x.url)).slice(0, 3).map((x) => ({ url: x.url, title: x.title, site: x.site }));
+          if (links.length) {
+            ops.push({ op: 'update', id: c.id, set: { links } } as RepOp);
+            seen.push(c.text);
+          }
+        }
+        notice = seen.length ? `Found in web search results: ${seen.join(', ')} (the pages are with each). A search is not a trademark or domain check.` : 'A web search found none of these in use. That is not a trademark or domain check.';
+      }
+      const cctx = { at: Date.now(), turn: msgId, read: 'whether names are in use', alsoTaken: alsoTaken.slice(-40) };
+      const held = local ? localTurn({ rep, log: [] }, ops, cctx) : null;
+      const r = held ? { ok: true as const, value: held } : await assistantTurn(store, userId, key, ops, cctx);
+      if (!r.ok) return NextResponse.json({ ok: false, error: r.error.message, code: r.error.code }, { status: statusOf(r.error.code) });
+      const { loaded: now, entry, result } = r.value;
+      return NextResponse.json({
+        ok: true,
+        representation: now.record.rep,
+        version: now.version,
+        log: logLines(now.record.log),
+        scenarios: now.record.scenarios ?? [],
+        entry: entry ? { id: entry.id, summary: entry.summary, read: entry.read ?? '' } : null,
+        record: recordOf(now.record.rep, result.changes, valuesOf(now.record.rep).values),
+        changes: result.changes,
+        near: result.near,
+        skipped: result.skipped.length,
+        alternatives: [],
+        commands: [],
+        allocation: null,
+        notice,
+        persisted: !local,
+        ...(held ? { local: { ops: held.all, at: cctx.at, turn: msgId, read: cctx.read } } : {}),
+      });
+    }
+    const ex = allocated.draft.contract.exploration ?? allocated.draft.contract.generation;
     let discovery: { work: string[]; research: string[] } | undefined;
     let provenance: { drawn: Set<string>; urls: Set<string> } | undefined;
     if (ex && ex.research !== 'none') {

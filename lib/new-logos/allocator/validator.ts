@@ -75,7 +75,7 @@ export interface Measure {
   relations: number;
 }
 
-const TEXT_KINDS = new Set(['statement', 'observation', 'caveat', 'assumption', 'unknown', 'question', 'document', 'hypothesis', 'decision', 'goal', 'entity', 'idea']);
+const TEXT_KINDS = new Set(['statement', 'observation', 'caveat', 'assumption', 'unknown', 'question', 'document', 'hypothesis', 'decision', 'goal', 'entity', 'idea', 'candidate']);
 const PRIMARY_KINDS = new Set(['plot', 'matrix', 'timeline', 'sequence', 'diagram', 'space', 'media']);
 const MODEL_COMMANDS = /^(model-of|graph|differentiate|integrate|solve|limit|features|tangent|taylor|revolve|to-3d|transform)$/;
 /** the order in which components give way when there is too much (first to fold first) */
@@ -312,9 +312,9 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
     }
   }
 
-  // 2c. an exploration held to its allocation
-  if (c.exploration) {
-    const r = ideaRules(ops, c, ctx, { before, added, nameOf, dropped, attend, findings });
+  // 2c. an exploration (or a creative collection) held to its allocation
+  if (c.exploration || c.generation) {
+    const r = c.generation ? genRules(ops, c, ctx, { before, added, nameOf, dropped, attend, findings }) : ideaRules(ops, c, ctx, { before, added, nameOf, dropped, attend, findings });
     ops = r.ops;
     if (r.changed) {
       res = apply(ops);
@@ -337,8 +337,10 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
     }
   }
 
-  // 4. load: the levels' limits, by what the turn adds
+  // 4. load: the levels' limits, by what the turn adds (a creative collection's candidates and directions are held to
+  // the generation's own caps, above)
   const live = () => added.filter((it) => !dropped.has(it.id) && visible(it));
+  const governed = (it: RepItem) => !!c.generation && (it.kind === 'candidate' || it.kind === 'idea');
   const lim = { density: LIMITS.density[c.levels.density], controls: LIMITS.interaction[c.levels.interaction], math: LIMITS.math[c.levels.math], visual: LIMITS.visual[c.levels.visual] };
   const foldWhere = (pick: (it: RepItem) => boolean, keep: number, attention: Attention, kind: FindingKind, why: string) => {
     const xs = live().filter(pick);
@@ -355,7 +357,7 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   if (!lim.math.metrics) foldWhere((it) => it.kind === 'metric', 0, 'inspect', 'math', 'computed measures this question does not call for');
   foldWhere((it) => PRIMARY_KINDS.has(it.kind), lim.visual.primary, 'expandable', 'visual', `more primary visuals than this question calls for (${lim.visual.primary} at most)`);
   // redundancy: a component restating another added with it
-  const texts = live().filter((it) => TEXT_KINDS.has(it.kind));
+  const texts = live().filter((it) => TEXT_KINDS.has(it.kind) && !governed(it));
   for (let i = 0; i < texts.length; i++)
     for (let j = 0; j < i; j++)
       if (!dropped.has(texts[j].id) && !dropped.has(texts[i].id) && !protectedItem(texts[i]) && restates(texts[i].text, texts[j].text) && restates(texts[j].text, texts[i].text)) {
@@ -363,12 +365,12 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
         findings.push({ kind: 'redundant', fix: 'narrow', ids: [nameOf(texts[i].id)], say: `“${texts[i].text.slice(0, 60)}” restates “${texts[j].text.slice(0, 60)}”` });
       }
   // the rest of what is shown, by density (controls and equations are held to their own dimensions above)
-  foldWhere((it) => it.kind !== 'variable' && it.kind !== 'equation', lim.density.visible, 'expandable', 'excess', `more on the canvas at once than this question calls for (${lim.density.visible} at most shown)`);
+  foldWhere((it) => it.kind !== 'variable' && it.kind !== 'equation' && !governed(it), lim.density.visible, 'expandable', 'excess', `more on the canvas at once than this question calls for (${lim.density.visible} at most shown)`);
   // words: the supporting text gives way first
-  const wordCount = () => live().reduce((n, it) => n + (TEXT_KINDS.has(it.kind) || it.kind === 'metric' ? wordsIn(it.text) : 2), 0);
+  const wordCount = () => live().filter((it) => !governed(it)).reduce((n, it) => n + (TEXT_KINDS.has(it.kind) || it.kind === 'metric' ? wordsIn(it.text) : 2), 0);
   if (wordCount() > lim.density.words) {
     const order = (it: RepItem) => (needed(it) ? 100 : 0) + (roleOf(it) === 'supporting' ? -100 : 0) + GIVES_WAY.indexOf(it.kind);
-    const xs = live().filter((it) => TEXT_KINDS.has(it.kind) && !unfoldable(it)).sort((a, b) => order(a) - order(b));
+    const xs = live().filter((it) => TEXT_KINDS.has(it.kind) && !unfoldable(it) && !governed(it)).sort((a, b) => order(a) - order(b));
     const folded: string[] = [];
     for (const it of xs) {
       if (wordCount() <= lim.density.words || live().length <= 1) break;
@@ -381,7 +383,7 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   // decorative relations: more connections than components to connect, the generic ones first
   const drawn = new Set(live().map((it) => nameOf(it.id)));
   const shownEnd = (id: string) => drawn.has(id) || (before.has(id) && !itemById(res.rep, id)?.alloc?.attention);
-  const lineage = (r: Extract<RepOp, { op: 'relate' }>) => !!c.exploration && (r.kind === 'derives' || r.kind === 'part_of');
+  const lineage = (r: Extract<RepOp, { op: 'relate' }>) => (!!c.exploration || !!c.generation) && (r.kind === 'derives' || r.kind === 'part_of');
   const newRelations = (ops.filter((o) => o.op === 'relate') as Extract<RepOp, { op: 'relate' }>[]).filter((r) => shownEnd(r.from) && shownEnd(r.to) && !lineage(r));
   const budget = Math.max(2, live().length);
   if (newRelations.length > budget) {
@@ -407,10 +409,11 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   const updates = ops.filter((o) => o.op === 'update' || o.op === 'model' || o.op === 'status' || o.op === 'answer').length;
   const n = live().length;
   const connects = ops.filter((o) => o.op === 'relate' || o.op === 'merge').length;
-  const quietMove = c.exploration && ['connect', 'organise', 'dedupe'].includes(c.exploration.move);
-  if (!n && !updates && !commands.length && !(quietMove && connects)) findings.push({ kind: 'under', fix: 'repair', ids: [], say: quietMove ? 'nothing was connected, grouped or merged' : 'the answer adds nothing the person can see' });
+  const quietMove = (c.exploration && ['connect', 'organise', 'dedupe'].includes(c.exploration.move)) || (c.generation && c.generation.move === 'exclude');
+  // (setting aside what matches something unwanted may find nothing to set aside: that is an answer too)
+  if (!n && !updates && !commands.length && !(quietMove && (connects || c.generation?.move === 'exclude'))) findings.push({ kind: 'under', fix: 'repair', ids: [], say: quietMove ? 'nothing was connected, grouped or merged' : 'the answer adds nothing the person can see' });
   // (an exploratory move on what is here — one alternative, one combination, one challenge — can be one component)
-  else if ((c.intent === 'concept' || c.intent === 'diagnose' || c.intent === 'decide' || c.intent === 'explore') && n + building < 2 && !updates && !c.evolve && !(quietMove && connects) && !(c.exploration && c.exploration.move !== 'start'))
+  else if ((c.intent === 'concept' || c.intent === 'diagnose' || c.intent === 'decide' || c.intent === 'explore') && n + building < 2 && !updates && !c.evolve && !(quietMove && connects) && !(c.exploration && c.exploration.move !== 'start') && !(c.generation && c.generation.move !== 'generate'))
     findings.push({ kind: 'under', fix: 'repair', ids: [], say: 'too little to satisfy what was asked: one component cannot carry it' });
   if (coach && n > 0 && live().every((it) => it.kind === 'question'))
     findings.push({ kind: 'under', fix: 'repair', ids: [], say: 'only questions: set the problem up and give the person something to work with (a first step, a check), holding the answer back' });
@@ -500,36 +503,11 @@ function ideaRules(
     }
   }
   // provenance is real
-  const prov = ctx.provenance ?? { drawn: new Set<string>(), urls: new Set<string>() };
   ops = ops.map((o) => {
     const item = itemOf(o);
     if (!item) return o;
     const next = { ...item };
-    let touched = false;
-    if (Array.isArray(next.links)) {
-      const ok = next.links.filter((l) => prov.urls.has(String(obj(l)?.url ?? '')));
-      if (ok.length !== next.links.length) {
-        touched = true;
-        if (ok.length) next.links = ok;
-        else delete next.links;
-      }
-    }
-    if (next.kind === 'idea') {
-      const f = obj(next.from);
-      const fromOk = !!f && prov.drawn.has(`${f.key}:${f.id}`);
-      if (next.from && !fromOk) {
-        delete next.from;
-        touched = true;
-      }
-      const basis = String(next.basis ?? 'suggested');
-      const backed = basis === 'researched' ? !!next.links || (Array.isArray(next.cites) && next.cites.length > 0) : basis === 'project' ? !!next.from : true;
-      if (!backed) {
-        next.basis = 'suggested';
-        touched = true;
-        k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [String(next.id ?? '')], say: `“${String(next.text ?? '').slice(0, 60)}” claimed to come from ${basis === 'project' ? 'the person’s work' : 'research'} without anything given to back it: shown as a suggestion` });
-      }
-    }
-    if (!touched) return o;
+    if (!fixProvenance(next, ctx.provenance, k.findings)) return o;
     changed = true;
     return { ...o, item: next } as RepOp;
   });
@@ -628,6 +606,250 @@ function ideaRules(
     k.findings.push({ kind: 'excess', fix: 'narrow', ids: extra.map((i) => k.nameOf(i.id)), say: `more directions than this exploration calls for (${limit} in view; the rest folded, within reach)` });
   }
   return { ops, changed };
+}
+
+const GEN_LABEL: Partial<Record<string, string>> = { vary: 'variation', blend: 'blend', steer: 'steered', refine: 'refined' };
+/** A score without a basis: "8/10", "92%", "4.5", "★★★★". */
+const SCORE = /^(\d+(\.\d+)?\s*(\/\s*\d+|%|out of \d+)?|[★☆✦*]{2,})$/;
+const sameText = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const lettersIn = (t: string) => (t.match(/\p{L}/gu) ?? []).length;
+/** How alike two short texts are (pairs of letters in common): which of several candidates a variation comes from. */
+function alike(a: string, b: string): number {
+  const pairs = (t: string) => {
+    const x = sameText(t).replace(/ /g, '');
+    const out: string[] = [];
+    for (let k = 0; k < x.length - 1; k++) out.push(x.slice(k, k + 2));
+    return out;
+  };
+  const pa = pairs(a), pb = pairs(b);
+  if (!pa.length || !pb.length) return 0;
+  const rest = [...pb];
+  let n = 0;
+  for (const p of pa) {
+    const k = rest.indexOf(p);
+    if (k >= 0) {
+      n++;
+      rest.splice(k, 1);
+    }
+  }
+  return (2 * n) / (pa.length + pb.length);
+}
+
+/**
+ * A creative collection held to its allocation, deterministically:
+ *  - what is here stays: a generative move adds; it changes nothing already here, except setting aside what the person
+ *    asked to have set aside (and only open candidates), or saying what a selected candidate means;
+ *  - new candidates are new: never one already here (in any standing), never one the person set aside, never one with
+ *    what they asked to avoid, never two alike in one turn;
+ *  - provenance is real (shared with ideas), and a meaning is checked only on research given;
+ *  - every candidate is the form asked for, open (only the person shortlists or sets aside), with the steering it was
+ *    made under recorded as its generation context;
+ *  - each sits where it belongs: in a direction (part_of), the directions part of the objective; a variation, blend,
+ *    steer or refinement derived from what it comes from;
+ *  - the counts hold (directions, candidates per direction or per candidate varied; the rest folded within reach), and
+ *    a first collection really has several directions;
+ *  - "shorter" is shorter; a comparison is a table with no invented scores, and what can be counted is counted by the
+ *    engine (letters, for names and terms).
+ */
+function genRules(
+  input: RepOp[],
+  c: AllocationContract,
+  ctx: Ctx,
+  k: { before: ReadonlySet<string>; added: RepItem[]; nameOf: (id: string) => string; dropped: Set<string>; attend: (id: string, a: Attention) => void; findings: Finding[] }
+): { ops: RepOp[]; changed: boolean } {
+  const g = c.generation!;
+  let ops = input;
+  let changed = false;
+  const targets = c.target.map((r) => r.replace(/^r:/, '')).filter((id) => k.before.has(id));
+  const existing = (id: string) => itemById(ctx.rep, id);
+  // what is here stays
+  const kept = ops.filter((o) => {
+    if (o.op === 'status') {
+      const it = existing(String((o as { id?: unknown }).id ?? ''));
+      const to = (o as { status?: unknown }).status;
+      return g.move === 'exclude' && it?.kind === 'candidate' && it.status === 'open' && (to === 'rejected' || to === 'ruled_out');
+    }
+    if (o.op === 'update' && g.move === 'meaning') {
+      const it = existing(String((o as { id?: unknown }).id ?? ''));
+      return it?.kind === 'candidate' && targets.includes(it.id);
+    }
+    if (!ADD_ONLY_OPS.has(o.op)) return true;
+    return false;
+  });
+  if (kept.length !== ops.length) {
+    k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [], say: `${ops.length - kept.length} change${ops.length - kept.length === 1 ? '' : 's'} to what was already here: generation adds candidates beside what is there; only the person shortlists, sets aside or rewords` });
+    ops = kept;
+    changed = true;
+  }
+  // setting aside, saying what something means and checking add nothing; a comparison adds its table, no candidates
+  const addsNothing = g.move === 'exclude' || g.move === 'meaning' || g.move === 'check';
+  const extra = k.added.filter((it) => !k.dropped.has(it.id) && (addsNothing || (g.move === 'compare' && it.kind === 'candidate')));
+  for (const it of extra) k.dropped.add(it.id);
+  if (extra.length) k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: extra.map((i) => k.nameOf(i.id)), say: `${extra.length} new component${extra.length === 1 ? '' : 's'} where this move adds none` });
+  // a meaning: only what it means (and the pages it rests on), checked only on research given
+  if (g.move === 'meaning') {
+    ops = ops.map((o) => {
+      if (o.op !== 'update') return o;
+      const set = obj((o as { set?: unknown }).set) ?? {};
+      const next: Record<string, unknown> = { kind: 'candidate', ...(set.meaning !== undefined ? { meaning: set.meaning } : {}), ...(set.links !== undefined ? { links: set.links } : {}) };
+      fixProvenance(next, ctx.provenance, k.findings);
+      const m = obj(next.meaning);
+      const clean: Record<string, unknown> = { ...(m ? { meaning: { text: String(m.text ?? ''), checked: m.checked === true && !!next.links } } : typeof next.meaning === 'string' ? { meaning: { text: next.meaning, checked: false } } : {}), ...(next.links ? { links: next.links } : {}) };
+      changed = true;
+      return { ...o, set: clean } as RepOp;
+    });
+    if (!ops.some((o) => o.op === 'update')) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: 'nothing says what it means: set its "meaning" (checked only from research given), or say it was not checked' });
+  }
+  // new candidates: the form asked for, open, their generation context, real provenance
+  const context = `${g.move}${g.steer.length ? ` · ${g.steer.slice(0, 3).join('; ')}` : ''}`.slice(0, 120);
+  ops = ops.map((o) => {
+    if (o.op !== 'add') return o;
+    const item = obj((o as { item: unknown }).item);
+    if (!item || item.kind !== 'candidate') return o;
+    const next: Record<string, unknown> = { ...item, form: ['name', 'phrase', 'term', 'concept', 'narrative', 'solution'].includes(String(item.form)) ? item.form : g.form, status: 'open', gen: context };
+    fixProvenance(next, ctx.provenance, k.findings);
+    changed = true;
+    return { ...o, item: next } as RepOp;
+  });
+  const newCands = () => k.added.filter((it) => it.kind === 'candidate' && !k.dropped.has(it.id));
+  const newDirs = () => k.added.filter((it) => it.kind === 'idea' && !k.dropped.has(it.id));
+  // new candidates are new
+  const here = ctx.rep.items.filter((it) => it.kind === 'candidate');
+  const seen = new Map<string, RepItem>(here.map((it) => [sameText(it.text), it] as const));
+  const avoid = g.avoid.map((a) => termsOf(a)).filter((t) => t.length);
+  for (const it of newCands()) {
+    const n = sameText(it.text);
+    const twin = seen.get(n);
+    const traits = 'traits' in it && Array.isArray(it.traits) ? it.traits.join(' ') : '';
+    const words = new Set(termsOf(`${it.text} ${traits}`));
+    const unwanted = avoid.find((t) => t.every((w) => words.has(w)));
+    if (twin) {
+      k.dropped.add(it.id);
+      k.findings.push({ kind: 'redundant', fix: 'narrow', ids: [k.nameOf(it.id)], say: twin.kind === 'candidate' && twin.status === 'rejected' ? `“${it.text.slice(0, 40)}” was set aside by the person: never proposed again` : `“${it.text.slice(0, 40)}” is here already` });
+    } else if (unwanted) {
+      k.dropped.add(it.id);
+      k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [k.nameOf(it.id)], say: `“${it.text.slice(0, 40)}” is what the person asked to avoid (${unwanted.join(' ')})` });
+    } else seen.set(n, it);
+  }
+  // "shorter" is shorter
+  const wantsShorter = [...g.change, ...(g.move === 'steer' ? g.steer.slice(-1) : [])].some((x) => /\bshort(er)?\b/i.test(x));
+  if (wantsShorter && targets.length && (g.form === 'name' || g.form === 'term')) {
+    const shortest = Math.min(...targets.map((t) => lettersIn(existing(t)?.text ?? '')).filter((x) => x > 0));
+    for (const it of newCands())
+      if (lettersIn(it.text) >= shortest) {
+        k.dropped.add(it.id);
+        k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [k.nameOf(it.id)], say: `“${it.text.slice(0, 40)}” is not shorter than what it was asked to be shorter than` });
+      }
+  }
+  // where each belongs
+  const relatesFrom = (id: string, kind?: string) => ops.filter((o) => o.op === 'relate' && ((o as { from: string }).from === k.nameOf(id) || (o as { from: string }).from === id) && (!kind || (o as { kind: string }).kind === kind));
+  const goal = k.added.find((it) => it.kind === 'goal' && !k.dropped.has(it.id)) ?? ctx.rep.items.find((it) => it.kind === 'goal');
+  const relates: RepOp[] = [];
+  const dirs = newDirs();
+  if (goal) for (const d of dirs) if (!relatesFrom(d.id, 'part_of').length) relates.push({ op: 'relate', from: k.nameOf(d.id), to: k.added.includes(goal) ? k.nameOf(goal.id) : goal.id, kind: 'part_of' });
+  const label = GEN_LABEL[g.move];
+  for (const it of newCands()) {
+    if (g.move === 'blend' && targets.length >= 2) {
+      for (const t of targets) if (!relatesFrom(it.id, 'derives').some((o) => (o as { to: string }).to === t)) relates.push({ op: 'relate', from: k.nameOf(it.id), to: t, kind: 'derives', label: 'blend' });
+      continue;
+    }
+    if (relatesFrom(it.id).length) continue;
+    if (label && targets.length) {
+      // from the one it is most like (several were varied together)
+      const from = [...targets].sort((a, b) => alike(it.text, existing(b)?.text ?? '') - alike(it.text, existing(a)?.text ?? ''))[0];
+      relates.push({ op: 'relate', from: k.nameOf(it.id), to: from, kind: 'derives', label });
+    } else if (dirs.length === 1) relates.push({ op: 'relate', from: k.nameOf(it.id), to: k.nameOf(dirs[0].id), kind: 'part_of' });
+  }
+  if (relates.length) {
+    ops = [...ops, ...relates];
+    changed = true;
+  }
+  // the counts hold: directions, then candidates per direction (or per candidate varied); the rest kept within reach
+  const dirOf = (id: string) => (relatesFrom(id, 'part_of')[0] as { to?: string } | undefined)?.to ?? (relates.find((r) => (r as { from: string }).from === k.nameOf(id) && (r as { kind: string }).kind === 'part_of') as { to?: string } | undefined)?.to;
+  if (['generate', 'direction', 'surprise'].includes(g.move)) {
+    const extraDirs = dirs.slice(Math.max(1, g.directions));
+    for (const d of extraDirs) k.attend(d.id, 'expandable');
+    if (extraDirs.length) k.findings.push({ kind: 'excess', fix: 'narrow', ids: extraDirs.map((d) => k.nameOf(d.id)), say: `more directions than this collection calls for (${g.directions} in view; the rest folded, within reach)` });
+  }
+  const byGroup = new Map<string, RepItem[]>();
+  for (const it of newCands()) {
+    const key = g.move === 'vary' || g.move === 'steer' || g.move === 'refine' || g.move === 'blend' ? (targets.length > 1 && g.move !== 'blend' ? String((relatesFrom(it.id, 'derives')[0] as { to?: string } | undefined)?.to ?? (relates.find((r) => (r as { from: string }).from === k.nameOf(it.id)) as { to?: string } | undefined)?.to ?? '') : '*') : dirOf(it.id) ?? '*';
+    byGroup.set(key, [...(byGroup.get(key) ?? []), it]);
+  }
+  const cap = Math.max(1, g.each);
+  const folded: RepItem[] = [];
+  for (const [, xs] of byGroup) for (const it of xs.slice(cap)) folded.push(it);
+  for (const it of folded) k.attend(it.id, 'expandable');
+  if (folded.length) k.findings.push({ kind: 'excess', fix: 'narrow', ids: folded.map((i) => k.nameOf(i.id)), say: `more candidates than this calls for (${cap} at a time; the rest folded, within reach)` });
+  // a first collection has several directions, really
+  if (g.move === 'generate' && g.directions >= 2) {
+    const used = new Set(newCands().map((it) => dirOf(it.id)).filter(Boolean));
+    if (used.size < 2) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: `the collection has ${used.size ? 'one direction' : 'no directions'}: give ${g.directions} genuinely different creative directions (each an idea, part_of the goal), each with its candidates part_of it` });
+  }
+  if (['generate', 'direction', 'surprise', 'vary', 'blend', 'steer', 'refine'].includes(g.move) && !newCands().length) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: 'no new candidates: add them as components (kind "candidate"), never as words' });
+  // a comparison: one table, no invented scores, and what can be counted counted by the engine
+  if (g.move === 'compare') {
+    const tableOp = ops.find((o) => o.op === 'add' && obj((o as { item: unknown }).item)?.kind === 'matrix') as Extract<RepOp, { op: 'add' }> | undefined;
+    if (!tableOp) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: 'no comparison: one matrix, the candidates against the criteria that matter, in words' });
+    else {
+      const t = obj(tableOp.item)!;
+      const rows = Array.isArray(t.rows) ? (t.rows as unknown[]).filter(Array.isArray) as unknown[][] : [];
+      const scored = rows.some((r) => r.slice(1).some((cell) => SCORE.test(String(cell ?? '').trim())));
+      if (scored) k.findings.push({ kind: 'misaligned', fix: 'repair', ids: [], say: 'the comparison gives scores with nothing behind them: say it in words (how it sounds, what it suggests), never as numbers or ratings' });
+      const cols = Array.isArray(t.columns) ? (t.columns as unknown[]).map((x) => String(x)) : [];
+      if ((g.form === 'name' || g.form === 'term') && rows.length && !cols.some((x) => /^letters$/i.test(x))) {
+        const named = new Map(targets.map((id) => existing(id)).filter((x): x is RepItem => !!x).map((x) => [sameText(x.text), x.text] as const));
+        const counted = rows.map((r) => {
+          const name = named.get(sameText(String(r[0] ?? ''))) ?? String(r[0] ?? '');
+          return [...r, String(lettersIn(name))];
+        });
+        ops = ops.map((o) => (o === tableOp ? ({ ...o, item: { ...t, columns: [...cols, 'Letters'], rows: counted } } as RepOp) : o));
+        changed = true;
+      }
+    }
+  }
+  return { ops, changed };
+}
+
+/**
+ * Provenance is real (ideas and candidates alike): a page is cited only if it was given; a component of the person's
+ * work is claimed only if it was given; "from research" and "from your work" stand only on those; a meaning is checked
+ * only when it rests on a page given. What claims more is shown as what it is: a suggestion. Changes `next` in place;
+ * whether anything changed.
+ */
+function fixProvenance(next: Record<string, unknown>, provenance: Ctx['provenance'], findings: Finding[]): boolean {
+  const prov = provenance ?? { drawn: new Set<string>(), urls: new Set<string>() };
+  let touched = false;
+  if (Array.isArray(next.links)) {
+    const ok = next.links.filter((l) => prov.urls.has(String(obj(l)?.url ?? '')));
+    if (ok.length !== next.links.length) {
+      touched = true;
+      if (ok.length) next.links = ok;
+      else delete next.links;
+    }
+  }
+  if (next.kind === 'idea' || next.kind === 'candidate') {
+    const f = obj(next.from);
+    const fromOk = !!f && prov.drawn.has(`${f.key}:${f.id}`);
+    if (next.from && !fromOk) {
+      delete next.from;
+      touched = true;
+    }
+    const basis = String(next.basis ?? 'suggested');
+    const backed = basis === 'researched' ? !!next.links || (Array.isArray(next.cites) && next.cites.length > 0) : basis === 'project' ? !!next.from : true;
+    if (!backed) {
+      next.basis = 'suggested';
+      touched = true;
+      findings.push({ kind: 'misaligned', fix: 'narrow', ids: [String(next.id ?? '')], say: `“${String(next.text ?? '').slice(0, 60)}” claimed to come from ${basis === 'project' ? 'the person’s work' : 'research'} without anything given to back it: shown as a suggestion` });
+    }
+    const m = obj(next.meaning);
+    if (m && m.checked === true && !next.links) {
+      next.meaning = { ...m, checked: false };
+      touched = true;
+      findings.push({ kind: 'misaligned', fix: 'narrow', ids: [String(next.id ?? '')], say: `what “${String(next.text ?? '').slice(0, 40)}” means was called checked without research given: shown as not checked` });
+    }
+  }
+  return touched;
 }
 
 /** Said to the model when its proposal needs repair: what does not fit, and the contract again. */

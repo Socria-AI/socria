@@ -10,6 +10,7 @@
 // Pure: no I/O.
 import { readAdjustment } from '../allocator/feedback';
 import { readIdea } from './ideate-commands';
+import { readGen } from './generate-commands';
 import { tryParse } from '../expr';
 import { tidyMath } from './math-commands';
 import { formulaFor } from '../models/formulas';
@@ -528,7 +529,11 @@ export function readIntent(text: string): Reading {
   // instruction, not clauses to split
   const whole = clean(t);
   // an allocation control is the whole of what is said ("make this simpler", "show me the maths behind this", "let me
-  // figure this out myself"): resolved against the selection by the allocate command
+  // figure this out myself"): resolved against the selection by the allocate command — after the generative
+  // operations, which hand a phrase back to it where nothing is generative ("less technical" with no candidates here)
+  const gen = readGen(t);
+  // (an allocation control said as such, "make this simpler", stays one; the allocate command hands candidates on)
+  if (gen && !(gen.act === 'steer' && readAdjustment(t))) return { kind: 'steps', steps: [{ command: 'generate', args: { act: gen.act, ...(gen.form ? { form: gen.form } : {}), ...(gen.field ? { field: gen.field } : {}), ...(gen.steer ? { steer: gen.steer } : {}), ...(gen.keep ? { keep: gen.keep } : {}), ...(gen.change ? { change: gen.change } : {}), ...(gen.what ? { what: gen.what } : {}), ...(gen.name ? { name: gen.name } : {}), ...(gen.shortlist ? { shortlist: true } : {}), ...(gen.all ? { all: true } : {}), said: t } }] };
   const adj = readAdjustment(t);
   if (adj) return { kind: 'steps', steps: [{ command: 'allocate', args: { move: adj.move, ...(adj.concept ? { concept: adj.concept } : {}), ...(adj.standing ? { standing: true } : {}), said: t } }] };
   // an exploratory operation (explore, branch, combine, challenge, discover, develop, keep…): the ideate command
