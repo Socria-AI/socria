@@ -26,6 +26,7 @@ const SHORT: Record<string, string> = {
   'select-connected': 'Select connected', 'select-upstream': 'Select what it rests on', 'select-downstream': 'Select what depends on it',
   explore: 'What if it is wrong?', across: 'Elsewhere', 'merge-scenario': 'Bring into the original', 'restore-previous': 'Earlier wording',
   instrument: 'Control with…', extract: 'Pull out', decompose: 'Break into parts', overlay: 'Overlay', combine: 'Combine', freeze: 'Freeze', 'compare-values': 'Compare', link: 'Link',
+  'combine-ideas': 'Combine', 'explore-idea': 'Explore', 'challenge-idea': 'Challenge', 'develop-idea': 'Develop', 'keep-idea': 'Keep', 'branch-idea': 'Branch', 'discover-idea': 'Across fields',
   isolate: 'Isolate', animate: 'Animate', 'copy-independent': 'Independent copy', lock: 'Pin', graph: 'Plot it', differentiate: 'Derivative', solve: 'Solve', regression: 'Fit a line', slice: 'Slice', revolve: 'Revolve', 'to-3d': 'Show in 3D',
 };
 const INSTRUMENT_LABEL: Record<string, string> = { scrub: 'As a number to drag', dial: 'As a dial', lever: 'As a slider', time: 'As a time scrubber', number: 'As a typed number', switch: 'As a switch' };

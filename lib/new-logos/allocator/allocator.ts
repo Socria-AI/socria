@@ -191,6 +191,8 @@ export interface TurnInput {
   rep: Representation;
   said: string;
   turn: string;
+  /** what discovery was given to draw on (an idea may claim to come from these and nothing else) */
+  provenance?: { drawn: ReadonlySet<string>; urls: ReadonlySet<string> };
 }
 
 /** One turn through the allocator: the model asked (with one repair at most), its proposal held to the contract. */
@@ -234,7 +236,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps): Promise<TurnOut
     // about is deferred) — not a diagnosis, a decision or an exploration, whose observations, possibilities and
     // options are new by nature, and not "what moves it", whose factors are the answer
     const strict = ['concept', 'fact', 'calculate', 'practice'].includes(contract.intent) && rank('depth', contract.levels.depth) <= rank('depth', 'foundational') && a.signals.asked.depth !== 'more' && a.signals.moving !== 'factors';
-    const v = validate(ops, t.commands, contract, { said: input.said, read: t.read, rep, at: deps.now(), turn: input.turn, strict });
+    const v = validate(ops, t.commands, contract, { said: input.said, read: t.read, rep, at: deps.now(), turn: input.turn, strict, ...(input.provenance ? { provenance: input.provenance } : {}) });
     return { contract, v };
   };
   let { contract, v } = check(turn);
@@ -275,6 +277,7 @@ export function allocationSummary(o: TurnOutcome) {
     evolve: c.evolve,
     reallocated: c.reallocated,
     rules: c.rules,
+    exploration: c.exploration ?? null,
     explicit: o.explicit,
     findings: o.findings.map((f) => ({ kind: f.kind, fix: f.fix })),
     metrics: o.metrics,

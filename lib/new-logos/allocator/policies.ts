@@ -11,7 +11,7 @@
 //
 // Pure: no I/O.
 
-import { ALLOCATION_VERSION, LEVELS, OPEN_BOUNDS, atRank, clampLevel, rank, type AllocationContract, type Bounds, type Dim, type Disclosure, type Intent, type LevelName, type Levels, type Responsibility } from './contract';
+import { ALLOCATION_VERSION, LEVELS, LIMITS, OPEN_BOUNDS, atRank, clampLevel, rank, type AllocationContract, type Bounds, type Breadth, type Dim, type Disclosure, type Exploration, type IdeaMove, type Intent, type LevelName, type Levels, type Novelty, type Research, type Responsibility, type Thinking, type Toward } from './contract';
 import type { Signals } from './signals';
 import type { Explicit } from './state';
 import type { RepItem, Representation } from '../representation';
@@ -437,6 +437,11 @@ export function draftAllocation(s: Signals, rep: Representation): Draft {
     }
   }
 
+  // 6. an exploration: divergent or convergent, how many directions, how far from the obvious, whether to judge yet,
+  // where discovery may draw from
+  const exploration = explorationFor(s, rep);
+  if (exploration) shapeExploration(w, exploration, s);
+
   // scope seeds the model will complete
   const essential = [...w.essential, ...(s.intent.kind === 'decide' && s.options.length === 2 ? [...s.options, 'the criteria that decide between them'] : [])];
   const excluded = [...w.excluded, ...s.leaveOut];
@@ -462,7 +467,9 @@ export function draftAllocation(s: Signals, rep: Representation): Draft {
     why: w.why,
     reallocated: [],
     rules: w.rules,
+    ...(exploration ? { exploration } : {}),
   };
+  if (exploration) contract.evolve = false;
   return {
     contract,
     locked: [...w.locked],
@@ -473,6 +480,81 @@ export function draftAllocation(s: Signals, rep: Representation): Draft {
     },
     fast,
   };
+}
+
+const DIVERGE_MOVES = new Set<IdeaMove>(['start', 'explore', 'branch', 'diverge', 'discover']);
+const BOTH_MOVES = new Set<IdeaMove>(['combine', 'connect']);
+
+/** Whether a request is an exploration, and how it is allocated (pure; null: it is not one). */
+export function explorationFor(s: Signals, rep: Representation): Exploration | null {
+  const req = s.idea;
+  const ideasHere = rep.items.some((i) => i.kind === 'idea');
+  const kind = s.intent.kind;
+  if (!req) {
+    if (['support', 'fact', 'calculate', 'practice', 'clarify', 'refine', 'diagnose'].includes(kind)) return null;
+    const creative = s.creative.cue && (kind === 'explore' || kind === 'create' || kind === 'concept');
+    const onIdeas = ideasHere && s.context.followUp && (s.creative.converge || s.creative.cue);
+    if (!creative && !onIdeas) return null;
+    if (kind === 'create' && s.asked.interaction === 'model') return null;
+  }
+  const move: IdeaMove = req?.move ?? (ideasHere && s.creative.converge ? 'practical' : ideasHere && s.context.followUp && s.context.targets.length ? 'explore' : 'start');
+  const thinking: Thinking = DIVERGE_MOVES.has(move) ? 'diverge' : BOTH_MOVES.has(move) ? 'both' : 'converge';
+  const targeted = (req?.target.length ?? 0) > 0 || s.context.targets.length > 0;
+  const breadth: Breadth =
+    thinking !== 'diverge' || (targeted && move !== 'start')
+      ? 'few'
+      : s.creative.many
+        ? 'many'
+        : s.creative.complex || s.creative.open || move === 'diverge'
+          ? 'several'
+          : 'few';
+  const novelty: Novelty = s.creative.unconventional || move === 'discover' || move === 'diverge' ? 'far' : s.creative.practical || move === 'practical' ? 'familiar' : 'adjacent';
+  const research: Research = move === 'organise' || move === 'dedupe' ? 'none' : move === 'discover' || (s.creative.research && thinking !== 'converge') ? 'external' : 'workspace';
+  return {
+    thinking,
+    breadth,
+    novelty,
+    evaluate: thinking === 'converge',
+    research,
+    move,
+    ...(req?.toward ? { toward: req.toward } : move === 'develop' ? { toward: 'concept' as Toward } : {}),
+    ...(req?.assumption ? { assumption: req.assumption } : {}),
+    ...(req?.field ? { field: req.field } : {}),
+  };
+}
+
+/** An exploration's levels: what the canvas may hold for it, justified. The person stays the author: possibilities
+ *  are laid out, never chosen for them. */
+function shapeExploration(w: Work, e: Exploration, s: Signals) {
+  w.note('scope', `explore:${e.move}`, `${e.thinking === 'diverge' ? 'divergent' : e.thinking === 'converge' ? 'convergent' : 'divergent and convergent'} exploration (${e.move}): ${e.breadth} directions, ${e.novelty} novelty${e.evaluate ? ', judged where it helps' : ', not judged yet'}`);
+  if (w.responsibility !== 'support' && !s.asked.responsibility) {
+    w.responsibility = 'collaborate';
+    w.note('responsibility', 'human:creative', 'the person is the author of their exploration: possibilities and connections laid out, never a winner chosen for them');
+  }
+  if (!w.locked.has('density')) {
+    const d = e.breadth === 'many' ? 'rich' : e.breadth === 'several' || e.thinking === 'converge' ? 'standard' : 'concise';
+    w.bounds.density = [w.bounds.density[0], maxL('density', w.bounds.density[1], d)];
+    w.set('density', d, `explore:${e.breadth}`, `${LIMITS.breadth[e.breadth]} directions at most in view`);
+  }
+  w.bounds.visual = [w.bounds.visual[0], maxL('visual', w.bounds.visual[1], 'composition')];
+  if (e.thinking === 'converge' || e.move === 'develop') {
+    w.disclose.add('assumptions');
+    // a comparison, steps, a timeline or a model is the developed thing itself, so one primary visual is allowed
+    const structured = e.move === 'practical' || (e.move === 'develop' && !!e.toward && ['decision', 'experiment', 'plan', 'business', 'prototype'].includes(e.toward));
+    w.floor('visual', structured ? 'diagram' : 'elements', `explore:${e.move}`, 'compared or made concrete: a structure that shows it');
+    if (e.toward === 'business' || e.toward === 'experiment') {
+      w.bounds.math = [w.bounds.math[0], maxL('math', w.bounds.math[1], 'symbolic')];
+      w.bounds.interaction = [w.bounds.interaction[0], maxL('interaction', w.bounds.interaction[1], 'focused')];
+      // what is measured (an experiment) or the key numbers (a business model) are shown, computed by the engine
+      w.floor('math', e.toward === 'business' ? 'symbolic' : 'numeric', `explore:${e.toward}`, e.toward === 'business' ? 'a business model: its key numbers, computed live' : 'an experiment: what is measured, shown');
+    }
+  }
+  // what each move must show is checked structurally by the validator (lib/new-logos/allocator/validator.ts
+  // ideaRules), never as words the answer has to echo
+  if (e.move === 'challenge') {
+    w.disclose.add('assumptions');
+    w.disclose.add('uncertainty');
+  }
 }
 
 export type { Intent };

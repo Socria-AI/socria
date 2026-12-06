@@ -9,6 +9,7 @@
 // the intelligence layer; an instruction this cannot read is passed to it too, never guessed at.
 // Pure: no I/O.
 import { readAdjustment } from '../allocator/feedback';
+import { readIdea } from './ideate-commands';
 import { tryParse } from '../expr';
 import { tidyMath } from './math-commands';
 import { formulaFor } from '../models/formulas';
@@ -54,6 +55,7 @@ const KIND_OF: Record<string, string> = {
   thought: 'thought', note: 'text', text: 'text', statement: 'text', fact: 'text', point: 'text',
   question: 'question', 'open question': 'unknown', unknown: 'unknown',
   possibility: 'hypothesis', hypothesis: 'hypothesis', explanation: 'hypothesis',
+  idea: 'idea', direction: 'idea', opportunity: 'idea',
   assumption: 'assumption', premise: 'assumption', decision: 'decision', choice: 'decision', goal: 'goal', objective: 'goal', aim: 'goal',
   observation: 'observation', evidence: 'observation',
   caveat: 'caveat', warning: 'caveat', risk: 'caveat',
@@ -529,6 +531,10 @@ export function readIntent(text: string): Reading {
   // figure this out myself"): resolved against the selection by the allocate command
   const adj = readAdjustment(t);
   if (adj) return { kind: 'steps', steps: [{ command: 'allocate', args: { move: adj.move, ...(adj.concept ? { concept: adj.concept } : {}), ...(adj.standing ? { standing: true } : {}), said: t } }] };
+  // an exploratory operation (explore, branch, combine, challenge, discover, develop, keep…): the ideate command
+  // resolves it against what is selected or named
+  const idea = readIdea(t);
+  if (idea) return { kind: 'steps', steps: [{ command: 'ideate', args: { act: idea.act, ...(idea.assumption ? { assumption: idea.assumption } : {}), ...(idea.toward ? { toward: idea.toward } : {}), ...(idea.field ? { field: idea.field } : {}), ...(idea.focus ? { focus: idea.focus } : {}), said: t } }] };
   // a component's place in attention, by hand: folded away to a line, or opened up again
   if (/^(?:fold|tuck) (?:this|it|that|these|them)(?: away)?[.!]?$|^put (?:this|it|that|these|them) away[.!]?$/i.test(t)) return { kind: 'steps', steps: [{ command: 'fold-away', args: { target: 'this' } }] };
   if (/^(?:unfold|open up) (?:this|it|that|these|them)[.!]?$|^show (?:this|it|that) in full[.!]?$/i.test(t)) return { kind: 'steps', steps: [{ command: 'open-up', args: { target: 'this' } }] };

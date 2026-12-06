@@ -106,6 +106,12 @@ export const LIMITS = {
     symbolic: { equations: 3, metrics: true },
     formal: { equations: 10, metrics: true },
   },
+  breadth: {
+    // new directions (ideas) a turn may show at once; the rest are kept within reach
+    few: 3,
+    several: 5,
+    many: 8,
+  },
   visual: {
     // primary visuals (graphs, tables, timelines, sequences, diagrams, 3D views) and whether controls may show
     text: { primary: 0, controls: false, elements: false },
@@ -115,6 +121,46 @@ export const LIMITS = {
     model: { primary: 3, controls: true, elements: true },
   },
 } as const;
+
+// ── exploration: how a brainstorm is allocated ───────────────────────
+
+/** Divergent (distinct possibilities, criticism held back), convergent (compare, consolidate, test, develop), or a
+ *  mix of the two (combining, connecting). Internal behaviour, never a mode the person chooses. */
+export const THINKINGS = ['diverge', 'converge', 'both'] as const;
+export type Thinking = (typeof THINKINGS)[number];
+/** How many distinct directions a turn may put in front of the person at once (more are kept within reach). */
+export const BREADTHS = ['few', 'several', 'many'] as const;
+export type Breadth = (typeof BREADTHS)[number];
+/** How far from the obvious: familiar (practical, close to what exists), adjacent (a step sideways), far (other
+ *  disciplines, unconventional) — always meaningful, never random. */
+export const NOVELTIES = ['familiar', 'adjacent', 'far'] as const;
+export type Novelty = (typeof NOVELTIES)[number];
+/** Where discovery may draw from: nothing beyond the request, the person's own work (other workspaces, what they
+ *  kept, their sources), or external research as well (only where a search provider is configured). */
+export const RESEARCH = ['none', 'workspace', 'external'] as const;
+export type Research = (typeof RESEARCH)[number];
+/** The exploratory operations (lib/new-logos/engine/ideate-commands.ts). */
+export const IDEA_MOVES = ['start', 'explore', 'branch', 'diverge', 'combine', 'challenge', 'discover', 'connect', 'develop', 'organise', 'dedupe', 'practical'] as const;
+export type IdeaMove = (typeof IDEA_MOVES)[number];
+/** What an idea is developed into. */
+export const TOWARDS = ['concept', 'hypothesis', 'business', 'prototype', 'experiment', 'plan', 'decision', 'document'] as const;
+export type Toward = (typeof TOWARDS)[number];
+
+export interface Exploration {
+  thinking: Thinking;
+  breadth: Breadth;
+  novelty: Novelty;
+  /** whether judging the ideas is useful now (not while they are still being found) */
+  evaluate: boolean;
+  research: Research;
+  move: IdeaMove;
+  /** develop: what into */
+  toward?: Toward;
+  /** branch: the assumption, interpretation or objective the alternative takes */
+  assumption?: string;
+  /** discover: the field or discipline to look in */
+  field?: string;
+}
 
 // ── what must stay visible, and how components are allocated ─────────
 
@@ -180,6 +226,28 @@ export interface AllocationContract {
   reallocated: Reallocation[];
   /** the deterministic rules applied, by id */
   rules: string[];
+  /** a brainstorm's allocation: divergent or convergent, how many directions, how far from the obvious, whether to
+   *  evaluate, where discovery may draw from, and the exploratory move (absent: not an exploration) */
+  exploration?: Exploration;
+}
+
+/** An exploration, checked. */
+export function sanitizeExploration(raw: unknown): Exploration | undefined {
+  const o = obj(raw);
+  if (!o) return undefined;
+  const assumption = clip(o.assumption, 160);
+  const field = clip(o.field, 80);
+  return {
+    thinking: oneOf(THINKINGS, o.thinking, 'diverge'),
+    breadth: oneOf(BREADTHS, o.breadth, 'several'),
+    novelty: oneOf(NOVELTIES, o.novelty, 'adjacent'),
+    evaluate: o.evaluate === true,
+    research: oneOf(RESEARCH, o.research, 'workspace'),
+    move: oneOf(IDEA_MOVES, o.move, 'start'),
+    ...(typeof o.toward === 'string' && (TOWARDS as readonly string[]).includes(o.toward) ? { toward: o.toward as Toward } : {}),
+    ...(assumption ? { assumption } : {}),
+    ...(field ? { field } : {}),
+  };
 }
 
 // ── reading a contract back (from the model, the client, a log) ───────
@@ -256,7 +324,50 @@ export function sanitizeContract(raw: unknown): AllocationContract {
       .map((r) => ({ dim: r.dim as Dim, from: clip(r.from, 20), to: clip(r.to, 20), why: clip(r.why, 240), accepted: r.accepted === true }))
       .slice(0, 8),
     rules: words(o.rules, 24, 40),
+    ...(o.exploration ? { exploration: sanitizeExploration(o.exploration) } : {}),
   };
+}
+
+const MOVE_LINE: Record<IdeaMove, string> = {
+  start: 'begin the exploration: a central objective or starting concept, a few genuinely distinct directions, what is uncertain; lightweight, never a full strategy',
+  explore: 'develop only the selected idea into new directions (each a new idea derived from it); leave everything else exactly as it is',
+  branch: 'an independent alternative beside the original (a new idea derived from it, under its own assumption); never change or replace the original',
+  diverge: 'a direction genuinely different from every direction already here, not a variation of one',
+  combine: 'one new concept that arises from the selected ideas together (what each brings, and what the combination makes possible that neither does alone), derived from each of them; never their descriptions joined',
+  challenge: 'the weaknesses, assumptions, contradictions and other readings of the selected idea, each one productive (what would answer it); never indiscriminate criticism, never a verdict',
+  discover: 'concepts, analogies, approaches or problems from other fields or industries that bear on this, each saying (in detail) why it is useful here; non-obvious but meaningful, never a random association',
+  connect: 'meaningful relationships between the ideas already here that the person may not have considered (relations, each with a label and why); a bridging idea only where one is needed',
+  develop: 'turn the selected idea into something more concrete (below), derived from it, the original kept',
+  organise: 'group the ideas here into a few themes (commands: group them, each named), changing no idea',
+  dedupe: 'merge ideas that say the same thing (merge into the clearer one, the person’s first), changing nothing else',
+  practical: 'judge the ideas here for practicality against criteria you make visible (a comparison), then develop the most practical one or two a step further; the person chooses, nothing is decided for them',
+};
+const TOWARD_LINE: Record<Toward, string> = {
+  concept: 'a product concept: the problem it solves, who it is for, how it works, what makes it different, the riskiest assumption',
+  hypothesis: 'a research hypothesis: the claim, what would support or refute it, how it could be studied',
+  business: 'a business model: who pays and why, what it costs, the key numbers as variables and equations (computed live), the assumptions',
+  prototype: 'a prototype specification: what to build first, its parts, what it must show, what can be left out',
+  experiment: 'an experiment that tests it: the hypothesis, what to measure, how to run it (steps), what result would change the plan',
+  plan: 'an implementation plan: the steps or a timeline, the first one concrete, the dependencies and risks',
+  decision: 'a decision framework: the options, the criteria that decide between them (a comparison), the assumptions; the choice stays the person’s',
+  document: 'a short structured document: the essentials in a few components, ready to be kept and edited',
+};
+
+function explorationLines(e: Exploration, target: readonly string[]): string[] {
+  const shown = LIMITS.breadth[e.breadth];
+  const novelty = e.novelty === 'far' ? 'far from the obvious: other disciplines and unconventional angles that genuinely bear on it' : e.novelty === 'familiar' ? 'close to what exists: practical and realistic' : 'a step sideways from the obvious';
+  return [
+    `exploration: ${e.thinking === 'diverge' ? 'divergent — meaningfully distinct possibilities; hold criticism back, let incomplete ideas exist, keep promising uncertainty' : e.thinking === 'converge' ? 'convergent — compare, consolidate, examine assumptions and constraints, make it testable; do not keep generating new possibilities' : 'divergent and convergent together'}; at most ${shown} new directions shown (name more in allocation.deferred); novelty: ${novelty}${e.evaluate ? '; evaluate where it helps' : '; no evaluation yet'}`,
+    `move: ${e.move}${target.length ? ` on ${target.join(', ')}` : ''} — ${MOVE_LINE[e.move]}`,
+    ...(e.move === 'develop' && e.toward ? [`develop into ${TOWARD_LINE[e.toward]}`] : []),
+    e.research === 'external'
+      ? 'draw on: the person’s own work and the research listed below, where they genuinely bear on it; cite nothing else'
+      : e.research === 'workspace'
+        ? 'draw on: the person’s own work listed below, where it genuinely bears on it; no research is available for this, so every other idea is your suggestion (basis "suggested"), never presented as validated'
+        : 'draw on: what is on this canvas',
+    ...(e.assumption ? [`the alternative assumes: ${e.assumption}`] : []),
+    ...(e.field ? [`look in: ${e.field}`] : []),
+  ];
 }
 
 /** The contract as the model reads it: compact lines, the binding parts first. */
@@ -273,6 +384,7 @@ export function contractText(c: AllocationContract): string {
     c.disclose.length ? `must stay visible: ${c.disclose.join(', ')}` : '',
     c.target.length ? `about these components only (leave the rest alone): ${c.target.join(', ')}` : '',
     c.evolve ? 'evolve: revise the components already here (update a plot’s series, set variables) rather than adding new ones beside them' : '',
+    ...(c.exploration ? explorationLines(c.exploration, c.target) : []),
   ];
   return lines.filter(Boolean).join('\n');
 }

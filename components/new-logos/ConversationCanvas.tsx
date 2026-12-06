@@ -123,6 +123,10 @@ export function ConversationCanvas({ id }: { id: string }) {
     busy,
     working: working ? { text: working.text, stop: () => abort.current?.abort() } : null,
   });
+  // a node kept from an idea is that idea, kept: the idea on the canvas (marked as kept) stands for it, never a second
+  // card beside it (it is in Saved, searchable and referenceable from anywhere)
+  const keptIdeas = useMemo(() => new Set(WS.R.rep.items.flatMap((i) => (i.kind === 'idea' && i.kept ? [i.kept] : []))), [WS.R.rep.items]);
+  const keptShown = useMemo(() => kept.filter((n) => !keptIdeas.has(n.id)), [kept, keptIdeas]);
   // only a consented study's conversation-only condition (its control) answers in words; everyone else, always on the canvas
   const study = useStudy();
   const repMode = studyFlags(study.state.condition).picture;
@@ -148,12 +152,12 @@ export function ConversationCanvas({ id }: { id: string }) {
   const wanted = useMemo(
     () => [
       ...shownExchanges.map((e) => ({ ref: exchangeRef(e) })),
-      ...kept.map((n) => {
+      ...keptShown.map((n) => {
         const ex = exchangeOfMessage(n.provenance.messageId);
         return { ref: nodeRef(n.id), ...(ex && shownExchanges.includes(ex) ? { near: exchangeRef(ex) } : {}) };
       }),
     ],
-    [shownExchanges, kept, exchangeOfMessage]
+    [shownExchanges, keptShown, exchangeOfMessage]
   );
   const layout = useMemo(() => (L.loaded ? placeMissing(L.layout, wanted, sizeOf) : L.layout), [L.loaded, L.layout, wanted, sizeOf]);
   // placed once it is known whether the conversation is represented (until then, which exchanges show is not known)
@@ -255,11 +259,12 @@ export function ConversationCanvas({ id }: { id: string }) {
         sourceIds: srcRefs.map((r) => r.slice(2)),
         docIds: docIdsIn([...before, mine]),
         ...(selection.length ? { selection } : {}),
-        // an analytical task, or an allocation control said in the Omnibox (simpler, deeper, the maths…)
-        ...(typeof task === 'string' ? { task } : task?.adjust ? { adjust: task.adjust } : {}),
+        // an analytical task, an allocation control (simpler, deeper, the maths…) or an exploratory move (explore,
+        // branch, combine, challenge…) said in the Omnibox or offered on the canvas
+        ...(typeof task === 'string' ? { task } : task && 'adjust' in task ? { adjust: task.adjust } : task && 'idea' in task ? { idea: task.idea } : {}),
         // the session's tentative signals and what was said in words, for the components this turn is about
         ...(() => {
-          const state = summaryFor(`c:${convId}`, [...selection.map((id) => `r:${id}`), ...(typeof task === 'object' ? task.adjust.target : [])]);
+          const state = summaryFor(`c:${convId}`, [...selection.map((id) => `r:${id}`), ...(task && typeof task === 'object' ? ('adjust' in task ? task.adjust.target : task.idea.target) : [])]);
           return state ? { state } : {};
         })(),
       },
@@ -268,7 +273,7 @@ export function ConversationCanvas({ id }: { id: string }) {
     if (res.ok) {
       // what was said in words is kept for the session (for the components it was about, else the workspace); a
       // control is also a tentative signal about detail
-      const adj = typeof task === 'object' ? task.adjust : null;
+      const adj = task && typeof task === 'object' && 'adjust' in task ? task.adjust : null;
       const ex = res.allocation?.explicit;
       if (ex && Object.keys(ex).length) {
         const targets = adj?.target.length ? adj.target : [];
@@ -400,7 +405,7 @@ export function ConversationCanvas({ id }: { id: string }) {
           ),
         };
       }),
-    ...kept
+    ...keptShown
       .filter((n) => !hideRef(nodeRef(n.id)))
       .map((n) => {
         const ref = nodeRef(n.id);
@@ -436,7 +441,7 @@ export function ConversationCanvas({ id }: { id: string }) {
     ...Object.entries(layout.items)
       .filter(([ref, it]) => it.from && present.has(ref) && present.has(it.from))
       .map(([ref, it]) => ({ id: `from-${ref}`, from: it.from as string, to: ref, label: 'asked about', style: 'dashed' as const, quiet: true })),
-    ...kept.flatMap((n): CanvasLine[] => {
+    ...keptShown.flatMap((n): CanvasLine[] => {
       const ex = exchangeOfMessage(n.provenance.messageId);
       return ex && present.has(exchangeRef(ex)) && present.has(nodeRef(n.id)) ? [{ id: `kept-${n.id}`, from: exchangeRef(ex), to: nodeRef(n.id), label: `kept as ${typeLabel(n.type).toLowerCase()}`, style: 'dotted', quiet: true }] : [];
     }),

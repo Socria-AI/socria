@@ -36,7 +36,7 @@ import { PRIMITIVE_ID_RE, PRIMITIVE_LIMITS, sanitizePrimitive, sanitizeVariable,
 
 // ── vocabulary ───────────────────────────────────────────────────────
 
-export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
+export const REP_KINDS = ['question', 'statement', 'hypothesis', 'observation', 'entity', 'unknown', 'caveat', 'assumption', 'decision', 'goal', 'idea', 'metric', 'timeline', 'sequence', 'document', 'equation', 'variable', 'plot', 'matrix', 'diagram', 'media', 'space'] as const;
 export type RepKind = (typeof REP_KINDS)[number];
 export const isRepKind = (v: unknown): v is RepKind => typeof v === 'string' && (REP_KINDS as readonly string[]).includes(v);
 
@@ -84,6 +84,7 @@ export const KIND_WORD: Record<RepKind, string> = {
   assumption: 'Assumption',
   decision: 'Decision',
   goal: 'Goal',
+  idea: 'Idea',
   metric: 'Measure',
   timeline: 'Timeline',
   sequence: 'Steps',
@@ -107,6 +108,7 @@ export const KIND_COUNT: Record<RepKind, [string, string]> = {
   assumption: ['assumption', 'assumptions'],
   decision: ['decision', 'decisions'],
   goal: ['goal', 'goals'],
+  idea: ['idea', 'ideas'],
   metric: ['measure', 'measures'],
   timeline: ['timeline', 'timelines'],
   sequence: ['set of steps', 'sets of steps'],
@@ -196,6 +198,8 @@ interface ItemBase {
   review?: Review;
   /** a component in another of the person's workspaces it is kept in step with (lib/new-logos/crossws.ts) */
   linked?: Linked;
+  /** web pages it was drawn from (external research): real results, never generated */
+  links?: WebLink[];
   /** its allocation (lib/new-logos/allocator): its role in the answer, its place in the person's attention, and levels
    *  of its own where they differ from the workspace's. Absent: essential and shown. Presentation and purpose only —
    *  folding a component away never changes or removes it. */
@@ -247,6 +251,48 @@ export interface Linked {
   at: number;
 }
 
+/** Where an idea comes from, beyond the assistant's own suggestion: the person's other work (a component in another
+ *  workspace, or one they kept), or research (a library source, or a web page found for it). An idea with neither is
+ *  a suggestion: a possibility to explore, never presented as validated. The person's own ideas are theirs (`by`). */
+export const IDEA_BASES = ['suggested', 'project', 'researched'] as const;
+export type IdeaBasis = (typeof IDEA_BASES)[number];
+export const IDEA_BASIS_WORD: Record<IdeaBasis, string> = { suggested: 'A suggestion to explore', project: 'From your own work', researched: 'From research' };
+/** The component of the person's other work an idea draws on (a workspace's component, by key and id). */
+export interface Drawn {
+  key: string;
+  id: string;
+  text: string;
+}
+/** A web page a finding was drawn from (external research: real results only, never generated). */
+export interface WebLink {
+  url: string;
+  title: string;
+  site: string;
+}
+export const LINK_LIMITS = { links: 4, title: 120, site: 60, url: 600 } as const;
+
+/** Web links, checked: https only, bounded, no duplicates. */
+export function sanitizeLinks(v: unknown): WebLink[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: WebLink[] = [];
+  for (const x of v) {
+    const o = x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
+    const url = o && typeof o.url === 'string' ? o.url.trim() : '';
+    if (!/^https:\/\/[^\s<>"']{4,}$/i.test(url) || url.length > LINK_LIMITS.url || out.some((l) => l.url === url)) continue;
+    let site = clip(o?.site, LINK_LIMITS.site);
+    if (!site) {
+      try {
+        site = new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        continue;
+      }
+    }
+    out.push({ url, title: clip(o?.title, LINK_LIMITS.title) || site, site });
+    if (out.length >= LINK_LIMITS.links) break;
+  }
+  return out.length ? out : undefined;
+}
+
 /** Another way of showing an item: `as`, and for a table drawn as a plot, which columns go across and up. */
 export interface ItemView {
   as: string;
@@ -284,6 +330,7 @@ export type RepItem = ItemBase &
     | { kind: 'assumption'; text: string; status: AssumptionStatus; because?: string }
     | { kind: 'decision'; text: string; status: DecisionStatus; because?: string }
     | { kind: 'goal'; text: string }
+    | { kind: 'idea'; text: string; basis: IdeaBasis; from?: Drawn }
     | { kind: 'metric'; text: string; value?: string; expr?: string; unit?: string; basis: Basis }
     | { kind: 'timeline'; text: string; events: TimelineEvent[] }
     | { kind: 'sequence'; text: string; steps: SequenceStep[] }
@@ -371,6 +418,7 @@ export const TEXT_MAX: Record<RepKind, number> = {
   assumption: 240,
   decision: 240,
   goal: 200,
+  idea: 160,
   metric: 80,
   timeline: 120,
   sequence: 120,
@@ -559,6 +607,8 @@ export function sanitizeItem(raw: unknown): RepItem | null {
     base.linked = { key: lk.key, id: lk.id, text: clip(lk.text, 300), at: finite(lk.at) ? Math.round(lk.at) : 0 };
   const alloc = sanitizeItemAlloc(o.alloc);
   if (alloc) base.alloc = alloc;
+  const links = sanitizeLinks(o.links);
+  if (links) base.links = links;
   switch (kind) {
     case 'question':
     case 'entity':
@@ -588,6 +638,12 @@ export function sanitizeItem(raw: unknown): RepItem | null {
     }
     case 'goal':
       return text ? { ...base, kind, text } : null;
+    case 'idea': {
+      if (!text) return null;
+      const f = obj(o.from);
+      const from = f && typeof f.key === 'string' && /^(c|o|n):[A-Za-z0-9_-]{1,120}$/.test(f.key) && typeof f.id === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(f.id) ? { key: f.key, id: f.id, text: clip(f.text, 160) } : undefined;
+      return { ...base, kind, text, basis: oneOf(IDEA_BASES, o.basis, 'suggested'), ...(from ? { from } : {}) };
+    }
     case 'metric': {
       const value = clip(o.value, REP_LIMITS.value);
       const expr = clip(o.expr, REP_LIMITS.expr);
@@ -745,6 +801,8 @@ export function standingWords(it: RepItem): string {
       return `Decision · ${DECISION_WORD[it.status].toLowerCase()}`;
     case 'goal':
       return 'Goal';
+    case 'idea':
+      return it.by === 'person' ? 'Your idea' : `Idea · ${IDEA_BASIS_WORD[it.basis].toLowerCase()}`;
     default:
       return it.by === 'person' ? 'Yours' : '';
   }
@@ -799,6 +857,8 @@ function itemLineOnly(it: RepItem, rep: Representation, values?: Record<string, 
       return `${it.id} · decision (${it.status})${who}${kept} · ${q(it.text)}${it.because ? ` — because: ${clip(it.because, 120)}` : ''}${det}`;
     case 'goal':
       return `${it.id} · goal${who} · ${q(it.text)}${det}`;
+    case 'idea':
+      return `${it.id} · idea${who ? who : ` (${it.basis === 'project' ? 'from the person’s other work' : it.basis === 'researched' ? 'from research' : 'suggested'})`}${kept} · ${q(it.text)}${it.from ? ` — drawn from ${it.from.key}:${it.from.id}` : ''}${it.links?.length ? ` — ${it.links.map((l) => l.site).join(', ')}` : ''}${det}`;
     case 'metric': {
       const v = it.expr && values ? values[`metric:${it.id}`] : undefined;
       return `${it.id} · measure (${it.basis})${who} · ${q(it.text)} = ${it.value ?? (it.expr ? `${it.expr}${v !== undefined && Number.isFinite(v) ? ` → ${v}` : ''}` : '')}${it.unit ? ` ${it.unit}` : ''}`;

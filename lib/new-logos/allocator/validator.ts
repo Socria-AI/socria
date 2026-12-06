@@ -20,7 +20,7 @@
 // Pure: no I/O.
 
 import { checkComposition, restates } from '../composition-check';
-import type { RepItem, Representation } from '../representation';
+import { itemById, type RepItem, type Representation } from '../representation';
 import { applyRepOps, type RepOp } from '../representation-ops';
 import { LIMITS, rank, type AllocationContract, type Attention, type Disclosure } from './contract';
 import { termsOf } from './signals';
@@ -75,11 +75,11 @@ export interface Measure {
   relations: number;
 }
 
-const TEXT_KINDS = new Set(['statement', 'observation', 'caveat', 'assumption', 'unknown', 'question', 'document', 'hypothesis', 'decision', 'goal', 'entity']);
+const TEXT_KINDS = new Set(['statement', 'observation', 'caveat', 'assumption', 'unknown', 'question', 'document', 'hypothesis', 'decision', 'goal', 'entity', 'idea']);
 const PRIMARY_KINDS = new Set(['plot', 'matrix', 'timeline', 'sequence', 'diagram', 'space', 'media']);
 const MODEL_COMMANDS = /^(model-of|graph|differentiate|integrate|solve|limit|features|tangent|taylor|revolve|to-3d|transform)$/;
 /** the order in which components give way when there is too much (first to fold first) */
-const GIVES_WAY = ['caveat', 'observation', 'entity', 'question', 'statement', 'metric', 'equation', 'variable', 'hypothesis', 'assumption', 'unknown', 'decision', 'goal'];
+const GIVES_WAY = ['caveat', 'observation', 'entity', 'question', 'statement', 'metric', 'equation', 'variable', 'idea', 'hypothesis', 'assumption', 'unknown', 'decision', 'goal'];
 
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const wordsIn = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
@@ -193,6 +193,9 @@ interface Ctx {
   turn: string;
   /** hold the turn to the concepts in scope (a foundational allocation): what nobody asked about is deferred */
   strict?: boolean;
+  /** what discovery was given to draw on: components of the person's other work (key:id) and research pages (urls);
+   *  an idea may claim to come from these and nothing else */
+  provenance?: { drawn: ReadonlySet<string>; urls: ReadonlySet<string> };
 }
 
 /** Words that name quantities and parts of any picture rather than concepts of a subject: never out of scope. */
@@ -309,6 +312,17 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
     }
   }
 
+  // 2c. an exploration held to its allocation
+  if (c.exploration) {
+    const r = ideaRules(ops, c, ctx, { before, added, nameOf, dropped, attend, findings });
+    ops = r.ops;
+    if (r.changed) {
+      res = apply(ops);
+      wanted = wantedOf(res);
+      added = addedOf(res);
+    }
+  }
+
   // 3. responsibility
   const coach = c.responsibility === 'coach';
   for (const it of added) {
@@ -365,7 +379,10 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   }
 
   // decorative relations: more connections than components to connect, the generic ones first
-  const newRelations = ops.filter((o) => o.op === 'relate') as Extract<RepOp, { op: 'relate' }>[];
+  const drawn = new Set(live().map((it) => nameOf(it.id)));
+  const shownEnd = (id: string) => drawn.has(id) || (before.has(id) && !itemById(res.rep, id)?.alloc?.attention);
+  const lineage = (r: Extract<RepOp, { op: 'relate' }>) => !!c.exploration && (r.kind === 'derives' || r.kind === 'part_of');
+  const newRelations = (ops.filter((o) => o.op === 'relate') as Extract<RepOp, { op: 'relate' }>[]).filter((r) => shownEnd(r.from) && shownEnd(r.to) && !lineage(r));
   const budget = Math.max(2, live().length);
   if (newRelations.length > budget) {
     const generic = newRelations.filter((r) => r.kind === 'relates' || r.kind === 'about');
@@ -389,8 +406,11 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   const building = live().filter((it) => PRIMARY_KINDS.has(it.kind) || it.kind === 'variable' || it.kind === 'equation').length + commands.filter((x) => MODEL_COMMANDS.test(String(obj(x)?.command ?? ''))).length;
   const updates = ops.filter((o) => o.op === 'update' || o.op === 'model' || o.op === 'status' || o.op === 'answer').length;
   const n = live().length;
-  if (!n && !updates && !commands.length) findings.push({ kind: 'under', fix: 'repair', ids: [], say: 'the answer adds nothing the person can see' });
-  else if ((c.intent === 'concept' || c.intent === 'diagnose' || c.intent === 'decide' || c.intent === 'explore') && n + building < 2 && !updates && !c.evolve)
+  const connects = ops.filter((o) => o.op === 'relate' || o.op === 'merge').length;
+  const quietMove = c.exploration && ['connect', 'organise', 'dedupe'].includes(c.exploration.move);
+  if (!n && !updates && !commands.length && !(quietMove && connects)) findings.push({ kind: 'under', fix: 'repair', ids: [], say: quietMove ? 'nothing was connected, grouped or merged' : 'the answer adds nothing the person can see' });
+  // (an exploratory move on what is here — one alternative, one combination, one challenge — can be one component)
+  else if ((c.intent === 'concept' || c.intent === 'diagnose' || c.intent === 'decide' || c.intent === 'explore') && n + building < 2 && !updates && !c.evolve && !(quietMove && connects) && !(c.exploration && c.exploration.move !== 'start'))
     findings.push({ kind: 'under', fix: 'repair', ids: [], say: 'too little to satisfy what was asked: one component cannot carry it' });
   if (coach && n > 0 && live().every((it) => it.kind === 'question'))
     findings.push({ kind: 'under', fix: 'repair', ids: [], say: 'only questions: set the problem up and give the person something to work with (a first step, a check), holding the answer back' });
@@ -435,6 +455,179 @@ export function validate(inputOps: readonly RepOp[], commandsIn: readonly unknow
   };
   const score = findings.reduce((k, f) => k + (f.fix === 'repair' ? 10 : 1) * Math.max(1, f.ids.length), 0);
   return { findings, ops: out, commands, score, measure };
+}
+
+const DIVERGENT_KINDS = new Set(['idea', 'hypothesis']);
+const ADD_ONLY_OPS = new Set(['update', 'remove', 'merge', 'status', 'answer', 'model', 'unrelate', 'put']);
+/** moves whose new components have no single parent: a comparison, a grouping, a merge, a connection */
+const NO_PARENT_MOVES = new Set(['practical', 'organise', 'dedupe', 'connect']);
+const MOVE_LABEL: Partial<Record<string, string>> = { explore: 'explored', branch: 'alternative', diverge: 'different direction', discover: 'from another field', develop: 'developed', combine: 'combined', challenge: 'challenges' };
+
+/**
+ * A brainstorm held to its allocation, deterministically:
+ *  - the original is kept: an exploratory move adds; it never rewrites, removes or merges what is there (merging is
+ *    only for removing repetition);
+ *  - provenance is real: an idea "from research" cites a page it was given, an idea "from your work" points at a
+ *    component it was given; otherwise it is a suggestion;
+ *  - directions are distinct: one that restates an idea already here is left out;
+ *  - the breadth holds: directions beyond it are folded, within reach;
+ *  - a combination combines: derived from every idea it combines, and more than their descriptions joined;
+ *  - new directions sit with what they came from (connected to the idea they explore, the goal they serve);
+ *  - convergent work does not keep diverging: fresh directions not derived from what is being judged are folded.
+ */
+function ideaRules(
+  input: RepOp[],
+  c: AllocationContract,
+  ctx: Ctx,
+  k: { before: ReadonlySet<string>; added: RepItem[]; nameOf: (id: string) => string; dropped: Set<string>; attend: (id: string, a: Attention) => void; findings: Finding[] }
+): { ops: RepOp[]; changed: boolean } {
+  const e = c.exploration!;
+  let ops = input;
+  let changed = false;
+  const targets = c.target.map((r) => r.replace(/^r:/, '')).filter((id) => k.before.has(id));
+  const itemOf = (o: RepOp) => (o.op === 'add' ? obj((o as { item: unknown }).item) : null);
+  // the original is kept
+  if (e.move !== 'dedupe') {
+    const kept = ops.filter((o) => {
+      if (!ADD_ONLY_OPS.has(o.op)) return true;
+      const id = String((o as { id?: unknown }).id ?? (o as { ids?: unknown[] }).ids?.[0] ?? (o as { from?: unknown }).from ?? '');
+      return !k.before.has(id) && o.op !== 'merge' && o.op !== 'unrelate';
+    });
+    if (kept.length !== ops.length) {
+      k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [], say: `${ops.length - kept.length} change${ops.length - kept.length === 1 ? '' : 's'} to what was already here: an exploration adds beside the original, it never rewrites or removes it` });
+      ops = kept;
+      changed = true;
+    }
+  }
+  // provenance is real
+  const prov = ctx.provenance ?? { drawn: new Set<string>(), urls: new Set<string>() };
+  ops = ops.map((o) => {
+    const item = itemOf(o);
+    if (!item) return o;
+    const next = { ...item };
+    let touched = false;
+    if (Array.isArray(next.links)) {
+      const ok = next.links.filter((l) => prov.urls.has(String(obj(l)?.url ?? '')));
+      if (ok.length !== next.links.length) {
+        touched = true;
+        if (ok.length) next.links = ok;
+        else delete next.links;
+      }
+    }
+    if (next.kind === 'idea') {
+      const f = obj(next.from);
+      const fromOk = !!f && prov.drawn.has(`${f.key}:${f.id}`);
+      if (next.from && !fromOk) {
+        delete next.from;
+        touched = true;
+      }
+      const basis = String(next.basis ?? 'suggested');
+      const backed = basis === 'researched' ? !!next.links || (Array.isArray(next.cites) && next.cites.length > 0) : basis === 'project' ? !!next.from : true;
+      if (!backed) {
+        next.basis = 'suggested';
+        touched = true;
+        k.findings.push({ kind: 'misaligned', fix: 'narrow', ids: [String(next.id ?? '')], say: `“${String(next.text ?? '').slice(0, 60)}” claimed to come from ${basis === 'project' ? 'the person’s work' : 'research'} without anything given to back it: shown as a suggestion` });
+      }
+    }
+    if (!touched) return o;
+    changed = true;
+    return { ...o, item: next } as RepOp;
+  });
+  // what this turn adds, as ideas
+  const newIdeas = () => k.added.filter((it) => DIVERGENT_KINDS.has(it.kind) && !k.dropped.has(it.id));
+  // distinct: a direction restating an idea already here is left out
+  const existing = ctx.rep.items.filter((it) => (it.kind === 'idea' || it.kind === 'hypothesis') && !k.added.some((a) => a.id === it.id));
+  const earlier: RepItem[] = [];
+  for (const it of newIdeas()) {
+    const twin = existing.find((x) => restates(it.text, x.text) && restates(x.text, it.text));
+    const sibling = twin ? undefined : earlier.find((x) => restates(it.text, x.text) && restates(x.text, it.text));
+    if (twin || sibling) {
+      k.dropped.add(it.id);
+      k.findings.push({ kind: 'redundant', fix: 'narrow', ids: [k.nameOf(it.id)], say: twin ? `“${it.text.slice(0, 60)}” is “${twin.text.slice(0, 60)}”, already here` : `“${it.text.slice(0, 60)}” repeats another direction given with it` });
+    } else earlier.push(it);
+  }
+  // a combination combines
+  if (e.move === 'combine' && targets.length >= 2) {
+    const made = newIdeas();
+    if (!made.length) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: 'no new concept was made from the selected ideas: add one idea that arises from them together' });
+    const parents = targets.map((id) => itemById(ctx.rep, id)).filter((x): x is RepItem => !!x);
+    for (const it of made) {
+      const mine = new Set(termsOf(it.text));
+      const joined = parents.every((p) => {
+        const t = termsOf(p.text);
+        return t.length > 0 && t.filter((w) => mine.has(w)).length / t.length >= 0.7;
+      });
+      if (joined) k.findings.push({ kind: 'misaligned', fix: 'repair', ids: [k.nameOf(it.id)], say: `“${it.text.slice(0, 60)}” joins the ideas’ descriptions: say the new concept their combination makes possible` });
+    }
+  }
+  // convergent work does not keep diverging: a fresh direction the model did not tie to what is being judged is
+  // folded, within reach (decided before anything is tied for it)
+  // (with nothing selected, every idea already here is what is being judged)
+  const judged = targets.length ? targets : ctx.rep.items.filter((it) => DIVERGENT_KINDS.has(it.kind)).map((it) => it.id);
+  const tied = (it: RepItem) => ops.some((o) => o.op === 'relate' && ((o as { from: string }).from === k.nameOf(it.id) || (o as { from: string }).from === it.id) && judged.includes((o as { to: string }).to));
+  const unparented = NO_PARENT_MOVES.has(e.move);
+  const strays = new Set<string>();
+  if (e.thinking === 'converge' && judged.length && unparented) {
+    const fresh = newIdeas().filter((it) => !tied(it));
+    for (const it of fresh) {
+      k.attend(it.id, 'expandable');
+      strays.add(it.id);
+    }
+    if (fresh.length) k.findings.push({ kind: 'excess', fix: 'narrow', ids: fresh.map((i) => k.nameOf(i.id)), say: 'new possibilities while the person is judging and developing: kept within reach, not in view' });
+  }
+  // developed into something concrete: what that thing is made of
+  if (e.move === 'develop' && e.toward) {
+    const made = k.added.filter((it) => !k.dropped.has(it.id));
+    const has = (...kinds: string[]) => made.some((it) => kinds.includes(it.kind));
+    const need =
+      e.toward === 'experiment'
+        ? [!has('hypothesis') && 'the hypothesis being tested (a hypothesis component)', !has('metric', 'variable') && 'what to measure (a metric or variable component)'].filter(Boolean)
+        : e.toward === 'business'
+          ? [!has('variable', 'equation', 'metric') && 'the key numbers (variables and equations, computed live)'].filter(Boolean)
+          : e.toward === 'plan'
+            ? [!has('sequence', 'timeline') && 'the steps (a sequence or timeline)'].filter(Boolean)
+            : e.toward === 'decision'
+              ? [!has('matrix', 'table') && 'the options against the criteria (a comparison)'].filter(Boolean)
+              : [];
+    if (need.length) k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: `developed into ${e.toward === 'experiment' ? 'an experiment' : e.toward === 'business' ? 'a business model' : e.toward === 'plan' ? 'a plan' : 'a decision framework'}, it does not yet show ${need.join(' or ')}` });
+  }
+  // judged for practicality: by criteria the person can see
+  if (e.move === 'practical' && !k.added.some((it) => !k.dropped.has(it.id) && it.kind === 'matrix')) {
+    k.findings.push({ kind: 'missing', fix: 'repair', ids: [], say: 'the ideas are judged without visible criteria: compare them in a matrix (ideas against the criteria that matter)' });
+  }
+  // new directions sit with what they came from (a comparison, a grouping or a connection has no single parent)
+  const linked = (id: string) => ops.some((o) => o.op === 'relate' && ((o as { from: string }).from === k.nameOf(id) || (o as { to: string }).to === k.nameOf(id) || (o as { from: string }).from === id || (o as { to: string }).to === id));
+  const goal = k.added.find((it) => it.kind === 'goal');
+  const relates: RepOp[] = [];
+  for (const it of k.added) {
+    if (k.dropped.has(it.id) || strays.has(it.id) || it === goal || linked(it.id) || (unparented && targets.length)) continue;
+    const label = MOVE_LABEL[e.move];
+    if (e.move === 'combine' && targets.length >= 2 && DIVERGENT_KINDS.has(it.kind)) {
+      for (const t of targets) relates.push({ op: 'relate', from: k.nameOf(it.id), to: t, kind: 'derives', label: 'combined' });
+    } else if (targets.length) {
+      relates.push(e.move === 'challenge' ? { op: 'relate', from: k.nameOf(it.id), to: targets[0], kind: it.kind === 'assumption' ? 'supports' : 'about', ...(label ? { label } : {}) } : { op: 'relate', from: k.nameOf(it.id), to: targets[0], kind: 'derives', ...(label ? { label } : {}) });
+    } else if (goal && DIVERGENT_KINDS.has(it.kind)) {
+      relates.push({ op: 'relate', from: k.nameOf(it.id), to: k.nameOf(goal.id), kind: 'part_of' });
+    }
+  }
+  if (e.move === 'combine' && targets.length >= 2)
+    for (const it of newIdeas())
+      for (const t of targets)
+        if (!ops.some((o) => o.op === 'relate' && ((o as { from: string }).from === k.nameOf(it.id) || (o as { from: string }).from === it.id) && (o as { to: string }).to === t) && !relates.some((r) => (r as { from: string }).from === k.nameOf(it.id) && (r as { to: string }).to === t))
+          relates.push({ op: 'relate', from: k.nameOf(it.id), to: t, kind: 'derives', label: 'combined' });
+  if (relates.length) {
+    ops = [...ops, ...relates];
+    changed = true;
+  }
+  // the breadth holds
+  const limit = LIMITS.breadth[e.breadth];
+  const shown = newIdeas().filter((it) => !it.alloc?.attention && !strays.has(it.id));
+  if (shown.length > limit) {
+    const extra = shown.slice(limit);
+    for (const it of extra) k.attend(it.id, 'expandable');
+    k.findings.push({ kind: 'excess', fix: 'narrow', ids: extra.map((i) => k.nameOf(i.id)), say: `more directions than this exploration calls for (${limit} in view; the rest folded, within reach)` });
+  }
+  return { ops, changed };
 }
 
 /** Said to the model when its proposal needs repair: what does not fit, and the contract again. */

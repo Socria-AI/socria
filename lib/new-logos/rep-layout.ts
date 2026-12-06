@@ -32,6 +32,7 @@ export const REP_WIDTH: Record<RepKind, number> = {
   assumption: 280,
   decision: 300,
   goal: 300,
+  idea: 250,
   metric: 200,
   timeline: 400,
   sequence: 360,
@@ -103,6 +104,7 @@ const SIDES: Record<RepKind, Side[]> = {
   assumption: ['left', 'below'],
   decision: ['below', 'right'],
   goal: ['above', 'right'],
+  idea: ['right', 'below'],
   metric: ['right', 'below'],
   timeline: ['below', 'right'],
   sequence: ['below', 'right'],
@@ -160,6 +162,9 @@ export function anchorFor(rep: Representation, id: string, near: ReadonlyMap<str
   if (!it) return null;
   const n = near.get(id);
   if (n && n !== id && placed(n)) return n;
+  // a direction sits with what it grew from: the idea it was derived from, or the goal it is part of
+  const parent = rep.relations.find((r) => r.from === id && (r.kind === 'derives' || r.kind === 'part_of') && placed(r.to));
+  if (parent) return parent.to;
   const linked = rep.relations.filter((r) => r.from === id || r.to === id).map((r) => otherEnd(r, id)).filter(placed);
   const kindOf = (x: string) => itemById(rep, x)?.kind;
   if (it.kind === 'unknown' || it.kind === 'observation') {

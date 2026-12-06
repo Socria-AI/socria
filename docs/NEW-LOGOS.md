@@ -892,6 +892,170 @@ beside the first.
 - Signal and intent cues are English and regex-based, like the Human-First reader they extend.
 - Only the market model has levels so far. Other templates fold their parts by the levels but are built whole.
 
+## Spatial brainstorming
+
+Exploration is not a mode, a panel or a separate store. It is recognised from what the person says and does,
+allocated by the cognitive allocator like any other turn, carried out through the operation engine, and kept in the
+workspace's own components, where it can become a concept, an experiment or a plan without leaving the canvas.
+
+The principle: the person explores, and the canvas makes exploring easy. They are the author; nothing picks a winner
+for them.
+
+### From a request to an exploration
+
+1. **Signals** (`lib/new-logos/allocator/signals.ts`). Creative cues ("explore", "ideas for", "what could we
+   build", "brainstorm", "I don't know what I want to build yet") make the intent `explore`. The same reader notes
+   whether the request is open-ended, complex, asks for many or for something unconventional, is practical, is
+   judging (converging), or would benefit from research. A move sent by the Omnibox or the action bar arrives as
+   `idea: { move, target, assumption?, toward?, field? }`, checked like any other input.
+2. **Policies** (`policies.ts`, `explorationFor`). The draft contract gains an `exploration` block:
+
+   | Field | Values | Decided by |
+   |---|---|---|
+   | `thinking` | diverge, converge, both | the move: start, explore, branch, diverge and discover diverge; combine and connect do both; the rest converge |
+   | `breadth` | few (3), several (5), many (8) | how complex and open the request is; a move on one idea is always few |
+   | `novelty` | familiar, adjacent, far | unconventional or cross-disciplinary asks go far; practical ones stay familiar |
+   | `evaluate` | yes or no | only once the person is judging |
+   | `research` | none, workspace, external | external only for market and industry questions, and only where a search provider is configured |
+   | `move`, `toward`, `assumption`, `field` | the operation and its details | the request |
+
+   An exploration is never evolved in place. Its responsibility is `collaborate` with the rule `human:creative`.
+3. **The contract in words** (`contract.ts`, `explorationLines`). The model is told the move, how many directions may
+   be shown, how far from the obvious to go, whether to evaluate, what the ideas may draw on, and, when developing,
+   what the developed form is made of (an experiment: a hypothesis, what to measure, how to run it, what result
+   would change the plan).
+4. **The validator** (`validator.ts`, `ideaRules`) holds the answer to it deterministically:
+   - **The original is kept.** An exploratory move adds; it never rewrites, removes or merges what is there.
+     Merging is allowed only when removing repetition.
+   - **Provenance is real.** An idea "from research" must cite a page it was given. An idea "from your work" must
+     point at a component it was given. Otherwise it becomes a suggestion, and the claim is removed.
+   - **Directions are distinct.** One that restates an idea already there, or another given with it, is left out.
+   - **The breadth holds.** Directions beyond it are folded, within reach.
+   - **A combination combines.** It is derived from every idea it combines. If it only joins their descriptions, it
+     is sent back once.
+   - **What a move must show is checked by structure,** never by words the answer has to echo. A practical judgement
+     needs a comparison. An experiment needs a hypothesis and a measure. A business model needs its numbers.
+   - **New directions sit with what they came from.** Each is derived from the idea it explores or part of the goal
+     it serves. A comparison, a grouping or a connection has no single parent.
+   - **Convergent work does not keep diverging.** A fresh direction that appears while ideas are being judged is
+     folded.
+   - **Lineage is never trimmed as decoration.** Only connections between visible components count towards the
+     decoration limit.
+
+### The idea component
+
+`kind: 'idea'` (`lib/new-logos/representation.ts`) is a short phrase. Its `detail` says why it might matter. Its
+`basis` is one of:
+
+- `suggested`: the assistant's, never presented as validated;
+- `project`: drawn from the person's other work, with `from: { key, id }` naming the component in its workspace (or
+  a kept node, `n:`);
+- `researched`: from pages it was given, as `links` (https only).
+
+On the canvas a suggestion and the person's own idea carry no visible label; their spoken names say "a suggestion
+to explore" and "your idea". An idea drawn from the person's work links to that component ("From your work"), and a
+researched one names its sites. Ideas arrive with a short, quiet
+fade, and with none when reduced motion is asked for.
+
+### The operations
+
+Every operation can be reached in words, from the action bar, and (for combining) by hand. Each is one undoable
+change.
+
+| Operation | In words (examples) | Done by |
+|---|---|---|
+| Explore | "Explore this idea further", "Explore opportunities involving business decision-making" (the named idea is found on the canvas) | the assistant, with the idea as target; only it grows |
+| Branch | "Make a separate branch assuming we target businesses" | the assistant: an alternative derived from the original, under that assumption |
+| Different direction | "Give me a completely different direction" | the assistant, far from every direction already there |
+| Combine | "Combine these two ideas"; dropping one idea on another offers it | the assistant: one new concept derived from both |
+| Challenge | "Challenge this assumption", "What's wrong with this idea?" | the assistant: assumptions, unknowns and other readings beside it |
+| Discover | "What industries use something similar?", "Find connections between this and scientific experimentation" | the assistant, from that field, each connection saying why it is useful |
+| Connect | "Show me connections I haven't considered" | the assistant: relations between ideas already there |
+| Develop | "Turn this into a product concept", "Help me find a way to test this" | the assistant, into a concept, hypothesis, business model, prototype, experiment, plan, decision framework or document |
+| Practical | "Develop the most practical ideas" | the assistant: a comparison against visible criteria; nothing decided |
+| Organise | "Organise these ideas into themes" | the assistant, through group commands |
+| Remove repetition | "Remove the repetitive ideas" | the engine, merging ideas that restate one another into the person's own or the earliest; the assistant only when none are exact |
+| Keep | "Keep this idea for later" | the engine: kept in Saved (searchable, referenceable) and linked to the idea, which shows it is kept; no second card on the canvas, no request |
+| Collapse or expand a branch | "Collapse this branch" | the engine: everything grown from the idea folded into one tile, no request |
+| A workspace of its own | "Turn this idea into a project", "Start a workspace for this idea" | the engine: an objective workspace named for the idea, opened; no request |
+
+The rules live in `lib/new-logos/engine/ideate-commands.ts` (`IDEA_RULES`, `readIdea`, the `ideate` command and the
+action-bar commands Explore, Challenge, Develop, Keep, Branch, Across fields and Combine). They are reached through
+the intent reader before anything else. Dropping an idea on another idea, possibility or thought shows "Combine these
+ideas" beside the target, with "Not now". Nothing is merged until the person chooses.
+
+### Discovery
+
+`lib/new-logos/ideas/discovery.ts` decides what an exploration may draw on beyond the model's own knowledge. The
+route fetches; the module shapes what was fetched.
+
+- **The person's other workspaces** (`rankWork`, through `representation-service.ts` `relatedWork`). Their own rows
+  only. Components are ranked by the stemmed terms they share with the exploration. A component needs at least one
+  shared term, or two when the exploration names more than three. The workspace being explored is left out, and so
+  is anything held back.
+- **What they kept**: knowledge, questions, decisions and artifacts in Saved, matched by title.
+- **Research** (`lib/logos-explore.ts` `runSearch`): real results or none, and only where the allocation asks for
+  external research and a provider is configured. When none is available, the model is told so, and every idea not
+  drawn from the person's work is a suggestion.
+
+Each item is handed over as data with an identity (a workspace key and id, or a page's address). The validator
+checks every claim against exactly what was handed over.
+
+### Composition
+
+- A new direction is placed beside the idea it was derived from, or the goal it is part of
+  (`rep-layout.ts`, `anchorFor`). Its preferred sides are right, then below.
+- Existing positions are never moved.
+- Directions beyond the breadth are folded rather than placed, so the first view stays light: an objective, a
+  handful of distinct directions and what is unknown.
+- There is no forced radial layout and no map of everything.
+
+### Divergent, then convergent
+
+The same canvas moves between the two as the person does. "Explore new product opportunities" starts divergent:
+several directions, no judging, novelty a step sideways. "Develop the most practical ideas" turns convergent: a
+comparison, assumptions in view, no new directions. "Give me a completely different direction" turns it back. The
+person can redirect at any time, and nothing chooses for them.
+
+### What it reuses
+
+- the allocator's contract, validator and single repair;
+- the representation, its operations, history and undo;
+- the operation engine and the intent reader;
+- the canvas's drop previews and groups;
+- Saved, for kept ideas;
+- the cross-workspace search's records;
+- the web search of `lib/logos-explore.ts`.
+
+There is no new table and no brainstorming store.
+
+### Evaluation
+
+- **Deterministic.**
+  - `test/new-logos-ideas.test.mjs`: the idea component and its provenance; exploration recognised across eight
+    domains; every phrasing of the operations; what is done locally; whole turns through `runTurn` (breadth,
+    distinctness, provenance, explore, combine with its repair, converging, developing into an experiment, connect);
+    placement; discovery and retrieval; the divergent-to-convergent turn.
+  - The route test: an exploration recognised with nothing switched on; the person's related work shown to the model
+    by workspace and id, never another account's; claims checked; a combine move from the client; an unknown move
+    ignored.
+  - The browser harness: the Socria flow end to end (open exploration, exploring one direction, connections with
+    scientific experimentation drawing on the person's own statistics notes, drag-to-combine with "Not now",
+    challenge, a branch under its own assumption, developing a test with its measure and steps in view, keeping an
+    idea without duplicating it, collapsing a branch and undoing it, reload, reduced motion).
+- **Live.** `scripts/eval-allocator-live.mjs` cases 13–25 cover explorations in eight domains (product, business,
+  creative design, science, marketing, engineering, personal, academic) and moves on a canvas of ideas. They are
+  scored on breadth, distinctness, honest provenance, lineage and ownership. `--offline` checks the drafts. Not yet
+  run against the real model: there is no API key here.
+
+### Limits, as they stand
+
+- The phrasing rules and creative cues are English and regex-based.
+- External research needs a search provider configured; none is configured in development, so that path is untested
+  against real results.
+- Organising into themes relies on the model's group commands; there is no deterministic clustering.
+- Removing repetition is deterministic only for ideas that restate one another closely.
+
 ## Workspaces and their components
 
 A **workspace** is either:

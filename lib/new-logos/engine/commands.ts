@@ -17,7 +17,8 @@
 // asks for is planned here, by the same rules, and saved through the same validated routes. Pure: no I/O.
 
 import { ALLOCATE_COMMANDS } from './allocate-commands';
-import type { Adjustment } from '../allocator/signals';
+import type { Adjustment, IdeaRequest } from '../allocator/signals';
+import { IDEATE_COMMANDS } from './ideate-commands';
 import { GAP, placeNear } from '../canvas';
 import { renameIn } from '../expr';
 import { ASSUMPTION_WORD, DECISION_WORD, KIND_WORD, REL_KINDS, REL_WORD, STATUS_WORD, clip, freshId, isModelKind, itemById, relationId, type RelKind, type RepItem, type Representation } from '../representation';
@@ -88,7 +89,9 @@ export type UiIntent =
   /** freehand ink: draw, rub out, or stop */
   | { do: 'ink'; mode: 'off' | 'pen' | 'erase' }
   /** the navigation dock: a panel opened (with what it is asked to look for), or the dock hidden or shown */
-  | { do: 'dock'; panel?: string; show?: boolean; query?: string; filter?: string };
+  | { do: 'dock'; panel?: string; show?: boolean; query?: string; filter?: string }
+  /** keep a component in the workspace as a node (Saved): searchable, referenceable, there to come back to */
+  | { do: 'keep'; ref: string; as: 'knowledge' | 'question' | 'decision' };
 
 export type NodeIntent =
   | { do: 'create'; type: 'objective'; title: string; then?: 'navigate' }
@@ -130,7 +133,7 @@ export type ScenarioIntent =
 
 /** What kind of answer an ask wants: an assessment of what is marked, contradictions to suggest, or an allocation
  *  control (simpler, deeper, the maths… lib/new-logos/engine/allocate-commands.ts) for the components it names. */
-export type AskTask = 'assess' | 'contradictions' | { adjust: Adjustment };
+export type AskTask = 'assess' | 'contradictions' | { adjust: Adjustment } | { idea: IdeaRequest };
 
 /** What stands out, and why: a lens, a trace, or what a change would reach. Keyed by ref (r:<id>). */
 export interface Emphasis {
@@ -231,9 +234,10 @@ export function itemsFor(kind: string, text: string, taken: Set<string>, variabl
     case 'caveat':
     case 'assumption':
     case 'decision':
+    case 'idea':
     case 'goal': {
       if (!t) return err(`What is the ${KIND_WORD[kind as 'question'].toLowerCase()}?`);
-      const prefix = { question: 'q', unknown: 'u', hypothesis: 'h', observation: 'o', caveat: 'c', assumption: 'a', decision: 'd', goal: 'g' }[kind];
+      const prefix = { question: 'q', unknown: 'u', hypothesis: 'h', observation: 'o', caveat: 'c', assumption: 'a', decision: 'd', goal: 'g', idea: 'i' }[kind];
       const i = id(kind as 'question', `${prefix}_${words(t)}`);
       return { ops: [add({ id: i, kind, text: t, ...(kind === 'observation' ? { from: 'person' } : {}), ...(kind === 'caveat' ? { weight: 'note' } : {}) })], first: i };
     }
@@ -1060,6 +1064,7 @@ export function bind(step: Step, ctx: WorkspaceCtx): { args: Args } | { error: s
     }
     // an allocation control resolves its own scope (the selection, or the whole canvas)
     case 'allocate':
+    case 'ideate':
     case 'fold-away':
     case 'open-up':
     // quantitative commands take their words as written (an expression is not a reference to resolve)
@@ -1251,7 +1256,7 @@ export function planFromModel(raw: unknown, ctx: WorkspaceCtx): Plan | { error: 
   // practice is the student's: the assistant may set a problem or summarise progress, never answer, hint or reveal
   if (cmd && ['practice-answer', 'practice-hint', 'practice-solution'].includes(cmd.id)) return err('Answering, hints and solutions are the student’s to ask for.');
   // other versions and the history are the person's to make, bring back, discard or restore
-  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear', 'dock', 'navigate-home'].includes(cmd.id)) return err('Not a command the assistant may run.');
+  if (!cmd || ['undo', 'redo', 'history', 'new-workspace', 'library', 'find-source', 'explore', 'switch-scenario', 'merge-scenario', 'discard-scenario', 'restore-previous', 'replay', 'across', 'link', 'lock', 'prefs', 'playback', 'ghost', 'ink', 'ink-clear', 'dock', 'navigate-home', 'ideate', 'allocate'].includes(cmd.id)) return err('Not a command the assistant may run.');
   // a version (a frozen model) is the person's to make
   if (cmd.id === 'freeze' && o.model === true) return err('Not a command the assistant may run.');
   const here = new Set([...Object.keys(ctx.layout.items), ...ctx.rep.items.map((i) => `r:${i.id}`), ...Object.keys(ctx.layout.groups ?? {}).map((g) => `g:${g}`)]);
@@ -1492,6 +1497,7 @@ function REASONING_COMMANDS(): CommandDef[] {
     ...(MANIPULATE_COMMANDS() as unknown as CommandDef[]),
     ...(GEOMETRY_COMMANDS() as unknown as CommandDef[]),
     ...(ALLOCATE_COMMANDS() as unknown as CommandDef[]),
+    ...(IDEATE_COMMANDS() as unknown as CommandDef[]),
     {
       id: 'keep-tension',
       title: 'Keep the tension open',

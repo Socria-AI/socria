@@ -5075,6 +5075,13 @@ a.nl-list-row:hover {
   line-height: 1.05;
   letter-spacing: -0.025em;
 }
+.nl-r.is-metric .nl-r-value.is-words {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--nl-muted);
+}
 .nl-r.is-metric .nl-r-unit {
   font-size: 15px;
   letter-spacing: 0;
@@ -6289,4 +6296,66 @@ html[data-nl-dock='hidden'] .nl-root {
 }
 .nl-r.nl-r-fold.is-on {
   color: var(--nl-text);
+}
+
+/* ── spatial brainstorming: ideas, where they come from, and the offer to combine two ───────────────────────── */
+.nl-r.is-idea {
+  border-radius: 12px;
+}
+.nl-r.is-idea .nl-r-text {
+  font-weight: 500;
+}
+.nl-r.is-idea:not(.is-mine) {
+  box-shadow: inset 2px 0 0 var(--nl-line-strong);
+}
+.nl-r-from {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--nl-faint);
+}
+.nl-r-from a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nl-offer {
+  position: fixed;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--nl-line);
+  background: var(--nl-bg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+.nl-offer-go {
+  border: 1px solid var(--nl-line-strong);
+  border-radius: 8px;
+  background: var(--nl-bg);
+  color: var(--nl-text);
+  font: inherit;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+/* a new direction arrives from where it grew (restrained; none at all when motion is reduced) */
+@media (prefers-reduced-motion: no-preference) {
+  .nl-cv-obj.is-rep-idea .nl-r.is-fresh.is-added {
+    animation: nl-idea-arrive 260ms ease-out both;
+  }
+  @keyframes nl-idea-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(-10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

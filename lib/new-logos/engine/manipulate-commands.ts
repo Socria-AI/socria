@@ -400,6 +400,9 @@ export function MANIPULATE_COMMANDS(): Def[] {
       plan(ctx, a) {
         const items = many(ctx, a);
         if (items.length < 2) return err('Combine what with what? Select two or more.');
+        // ideas (and the claims and possibilities they grow from) combine into a new concept: an exploratory move
+        if (items.some((i) => i.kind === 'idea') && items.every((i) => ['idea', 'hypothesis', 'goal', 'statement', 'question', 'decision', 'assumption', 'observation', 'entity', 'unknown'].includes(i.kind)))
+          return commandsByIdLocal('ideate')?.plan(ctx, { act: 'combine', refs: items.map((i) => repRef(i.id)), ...(typeof a.said === 'string' ? { said: a.said } : {}) }) ?? err('Those cannot be combined here.');
         const reps = items.map(representationOf);
         if (reps.every((r) => r === 'plot') || (reps.includes('plot') && reps.every((r) => r === 'plot' || r === 'equation' || r === 'function'))) return commandsByIdLocal('overlay')!.plan(ctx, { refs: items.map((i) => repRef(i.id)) });
         const used = taken(ctx);
@@ -842,6 +845,8 @@ export function setCommandLookup(f: typeof LOOKUP) {
   LOOKUP = f;
 }
 const commandsByIdLocal = (id: string) => LOOKUP?.(id);
+/** Another command by id, for commands defined elsewhere that hand an operation back to one of these. */
+export const lookupCommand = (id: string) => LOOKUP?.(id);
 
 const compOf = (ctx: WorkspaceCtx) => compositionOf(ctx.rep);
 

@@ -17,7 +17,7 @@ import type { ArtifactOp } from '@/lib/new-logos/artifact-ops';
 import type { Composition } from '@/lib/new-logos/primitives';
 import type { Scope } from '@/lib/new-logos/compose';
 import { formatNumber } from '@/lib/new-logos/expr';
-import { ASSUMPTION_WORD, BASIS_WORD, DECISION_WORD, KIND_WORD, STATUS_WORD, VERDICT_WORD, clip, standingWords, whenKey, type ItemOf, type RepItem } from '@/lib/new-logos/representation';
+import { ASSUMPTION_WORD, BASIS_WORD, DECISION_WORD, IDEA_BASIS_WORD, KIND_WORD, STATUS_WORD, VERDICT_WORD, clip, standingWords, whenKey, type ItemOf, type RepItem } from '@/lib/new-logos/representation';
 import { PROVENANCE_WORD, originOf } from '@/lib/new-logos/reasoning';
 import { PrimitiveBody } from '../primitives/Primitive';
 import { SourceGlyph } from '../sources/Library';
@@ -182,6 +182,35 @@ export function RepObject({
         </p>
       );
       break;
+    case 'idea':
+      // a phrase, with where it comes from said quietly: the person's own, drawn from their other work, from
+      // research (the pages it rests on, a click away), or a suggestion to explore (never presented as validated)
+      body = (
+        <>
+          <p className="nl-r-text">
+            {it.text}
+            {cites}
+          </p>
+          {it.by !== 'person' && it.basis !== 'suggested' ? (
+            <span className={`nl-r-from is-${it.basis}`}>
+              {it.basis === 'project' && it.from ? (
+                <a href={it.from.key.startsWith('n:') ? `/new-logos/n/${encodeURIComponent(it.from.id)}` : `/new-logos/${it.from.key.startsWith('o:') ? 'w' : 'c'}/${encodeURIComponent(it.from.key.slice(2))}?focus=${encodeURIComponent(`r:${it.from.id}`)}`} title={it.from.text}>
+                  From your work
+                </a>
+              ) : it.basis === 'researched' && it.links?.length ? (
+                it.links.slice(0, 2).map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" title={l.title}>
+                    {l.site}
+                  </a>
+                ))
+              ) : (
+                IDEA_BASIS_WORD[it.basis]
+              )}
+            </span>
+          ) : null}
+        </>
+      );
+      break;
     case 'unknown':
       body = (
         <>
@@ -208,7 +237,8 @@ export function RepObject({
     case 'metric':
       body = (
         <>
-          <div className="nl-r-value">
+          {/* a figure is shown as one; a value still in words (what is to be measured) is said quietly */}
+          <div className={`nl-r-value${/\d/.test(metricValue(it, model.values)) || metricValue(it, model.values) === '—' ? '' : ' is-words'}`}>
             {metricValue(it, model.values)}
             {it.unit && !it.value ? <span className="nl-r-unit"> {it.unit}</span> : null}
           </div>

@@ -78,3 +78,6 @@ export * as AllocPolicies from '../../lib/new-logos/allocator/policies';
 export * as AllocState from '../../lib/new-logos/allocator/state';
 export * as AllocValidator from '../../lib/new-logos/allocator/validator';
 export * as AllocFeedback from '../../lib/new-logos/allocator/feedback';
+// spatial brainstorming: discovery, and the exploratory operations
+export * as Ideas from '../../lib/new-logos/ideas/discovery';
+export * as Ideate from '../../lib/new-logos/engine/ideate-commands';

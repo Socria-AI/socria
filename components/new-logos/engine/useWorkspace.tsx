@@ -99,6 +99,18 @@ export function useWorkspace(o: WorkspaceOpts) {
   const { nodes, relations, createNode, nodeAction, link, unlink, say, conversations } = useNL();
   const { sources, openViewer, openLibrary } = useSources();
   const R = useRepresentation(o.wsKey, o.enabled);
+  /** keeping a component as a node, reachable from the engine's interface intents (declared before it is defined) */
+  const keepRef = useRef<(it: RepItem, as: 'knowledge' | 'question' | 'decision', o?: { place?: boolean }) => Promise<void>>(async () => {});
+  /** two ideas brought together: the offer to combine them, waiting for the person's choice */
+  const [combineOffer, setCombineOffer] = useState<{ refs: string[]; x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!combineOffer) return;
+    const away = (e: PointerEvent) => !(e.target as HTMLElement).closest?.('.nl-offer') && setCombineOffer(null);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setCombineOffer(null);
+    window.addEventListener('pointerdown', away, true);
+    window.addEventListener('keydown', esc, true);
+    return () => (window.removeEventListener('pointerdown', away, true), window.removeEventListener('keydown', esc, true));
+  }, [combineOffer]);
   // a consented study's condition (outside the study: everything, as usual)
   const study = useStudy();
   const flags = studyFlags(study.state.condition);
@@ -364,6 +376,13 @@ export function useWorkspace(o: WorkspaceOpts) {
           }
           if (u.show === true || u.panel) setCanvasPrefs({ dock: true } as never);
           if (u.panel && d) d.open(u.panel as DockPanel, { ...(u.query ? { query: u.query } : {}), ...(u.filter ? { filter: u.filter } : {}) });
+          return;
+        }
+        case 'keep': {
+          // kept as a node (Saved): searchable, referenceable, there to explore again later
+          // (in Saved and linked to the idea, which shows it is kept; no second card beside it on the canvas)
+          const it = u.ref.startsWith('r:') ? itemById(V, u.ref.slice(2)) : undefined;
+          if (it) void keepRef.current(it, u.as, { place: false });
           return;
         }
         case 'connect': {
@@ -892,6 +911,15 @@ export function useWorkspace(o: WorkspaceOpts) {
       const a = itemById(V, ref.slice(2)), b = itemById(V, target.slice(2));
       const d = a && b ? dropFor(a, b) : null;
       if (!d) return;
+      // ideas are combined only when the person says so: the drop offers it, beside the idea it was brought to
+      if (d.op === 'combine-ideas') {
+        const el = document.querySelector(`[data-ref="${CSS.escape(target)}"]`)?.getBoundingClientRect();
+        // centred under the idea it was brought to, kept on the screen (a phone's edge included)
+        const half = Math.min(150, window.innerWidth / 2 - 8);
+        const x = Math.min(window.innerWidth - half, Math.max(half, el ? el.left + el.width / 2 : window.innerWidth / 2));
+        const y = Math.min(window.innerHeight - 64, el ? el.bottom + 8 : window.innerHeight / 2);
+        return setCombineOffer({ refs: [target, ref], x: Math.round(x), y: Math.round(y) });
+      }
       const args: Record<string, unknown> = d.op === 'overlay' ? { refs: [target, ref], into: target } : d.op === 'connect' ? { from: ref, to: target, kind: 'supports', direct: true } : d.op === 'link' ? { refs: [target, ref] } : { refs: [ref, target] };
       const p = commandById(d.op)?.plan({ ...ctx, selection: [target, ref] }, args as never);
       if (!p) return;
@@ -1023,9 +1051,28 @@ export function useWorkspace(o: WorkspaceOpts) {
     [V, model.comp, nodeById, relations]
   );
 
+  const offerCombine = () => {
+    const o2 = combineOffer;
+    setCombineOffer(null);
+    if (!o2) return;
+    const p = commandById('combine-ideas')?.plan({ ...ctx, selection: o2.refs }, { refs: o2.refs } as never);
+    if (!p) return;
+    if ('error' in p) return setNote({ summary: p.error });
+    void runPlan(p as Plan);
+  };
   const overlays: ReactNode = (
     <>
-      <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem || !!replay || !flags.interactive} />
+      <ActionBar ctx={ctx} onAct={act} hidden={!!menu || !!connecting || !!focusItem || !!replay || !flags.interactive || !!combineOffer} />
+      {combineOffer ? (
+        <div className="nl-offer nl-cv-ui" style={{ left: combineOffer.x, top: combineOffer.y }} role="group" aria-label="Combine these ideas?">
+          <button type="button" className="nl-offer-go" onClick={offerCombine} autoFocus>
+            Combine these ideas
+          </button>
+          <button type="button" className="nl-linkish" onClick={() => setCombineOffer(null)}>
+            Not now
+          </button>
+        </div>
+      ) : null}
       {inkMode !== 'off' ? (
         <div className="nl-ink-chip nl-cv-ui" role="toolbar" aria-label="Drawing on the canvas">
           <button type="button" className={`nl-linkish${inkMode === 'pen' ? ' is-on' : ''}`} aria-pressed={inkMode === 'pen'} onClick={() => setInkMode('pen')}>
@@ -1180,8 +1227,9 @@ export function useWorkspace(o: WorkspaceOpts) {
     </>
   );
 
+  keepRef.current = keepItem;
   /** Keep a component in the workspace as a node: the canonical object other workspaces can show (synchronised). */
-  async function keepItem(it: RepItem, as: 'knowledge' | 'question' | 'decision') {
+  async function keepItem(it: RepItem, as: 'knowledge' | 'question' | 'decision', opts: { place?: boolean } = {}) {
     const title = (it.text || KIND_WORD[it.kind]).slice(0, 200);
     const content =
       as === 'knowledge'
@@ -1191,10 +1239,10 @@ export function useWorkspace(o: WorkspaceOpts) {
           : undefined;
     const r = await createNode({ type: as, title, parentId: o.container ?? null, provenance: { origin: it.by === 'person' ? 'human' : 'ai', ...(o.wsKey.startsWith('c:') ? { conversationId: o.wsKey.slice(2) } : {}), ...(it.turn ? { messageId: it.turn } : {}) }, ...(content ? { content } : {}) });
     if (!r.ok || !r.node) return setNote({ summary: r.error ?? 'Not kept.' });
-    const at = L.current().items[repRef(it.id)];
+    const at = opts.place === false ? undefined : L.current().items[repRef(it.id)];
     // one change: the node, the component's link to it, and its place; undoing it archives the node (never deletes)
     const ok = await runPlan({
-      label: `Kept ‘${title.slice(0, 40)}’ in the workspace`,
+      label: opts.place === false ? `Kept ‘${title.slice(0, 40)}’ for later, in Saved` : `Kept ‘${title.slice(0, 40)}’ in the workspace`,
       rep: [{ op: 'keep', id: it.id, node: r.node.id }],
       nodes: [{ do: 'adopt', id: r.node.id }],
       ...(at ? { layout: { items: { [`n:${r.node.id}`]: { x: at.x + sizeOf(repRef(it.id)).w + 40, y: at.y } } } } : {}),

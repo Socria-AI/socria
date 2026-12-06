@@ -17,7 +17,7 @@
 import { readSignals } from '../../core4/signals';
 import { QUANTITATIVE } from '../composition-check';
 import type { RepItem, Representation } from '../representation';
-import type { Intent, Responsibility } from './contract';
+import type { IdeaMove, Intent, Responsibility, Toward } from './contract';
 import type { StateSummary, WorkspaceAllocation } from './state';
 
 /** What a request asks of the allocation, in words the person used (an Omnibox control, or the request itself). */
@@ -31,6 +31,16 @@ export interface Adjustment {
 }
 export const ADJUST_MOVES = ['simpler', 'deeper', 'technical', 'answer', 'math', 'interactive', 'trim', 'walk', 'myself', 'assumptions', 'explore'] as const;
 export type AdjustMove = (typeof ADJUST_MOVES)[number];
+
+/** An exploratory operation asked for (lib/new-logos/engine/ideate-commands.ts): its move, the components it is about,
+ *  and, for a branch, discovery or development, what it takes. */
+export interface IdeaRequest {
+  move: IdeaMove;
+  target: string[];
+  assumption?: string;
+  toward?: Toward;
+  field?: string;
+}
 
 export interface TurnContext {
   said: string;
@@ -48,6 +58,8 @@ export interface TurnContext {
   state?: StateSummary | null;
   /** the workspace's own allocation: its objective, standing instructions, what was deferred */
   workspace?: WorkspaceAllocation | null;
+  /** an exploratory operation (explore, branch, combine, challenge…) */
+  idea?: IdeaRequest | null;
 }
 
 export interface Signals {
@@ -102,6 +114,23 @@ export interface Signals {
   adjust: Adjustment | null;
   state: StateSummary | null;
   workspace: WorkspaceAllocation | null;
+  idea: IdeaRequest | null;
+  /** what a creative or exploratory request says about itself (read from its words) */
+  creative: {
+    /** exploring, brainstorming, looking for ideas or opportunities */
+    cue: boolean;
+    /** open-ended curiosity, no objective yet */
+    open: boolean;
+    /** a complex objective (a product, a market, research, strategy) rather than a simple creative question */
+    complex: boolean;
+    many: boolean;
+    unconventional: boolean;
+    practical: boolean;
+    /** evaluating, narrowing, developing, testing, organising: convergent */
+    converge: boolean;
+    /** about industries, markets, existing products, documented problems: research would help */
+    research: boolean;
+  };
 }
 
 // ── the cue lists ─────────────────────────────────────────────────────
@@ -132,6 +161,14 @@ const INTERACTIVE = /\b(interactive(ly)?|let me (adjust|change|play|explore|move
 const GUIDE = /\b(walk me through|step[- ]by[- ]step|take me through|show me how to|teach me how|guide me)\b/i;
 const MOVING_FACTORS = /\b(shifters?|determinants?|factors?|drivers?|what (affects|influences|shifts|changes|moves|determines|drives)|what (can|could|would|might) (shift|affect|change|move|influence))\b/i;
 const MOVING_ONE = /\bwhat (happens|would happen)\b.{0,40}\b(if|when)\b|\bhow (does|do|would)\b.{0,60}\bchange (if|when|as)\b|\b(if|when)\b.{0,40}\b(increases?|decreases?|rises?|falls?|doubles?|halves?|goes (up|down))\b/i;
+const CREATIVE = /\b(brainstorm\w*|ideas?\b|opportunit\w*|unsolved problems?|what (could|can|might|should) (we|i) (build|make|create|do|offer|sell|launch|try)|how (could|can|might) (we|i) (improve|grow|reach|change|reinvent|use|make)|improve (this|our|the|my) (product|service|app|process|idea|design|campaign|experience)|campaign|innovat\w*|invent\w*|unconventional|out of the box|something (different|new|unusual)|alternatives? to|new (products?|business(es)?|features?|directions?|markets?|services?)|combine (these|this|the|them)|(don'?t|do not) know what (i|we) (want|should|could) (to )?(build|make|do|create|work on)|names? for|slogans?|tagline)\b/i;
+const UNCONVENTIONAL = /\b(unconventional|out of the box|radical|wild|surprising|left[- ]field|unusual|crazy|completely different|something different)\b/i;
+const PRACTICAL = /\b(practical|realistic|feasible|quick wins?|low[- ]cost|achievable|improve (this|our|the|my))\b/i;
+const CONVERGE = /\b(most (practical|promising|feasible|realistic|interesting|useful)|narrow (it|them|these|this) down|prioriti[sz]e|which (one|idea|direction|of these) (is|should|would)|evaluate|compare (these|them|the ideas)|develop (this|it|the|these)|turn (this|it|these) into|make (this|it) (concrete|real|actionable)|test (this|it|whether)|validate|organi[sz]e (these|them|the ideas)|into themes|remove (the )?(repetitive|duplicate|repeated|redundant))\b/i;
+const RESEARCHY = /\b(industr\w*|markets?|existing (products?|solutions?|tools?|services?)|competitors?|who (else|already)|unsolved|customer (needs?|problems?)|evidence|studies|research)\b/i;
+const OPEN_ENDED = /\b((don'?t|do not) know what|anything|open[- ]ended|wherever|where (should|could) (i|we) (start|begin)|explore)\b/i;
+const COMPLEX_SCOPE = /\b(products?|opportunit\w*|business(es)?|markets?|industr\w*|research|strateg\w*|startups?|company|platform|technolog\w*|scien\w*|engineering|policy|curriculum)\b/i;
+const MANY = /\b(lots of|loads of|many|as many as|a wide range|dozens?|every (possible )?direction)\b/i;
 const FOLLOW_UP = /^(what (happens|would happen|if|about)|and |now |then |also |add |so |but |how about |what changes|does that|is that|why does that|why is that|okay|ok\b)/i;
 
 const STAKES: [RegExp, Signals['stakes']['areas'][number]][] = [
@@ -260,7 +297,11 @@ export function extractSignals(c: TurnContext): Signals {
   const cues: string[] = [];
   let kind: Intent;
   let clear = true;
-  if (c.adjust && refining) {
+  if (c.idea && !(c.adjust && refining)) {
+    // an exploratory operation asked for: developing turns an idea into something made; the rest explore
+    kind = c.idea.move === 'develop' ? 'create' : 'explore';
+    cues.push(`idea:${c.idea.move}`);
+  } else if (c.adjust && refining) {
     kind = 'refine';
     cues.push(`adjust:${c.adjust.move}`);
   } else if (emotional && !CALCULATE.test(said)) {
@@ -287,9 +328,9 @@ export function extractSignals(c: TurnContext): Signals {
   } else if (DIAGNOSE.test(said) && !CONCEPT.test(said.replace(/^why (is|does|do) /i, ''))) {
     kind = 'diagnose';
     cues.push('diagnose');
-  } else if (EXPLORE.test(said)) {
+  } else if (EXPLORE.test(said) || CREATIVE.test(said)) {
     kind = 'explore';
-    cues.push('explore');
+    cues.push(EXPLORE.test(said) ? 'explore' : 'creative');
   } else if (CONCEPT.test(said) || (question && words <= 20)) {
     kind = 'concept';
     cues.push('concept');
@@ -315,7 +356,7 @@ export function extractSignals(c: TurnContext): Signals {
 
   const related = relatedTo(c.rep, terms);
   const refersBack = /\b(this|that|it|these|those|the (graph|model|plot|curve|table|chart|equation|diagram|one))\b/i.test(lower);
-  const targets = c.adjust?.target.length ? c.adjust.target.map((r) => r.replace(/^r:/, '')) : selection.length ? selection : refersBack && related.length ? related.slice(0, 6) : [];
+  const targets = c.adjust?.target.length ? c.adjust.target.map((r) => r.replace(/^r:/, '')) : c.idea?.target.length ? c.idea.target.map((r) => r.replace(/^r:/, '')) : selection.length ? selection : refersBack && related.length ? related.slice(0, 6) : [];
   return {
     said,
     words,
@@ -342,6 +383,17 @@ export function extractSignals(c: TurnContext): Signals {
     adjust: refining ? c.adjust ?? null : null,
     state: c.state ?? null,
     workspace: c.workspace ?? null,
+    idea: c.idea ?? null,
+    creative: {
+      cue: !!c.idea || CREATIVE.test(said) || EXPLORE.test(said),
+      open: OPEN_ENDED.test(said),
+      complex: COMPLEX_SCOPE.test(said),
+      many: MANY.test(said),
+      unconventional: UNCONVENTIONAL.test(said),
+      practical: PRACTICAL.test(said),
+      converge: CONVERGE.test(said),
+      research: RESEARCHY.test(said),
+    },
   };
 }
 

@@ -478,6 +478,59 @@ console.log('\n=== the allocation: proportional, validated, repaired at most onc
   ok('…an unknown control or a malformed session state is ignored, never trusted', bogus.status === 200 && bogus.json.allocation.intent !== 'refine', JSON.stringify({ s: bogus.status, j: bogus.json }).slice(0, 300));
 }
 
+console.log('\n=== exploring: the person’s other work, provenance checked, never another account’s ===');
+{
+  // their other work: a conversation's workspace about pricing; another account's work about the same thing
+  as('una');
+  await putConv({ id: 'lg_price', title: 'Pricing', messages: [{ id: 'm_p1', at: t0, role: 'user', content: 'Pricing' }], updatedAt: t0, base: null, known: false });
+  const priced = await ops('lg_price', { ops: [{ op: 'add', item: { id: 's_tiers', kind: 'statement', text: 'Team pricing tiers for product teams' } }], version: 0 });
+  const tiers = priced.json?.representation?.items?.find((i) => /Team pricing/.test(i.text))?.id;
+  as('vic');
+  await putConv({ id: 'lg_vicp', title: 'Vic’s product', messages: [{ id: 'm_v1', at: t0, role: 'user', content: 'Mine' }], updatedAt: t0, base: null, known: false });
+  const vics = await ops('lg_vicp', { ops: [{ op: 'add', item: { id: 's_vic', kind: 'statement', text: 'Vic’s secret product roadmap' } }], version: 0 });
+  const vicId = vics.json?.representation?.items?.[0]?.id;
+  as('una');
+  const said = 'Explore new product opportunities for Socria.';
+  await putConv({ id: 'lg_br', title: 'Opportunities', messages: [{ id: 'm_br1', at: t0, role: 'user', content: said }], updatedAt: t0, base: null, known: false });
+  script({
+    allocation: { objective: 'product opportunities' },
+    read: { kind: 'strategic' },
+    ops: [
+      { op: 'add', id: 'g_opps', kind: 'goal', text: 'New product opportunities for Socria' },
+      { op: 'add', id: 'i_teams', kind: 'idea', text: 'Socria for product teams', basis: 'your work', from: { key: 'c:lg_price', id: tiers }, detail: 'Builds on the team pricing already worked out.' },
+      { op: 'add', id: 'i_vic', kind: 'idea', text: 'A product roadmap service', basis: 'project', from: { key: 'c:lg_vicp', id: vicId } },
+      { op: 'add', id: 'i_web', kind: 'idea', text: 'Lab notebooks for product teams', basis: 'research', links: [{ url: 'https://invented.example/study', title: 'A study' }] },
+      { op: 'add', id: 'i_tutor', kind: 'idea', text: 'Socratic tutoring for exam revision' },
+      { op: 'add', id: 'u_pay', kind: 'unknown', text: 'Who would pay first?' },
+    ],
+  });
+  const t = await turn({ conversationId: 'lg_br', message: { id: 'm_br1', content: said } });
+  const prompt = userOf(calls()[0]);
+  const rep = t.json?.representation;
+  const idea = (re) => rep?.items?.find((i) => i.kind === 'idea' && re.test(i.text));
+  ok('recognised as an exploration, with nothing switched on: divergent, from the start', t.status === 200 && t.json.allocation?.exploration?.move === 'start' && t.json.allocation.exploration.thinking === 'diverge', JSON.stringify(t.json?.allocation ?? t.json).slice(0, 300));
+  ok('the model is shown the person’s related work by workspace and id, as data', !!tiers && prompt.includes('WHAT THE PERSON ALREADY HAS') && prompt.includes(`[key c:lg_price · id ${tiers}]`), prompt.slice(0, 600));
+  ok('…never another account’s work', !prompt.includes('Vic’s secret') && !prompt.includes('lg_vicp'));
+  ok('…no research section where no search is available, and told every other idea is a suggestion', !prompt.includes('RESEARCH (web results') && /no research is available for this/.test(prompt) && t.json.allocation.exploration.research !== 'external');
+  ok('an idea drawn from their work keeps where it came from', idea(/^Socria for product teams/)?.basis === 'project' && idea(/^Socria for product teams/)?.from?.id === tiers, JSON.stringify(idea(/^Socria for product teams/)));
+  ok('an idea claiming another account’s component: the claim removed, shown as a suggestion', idea(/roadmap/)?.basis === 'suggested' && !idea(/roadmap/)?.from);
+  ok('an idea claiming research it was not given: the page dropped, shown as a suggestion', idea(/Lab notebooks/)?.basis === 'suggested' && !idea(/Lab notebooks/)?.links);
+  ok('each direction is part of the goal it serves (placed with it)', rep.items.filter((i) => i.kind === 'idea').every((i) => rep.relations.some((r) => r.from === i.id && r.kind === 'part_of')));
+
+  // an exploratory move from the Omnibox or the action bar reaches the route as a move on named components
+  const ids = rep.items.filter((i) => i.kind === 'idea').map((i) => i.id);
+  await putConv({ id: 'lg_br', title: 'Opportunities', messages: [{ id: 'm_br1', at: t0, role: 'user', content: said }, { id: 'm_br2', at: t0 + 1, role: 'user', content: 'Combine these two ideas.' }], updatedAt: t0 + 1, base: null, known: false });
+  script({ read: { kind: 'strategic' }, ops: [{ op: 'add', id: 'i_both', kind: 'idea', text: 'Revision rooms for product teams', detail: 'Tutoring’s questioning, run on a team’s own product decisions.' }] });
+  const cb = await turn({ conversationId: 'lg_br', message: { id: 'm_br2', content: 'Combine these two ideas.' }, idea: { move: 'combine', target: [`r:${ids[0]}`, `r:${ids[3]}`, 'javascript:x'] } });
+  const both = cb.json?.representation?.items?.find((i) => i.text === 'Revision rooms for product teams');
+  ok('combine: one call, the move and its components allocated (anything malformed left out)', cb.status === 200 && calls().length === 1 && cb.json.allocation.exploration?.move === 'combine' && cb.json.allocation.target.join() === `r:${ids[0]},r:${ids[3]}`, JSON.stringify({ calls: calls().length, ex: cb.json?.allocation?.exploration, target: cb.json?.allocation?.target, ids, f: cb.json?.allocation?.findings }).slice(0, 600));
+  ok('…the new concept derived from both, the originals untouched', !!both && [ids[0], ids[3]].every((p) => cb.json.representation.relations.some((r) => r.from === both.id && r.to === p && r.kind === 'derives')) && ids.every((id) => cb.json.representation.items.some((i) => i.id === id)));
+  ok('…the model was told the move in the allocation', /move: combine on r:/.test(userOf(calls()[0])) && /never their descriptions joined/.test(userOf(calls()[0])));
+  script({ read: { kind: 'strategic' }, ops: [{ op: 'add', id: 'i_other', kind: 'idea', text: 'Decision diaries for small firms' }, { op: 'add', id: 'i_other2', kind: 'idea', text: 'Peer review circles for founders' }] });
+  const bogus = await turn({ conversationId: 'lg_br', message: { id: 'm_br2', content: 'Combine these two ideas.' }, idea: { move: 'take over', target: ['r:g_opps'] } });
+  ok('…an unknown move is ignored, never trusted', bogus.status === 200 && bogus.json.allocation.exploration?.move !== 'take over', JSON.stringify(bogus.json).slice(0, 400));
+}
+
 console.log('\n=== gated as every route that asks a model for the person ===');
 {
   const src = readFileSync(join(root, 'app/api/new-logos/represent/route.ts'), 'utf8');

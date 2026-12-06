@@ -152,6 +152,7 @@ const KIND_SYN: Record<string, RepKind> = table({
   assumption: 'assumption', premise: 'assumption', presumption: 'assumption', supposition: 'assumption',
   decision: 'decision', choice: 'decision', proposal: 'decision', proposed_decision: 'decision',
   goal: 'goal', objective: 'goal', aim: 'goal',
+  idea: 'idea', direction: 'idea', opportunity: 'idea', concept_idea: 'idea', option_idea: 'idea', angle: 'idea', analogy: 'idea', combination: 'idea',
   metric: 'metric', measure: 'metric', number: 'metric', stat: 'metric', statistic: 'metric', figure: 'metric', kpi: 'metric', value: 'metric',
   timeline: 'timeline', chronology: 'timeline', events: 'timeline', history: 'timeline',
   sequence: 'sequence', steps: 'sequence', process: 'sequence', procedure: 'sequence', plan: 'sequence', method: 'sequence',
@@ -188,6 +189,11 @@ const BASIS_SYN: Record<string, string> = table({
   derived: 'derived', calculated: 'derived', computed: 'derived', worked_out: 'derived', deduced: 'derived', logic: 'derived',
   sourced: 'sourced', source: 'sourced', document: 'sourced', cited: 'sourced',
   interpretation: 'interpretation', inference: 'interpretation', inferred: 'interpretation', opinion: 'interpretation', judgement: 'interpretation', judgment: 'interpretation', estimate: 'interpretation',
+});
+const IDEA_BASIS_SYN: Record<string, string> = table({
+  suggested: 'suggested', suggestion: 'suggested', ai: 'suggested', generated: 'suggested', hypothesis: 'suggested', speculative: 'suggested', idea: 'suggested',
+  project: 'project', your_work: 'project', own_work: 'project', person: 'project', workspace: 'project', project_knowledge: 'project', kept: 'project',
+  researched: 'researched', research: 'researched', web: 'researched', found: 'researched', source: 'researched', sourced: 'researched',
 });
 const FROM_SYN: Record<string, string> = table({ person: 'person', user: 'person', you: 'person', stated: 'person', told: 'person', source: 'source', document: 'source', record: 'record', public: 'record', history: 'record', known: 'record' });
 const REL_SYN: Record<string, RelKind> = table({
@@ -232,7 +238,7 @@ function itemOf(raw: Record<string, unknown>): Record<string, unknown> | null {
     if (kindWord === 'support' || kindWord === 'empathy') out.role = out.role ?? 'support';
     if (kindWord === 'fact') out.basis = out.basis ?? 'known';
   }
-  if (out.basis !== undefined) out.basis = BASIS_SYN[key(out.basis)] ?? out.basis;
+  if (out.basis !== undefined) out.basis = (kind === 'idea' ? IDEA_BASIS_SYN : BASIS_SYN)[key(out.basis)] ?? out.basis;
   if (out.from !== undefined) out.from = FROM_SYN[key(out.from)] ?? out.from;
   if (out.status !== undefined) out.status = STATUS_SYN[key(out.status)] ?? out.status;
   if (kind === 'entity' && !out.text && src.name) out.text = src.name;

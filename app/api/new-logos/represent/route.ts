@@ -52,9 +52,13 @@ import { briefOf, clip, recordOf, sanitizeRepresentation } from '@/lib/new-logos
 import { applyRepOps, valuesOf } from '@/lib/new-logos/representation-ops';
 import { readModelOutput } from '@/lib/new-logos/represent-model';
 import { REPAIR_NOTE, REPRESENT_SYSTEM, representUser, type TurnContext } from '@/lib/new-logos/represent-prompt';
-import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, localTurn, logLines } from '@/lib/new-logos/representation-service';
+import { CONVERSATION_ID_RE, assistantTurn, loadRepresentation, localTurn, logLines, relatedWork } from '@/lib/new-logos/representation-service';
 import { allocate, allocationSummary, allocationText, runTurn } from '@/lib/new-logos/allocator/allocator';
-import { ADJUST_MOVES, type Adjustment } from '@/lib/new-logos/allocator/signals';
+import { ADJUST_MOVES, type Adjustment, type IdeaRequest } from '@/lib/new-logos/allocator/signals';
+import { IDEA_MOVES, TOWARDS, type Toward } from '@/lib/new-logos/allocator/contract';
+import { discoveryOf, discoveryWords, researchFrom, workFrom, type KeptNode } from '@/lib/new-logos/ideas/discovery';
+import { runSearch, searchConfigured } from '@/lib/logos-explore';
+import { supabaseStore } from '@/lib/new-logos/store-supabase';
 import { sanitizeSummary } from '@/lib/new-logos/allocator/state';
 
 export const runtime = 'nodejs';
@@ -114,6 +118,18 @@ export const POST = withMeter(async function POST(req: NextRequest) {
         }
       : null;
   const cognitive = sanitizeSummary(b.state);
+  // an exploratory move (explore, branch, combine, challenge…) on the components it names
+  const iq = obj(b.idea);
+  const idea: IdeaRequest | null =
+    iq && typeof iq.move === 'string' && (IDEA_MOVES as readonly string[]).includes(iq.move)
+      ? {
+          move: iq.move as IdeaRequest['move'],
+          target: (Array.isArray(iq.target) ? iq.target : []).filter((x): x is string => typeof x === 'string' && /^r:([a-z][a-z0-9_]{1,39}|p_[A-Za-z0-9]{1,30})$/.test(x)).slice(0, 12),
+          ...(clip(iq.assumption, 160) ? { assumption: clip(iq.assumption, 160) } : {}),
+          ...(typeof iq.toward === 'string' && (TOWARDS as readonly string[]).includes(iq.toward) ? { toward: iq.toward as Toward } : {}),
+          ...(clip(iq.field, 80) ? { field: clip(iq.field, 80) } : {}),
+        }
+      : null;
 
   const store = supabaseRepresentationStore();
   const key = `c:${convId}`;
@@ -198,8 +214,32 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     const { values } = valuesOf(rep);
     // THE ALLOCATION (lib/new-logos/allocator): what this turn is for and how far it goes, drafted by deterministic
     // policies from what is said and what is here; the model refines it in the same call that composes the answer
-    const allocated = allocate({ said, rep, selection: chosen, about, docs: docs?.length ?? 0, ...(task ? { task } : {}), adjust, state: cognitive, workspace: rep.allocation ?? null });
-    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said, ...(selected ? { selected: { ids: chosen, lines: selected.lines } } : {}), ...(task ? { task } : {}), ...(sc ? { scenario: { name: sc.name, ...(sc.assuming ? { assuming: sc.assuming } : {}) } } : {}), allocation: allocationText(allocated) });
+    const allocated = allocate({ said, rep, selection: chosen, about, docs: docs?.length ?? 0, ...(task ? { task } : {}), adjust, state: cognitive, workspace: rep.allocation ?? null, idea });
+    // DISCOVERY (lib/new-logos/ideas/discovery.ts): an exploration draws on the person's other work and what they
+    // kept, and — only where it is warranted and a search provider is configured — on real web results
+    const ex = allocated.draft.contract.exploration;
+    let discovery: { work: string[]; research: string[] } | undefined;
+    let provenance: { drawn: Set<string>; urls: Set<string> } | undefined;
+    if (ex && ex.research !== 'none') {
+      const words = discoveryWords(said, rep, allocated.draft.contract.target);
+      const [hits, nodes] = await Promise.all([
+        relatedWork(store, userId, words, key).catch(() => []),
+        supabaseStore().nodes(userId).catch(() => []),
+      ]);
+      const kept: KeptNode[] = nodes.map((n) => ({ id: n.id, type: n.type, title: n.title, archived: n.archived_at !== null }));
+      const work = workFrom(hits, kept, key, words);
+      let research = { lines: [] as string[], urls: new Set<string>() };
+      if (ex.research === 'external' && words.length && searchConfigured()) {
+        const found = await runSearch(words.join(' '), { images: false }).catch(() => null);
+        if (found) research = researchFrom(found.results);
+      }
+      // research not available here: the model is told so, and every idea not drawn from the person's work is a suggestion
+      if (ex.research === 'external' && !research.lines.length) ex.research = 'workspace';
+      const d = discoveryOf(work, research);
+      discovery = { work: d.work, research: d.research };
+      provenance = { drawn: d.drawn, urls: d.urls };
+    }
+    const user = representUser({ brief: briefOf(rep, values), first: !rep.items.length, untaken, recent: recent.slice(-4), about, docs, said, ...(selected ? { selected: { ids: chosen, lines: selected.lines } } : {}), ...(task ? { task } : {}), ...(sc ? { scenario: { name: sc.name, ...(sc.assuming ? { assuming: sc.assuming } : {}) } } : {}), allocation: allocationText(allocated), ...(discovery ? { discovery } : {}) });
     const openai = tracked(new OpenAI({ apiKey }), 'new-logos/represent');
     // by tier (lib/model-router.ts), as the other aux routes choose; deeper only where the allocation asks for rigour
     const routed = chooseAuxModel(tierOf(userId, plan), allocated.draft.budget.reasoning, process.env, process.env.OPENAI_MODEL_LOGOS_REPRESENT || process.env.OPENAI_MODEL_LOGOS || LOGOS_MODEL);
@@ -223,7 +263,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     // allocation), never counted against them
     let firstModel = '';
     const outcome = await runTurn(
-      { allocated, rep, said, turn: msgId },
+      { allocated, rep, said, turn: msgId, ...(provenance ? { provenance } : {}) },
       {
         now: Date.now,
         left: () => DEADLINE_MS - (Date.now() - started),

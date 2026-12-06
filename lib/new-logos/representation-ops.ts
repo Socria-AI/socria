@@ -404,6 +404,7 @@ const SETTABLE: Record<RepKind, string[]> = {
   assumption: ['text', 'detail', 'cites'],
   decision: ['text', 'detail', 'cites'],
   goal: ['text', 'detail'],
+  idea: ['text', 'detail', 'cites'],
   observation: ['text', 'detail', 'from', 'cites'],
   entity: ['text', 'detail'],
   unknown: ['text', 'detail'],

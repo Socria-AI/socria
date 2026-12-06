@@ -15,6 +15,7 @@ import { timelineOf, type ReplayEvent } from './replay';
 import { ACROSS_LIMITS, acrossOf, type Across } from './across';
 import { WORKSPACE_KEY_RE, type RepresentationStore } from './representation-store';
 import { findAcross, searchWords } from './outline';
+import { rankWork, type WorkHit } from './ideas/discovery';
 
 export const CONVERSATION_ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
 export { WORKSPACE_KEY_RE };
@@ -230,6 +231,13 @@ export async function searchWorkspaces(store: RepresentationStore, userId: strin
   if (!words.length) return done({ found: [], looked: 0 });
   const rows = await store.list(userId, 100);
   return done({ found: findAcross(rows.map((r) => ({ key: r.key, rep: cleanRecord(r.record).rep })), words, 30), looked: rows.length });
+}
+
+/** Components of the person's other workspaces that bear on an exploration (lib/new-logos/ideas/discovery.ts rankWork): their own rows only. */
+export async function relatedWork(store: RepresentationStore, userId: string, words: readonly string[], hereKey: string): Promise<WorkHit[]> {
+  if (!words.length) return [];
+  const rows = await store.list(userId, 100);
+  return rankWork(rows.map((r) => ({ key: r.key, rep: cleanRecord(r.record).rep })), words, hereKey);
 }
 
 /** Back to how it was just after a logged change, as a change of its own (so it can be undone in turn). */
