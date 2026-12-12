@@ -15,6 +15,7 @@ import type { DesignKnowledge } from '../knowledge/for-design';
 import type { ProblemInput } from '../knowledge/retrieve';
 import { briefSubject } from '../studio/discover';
 import { firstRequest } from './start';
+import { instructionCheck, neutralise, secretIn } from '../../memory/sensitive';
 
 /**
  * The knowledge for a call, given by the caller (the route and the benchmark pass lib/ux-v0/knowledge/for-design.ts
@@ -117,7 +118,27 @@ function readEarlier(v: unknown): EarlierVersion[] {
 }
 
 /** The browser's request (the route's body) as the designer's call: instructions, message, pictures, tier. */
-export function readDesignRequest(body: unknown, picture: (v: unknown) => string | null, know?: Know): ReadRequest {
+/**
+ * The browser's own taste lines (lib/ux-v0/design/memory.ts, what Socria Memory does not carry yet), held to the rules
+ * every memory is: a line with a secret in it, or one that tries to overrule the rules the designer works under, never
+ * reaches the prompt; the rest is neutralised so it cannot pose as a section of it.
+ */
+function browserTaste(v: unknown): string[] {
+  return list(v, 16, 300)
+    .filter((l) => !secretIn(l) && instructionCheck(l, true).ok)
+    .map(neutralise);
+}
+
+/**
+ * `memory`: decided on the server (lib/ux-v0/memory-server.ts) — `taste` replaces the browser's lines when given ([]
+ * drops them: memory off for this request), `remembered` is Socria Memory's context. Never read from the body.
+ */
+export function readDesignRequest(
+  body: unknown,
+  picture: (v: unknown) => string | null,
+  know?: Know,
+  memory: { taste?: string[] | null; remembered?: string } = {}
+): ReadRequest {
   const b = obj(body);
   const words = typeof b.words === 'string' ? b.words.trim().slice(0, 6000) : '';
   if (!words) return { ok: false, error: 'Say what to make or change.' };
@@ -198,7 +219,7 @@ export function readDesignRequest(body: unknown, picture: (v: unknown) => string
     ok: true,
     mode: 'write',
     system: designSystem(),
-    user: writeUser({ words, taste: list(b.taste, 16, 300), references: list(b.references, 6, 600), material: list(b.material, 6, 7000), knowledge: k?.lines, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
+    user: writeUser({ words, taste: Array.isArray(memory.taste) ? list(memory.taste, 16, 300) : browserTaste(b.taste), remembered: memory.remembered ? memory.remembered.slice(0, 4000) : undefined, references: list(b.references, 6, 600), material: list(b.material, 6, 7000), knowledge: k?.lines, selection, answering, kind: state.kind, format, memory: state.memory, system, assets, comments: state.comments, turns: state.turns, tokens: doc.tokens, artboards: doc.artboards, focus, words_of, measured, earlier: readEarlier(b.earlier), company, shown: shown.map(({ id, name }: { id: string; name: string }) => ({ id, name })), pictured: !!pic }),
     images: [...(pic ? [pic] : []), ...shown.map((x: { src: string }) => x.src)],
     tier: need.tier,
     why: need.why.join('; '),

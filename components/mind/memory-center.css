@@ -1,0 +1,84 @@
+/* components/mind/memory-center.css
+   Socria Memory on /memory (MemoryCenter.tsx). Every selector is scoped under .mc-root: a CSS file imported from a
+   component is a GLOBAL stylesheet in Next.js, and this repo has already had one leak. The root carries .lg-tokens,
+   so it draws in the same theme tokens as the rest of the page (core4-record.css, journey-record.css). */
+
+.mc-root{background:var(--paper);color:var(--ink);padding:clamp(22px,4vh,44px) clamp(16px,4vw,56px) clamp(30px,6vh,64px);border-top:1px solid var(--ink-12);scroll-margin-top:12px}
+.mc-root .mc-kicker{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--c-ink-45)}
+.mc-root h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1;margin:8px 0 0}
+.mc-root .mc-deck{margin:10px 0 0;max-width:72ch;font-size:15px;line-height:1.62;color:var(--ink-70)}
+.mc-root .mc-note{font-size:13.5px;line-height:1.55;color:var(--ink-60);margin:8px 0 0;max-width:72ch}
+.mc-root .mc-err{margin:12px 0 0;color:var(--lg-tension);font-size:14px}
+.mc-root .mc-warn{font-size:13.5px;color:var(--lg-tension);max-width:46ch}
+.mc-root .mc-flag{display:inline-block;font-size:12.5px;color:var(--lg-tension)}
+
+.mc-root .mc-said{margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--c-moss);background:var(--l5-surface);max-width:72ch}
+.mc-root .mc-said p{margin:0;font-size:14px;line-height:1.5}
+.mc-root .mc-said p+p{margin-top:4px}
+
+.mc-root .mc-tell{margin:18px 0 0;max-width:72ch;display:grid;gap:6px}
+.mc-root .mc-tell>label{font-size:13px;color:var(--ink-70)}
+.mc-root .mc-row{display:flex;gap:8px;flex-wrap:wrap}
+.mc-root .mc-row input{flex:1 1 260px;min-width:0}
+.mc-root :is(input[type="search"], input:not([type]), textarea, select){font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--ink-16);border-radius:8px;background:var(--l5-surface);color:var(--ink)}
+.mc-root :is(input[type="search"], input:not([type]), textarea, select):focus{outline:none;border-color:var(--c-moss);box-shadow:0 0 0 3px rgba(var(--lg-primary-rgb,53,70,32),.14)}
+
+.mc-root .mc-sec{margin-top:clamp(22px,3.4vh,34px);max-width:86ch}
+.mc-root .mc-sec h3{font-family:var(--serif);font-weight:400;font-size:1.2rem;margin:0;padding-bottom:8px;border-bottom:1px solid var(--ink-12)}
+.mc-root .mc-sec h3 .n{font-family:var(--sans);font-size:12px;color:var(--ink-60);margin-left:.4em}
+.mc-root .mc-sec h4{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-45);margin:20px 0 8px}
+
+.mc-root .mc-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.mc-root .mc-filters input{flex:1 1 220px;min-width:0}
+.mc-root .mc-filters select{flex:0 1 auto;max-width:100%}
+
+.mc-root .mc-list{list-style:none;margin:0;padding:0}
+.mc-root .mc-item{padding:12px 0;border-bottom:1px solid var(--ink-12);display:grid;gap:6px}
+.mc-root .mc-item.is-review{border-left:3px solid var(--lg-tension);padding-left:10px}
+.mc-root .mc-text{margin:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.mc-root .mc-content{color:var(--ink-70)}
+.mc-root .mc-why{margin:0;font-size:13.5px;color:var(--ink-70);font-style:italic}
+.mc-root .mc-prot{font-size:12.5px;color:var(--moss-700)}
+.mc-root .mc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-60)}
+.mc-root .mc-stage{color:var(--moss-700)}
+.mc-root .mc-stage:is(.s-observation,.s-hypothesis){color:var(--ink-60);font-style:italic}
+.mc-root .mc-sensitive{color:var(--lg-tension)}
+
+.mc-root .mc-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mc-root :is(.mc-acts button, .mc-tell button, .mc-modes button, .mc-more, .mc-btn){font-family:var(--sans);font-size:12.5px;padding:5px 12px;border:1px solid var(--ink-16);border-radius:999px;background:transparent;color:var(--ink-70);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.4}
+.mc-root :is(.mc-acts button, .mc-tell button, .mc-modes button, .mc-more, .mc-btn):hover{border-color:var(--ink);color:var(--ink)}
+.mc-root :is(.mc-acts button, .mc-tell button, .mc-modes button):disabled{opacity:.5;cursor:default}
+.mc-root .mc-acts .del{color:var(--lg-tension)}
+.mc-root :is(button, a, input, select, textarea):focus-visible{outline:2px solid var(--c-moss);outline-offset:2px}
+.mc-root .mc-more{margin-top:10px}
+
+.mc-root .mc-edit{display:grid;gap:8px}
+.mc-root .mc-edit textarea{resize:vertical}
+
+.mc-root .mc-switches{display:grid;gap:8px;margin-top:12px}
+.mc-root .mc-switch{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}
+.mc-root .mc-switch input{margin-top:3px;accent-color:var(--c-moss)}
+.mc-root .mc-switch b{font-weight:600}
+
+.mc-root .mc-table{border-collapse:collapse;font-size:13.5px;width:100%;max-width:640px}
+.mc-root .mc-table :is(th, td){padding:7px 8px;border-bottom:1px solid var(--ink-12);text-align:center;vertical-align:middle}
+.mc-root .mc-table th[scope="row"]{text-align:left;font-weight:600}
+.mc-root .mc-table th[scope="row"] small{display:block;font-weight:400;font-size:12px;color:var(--ink-60);max-width:34ch}
+.mc-root .mc-table thead th{font-weight:500;color:var(--ink-70);font-size:12.5px}
+.mc-root .mc-table input{accent-color:var(--c-moss);width:16px;height:16px}
+.mc-root .mc-self{color:var(--ink-60)}
+
+.mc-root .mc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mc-root .mc-chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 12px;border:1px solid var(--ink-16);border-radius:999px;cursor:pointer;color:var(--ink-60)}
+.mc-root .mc-chip.is-on{color:var(--ink);border-color:var(--moss-600)}
+.mc-root .mc-chip input{accent-color:var(--c-moss)}
+
+.mc-root .mc-modes{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.mc-root .mc-modes li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+@media (max-width:560px){
+  .mc-root .mc-table{font-size:12.5px}
+  .mc-root .mc-table :is(th, td){padding:6px 4px}
+  .mc-root .mc-table th[scope="row"] small{display:none}
+}
+@media print{.mc-root :is(.mc-acts,.mc-tell,.mc-filters,.mc-more){display:none}}

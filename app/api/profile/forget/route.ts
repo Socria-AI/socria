@@ -15,6 +15,7 @@ import { auth } from '@clerk/nextjs/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { sanitizeUserUnderstanding, type UserUnderstanding } from '@/lib/socria-prompt';
 import { forgetEntry } from '@/lib/person-memory';
+import { enforceRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,8 @@ export async function POST(req: NextRequest) {
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const limited = await enforceRateLimit(req, userId, 'memory');
+  if (limited) return limited;
   const body = await req.json().catch(() => null);
   const id = typeof body?.id === 'string' ? body.id : '';
   if (!id) {

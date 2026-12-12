@@ -37,6 +37,8 @@
  * extractor's suggestions; an unrecognised type still stores and still
  * renders, in a neutral colour.
  */
+import type { MemoryMeta } from '../memory/types';
+
 export const KNOWN_NODE_TYPES = [
   'Person', 'Organization', 'Project', 'Place', 'Concept', 'Goal', 'Plan',
   'Decision', 'Preference', 'Belief', 'Assumption', 'Question', 'Uncertainty',
@@ -314,6 +316,12 @@ export interface MindNode {
   createdAt: number;
   updatedAt: number;
   lastAccessed: number;
+  /**
+   * Socria Memory: what this memory is about, where it applies, which products may use it, the evidence behind it
+   * (lib/memory/types.ts). Absent on rows written before the unified memory — lib/memory/classify.ts metaOf derives
+   * the same answers for them that supabase/memory.sql's backfill writes.
+   */
+  meta?: MemoryMeta;
 }
 
 export interface MindEdge {

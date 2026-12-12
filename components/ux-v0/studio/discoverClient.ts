@@ -39,13 +39,14 @@ async function smallPicture(upload: string): Promise<string | null> {
 export class TurnCancelled extends Error {}
 
 /** The brief updated: the model's plan, or the reader's when the model cannot be reached. */
-export async function planBrief(st: StudioState, o: { systemName?: string; projectId?: string; signal?: AbortSignal } = {}): Promise<Plan> {
+export async function planBrief(st: StudioState, o: { systemName?: string; projectId?: string; companyId?: string; signal?: AbortSignal } = {}): Promise<Plan> {
   if (modelWorthAsking()) {
     // the faces this person's recent work was set in travel with the brief, so what is shown can vary from them
     const context = spaceContextOf(st, { ...(o.systemName ? { systemName: o.systemName } : {}), recentFaces: loadSeen().faces.slice(0, 12) });
     const pics = st.attachments.filter((a) => a.kind === 'image' && a.upload).slice(-2);
     const images = (await Promise.all(pics.map((a) => smallPicture(a.upload!)))).filter((x): x is string => !!x);
-    const r = await post<{ plan?: unknown }>('/api/ux-v0/studio-questions', { context, images, projectId: o.projectId }, { signal: o.signal, operationId: operationId('question'), timeoutMs: 30_000 });
+    // (the company the project is for: Socria Memory reads what is already decided for that brand, so it is not asked again)
+    const r = await post<{ plan?: unknown }>('/api/ux-v0/studio-questions', { context, images, projectId: o.projectId, ...(o.companyId ? { companyId: o.companyId } : {}) }, { signal: o.signal, operationId: operationId('question'), timeoutMs: 30_000 });
     if (r.ok) {
       const p = revivePlan(r.data?.plan, context);
       if (p) return p;

@@ -30,6 +30,8 @@ import { enforceRateLimit } from '@/lib/rate-limit';
 import { CORE4_TABLES } from '@/lib/core4/store';
 import { MIND_DERIVED_TABLES } from '@/lib/mind/store';
 import { MR_TABLES, stampReset } from '@/lib/mr/store';
+import { noteMemoryChanged } from '@/lib/memory/service';
+import { audit, MEMORY_DERIVED_TABLES } from '@/lib/memory/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -106,6 +108,13 @@ export async function DELETE(req: NextRequest) {
       const { error } = await db.from(table).delete().eq('user_id', userId);
       if (error && !missingTable(error)) failed.push(table);
     }
+    // Socria Memory (supabase/memory.sql): what was derived from the memories going below — their earlier versions
+    // and their embeddings. Kept: the content-free log of what was done (the record that this happened), their memory
+    // settings and their links between products, which are their own choices rather than anything worked out.
+    for (const table of MEMORY_DERIVED_TABLES) {
+      const { error } = await db.from(table).delete().eq('user_id', userId);
+      if (error && !missingTable(error)) failed.push(table);
+    }
 
     // Metacognitive Regulation's ledger: how Socria adjusted its help, which
     // is Socria's record, so it goes. Their MR CHOICES stay (user_profiles.mr:
@@ -148,10 +157,14 @@ export async function DELETE(req: NextRequest) {
       }
     }
 
+    // Every product's next request reads memory afresh: nothing cleared is served from a cache (lib/memory/service.ts).
+    await noteMemoryChanged(userId);
+
     if (failed.length) {
       return NextResponse.json({ error: 'Could not clear all of Socria\'s memory.', failed: [...new Set(failed)] }, { status: 500 });
     }
 
+    void audit(userId, [{ actor: userId, action: 'forget-all' }], Date.now());
     return NextResponse.json({ ok: true, clearedThreads });
   } catch (e) {
     console.error('memory clear failed:', e);

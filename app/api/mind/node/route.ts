@@ -28,6 +28,14 @@ import { challengeNode, confirmNode, forgetEdge, forgetNode } from '@/lib/mind/a
 import { recordImpact } from '@/lib/mind/waiting';
 import { createNode } from '@/lib/workspace/write';
 import { NODE_STATUSES, MAX_CONTENT, MAX_LABEL, boundProvenance, clip, fingerprintNode, type NodeStatus } from '@/lib/mind/types';
+import { secretIn } from '@/lib/memory/sensitive';
+
+/**
+ * Passwords, keys, tokens and card numbers are never memory, however they arrive (lib/memory/sensitive.ts). The
+ * extractor's gate refuses them in conversation; this is the same rule for what is typed in by hand.
+ */
+const SECRET_REFUSED =
+  'That looks like a password, key or other secret. Socria never keeps those in memory — keep it in a password manager instead.';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -50,6 +58,9 @@ export async function POST(req: NextRequest) {
   const label = typeof body?.label === 'string' ? body.label : '';
   const type = typeof body?.type === 'string' ? body.type : '';
   if (!label || !type) return NextResponse.json({ error: 'What is it, and what kind?' }, { status: 400 });
+  if (secretIn(`${label}\n${typeof body?.content === 'string' ? body.content : ''}\n${typeof body?.note === 'string' ? body.note : ''}`)) {
+    return NextResponse.json({ ok: false, refused: 'secret', say: SECRET_REFUSED });
+  }
 
   const before = await loadGraph(userId);
   const now = Date.now();
@@ -89,6 +100,8 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const id = typeof body?.id === 'string' ? body.id : '';
   if (!id) return NextResponse.json({ error: 'Which node?' }, { status: 400 });
+  const typed = [body?.label, body?.content, body?.challenge].filter((v): v is string => typeof v === 'string').join('\n');
+  if (typed && secretIn(typed)) return NextResponse.json({ error: SECRET_REFUSED, refused: 'secret' }, { status: 422 });
 
   const before = await loadGraph(userId);
   const node = before.nodes.find((n) => n.id === id);

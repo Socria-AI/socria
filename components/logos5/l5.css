@@ -792,6 +792,17 @@
 .logos-root .l5-web-site {
   color: var(--c-ink-45);
 }
+/* what memory a reply was given (L5Message): the same quiet disclosure, a bulleted list, and the way to change it */
+.logos-root .l5-memory .l5-web-list {
+  list-style: disc;
+}
+.logos-root .l5-memory-link {
+  display: inline-block;
+  margin: 6px 0 0 22px;
+  color: var(--lg-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .logos-root .l5-fx {
   display: flex;
   flex-wrap: wrap;

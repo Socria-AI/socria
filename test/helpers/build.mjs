@@ -413,6 +413,8 @@ const MODULES = [
   'test/helpers/design-under-test.ts',
   // SocriaUX 2.0: synthesis across artboards, alternatives, comments, controls, the visual review, research
   'test/helpers/platform-under-test.ts',
+  // Socria Memory: policy, screening, evidence, learning, ranking, assembly, consolidation, commands; Palette's teaching
+  'test/helpers/memory-under-test.ts',
 ];
 
 /** Some bundles built again in place (those whose path contains one of `names`): for a benchmark between full runs. */

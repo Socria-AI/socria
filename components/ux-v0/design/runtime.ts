@@ -16,7 +16,7 @@ import { contrastFacts, contrastSaid, type TextBox } from '@/lib/ux-v0/design/co
 import { brandFacts, brandSaid, integrityFacts, logoFacts, type Allowed, type BrandBasis, type ImageBox } from '@/lib/ux-v0/design/brandcheck';
 import { layoutSignature, motionFacts, placementFacts, repeatedLayout, repetitionSaid, resolutionFacts } from '@/lib/ux-v0/design/production';
 import { freezeAt, freezeCss } from '@/lib/ux-v0/design/motion';
-import type { Bench, Sent, Told, Transport, WriteBody } from '@/lib/ux-v0/design/flow';
+import type { Bench, MadeMemory, Sent, Told, Transport, WriteBody } from '@/lib/ux-v0/design/flow';
 import { operationId, post } from '../api';
 
 export const parseHtml = (html: string) => new DOMParser().parseFromString(html, 'text/html');
@@ -25,7 +25,7 @@ export const parseHtml = (html: string) => new DOMParser().parseFromString(html,
 export function routeTransport(projectId: string): Transport {
   return {
     async send(body: WriteBody, onText, signal): Promise<Sent> {
-      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown>; tier?: string; effort?: string; why?: string[]; notice?: string; told?: unknown }>(
+      const r = await post<{ text: string; model?: string; usage?: Record<string, unknown>; tier?: string; effort?: string; why?: string[]; notice?: string; told?: unknown; memory?: unknown }>(
         '/api/ux-v0/design',
         { ...body, projectId },
         { signal, onText, operationId: operationId(body.mode === 'look' ? 'design-look' : 'design'), timeoutMs: 300_000 }
@@ -41,6 +41,7 @@ export function routeTransport(projectId: string): Transport {
         why: Array.isArray(r.data.why) ? r.data.why.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
         notice: typeof r.data.notice === 'string' ? r.data.notice : null,
         told: readTold(r.data.told),
+        memory: readMemoryUsed(r.data.memory),
       };
     },
   };
@@ -217,6 +218,20 @@ export async function brandOf(a: DesignArtboard, tokens: string, assets: Readonl
   const real = { screenshots: ctx.screenshots ?? new Set<string>(), people: ctx.people ?? new Set<string>() };
   const imgs = images ?? ((ctx.protectedIds.size || real.screenshots.size || real.people.size) && /asset:/.test(a.html) ? (await measureOffscreen(a, tokens, assets))?.images ?? [] : []);
   return [...logoFacts(imgs, a.html, ctx.protectedIds, ctx.basis), ...integrityFacts(imgs, a.html, real), ...brandFacts(a, tokens, ctx.basis, ctx.allowed)];
+}
+
+/** What the route says Socria Memory gave the designer, held to shape (null when it said nothing). */
+function readMemoryUsed(v: unknown): MadeMemory | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const mode = typeof o.mode === 'string' && /^[a-z-]{2,16}$/.test(o.mode) ? o.mode : null;
+  if (!mode) return null;
+  const s = (x: unknown, n: number) => (typeof x === 'string' ? x.slice(0, n) : '');
+  const used = (Array.isArray(o.used) ? o.used : [])
+    .filter((u): u is Record<string, unknown> => !!u && typeof u === 'object' && typeof (u as { label?: unknown }).label === 'string')
+    .slice(0, 16)
+    .map((u) => ({ label: s(u.label, 80), scope: s(u.scope, 16), product: s(u.product, 16), why: (Array.isArray(u.why) ? u.why : []).filter((w): w is string => typeof w === 'string').map((w) => w.slice(0, 160)).slice(0, 4) }));
+  return { mode, used };
 }
 
 /** What the route says it told the designer from the library, held to shape (null when it said nothing). */

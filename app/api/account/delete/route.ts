@@ -23,6 +23,7 @@ import { purgeMedia } from '@/lib/write/media-store';
 import { purgeOriginals } from '@/lib/file-originals-store';
 import { purgeReferrer } from '@/lib/rewards/supabase-rewards-store';
 import { purgeUserFromRooms } from '@/lib/logos-rooms-server';
+import { purgeAuthor } from '@/lib/memory/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,6 +57,16 @@ const OWNED_TABLES = [
   // Project containers. Their anchors are in mind_nodes above, so a flat
   // delete of both leaves nothing behind.
   'mind_projects',
+  // Socria Memory (supabase/memory.sql; lib/memory/store.ts MEMORY_TABLES): the
+  // earlier versions of their memories, the content-free log of what was done
+  // with them, their embeddings and their cross-product project links. Their
+  // memories themselves are mind_nodes rows, above; their memory settings are
+  // on user_profiles. What they gave an organisation's memory is reached by
+  // purgeAuthor below.
+  'memory_versions',
+  'memory_audit',
+  'memory_embeddings',
+  'memory_links',
   // Core 4's reasoning state: the per-conversation Cognitive State, the
   // Reasoning Ledger and its links, the content-free turn traces and the
   // capability evidence (lib/core4/store.ts CORE4_TABLES).
@@ -144,6 +155,10 @@ const LATE_TABLES = new Set<string>([
   'mind_sources',
   'mind_stale',
   'mind_projects',
+  'memory_versions',
+  'memory_audit',
+  'memory_embeddings',
+  'memory_links',
   'logos_usage',
   'core4_state',
   'reasoning_entries',
@@ -319,6 +334,26 @@ export async function DELETE(req: NextRequest) {
         { status: 500 }
       );
     }
+  }
+
+  // Organisations' memory (lib/memory/store.ts purgeAuthor): what they gave an
+  // organisation and no admin approved goes; what the organisation approved is
+  // its knowledge now (nothing personal or sensitive can be written there) and
+  // stays, with their id taken off it, its earlier versions and its audit log.
+  try {
+    await purgeAuthor(userId, Date.now());
+    deleted.push('organisation memory contributions');
+  } catch (e) {
+    console.error('account delete: organisation memory purge failed', e instanceof Error ? e.message : 'unknown');
+    return NextResponse.json(
+      {
+        error:
+          'Could not delete everything, so nothing further was removed and your account still exists. Please email hellosocria@gmail.com and we will finish it by hand.',
+        failedAt: 'organisation memory',
+        deleted,
+      },
+      { status: 500 }
+    );
   }
 
   // Socria Rewards: the people they invited keep their own rows, with this

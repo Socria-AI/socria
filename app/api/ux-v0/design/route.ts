@@ -19,6 +19,7 @@ import { bad, imageDataUrl, projectIdOf, readBodyPrinted } from '@/lib/ux-v0/rou
 import { admit, refuse, runStage } from '@/lib/ux-v0/stage-server';
 import { readDesignRequest } from '@/lib/ux-v0/design/request';
 import { knowledgeFor } from '@/lib/ux-v0/knowledge/for-design';
+import { paletteMemory, usedForBrowser } from '@/lib/ux-v0/memory-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,8 +36,25 @@ export const POST = withMeter(async function POST(req: NextRequest) {
   if (!a.ok) return a.res;
   const { body, print } = await readBodyPrinted(req, 4_000_000);
   if (!body) return refuse(req, bad('The request is needed.'));
+  // SOCRIA MEMORY, for writing (lib/ux-v0/memory-server.ts): decided here from the person's own settings — memory off
+  // drops the browser's taste lines too. A look at a render or a review is judged against the design, not memory.
+  const writing = body.mode !== 'look' && body.mode !== 'review';
+  const words = typeof body.words === 'string' ? body.words : '';
+  const mem = writing
+    ? await paletteMemory(
+        { userId: a.userId, orgId: a.orgId },
+        {
+          intent: 'write',
+          projectId: projectIdOf(body.projectId),
+          companyId: body.companyId,
+          query: words,
+          directions: body.kind_of === 'batch' ? Math.max(1, Math.min(12, Math.round(Number(body.formats) || 3))) : 1,
+          seed: Array.isArray(body.turns) ? body.turns.length : 0,
+        }
+      )
+    : null;
   // the knowledge for this call is retrieved here, on the server (lib/ux-v0/knowledge): the library never leaves it
-  const r = readDesignRequest(body, (v) => imageDataUrl(v, 900_000), knowledgeFor);
+  const r = readDesignRequest(body, (v) => imageDataUrl(v, 900_000), knowledgeFor, mem ? { taste: mem.taste, remembered: mem.remembered } : {});
   if (!r.ok) return refuse(req, bad(r.error));
   const ctx = { userId: a.userId, orgId: a.orgId, projectId: projectIdOf(body.projectId), fingerprint: print };
   const look = r.mode === 'look';
@@ -58,6 +76,13 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       cacheScope: 'design',
       plainText: true,
     },
-    finish: (asked) => ({ body: { text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: asked.tier ?? r.tier, effort: asked.effort, engine: r.engine, why: r.reasons, ...(r.told ? { told: r.told } : {}) } }),
+    finish: (asked) => ({
+      body: {
+        text: asked.raw, incomplete: asked.incomplete, model: asked.model, usage: asked.usage, tier: asked.tier ?? r.tier, effort: asked.effort, engine: r.engine, why: r.reasons,
+        ...(r.told ? { told: r.told } : {}),
+        // what memory was used for this design, and why (shown as "Memory used"); the mode says when none was
+        ...(mem ? { memory: { mode: mem.mode, used: usedForBrowser(mem.used) } } : {}),
+      },
+    }),
   });
 });

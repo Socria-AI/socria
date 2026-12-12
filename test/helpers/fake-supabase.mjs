@@ -37,6 +37,11 @@ const PK = {
   nl_canvases: ['user_id', 'key'],
   // …and one record of components per person and workspace (nl_representations)
   nl_representations: ['user_id', 'key'],
+  // Socria Memory (supabase/memory.sql)
+  memory_versions: ['user_id', 'memory_id', 'version'],
+  memory_audit: ['user_id', 'id'],
+  memory_embeddings: ['user_id', 'memory_id'],
+  memory_links: ['user_id', 'id'],
 };
 
 // Unique indexes beyond the primary key (supabase/schema.sql), as Postgres

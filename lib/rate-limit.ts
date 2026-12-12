@@ -141,7 +141,10 @@ function clientId(req: NextRequest, userId: string | null): { id: string; authed
 // by the server on their behalf, so it is held tighter than the bookkeeping, and tighter still signed out.
 // 'uxsearch' is SocriaUX searching the internet for references through the workspace's search provider: each one
 // spends that provider's quota, so it is held tightest of all.
-type Kind = 'chat' | 'aux' | 'room' | 'count' | 'code' | 'rsvp' | 'staff' | 'voice' | 'capture' | 'media' | 'enter' | 'uxmodel' | 'uxsync' | 'uxref' | 'uxsearch' | 'uxreview';
+// 'memory' is Socria Memory's own API (app/api/memory/v1): reading what is remembered, product signals, memory
+// commands, settings. Signals arrive in bursts as somebody works, so the minute allowance is generous; the day's is
+// what stops a client (or a script with a stolen session) from writing memory without end.
+type Kind = 'chat' | 'aux' | 'room' | 'count' | 'code' | 'rsvp' | 'staff' | 'voice' | 'capture' | 'media' | 'enter' | 'uxmodel' | 'uxsync' | 'uxref' | 'uxsearch' | 'uxreview' | 'memory';
 const LIMITS: Record<Kind, { authed: { minute: number; day: number }; anon: { minute: number; day: number } }> = {
   chat: { authed: { minute: 20, day: 400 }, anon: { minute: 8, day: 80 } },
   aux: { authed: { minute: 40, day: 1200 }, anon: { minute: 20, day: 300 } },
@@ -163,6 +166,7 @@ const LIMITS: Record<Kind, { authed: { minute: number; day: number }; anon: { mi
   uxreview: { authed: { minute: 60, day: 2000 }, anon: { minute: 30, day: 600 } },
   uxref: { authed: { minute: 12, day: 300 }, anon: { minute: 4, day: 40 } },
   uxsearch: { authed: { minute: 8, day: 150 }, anon: { minute: 3, day: 20 } },
+  memory: { authed: { minute: 90, day: 4000 }, anon: { minute: 5, day: 20 } },
 };
 
 function tooMany(r: RLResult): NextResponse {

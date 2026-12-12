@@ -35,6 +35,7 @@ import {
 import { mayUse } from '@/lib/route-guard';
 import { logosPersistPolicy } from '@/lib/mind/logos-turn';
 import { restingNow } from '@/lib/sleep-server';
+import { memoryGate } from '@/lib/memory/gate';
 
 /**
  * How many known entries the extractor is shown.
@@ -139,6 +140,13 @@ export async function POST(req: NextRequest) {
   const surface: 'core' | 'logos' = body?.surface === 'logos' ? 'logos' : 'core';
   const conversationId =
     typeof body?.conversationId === 'string' ? body.conversationId.slice(0, 80) : '';
+  // SOCRIA MEMORY'S SWITCHES COVER THIS OLDER MEMORY TOO (lib/memory/gate.ts): memory off, learning paused, Logos
+  // not to learn, or this conversation kept off the record — nothing is learned, and what is held comes back as it
+  // was. Settings that cannot be read stop the pass: their "off" may be exactly what could not be read.
+  if (userId) {
+    const gate = await memoryGate(userId, 'logos', { sessionRef: conversationId || null });
+    if (!gate.ok || !gate.bits.learn) return NextResponse.json({ understanding: current });
+  }
   // Reflective conversations teach the memory things that must never reach
   // Logos, whose map can be saved as a picture. Core's read comes from the
   // thread extractor; Logos's from the map.

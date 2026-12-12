@@ -45,6 +45,38 @@ function madeLine(m: NonNullable<DesignTurn['made']>): string {
   return `${name}${m.effort && m.effort !== 'default' ? ` · ${m.effort} effort` : ''}${m.why?.length ? ` — ${m.why.slice(0, 3).join('; ')}` : ''}`;
 }
 
+const MODE_SAID: Record<string, string> = {
+  off: 'Memory is off for this work: nothing remembered was used.',
+  'no-retrieve': 'This project is set to learn without using memory: nothing remembered was used.',
+  unavailable: 'Memory could not be read just now, so this design used none.',
+};
+
+/**
+ * What Socria Memory gave the designer for this design, and why each — as the route said, from the ranking's own
+ * reasons. Each is the person's to change on the Memory page.
+ */
+function MemoryUsed({ m }: { m: NonNullable<NonNullable<DesignTurn['made']>['memory']> }) {
+  if (!m.used.length) return MODE_SAID[m.mode] ? <p className="dx-made dx-made-memory">{MODE_SAID[m.mode]}</p> : null;
+  return (
+    <details className="dx-made dx-made-memory">
+      <summary>
+        Memory used ({m.used.length}){m.mode === 'no-history' ? ' — this project’s own only' : ''}
+      </summary>
+      <ul>
+        {m.used.map((u, i) => (
+          <li key={i}>
+            {u.label}
+            {u.why.length ? <small className="dx-muted"> — {u.why.join('; ')}</small> : null}
+          </li>
+        ))}
+      </ul>
+      <a href="/memory" target="_blank" rel="noopener">
+        See or change what Socria remembers
+      </a>
+    </details>
+  );
+}
+
 const PHASE: Record<string, string> = { writing: 'Designing', looking: 'Looking at the result', fixing: 'Correcting what it saw', reviewing: 'Reviewing the design' };
 
 export function Chat(p: ChatProps) {
@@ -96,6 +128,7 @@ export function Chat(p: ChatProps) {
                 {t.made.notice ? <span className="dx-made-note"> {t.made.notice}</span> : null}
               </p>
             ) : null}
+            {t.role === 'designer' && t.made?.memory ? <MemoryUsed m={t.made.memory} /> : null}
             {t.options?.length && t === last && !p.busy ? (
               <div className="dx-options">
                 {t.options.map((o) => (

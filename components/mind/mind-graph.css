@@ -39,6 +39,7 @@
 .mem-root .mem-head .deck em{font-style:italic;color:var(--moss-700)}
 .mem-root .mem-head .back{font-size:12.5px;color:var(--ink-60);text-decoration:none;border-bottom:1px solid var(--ink-16);padding-bottom:1px}
 .mem-root .mem-head .back:hover{color:var(--ink);border-color:var(--ink)}
+.mem-root .mem-head .mem-links{display:inline-flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
 .mem-root .mem-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
 
 /* the bar: counts, view, upload */

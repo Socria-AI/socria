@@ -27,7 +27,9 @@ import {
   renderTranscriptForState,
   type ConversationState,
 } from '@/lib/socria-prompt';
-import { recall, remember } from '@/lib/mind/pipeline';
+import { logosProjectRef, recall, remember } from '@/lib/mind/pipeline';
+import { memoryGate } from '@/lib/memory/gate';
+import { runCommand } from '@/lib/memory/service';
 import { sharedTurn } from '@/lib/share/turn';
 import { getProject } from '@/lib/mind/store';
 import { extractionContext, type ActivatedSubgraph } from '@/lib/mind/activate';
@@ -361,6 +363,27 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       typeof body?.conversationId === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(body.conversationId)
         ? body.conversationId
         : null;
+
+    // ── SOCRIA MEMORY: ONE SET OF SWITCHES, AND MEMORY IN PLAIN WORDS ──
+    //
+    // The person's own memory settings (lib/memory/gate.ts), read on the server, cover the older memories this route
+    // carries as well as the Mind Graph (whose recall applies them itself): memory off, Core not to use it, this
+    // Project or this conversation set to use none, or only the Project's own — then the flat list, the journey and the
+    // imported profile stay out too. Settings that cannot be read mean no memory this turn.
+    //
+    // "Remember that…", "forget what I said about…", "keep this conversation out of memory" (lib/memory/commands.ts)
+    // are PERFORMED here, before recall, and the reply is told exactly what was done so it claims nothing else.
+    const ownMemory = !!userId && !sharedCtx.shared;
+    const memGate = ownMemory
+      ? await memoryGate(userId!, 'logos', { projectRef: logosProjectRef(projectId), sessionRef: conversationId }).catch(() => null)
+      : null;
+    const memoryUsable = !ownMemory || (!!memGate && memGate.ok && memGate.bits.use && memGate.bits.history);
+    const memoryCommands = ownMemory
+      ? await runCommand(
+          { userId: userId!, orgId: null, orgRole: null },
+          { product: 'logos', message: last.content.slice(0, 4000), projectRef: logosProjectRef(projectId), sessionRef: conversationId }
+        ).catch(() => null)
+      : null;
     // ── THE DAY'S CHATS AND MESSAGES (lib/entitlements.ts) ─────────
     //
     // Every Core model — everything but Logos — on the free plan: four new
@@ -470,9 +493,9 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       body?.model,
       body?.depth,
       body?.memory,
-      typeof body?.profile === 'string' ? body.profile : null,
-      journey,
-      personMemory,
+      memoryUsable && typeof body?.profile === 'string' ? body.profile : null,
+      memoryUsable ? journey : null,
+      memoryUsable ? personMemory : null,
       mindBlock,
       prepared
         ? { state: prepared.blocks.state + prepared.blocks.verify, move: prepared.blocks.move }
@@ -497,6 +520,8 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     const openai = tracked(new OpenAI({ apiKey }), 'core/chat');
 
     let systemPrompt = basePrompt;
+    // what the person's memory commands did this turn, to report truthfully (above)
+    if (memoryCommands?.handled) systemPrompt += `\n\n${memoryCommands.note}`;
     let guidance: ReturnType<typeof computeGuidance> | null = null;
     let state: ConversationState | null = null;
     if (model === 'core-3' && !controllerDisabled) {

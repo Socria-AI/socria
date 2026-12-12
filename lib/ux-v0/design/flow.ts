@@ -50,6 +50,8 @@ export interface WriteBody {
   shown?: { id: string; name: string; src: string }[];
   /** the company the project belongs to, as the designer is told of it (lib/ux-v0/company) */
   company?: unknown;
+  /** its id: the brand Socria Memory reads this work's decisions and standards for (lib/ux-v0/memory-server.ts) */
+  companyId?: string;
   /** the model the person chose for the designer: automatic (read from the request), Sonnet or Opus (lib/ux-v0/design/routing.ts) */
   engine?: Engine;
   /** a request the workspace made for a known kind of work, and how many formats at once (routing reads these) */
@@ -73,7 +75,10 @@ export interface Told {
   heuristics: string[];
 }
 
-export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null; told?: Told | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
+export type Sent = { ok: true; text: string; model: string | null; usage: Record<string, unknown> | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null; told?: Told | null; memory?: MadeMemory | null } | { ok: false; error: string; cancelled?: boolean; signIn?: boolean; limit?: boolean };
+
+/** What Socria Memory gave the designer for a request, as the route said (shown as "Memory used"). */
+export type MadeMemory = NonNullable<NonNullable<DesignTurn['made']>['memory']>;
 
 export interface Transport {
   send(body: WriteBody, onText: (delta: string, reset?: boolean) => void, signal?: AbortSignal): Promise<Sent>;
@@ -99,6 +104,8 @@ export interface Request {
   noLook?: boolean;
   /** the company the project belongs to, as the designer is told of it */
   company?: unknown;
+  /** its id, for Socria Memory (the brand this work is for) */
+  companyId?: string | null;
   /** pictures the project may use beyond its own (the company's library), told to the designer with how each may be used */
   library?: { id: string; name: string; width: number; height: number; note?: string }[];
   /**
@@ -140,8 +147,8 @@ export interface Looked {
 const now = () => Date.now();
 
 /** Which model made a turn, at what effort and why, as the route said it (absent when it did not say). */
-const madeOf = (sent: { model?: string | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null }): Pick<DesignTurn, 'made'> =>
-  sent.model ? { made: { model: sent.model, ...(sent.tier ? { tier: sent.tier } : {}), ...(sent.effort ? { effort: sent.effort } : {}), ...(sent.why?.length ? { why: sent.why } : {}), ...(sent.notice ? { notice: sent.notice } : {}) } } : {};
+const madeOf = (sent: { model?: string | null; tier?: string | null; effort?: string | null; why?: string[]; notice?: string | null; memory?: MadeMemory | null }): Pick<DesignTurn, 'made'> =>
+  sent.model ? { made: { model: sent.model, ...(sent.tier ? { tier: sent.tier } : {}), ...(sent.effort ? { effort: sent.effort } : {}), ...(sent.why?.length ? { why: sent.why } : {}), ...(sent.notice ? { notice: sent.notice } : {}), ...(sent.memory ? { memory: sent.memory } : {}) } } : {};
 
 function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): WriteBody {
   return {
@@ -158,6 +165,7 @@ function bodyOf(s: DesignState, r: Request, extra: Partial<WriteBody> = {}): Wri
     answering: r.answering ?? null,
     system: r.system ?? null,
     ...(r.company ? { company: r.company } : {}),
+    ...(r.companyId ? { companyId: r.companyId } : {}),
     ...(r.engine && r.engine !== 'auto' ? { engine: r.engine } : {}),
     ...(r.kindOf ? { kind_of: r.kindOf } : {}),
     ...(r.formats ? { formats: r.formats } : {}),

@@ -89,6 +89,7 @@ import { operationId, post } from '../api';
 import type { BriefModule } from '@/lib/ux-v0/studio/brief';
 import { lookPicture } from '@/lib/ux-v0/design/export';
 import { deleteKept, listKept, putKept } from '@/lib/ux-v0/design/keep-store';
+import { flushUntaught, linkToLogos, projectLinks, projectMemory, setProjectMemory, teach, unlink, untaught, type ProjectMemoryMode, type WorkLink } from './memoryClient';
 import { extractElement, placeSnippet, snippetMaterial } from '@/lib/ux-v0/design/snippets';
 import { dHash, measurePixels, referenceLines, tooClose, type ReferenceNote } from '@/lib/ux-v0/design/references';
 import { ReferencesPanel, RemixPanel } from './Inspire';
@@ -371,19 +372,73 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   const [memory, setMemory] = useState<MemoryEntry[]>([]);
   const memRef = useRef<MemoryEntry[]>([]);
   memRef.current = memory;
+  // Socria Memory, the memory every Socria product shares (memory-sync.ts): each entry kept here is taught to it as
+  // evidence; what it then holds is told to the designer from there, and is no longer sent from here
+  const syncMemory = useCallback(async (entries: readonly MemoryEntry[]) => {
+    if (!entries.length) return;
+    const { sync } = await teach(entries);
+    const changed: MemoryEntry[] = [];
+    const next = memRef.current.map((e) => {
+      const v = sync[e.id];
+      if (!v || e.sync === v || e.muted) return e;
+      const x = { ...e, sync: v };
+      changed.push(x);
+      return x;
+    });
+    if (!changed.length) return;
+    memRef.current = next;
+    setMemory(next);
+    for (const x of changed) void putKept('memory', x);
+  }, []);
   useEffect(() => {
     void listKept('collection', normalizeItem).then(setKept);
-    void listKept('memory', normalizeEntry).then(setMemory);
-  }, []);
+    void listKept('memory', normalizeEntry).then(async (entries) => {
+      memRef.current = entries;
+      setMemory(entries);
+      // take-backs that could not reach memory last time go first; then what was kept before memory was shared
+      await flushUntaught();
+      await syncMemory(entries);
+    });
+  }, [syncMemory]);
   const remember = useCallback(
-    (kind: MemoryKind, text: string, from: string) => {
-      const r = learn(memRef.current, kind, text, from, Date.now(), company?.id ?? null);
+    (kind: MemoryKind, text: string, from: string, o: { words: 'person' | 'product'; faces?: string[] }) => {
+      const r = learn(memRef.current, kind, text, from, Date.now(), company?.id ?? null, { ...o, project: project.id });
       memRef.current = r.entries;
       setMemory(r.entries);
       void putKept('memory', r.entry);
+      void syncMemory([r.entry]);
     },
-    [company?.id]
+    [company?.id, project.id, syncMemory]
   );
+  // how memory works in this project (Socria Memory settings, per project): read once, changed from the memory tool
+  const [projectMode, setProjectMode] = useState<{ mode: ProjectMemoryMode; enabled: boolean; paused: boolean } | null>(null);
+  useEffect(() => {
+    void projectMemory(project.id).then(setProjectMode);
+  }, [project.id]);
+  // the Logos projects this one belongs with: memory for one reaches the other, and nowhere else (memory_links)
+  const [links, setLinks] = useState<{ links: WorkLink[]; logos: { id: string; name: string }[] } | null | undefined>(undefined);
+  const loadLinks = useCallback(() => void projectLinks(project.id).then(setLinks), [project.id]);
+  const linkLogos = async (logosId: string) => {
+    const target = links?.logos.find((l) => l.id === logosId);
+    if (!target) return;
+    const ok = await linkToLogos(project.id, project.name, target, links?.links[0] ?? null);
+    tell(ok ? `Linked to “${target.name}” in Logos: what is remembered for one is available in the other.` : 'The link could not be saved just now. Nothing changed.');
+    loadLinks();
+  };
+  const unlinkWork = async (id: string) => {
+    const ok = await unlink(id);
+    tell(ok ? 'Unlinked: memory from one no longer reaches the other.' : 'The link could not be removed just now.');
+    loadLinks();
+  };
+  const changeProjectMode = async (mode: ProjectMemoryMode) => {
+    const was = projectMode;
+    if (was) setProjectMode({ ...was, mode });
+    const ok = await setProjectMemory(project.id, mode);
+    if (!ok) {
+      setProjectMode(was);
+      tell('Memory could not be reached, so this project’s memory setting did not change. Try again in a moment.');
+    }
+  };
   // the brief's refusals are the person's: learnt once per project, from the brief discovery wrote
   useEffect(() => {
     const brief = s.memory.brief ?? '';
@@ -395,7 +450,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       return;
     }
     const m = /Avoid:\n((?:- [^\n]+\n?)+)/.exec(brief);
-    for (const line of (m?.[1] ?? '').split('\n').map((x) => x.replace(/^- /, '').trim()).filter(Boolean).slice(0, 8)) remember('avoided', line, project.name);
+    // (the brief is discovery's words for what the person turned down: kept as the product's words, never as theirs)
+    for (const line of (m?.[1] ?? '').split('\n').map((x) => x.replace(/^- /, '').trim()).filter(Boolean).slice(0, 8)) remember('avoided', line, project.name, { words: 'product' });
   }, [project.id, project.name, remember, s.memory.brief]);
   // references the person marked (references.ts): told to the designer, shown to it, and checked against afterwards
   const referenceLinesNow = () => referenceLines(cur.current.design!.memory.references ?? [], Object.fromEntries(allAssets().map((a) => [a.id, a.name])));
@@ -432,7 +488,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         said: st.turns.filter((t) => t.role === 'person').slice(-6).map((t) => t.text.slice(0, 300)),
         recentFaces: loadSeen().faces.slice(0, 12),
       };
-      const r = await post<{ explored?: Explored }>('/api/ux-v0/design/explore', { context, picture, projectId: project.id }, { operationId: operationId('question'), timeoutMs });
+      const r = await post<{ explored?: Explored }>('/api/ux-v0/design/explore', { context, picture, projectId: project.id, ...(company ? { companyId: company.id } : {}) }, { operationId: operationId('question'), timeoutMs });
       return r.ok && r.data?.explored ? r.data.explored : null;
     } catch {
       return null;
@@ -518,7 +574,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         if (tri?.act === 'direct' && tri.direction) o = { ...o, direction: tri.direction };
       }
       // what they say about taste, in their own words, is remembered (memory.ts tasteSaid: likes, refusals, "too …")
-      for (const t of tasteSaid(words)) remember(/\b(hate|dislike|can'?t stand|don'?t like|do not like|never|no more|stop using|avoid|not a fan|too)\b/i.test(t) ? 'avoided' : 'said', t, cur.current.name);
+      for (const t of tasteSaid(words)) remember(/\b(hate|dislike|can'?t stand|don'?t like|do not like|never|no more|stop using|avoid|not a fan|too)\b/i.test(t) ? 'avoided' : 'said', t, cur.current.name, { words: 'person' });
       // asked for a judgement of the work, not a change to it: a review
       if (!o.target && st.doc.artboards.length && wantsReview(words)) return review(words);
       setError(null);
@@ -563,7 +619,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       const material = [...(o.material ?? []), ...givenRef.current.map((g) => g.material)].slice(0, 6);
       // an answer turned into art direction travels with the words; the conversation shows the person's own words
       const designerWords = o.direction ? `${words}\n\nArt direction from SocriaUX's creative director, read from what the person chose or said (carry it out; it keeps every locked element and every kept face and colour): ${o.direction}` : words;
-      const out = await runRequest(before, { words: designerWords, ...(o.direction ? { say: words } : {}), selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(o.kindOf ? { kindOf: o.kindOf, ...(o.formats ? { formats: o.formats } : {}) } : {}), taste: memoryLines(memRef.current, { company: company?.id ?? null }), references: referenceLinesNow(), ...(material.length ? { material } : {}), ...(shownNow.length ? { shown: shownNow } : {}), seen: loadSeen() }, transport, bench, {
+      const out = await runRequest(before, { words: designerWords, ...(o.direction ? { say: words } : {}), selection, answering, system: brand ? { name: brand.name, rules: brand.rules } : null, withPicture: !!selection && (o.picture ?? looky), company: more.company, library: more.library, engine, ...(o.kindOf ? { kindOf: o.kindOf, ...(o.formats ? { formats: o.formats } : {}) } : {}), taste: memoryLines(memRef.current, { company: company?.id ?? null, untaughtOnly: true }), companyId: company?.id ?? null, references: referenceLinesNow(), ...(material.length ? { material } : {}), ...(shownNow.length ? { shown: shownNow } : {}), seen: loadSeen() }, transport, bench, {
         parse: parseHtml,
         signal: ctl.signal,
         onDraft: (doc, ans) => {
@@ -956,7 +1012,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       // remembered as what was approved FOR this work: its faces, its colours, the idea the designer said it had
       const lastSay = [...s.turns].reverse().find((t) => t.role === 'designer' && (t.touched ?? []).includes(a.id))?.text ?? '';
       const colours = [...new Set([...(a.html.match(/#[0-9a-fA-F]{6}\b/g) ?? []), ...paletteFrom(s.doc.tokens).map((c) => c.value)])].slice(0, 5);
-      remember('approved', approvedSaid({ artboard: a.name, project: project.name, faces: facesFor(a, s.doc.tokens).faces.slice(0, 3), colours, idea: lastSay.split(/(?<=[.!?])\s/)[0] ?? '', brief: (s.memory.brief ?? '').replace(/^In their words[^“]*“/, '').slice(0, 120) }), project.name);
+      const faces = facesFor(a, s.doc.tokens).faces.slice(0, 3);
+      remember('approved', approvedSaid({ artboard: a.name, project: project.name, faces, colours, idea: lastSay.split(/(?<=[.!?])\s/)[0] ?? '', brief: (s.memory.brief ?? '').replace(/^In their words[^“]*“/, '').slice(0, 120) }), project.name, { words: 'product', faces });
     }
   };
   const lockArtboard = (id: string, locked: boolean) => update((x) => annotate(x, withArtboardLock(x.doc, id, locked), locked ? 'Locked an artboard' : 'Unlocked an artboard'));
@@ -1160,16 +1217,24 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
     memRef.current = next;
     setMemory(next);
   };
-  const editMemory = (e: MemoryEntry, change: { text?: string; muted?: boolean }) => {
-    const x: MemoryEntry = { ...e, ...(change.text !== undefined ? { text: change.text.replace(/\s+/g, ' ').trim().slice(0, 400) } : {}) };
+  // (what an entry taught Socria Memory is taken back with it: muted, it is not used anywhere; rewritten, memory
+  // hears the new words — in the person's own words now — and only after the old ones are gone)
+  const editMemory = async (e: MemoryEntry, change: { text?: string; muted?: boolean }) => {
+    const rewritten = change.text !== undefined && change.text.replace(/\s+/g, ' ').trim() !== e.text;
+    const x: MemoryEntry = { ...e, ...(rewritten ? { text: change.text!.replace(/\s+/g, ' ').trim().slice(0, 400), words: 'person' as const } : {}) };
     if (change.muted === true) x.muted = true;
     if (change.muted === false) delete x.muted;
+    const takeBack = e.sync === 'held' && (rewritten || change.muted === true);
+    if (takeBack || rewritten) delete x.sync;
     setMem(memRef.current.map((m) => (m.id === e.id ? x : m)));
     void putKept('memory', x);
+    if (takeBack && !(await untaught(e.id))) tell('Memory could not be reached: what this taught it is taken back the next time you open a project.');
+    if (!x.muted && !x.sync) void syncMemory([x]);
   };
-  const forgetMemory = (e: MemoryEntry) => {
+  const forgetMemory = async (e: MemoryEntry) => {
     setMem(memRef.current.filter((m) => m.id !== e.id));
     void deleteKept('memory', e.id);
+    if (e.sync === 'held' && !(await untaught(e.id))) tell('Forgotten here. Memory could not be reached: what this taught it is taken back the next time you open a project.');
   };
 
   // ── references: pictures marked as inspiration, measured in code (references.ts) ──
@@ -2253,10 +2318,16 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
             <MemoryPanel
               entries={memory}
               company={company?.id ?? null}
-              onAdd={(kind, text) => remember(kind, text, project.name)}
-              onEdit={(e, text) => editMemory(e, { text })}
-              onMute={(e) => editMemory(e, { muted: !e.muted })}
-              onForget={forgetMemory}
+              projectMode={projectMode}
+              onProjectMode={(m) => void changeProjectMode(m)}
+              links={links}
+              onLoadLinks={loadLinks}
+              onLink={(id) => void linkLogos(id)}
+              onUnlink={(id) => void unlinkWork(id)}
+              onAdd={(kind, text) => remember(kind, text, project.name, { words: 'person' })}
+              onEdit={(e, text) => void editMemory(e, { text })}
+              onMute={(e) => void editMemory(e, { muted: !e.muted })}
+              onForget={(e) => void forgetMemory(e)}
             />
           ) : null}
         </ToolDrawer>

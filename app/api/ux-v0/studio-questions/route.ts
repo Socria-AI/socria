@@ -18,6 +18,7 @@ import { formatFor } from '@/lib/ux-v0/schemas';
 import { MAX_TOKENS } from '@/lib/ux-v0/model';
 import { bad, imageDataUrl, projectIdOf, readBodyPrinted } from '@/lib/ux-v0/route-kit';
 import { admit, refuse, runStage } from '@/lib/ux-v0/stage-server';
+import { memoryPromptLines, paletteMemory, usedForBrowser } from '@/lib/ux-v0/memory-server';
 import { discoverSystem, discoverUser, normalizePlan, normalizeSpaceContext } from '@/lib/ux-v0/studio/discover-model';
 import { retrieve } from '@/lib/ux-v0/knowledge/retrieve';
 import { directorCards } from '@/lib/ux-v0/knowledge/context';
@@ -54,13 +55,20 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     .map((v: unknown) => imageDataUrl(v, 600_000))
     .filter((u: string | null): u is string => !!u);
 
+  const mem = await paletteMemory(
+    { userId: a.userId, orgId: a.orgId },
+    { intent: 'discover', projectId: projectIdOf(body.projectId), companyId: body.companyId, query: [context.prompt, ...context.notes, context.change].join(' . '), directions: 3, seed: Date.now() % 997 }
+  );
+
   return runStage(req, { userId: a.userId, orgId: a.orgId, projectId: projectIdOf(body.projectId), fingerprint: print }, {
     stage: 'studio-questions',
     operation: 'question',
     label: 'ux-v0/studio-questions',
     prompt: {
       system: discoverSystem(),
-      user: discoverUser(context),
+      // what the person's memory says (lib/ux-v0/memory-server.ts): what is decided for this project or brand is not
+      // asked again; their taste is offered as one option, never assumed; nothing at all when memory is off for it
+      user: discoverUser(context) + memoryPromptLines(mem),
       maxTokens: MAX_TOKENS['studio-questions'],
       temperature: 0.6,
       format: formatFor('studio-questions'),
@@ -70,7 +78,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     finish: (asked) => {
       const plan = normalizePlan(asked.json, context);
       if (!plan) return { status: 422, body: { error: 'The answer came back in a shape SocriaUX cannot use.', unreadable: true } };
-      return { body: { plan } };
+      return { body: { plan, memory: { mode: mem.mode, used: usedForBrowser(mem.used) } } };
     },
   });
 });

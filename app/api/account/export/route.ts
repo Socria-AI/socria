@@ -97,14 +97,21 @@ export async function GET(req: NextRequest) {
     .eq('user_id', userId);
   out.logosUsage = usage ?? [];
 
+  // A table a later migration makes, on a database that has not run it yet, holds nothing of theirs: an empty
+  // section, not a failed export. Only that exact error — any other is reported as incomplete.
+  const missingTable = (e: { code?: string } | null) => !!e && ['42P01', 'PGRST205'].includes(String(e.code));
+
   // ── The Mind Graph ──────────────────────────────────────────────────
   //
   // Exported whole, not summarised. It is what Socria understands about this
   // person, and an export that paraphrased it would be answering a different
   // question than the one someone asks when they want their data.
+  // `*`, so each memory comes with how it may be used where the database has Socria Memory's columns
+  // (supabase/memory.sql: category, scope, stage, sensitivity, the products allowed, the evidence for and against
+  // it), and the read still succeeds on one that does not yet.
   const { data: mindNodes, error: mindNodesErr } = await db
     .from('mind_nodes')
-    .select('id, type, label, content, aliases, status, confidence, certainty, importance, seen, private, provenance, created_at, updated_at, last_accessed')
+    .select('*')
     .eq('user_id', userId);
   out.mindNodes = mindNodes ?? [];
 
@@ -153,6 +160,29 @@ export async function GET(req: NextRequest) {
     .eq('user_id', userId);
   out.mindProjects = mindProjects ?? [];
 
+  // ── Socria Memory ───────────────────────────────────────────────────
+  //
+  // The memories are the mindNodes above. Here, whole: their earlier versions, the content-free log of what was done
+  // with them and by whom, the embeddings made from their words (numbers that mean nothing outside the model that
+  // made them, but derived from what they said, so theirs), and the links between their work in different products.
+  // Their memory settings are on their profile, above.
+  const { data: memoryVersions, error: memoryVersionsRaw } = await db
+    .from('memory_versions').select('*').eq('user_id', userId).order('at', { ascending: false });
+  const memoryVersionsErr = missingTable(memoryVersionsRaw) ? null : memoryVersionsRaw;
+  out.memoryVersions = memoryVersions ?? [];
+  const { data: memoryAudit, error: memoryAuditRaw } = await db
+    .from('memory_audit').select('*').eq('user_id', userId).order('at', { ascending: false });
+  const memoryAuditErr = missingTable(memoryAuditRaw) ? null : memoryAuditRaw;
+  out.memoryLog = memoryAudit ?? [];
+  const { data: memoryEmbeddings, error: memoryEmbeddingsRaw } = await db
+    .from('memory_embeddings').select('*').eq('user_id', userId);
+  const memoryEmbeddingsErr = missingTable(memoryEmbeddingsRaw) ? null : memoryEmbeddingsRaw;
+  out.memoryEmbeddings = memoryEmbeddings ?? [];
+  const { data: memoryLinks, error: memoryLinksRaw } = await db
+    .from('memory_links').select('*').eq('user_id', userId);
+  const memoryLinksErr = missingTable(memoryLinksRaw) ? null : memoryLinksRaw;
+  out.memoryLinks = memoryLinks ?? [];
+
   // ── Core 4: the reasoning state ─────────────────────────────────────
   //
   // What Core 4 worked out while thinking with this person: each
@@ -183,8 +213,7 @@ export async function GET(req: NextRequest) {
   // Sharing: what they shared and with whom, what was shared with them, and
   // what they wrote on shared things. A table that does not exist yet (a
   // database that has not run the sharing migration) is an empty section,
-  // not a failed export.
-  const missingTable = (e: { code?: string } | null) => !!e && ['42P01', 'PGRST205'].includes(String(e.code));
+  // not a failed export (missingTable, defined with the Mind Graph above).
   const { data: shares, error: sharesRaw } = await db
     .from('shares').select('id, resource_type, resource_id, link_role, code_role, created_at, updated_at').eq('owner_id', userId);
   const sharesErr = missingTable(sharesRaw) ? null : sharesRaw;
@@ -423,6 +452,10 @@ export async function GET(req: NextRequest) {
     ['mindSources', mindSourcesErr],
     ['mindWaiting', mindStaleErr],
     ['mindProjects', mindProjectsErr],
+    ['memoryVersions', memoryVersionsErr],
+    ['memoryLog', memoryAuditErr],
+    ['memoryEmbeddings', memoryEmbeddingsErr],
+    ['memoryLinks', memoryLinksErr],
     ['core4State', core4StateErr],
     ['reasoningLedger', reasoningEntriesErr],
     ['reasoningLinks', reasoningLinksErr],

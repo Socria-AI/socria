@@ -107,7 +107,7 @@ export function ProjectConversation(props: {
     const at = changes.current;
     setThinking(true);
     try {
-      const plan = await planBrief(latest.current, { projectId: project.id, signal: ctl.signal, ...(envRef.current.systemName ? { systemName: envRef.current.systemName } : {}) });
+      const plan = await planBrief(latest.current, { projectId: project.id, ...(project.companyId ? { companyId: project.companyId } : {}), signal: ctl.signal, ...(envRef.current.systemName ? { systemName: envRef.current.systemName } : {}) });
       if (ctl.signal.aborted || changes.current !== at || latest.current.space?.making) return;
       commit(applyPlan(latest.current, plan));
     } catch (e) {

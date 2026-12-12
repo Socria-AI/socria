@@ -940,7 +940,10 @@ export function MindGraphView() {
           <Label tone="moss">Your account · memory</Label>
           <h1>{title}</h1>
         </div>
-        <a className="back" href="/account">← Back to your account</a>
+        <span className="mem-links">
+          <a className="back" href="#socria-memory">Settings, sharing and export ↓</a>
+          <a className="back" href="/account">← Back to your account</a>
+        </span>
       </div>
     </div>
   );
@@ -1055,7 +1058,10 @@ export function MindGraphView() {
             <Label tone="moss">Your account · memory</Label>
             <h1>What Socria remembers.</h1>
           </div>
-          <a className="back" href="/account">← Back to your account</a>
+          <span className="mem-links">
+            <a className="back" href="#socria-memory">Settings, sharing and export ↓</a>
+            <a className="back" href="/account">← Back to your account</a>
+          </span>
         </div>
         <p className="deck">
           Everything on this page is a row Socria can actually reach in a conversation. If it is wrong,{' '}

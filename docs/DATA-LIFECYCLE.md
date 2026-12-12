@@ -27,6 +27,22 @@ no separate log database, no vector index.
 | Upstash Redis | one integer counter per rate-limit bucket | `rl:<bucket>:<user or ip>` |
 | Supabase Storage, `socria-write-media` (private) | pictures put into the person's writing — PNG, JPEG, GIF or WebP, at most 4 MB each, decided by their bytes (`lib/write/media-store.ts`) | `<digest of user id>/<128-bit random id>` |
 
+**Socria Memory** (December 2026; `docs/SOCRIA-MEMORY.md`, `supabase/memory.sql`) adds to the
+Mind Graph's tables rather than standing beside them:
+
+| Store | Holds | Keyed by |
+|---|---|---|
+| `mind_nodes` (Socria Memory columns) | each memory: words, category, scope, stage, sensitivity, products, evidence; an organisation's memory under the owner `org:<id>`, with the contributing member in `author_id` | `(user_id, id)` |
+| `memory_versions` | every earlier wording and reading of a memory | `user_id`, `memory_id` |
+| `memory_audit` | what was done to which memory, by whom, from which product — no content | `user_id` |
+| `memory_embeddings` | a 256-number vector per memory, only when `SOCRIA_MEMORY_EMBEDDINGS=on` | `user_id`, `memory_id` |
+| `memory_links` | the person's links between projects in different products | `user_id` |
+| `mind_tombstones` | fingerprints of deleted memories, so they are not learned back | `user_id` |
+| `user_profiles.memory_settings` | memory on/off, paused, per-product and per-category switches, sharing between products, sensitive memory allowed, per-project modes | `user_id` |
+
+With embeddings on, memory text goes to OpenAI's embeddings API: list that on
+`/subprocessors` before switching it on. It is off by default.
+
 `conversations.id` is the **sole** primary key — it does not include `user_id`.
 That is a live sharp edge: any write path that conflicts on `id` alone can
 cross accounts. See §7.
@@ -129,10 +145,24 @@ record — but it means deletion controls have to actually work.
 | Clear memory | `DELETE /api/account/memory` | the derived keys from every conversation, plus `profile` and `understanding` | your messages, maps and drafts |
 | Disconnect a source | `DELETE /api/logos/connections` | the encrypted token row | material already pulled into a conversation |
 | Export | `GET /api/account/export` | — | returns every row keyed to you as JSON; connections are reported as *existing*, never with their tokens; the pictures in your writing as a list with a link to each that works for an hour |
+| Delete one memory | `DELETE /api/memory/v1/memories/[id]`, or "forget …" in any product | the memory, its earlier versions and its embedding; a tombstone stops it being learned back; every cached answer that included it | the content-free audit line that a deletion happened |
+| Take back what one artifact taught | `DELETE /api/memory/v1/memories?artifactRef=` | that artifact's evidence (and counter-evidence); a memory with nothing else behind it is deleted as above | memories with other evidence, re-read without it |
+| Memory export | `GET /api/memory/v1/export` | — | every memory with its evidence, where it came from and where it may be used; settings; links; the last 200 lines of the audit log. Earlier versions are on each memory's history (`GET /api/memory/v1/memories/[id]`); embeddings are derived numbers and are not exported |
 | Delete account | `DELETE /api/account/delete` | Stripe subscription cancelled **first**, then all four tables, then the folder of pictures in storage, then the Clerk user | nothing |
 
 Deletes are immediate and hard — `.delete()`, not a soft flag. Nothing is kept
-in a trash state.
+in a trash state. The one exception is deliberate and short-lived: a memory
+whose versions or embedding could not be removed stays marked `deleted_at`.
+That makes it invisible to every reader at once. The background job
+(`/api/cron/memory`, daily) then finishes the removal.
+
+Account deletion also reaches what the person gave an organisation's memory
+(`purgeAuthor` in `lib/memory/store.ts`):
+
+- A contribution still pending, or rejected, is removed.
+- An approved one stays as the organisation's knowledge, with the person's id
+  removed from it, its versions and the organisation's audit log. It cannot
+  contain anything personal or sensitive: those are refused at write time.
 
 The derived-memory key list is `DERIVED` in `app/api/account/memory/route.ts`.
 **If a new derived field is added to memory, add it there too**, or "clear
@@ -208,7 +238,11 @@ Before shipping anything that touches storage:
    the account-delete route and, if it keeps files rather than passing them
    through, list them in the export — `test/account-data-complete.test.mjs`
    fails until a bucket has both decisions.
-2. New derived memory field? Add it to `DERIVED`.
+2. New derived memory field? Add it to `DERIVED`. New Socria Memory table?
+   Add it to `supabase/memory.sql` **and** `schema.sql` (verbatim —
+   `test/memory-schema-sync.test.mjs`), to `rls.sql`, to `OWNED_TABLES`, and,
+   if it is derived from memories, to `MEMORY_DERIVED_TABLES`, so deleting a
+   memory reaches it.
 3. New vendor receiving any user data? Add it to `/subprocessors` **before** it
    goes live, not after.
 4. New query? `.eq('user_id', userId)`, no exceptions, and no `upsert` on

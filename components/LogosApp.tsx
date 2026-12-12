@@ -5921,6 +5921,8 @@ export function LogosApp({
       setTurnInfo((t) => (t ? { ...t, headers: true, sources: sourcesIn(res.headers) } : t));
       // …and which: kept with the reply and listed under it, so its [1], [2] can be opened (L5Message)
       const web = webSourcesIn(res.headers);
+      // …and what memory it was given: shown under it as "Memory used" (L5Message)
+      const memUsed = memoryUsedIn(res.headers);
       // The turn was accepted. Now the map may be rebuilt from it — unless all
       // it said was "ok" or "thanks", which cannot change it; the next turn
       // that says something sends the whole conversation (lib/map-skip.ts).
@@ -5981,6 +5983,7 @@ export function LogosApp({
         content: acc,
         ...(group ? { replyTo: replyRefOf(sent, myName) } : {}),
         ...(web ? { sources: web } : {}),
+        ...(memUsed ? { memory: memUsed } : {}),
         // the engine's note on this reply (enum codes and a concept): how the next turn knows what was tried and asked
         ...(() => {
           const note = threadNoteFrom(threadHeader, acc);
@@ -12616,6 +12619,25 @@ function webSourcesIn(h: Headers): Msg['sources'] | undefined {
   try {
     const raw = h.get('X-Socria-Sources');
     return raw ? cleanWebSources(JSON.parse(decodeURIComponent(raw))) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** What memory the server gave the reply (X-Socria-Memory, app/api/logos/chat), held to shape: names and reasons only. */
+function memoryUsedIn(h: Headers): Msg['memory'] | undefined {
+  try {
+    const raw = h.get('X-Socria-Memory');
+    if (!raw) return undefined;
+    const j = JSON.parse(decodeURIComponent(raw)) as { graph?: unknown; elsewhere?: unknown };
+    const str = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
+    const graph = (Array.isArray(j.graph) ? j.graph : []).map((x) => str(x, 60)).filter(Boolean).slice(0, 8);
+    const elsewhere = (Array.isArray(j.elsewhere) ? j.elsewhere : [])
+      .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
+      .map((x) => ({ label: str(x.label, 60), product: str(x.product, 16), why: (Array.isArray(x.why) ? x.why : []).map((w) => str(w, 80)).filter(Boolean).slice(0, 2) }))
+      .filter((x) => x.label)
+      .slice(0, 6);
+    return graph.length || elsewhere.length ? { graph, elsewhere } : undefined;
   } catch {
     return undefined;
   }

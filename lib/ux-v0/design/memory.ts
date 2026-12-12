@@ -38,6 +38,22 @@ export interface MemoryEntry {
   muted?: boolean;
   /** only for work for this company (absent: everything) */
   company?: string;
+  /**
+   * Whose words `text` is: the person's own (what they typed, what they asked to keep) or the product's (a line of the
+   * brief discovery wrote, an approval described). Absent on entries kept before this was recorded: read from the words.
+   */
+  words?: 'person' | 'product';
+  /** the Palette project it was learnt in (its id), so Socria Memory counts it once for that project */
+  project?: string;
+  /** an approved artboard's faces, by name — Socria Memory hears their qualities (serif, monospace), never a rule */
+  faces?: string[];
+  /**
+   * Socria Memory, the memory every Socria product shares (lib/ux-v0/design/memory-sync.ts):
+   *   'held'   it was taught to Socria Memory, which now carries it — so it is not sent with requests again
+   *   'local'  Socria Memory could not read anything from it; it stays in this browser and goes with requests as before
+   *   absent   not taught yet (or taken back while muted)
+   */
+  sync?: 'held' | 'local';
 }
 
 const clip = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -49,19 +65,51 @@ export function normalizeEntry(v: unknown): MemoryEntry | null {
   const kind = MEMORY_KINDS.some((k) => k.id === r.kind) ? (r.kind as MemoryKind) : null;
   const text = clip(r.text, 400);
   if (!kind || text.length < 2) return null;
-  return { id: r.id, kind, text, from: clip(r.from, 160), at: Number(r.at) || 0, seen: Math.max(1, Math.min(99, Math.round(Number(r.seen) || 1))), ...(r.muted ? { muted: true } : {}), ...(typeof r.company === 'string' && /^co_[\w-]{4,64}$/.test(r.company) ? { company: r.company } : {}) };
+  const faces = Array.isArray(r.faces) ? r.faces.filter((f: unknown): f is string => typeof f === 'string' && f.trim().length > 0).map((f: string) => clip(f, 60)).slice(0, 3) : [];
+  return {
+    id: r.id,
+    kind,
+    text,
+    from: clip(r.from, 160),
+    at: Number(r.at) || 0,
+    seen: Math.max(1, Math.min(99, Math.round(Number(r.seen) || 1))),
+    ...(r.muted ? { muted: true } : {}),
+    ...(typeof r.company === 'string' && /^co_[\w-]{4,64}$/.test(r.company) ? { company: r.company } : {}),
+    ...(r.words === 'person' || r.words === 'product' ? { words: r.words } : {}),
+    ...(typeof r.project === 'string' && /^[\w-]{1,80}$/.test(r.project) ? { project: r.project } : {}),
+    ...(faces.length ? { faces } : {}),
+    ...(r.sync === 'held' || r.sync === 'local' ? { sync: r.sync } : {}),
+  };
 }
 
-/** A new entry, or the same thing learnt again (counted, its time and source brought up to date). */
-export function learn(entries: readonly MemoryEntry[], kind: MemoryKind, text: string, from: string, now: number, company?: string | null): { entries: MemoryEntry[]; entry: MemoryEntry } {
+/** Where an entry was learnt and whose words it is, as `learn` records it. */
+export interface LearntFrom {
+  words?: 'person' | 'product';
+  project?: string | null;
+  faces?: string[];
+}
+
+/**
+ * A new entry, or the same thing learnt again (counted, its time and source brought up to date). Either way it is
+ * left untaught, so Socria Memory hears it again — a refusal repeated in another project is more evidence, not a copy.
+ */
+export function learn(entries: readonly MemoryEntry[], kind: MemoryKind, text: string, from: string, now: number, company?: string | null, o: LearntFrom = {}): { entries: MemoryEntry[]; entry: MemoryEntry } {
   const t = clip(text, 400);
   const k = key(kind, t);
   const was = entries.find((e) => key(e.kind, e.text) === k && (e.company ?? null) === (company ?? null));
+  const faces = (o.faces ?? []).map((f) => clip(f, 60)).filter(Boolean).slice(0, 3);
+  const where = {
+    ...(o.words ? { words: o.words } : {}),
+    ...(o.project && /^[\w-]{1,80}$/.test(o.project) ? { project: o.project } : {}),
+    ...(faces.length ? { faces } : {}),
+  };
   if (was) {
-    const entry = { ...was, seen: Math.min(99, was.seen + 1), at: now, from: clip(from, 160) || was.from };
+    const { sync: _s, ...rest } = was;
+    // the person's own words win: an entry once theirs stays theirs
+    const entry: MemoryEntry = { ...rest, ...where, ...(was.words === 'person' ? { words: 'person' as const } : {}), seen: Math.min(99, was.seen + 1), at: now, from: clip(from, 160) || was.from };
     return { entries: entries.map((e) => (e.id === was.id ? entry : e)), entry };
   }
-  const entry: MemoryEntry = { id: `m:${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, text: t, from: clip(from, 160), at: now, seen: 1, ...(company ? { company } : {}) };
+  const entry: MemoryEntry = { id: `m:${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, text: t, from: clip(from, 160), at: now, seen: 1, ...(company ? { company } : {}), ...where };
   return { entries: [entry, ...entries].slice(0, 300), entry };
 }
 
@@ -96,8 +144,9 @@ export function approvedSaid(o: { artboard: string; project: string; faces: stri
  * own words, then a few approvals as what they approved for other work — each said for what it is, all under an
  * explicit rule that this brief comes first. Muted entries, and entries for another company, are left out.
  */
-export function memoryLines(entries: readonly MemoryEntry[], o: { company?: string | null; max?: number } = {}): string[] {
-  const live = entries.filter((e) => !e.muted && (!e.company || e.company === (o.company ?? null)));
+export function memoryLines(entries: readonly MemoryEntry[], o: { company?: string | null; max?: number; untaughtOnly?: boolean } = {}): string[] {
+  // (untaughtOnly: what Socria Memory already carries is told from there, through its own rules — never twice)
+  const live = entries.filter((e) => !e.muted && (!e.company || e.company === (o.company ?? null)) && !(o.untaughtOnly && e.sync === 'held'));
   if (!live.length) return [];
   const by = (k: MemoryKind) => live.filter((e) => e.kind === k).sort((a, b) => b.seen - a.seen || b.at - a.at);
   const max = o.max ?? 14;

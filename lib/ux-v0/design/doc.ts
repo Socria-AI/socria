@@ -106,7 +106,18 @@ export interface DesignTurn {
   /** a review's findings (designer turns), each applied or set aside by the person */
   findings?: DesignFinding[];
   /** which model made it, at what effort and why (designer turns; lib/ux-v0/design/routing.ts) — said, never hidden */
-  made?: { model: string; tier?: string; effort?: string; why?: string[]; notice?: string };
+  made?: {
+    model: string;
+    tier?: string;
+    effort?: string;
+    why?: string[];
+    notice?: string;
+    /**
+     * What Socria Memory gave the designer, and why each — from the ranking's own reasons (lib/memory/rank.ts), never
+     * written after the fact — and the mode memory was in for this project ('off', 'no-history' …).
+     */
+    memory?: { mode: string; used: { label: string; scope: string; product: string; why: string[] }[] };
+  };
 }
 
 export interface DesignComment {
@@ -392,6 +403,17 @@ export function normalizeDesignState(v: unknown): DesignState | null {
             ...(str(m.effort, 12) ? { effort: str(m.effort, 12) } : {}),
             ...(Array.isArray(m.why) ? { why: list(m.why, 8, 120) } : {}),
             ...(str(m.notice, 400) ? { notice: str(m.notice, 400) } : {}),
+            ...(() => {
+              const mm = obj(m.memory);
+              const mode = str(mm.mode, 16);
+              if (!mode || !/^[a-z-]{2,16}$/.test(mode)) return {};
+              const used = (Array.isArray(mm.used) ? mm.used : [])
+                .map((u: unknown) => obj(u))
+                .filter((u: Record<string, any>) => str(u.label, 80))
+                .slice(0, 16)
+                .map((u: Record<string, any>) => ({ label: str(u.label, 80), scope: str(u.scope, 16), product: str(u.product, 16), why: Array.isArray(u.why) ? list(u.why, 4, 160) : [] }));
+              return { memory: { mode, used } };
+            })(),
           },
         };
       })()),

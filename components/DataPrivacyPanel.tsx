@@ -180,6 +180,15 @@ export function DataPrivacyPanel() {
               description of how you think, not a log of what you typed.
             </dd>
           </div>
+          <div>
+            <dt>One memory for every Socria product</dt>
+            <dd>
+              Logos, Palette and Stratus share that memory. See each thing it
+              holds, correct or delete it, decide what each product may use,
+              and switch memory off on{' '}
+              <a href="/memory#socria-memory">your Memory page</a>.
+            </dd>
+          </div>
         </dl>
       </section>
 

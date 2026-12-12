@@ -18,6 +18,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
+import { MemoryCenter } from '@/components/mind/MemoryCenter';
 import { MindGraphView } from '@/components/mind/MindGraphView';
 import { Core4Record } from '@/components/mind/Core4Record';
 import { JourneyRecord } from '@/components/mind/JourneyRecord';
@@ -37,9 +38,13 @@ export default function MemoryPage() {
   // it took into account, the capability evidence — each correctable.
   // JourneyRecord is the oldest chats' store, shown last, so that one page
   // covers everything anything reads.
+  // Socria Memory follows the graph: the one memory every product shares,
+  // with every control over it (the graph's header links down to it). The
+  // graph keeps the page's heading, which changes with its state.
   return (
     <>
       <MindGraphView />
+      <MemoryCenter />
       <Core4Record />
       {/* And the store the oldest chats read, which is not Logos's memory —
           it says so itself. It carries the only per-entry forget. */}

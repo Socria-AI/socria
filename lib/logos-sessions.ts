@@ -69,6 +69,12 @@ export interface LogosMsg {
   /** the web pages this reply was given to read (lib/chat-thread.ts cleanWebSources) — listed under it, never their text */
   sources?: { query: string; list: WebSourceRef[] };
   /**
+   * What memory this reply was given (X-Socria-Memory, app/api/logos/chat): the Mind Graph ideas recalled, by name, and
+   * what came from the person's other products with the ranking's reasons. Shown under the reply as "Memory used";
+   * kept only for the session on screen.
+   */
+  memory?: { graph: string[]; elsewhere: { label: string; product: string; why: string[] }[] };
+  /**
    * What they had done with the elements of Socria's replies when they wrote
    * this (lib/inline-ui.ts describeInline): a number dragged, a prediction, an
    * answer checked. Shown over their words, and told to Socria with them.

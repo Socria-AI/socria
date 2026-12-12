@@ -79,7 +79,9 @@ import { qaInline } from '@/lib/artifact-qa';
 import { roleBlock } from '@/lib/onboarding-roles';
 import { nameBlock } from '@/lib/onboarding-name';
 import { wantedSimulation, bareRequest, hasSurface, simulationBlock } from '@/lib/model/wants';
-import { recall, remember, type RecallResult } from '@/lib/mind/pipeline';
+import { logosProjectRef, recall, remember, type RecallResult } from '@/lib/mind/pipeline';
+import { memoryGate } from '@/lib/memory/gate';
+import { getContext, runCommand, type CommandResult } from '@/lib/memory/service';
 import { getProject } from '@/lib/mind/store';
 import { sharedTurn } from '@/lib/share/turn';
 import { extractionContext } from '@/lib/mind/activate';
@@ -815,6 +817,32 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     // NEVER IN A SHARED ROOM: the other person's words are not this person's
     // to remember, and this person's memories are not the guest's to read.
     const mindOn = !!userId && body?.mind === true && !focusLabel && !body?.collab && !twoPeople && !sharedCtx.shared;
+
+    // ── SOCRIA MEMORY: ONE SET OF SWITCHES FOR EVERY KIND OF MEMORY HERE ──
+    //
+    // The person's own memory settings (lib/memory/gate.ts), read on the server: memory off, Logos not to use it, this
+    // Project or this conversation set to use none (or only the Project's own), and the older list above goes too —
+    // otherwise switching memory off would leave the oldest memory still speaking. Settings that cannot be read mean
+    // no memory this turn. Never in a shared room, where nothing personal was put in the first place.
+    const ownMemory = !!userId && !focusLabel && !twoPeople && !sharedCtx.shared;
+    const memGate = ownMemory
+      ? await memoryGate(userId!, 'logos', { projectRef: logosProjectRef(cleanId(body?.projectId)), sessionRef: cleanId(sessionId) }).catch(() => null)
+      : null;
+    if (ownMemory && (!memGate || !memGate.ok || !memGate.bits.use || !memGate.bits.history)) memoryBlock = '';
+
+    // MEMORY IN PLAIN WORDS (lib/memory/commands.ts): "remember that…", "forget what I said about…", "don't use this
+    // conversation", "keep this to this project" — PERFORMED here on the server, before the reply and before this
+    // turn's recall, so a "forget" is already true when the reply is written. The reply is told exactly what was done
+    // (memoryNote) so it can say so plainly, and claims nothing else.
+    let memoryCommands: CommandResult | null = null;
+    if (ownMemory) {
+      memoryCommands = await runCommand(
+        { userId: userId!, orgId: null, orgRole: null },
+        { product: 'logos', message: String(last?.content ?? '').slice(0, 4000), projectRef: logosProjectRef(cleanId(body?.projectId)), sessionRef: cleanId(sessionId) }
+      ).catch(() => null);
+    }
+    const memoryNote = memoryCommands?.handled ? `\n\n${memoryCommands.note}\n` : '';
+
     // shared: the Project's own frame instead of anybody's memory
     if (sharedCtx.shared && sharedCtx.projectBlock && !focusLabel) memoryBlock = '\n\n' + sharedCtx.projectBlock;
     const mindConversation = mindOn ? cleanId(sessionId) : null;
@@ -845,6 +873,40 @@ export const POST = withMeter(async function POST(req: NextRequest) {
       const fromGraph = (recalled?.projectBlock ?? '') + (recalled?.block ?? '');
       if (fromGraph.trim()) memoryBlock = '\n\n' + fromGraph;
     }
+
+    // WHAT THE PERSON'S OTHER PRODUCTS KNOW THAT BEARS ON THIS (lib/memory/service.ts getContext): memories learned in
+    // Palette or Stratus that they let Logos use — their working preferences, a decision in a project they linked to
+    // this one. The Mind Graph above is Logos's own memory and is not repeated; only what came from elsewhere is
+    // assembled here, labelled as memory (context, never instruction), within Logos's budget.
+    let elsewhere: Awaited<ReturnType<typeof getContext>> | null = null;
+    if (ownMemory && memGate?.ok && memGate.bits.use) {
+      elsewhere = await getContext(
+        { userId: userId!, orgId: null, orgRole: null },
+        {
+          product: 'logos',
+          intent: 'explain',
+          projectRef: logosProjectRef(cleanId(body?.projectId)),
+          sessionRef: cleanId(sessionId),
+          query: String(last?.content ?? '').slice(0, 2000),
+          fromOtherProducts: true,
+          excludeIds: recalled?.subgraph.nodes.map((n) => n.id) ?? [],
+        },
+        // the rows recall just read (already held to the same policy), so the turn reads them once
+        recalled?.graph.nodes.length ? { nodes: recalled.graph.nodes } : undefined
+      ).catch(() => null);
+      if (elsewhere?.ok && elsewhere.text.trim()) memoryBlock += `\n\n${elsewhere.text}\n`;
+    }
+    memoryBlock += memoryNote;
+    // WHAT MEMORY THIS REPLY WAS GIVEN, for the person's own screen ("Memory used" under the reply): the Mind Graph's
+    // recalled ideas by name, and what came from their other products with the ranking's own reasons — never written
+    // after the fact, and never sent in a shared room, where nobody's own memory is used.
+    const memoryUsed =
+      ownMemory && !sharedCtx.shared
+        ? {
+            graph: (recalled?.subgraph.nodes ?? []).filter((n) => n.type !== 'Project').map((n) => n.label.slice(0, 60)).slice(0, 8),
+            elsewhere: (elsewhere?.ok ? elsewhere.used : []).slice(0, 6).map((u) => ({ label: u.label.slice(0, 60), product: u.product.slice(0, 16), why: u.why.slice(0, 2).map((w) => w.slice(0, 80)) })),
+          }
+        : null;
 
     const vizState = sanitizeModelState(body?.vizState);
 
@@ -1994,6 +2056,8 @@ export const POST = withMeter(async function POST(req: NextRequest) {
         ...(explain && !explain.direct ? { 'X-Socria-Thread': encodeURIComponent(JSON.stringify(comprehensionAllowed ? threadNoteOf(explain) : { ...threadNoteOf(explain), c: undefined })) } : {}),
         // which model answered, and why it was chosen: tier/level/model (lib/model-router.ts)
         'X-Socria-Model': `${route.tier}/${route.level}/${served}`,
+        // what memory this reply was given (above): names and reasons only, for the person's own screen
+        ...(memoryUsed && (memoryUsed.graph.length || memoryUsed.elsewhere.length) ? { 'X-Socria-Memory': encodeURIComponent(JSON.stringify(memoryUsed)) } : {}),
         ...(gift ? { [GIFT_HEADER]: gift } : {}),
         // a write-up they asked for, answered here because the month's documents are spent (above)
         ...(writeUpRefused && !writeUpRefused.unavailable ? { 'X-Socria-Limit': 'documents', 'X-Socria-Limit-Used': String(writeUpRefused.used), 'X-Socria-Limit-Of': String(writeUpRefused.limit) } : {}),

@@ -15,6 +15,7 @@ import { formatFor } from '@/lib/ux-v0/schemas';
 import { MAX_TOKENS } from '@/lib/ux-v0/model';
 import { bad, imageDataUrl, projectIdOf, readBodyPrinted } from '@/lib/ux-v0/route-kit';
 import { admit, refuse, runStage } from '@/lib/ux-v0/stage-server';
+import { memoryPromptLines, paletteMemory, usedForBrowser } from '@/lib/ux-v0/memory-server';
 import { exploreSystem, exploreUser, normalizeExploreContext, normalizeExplored } from '@/lib/ux-v0/design/explore';
 import { retrieve } from '@/lib/ux-v0/knowledge/retrieve';
 import { directorCards } from '@/lib/ux-v0/knowledge/context';
@@ -44,6 +45,11 @@ export const POST = withMeter(async function POST(req: NextRequest) {
   const cards = directorCards(k);
   context.knowledge = { notes: cards.notes, faces: cards.faces, refs: cards.precedents.map(({ lesson, ...card }) => ({ ...card, lesson })) };
 
+  const mem = await paletteMemory(
+    { userId: a.userId, orgId: a.orgId },
+    { intent: 'explore', projectId: projectIdOf(body.projectId), companyId: body.companyId, query: [context.words, ...context.signs].join(' . '), directions: 3, seed: Date.now() % 997 }
+  );
+
   return runStage(req, { userId: a.userId, orgId: a.orgId, projectId: projectIdOf(body.projectId), fingerprint: print }, {
     stage: 'design-explore',
     operation: 'question',
@@ -51,7 +57,9 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     budgetMs: 45_000,
     prompt: {
       system: exploreSystem(),
-      user: exploreUser(context),
+      // what the person's memory says (lib/ux-v0/memory-server.ts): what is decided for this project or brand is not
+      // asked again; their taste is offered as one option, never assumed; nothing at all when memory is off for it
+      user: exploreUser(context) + memoryPromptLines(mem),
       maxTokens: MAX_TOKENS['design-explore'],
       temperature: 0.5,
       format: formatFor('design-explore'),
@@ -61,7 +69,7 @@ export const POST = withMeter(async function POST(req: NextRequest) {
     finish: (asked) => {
       const explored = normalizeExplored(asked.json, context);
       if (!explored) return { status: 422, body: { error: 'The answer came back in a shape SocriaUX cannot use.', unreadable: true } };
-      return { body: { explored } };
+      return { body: { explored, memory: { mode: mem.mode, used: usedForBrowser(mem.used) } } };
     },
   });
 });

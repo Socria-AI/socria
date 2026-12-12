@@ -229,3 +229,19 @@ revoke all on nl_study_participants from anon, authenticated;
 alter table nl_study_events enable row level security;
 alter table nl_study_events force row level security;
 revoke all on nl_study_events from anon, authenticated;
+
+-- Socria Memory (schema.sql / memory.sql, "Socria Memory"). Reached only through lib/memory/store.ts and
+-- lib/mind/store.ts with the service role, every query scoped to the owner (a person, or 'org:<id>' for an
+-- organisation's memory, which the service only reads for a member of that organisation). Deny-by-default.
+alter table memory_versions   enable row level security;
+alter table memory_versions   force row level security;
+revoke all on memory_versions   from anon, authenticated;
+alter table memory_audit      enable row level security;
+alter table memory_audit      force row level security;
+revoke all on memory_audit      from anon, authenticated;
+alter table memory_embeddings enable row level security;
+alter table memory_embeddings force row level security;
+revoke all on memory_embeddings from anon, authenticated;
+alter table memory_links      enable row level security;
+alter table memory_links      force row level security;
+revoke all on memory_links      from anon, authenticated;

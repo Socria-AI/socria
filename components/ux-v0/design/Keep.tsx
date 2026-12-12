@@ -4,9 +4,10 @@
 // item can be applied, handed to the designer, renamed or deleted; every memory entry says where it came from and can
 // be edited, muted or forgotten. What the designer will be told of memory is shown, exactly.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { COLLECTION_KINDS, typeSaid, type CollectionItem, type CollectionKind } from '@/lib/ux-v0/design/collections';
 import { MEMORY_KINDS, memoryLines, type MemoryEntry, type MemoryKind } from '@/lib/ux-v0/design/memory';
+import type { ProjectMemoryMode, WorkLink } from './memoryClient';
 
 export function CollectionPanel(p: {
   items: CollectionItem[];
@@ -96,12 +97,121 @@ export function CollectionPanel(p: {
   );
 }
 
-export function MemoryPanel(p: { entries: MemoryEntry[]; company: string | null; onAdd: (kind: MemoryKind, text: string) => void; onEdit: (e: MemoryEntry, text: string) => void; onMute: (e: MemoryEntry) => void; onForget: (e: MemoryEntry) => void }) {
+/** How memory works in this project, in words (Socria Memory's per-project modes). */
+const PROJECT_MODES: { id: ProjectMemoryMode; name: string }[] = [
+  { id: 'on', name: 'Use and learn from memory' },
+  { id: 'no-history', name: 'Use only this project’s own memory' },
+  { id: 'no-extract', name: 'Use memory, but learn nothing from this project' },
+  { id: 'no-retrieve', name: 'Learn from this project, but use no memory here' },
+  { id: 'off', name: 'No memory at all in this project' },
+];
+
+const SYNC_SAID: Record<string, string> = {
+  held: 'taught to Socria Memory',
+  local: 'kept in this browser only',
+};
+
+export function MemoryPanel(p: {
+  entries: MemoryEntry[];
+  company: string | null;
+  projectMode: { mode: ProjectMemoryMode; enabled: boolean; paused: boolean } | null;
+  onProjectMode: (mode: ProjectMemoryMode) => void;
+  /** undefined while it is read; null when it could not be */
+  links: { links: WorkLink[]; logos: { id: string; name: string }[] } | null | undefined;
+  onLoadLinks: () => void;
+  onLink: (logosProjectId: string) => void;
+  onUnlink: (linkId: string) => void;
+  onAdd: (kind: MemoryKind, text: string) => void;
+  onEdit: (e: MemoryEntry, text: string) => void;
+  onMute: (e: MemoryEntry) => void;
+  onForget: (e: MemoryEntry) => void;
+}) {
   const [editing, setEditing] = useState<string | null>(null);
-  const told = memoryLines(p.entries, { company: p.company });
+  const { onLoadLinks } = p;
+  useEffect(() => onLoadLinks(), [onLoadLinks]);
+  const linkedLogos = new Set((p.links?.links ?? []).flatMap((l) => l.refs.filter((r) => r.startsWith('logos:')).map((r) => r.slice(6))));
+  const logosName = (id: string) => p.links?.logos.find((l) => l.id === id)?.name ?? 'a Logos project';
+  // what goes from this browser with a request: only what Socria Memory does not already carry
+  const told = memoryLines(p.entries, { company: p.company, untaughtOnly: true });
+  const pm = p.projectMode;
   return (
     <div className="dx-tool dx-memory">
       <p className="dx-tool-lede">What SocriaUX has learnt of your taste from what you did — never a style of its own. The designer is told it as tendencies, under one rule: this brief comes first. Edit, mute or forget anything.</p>
+      <section className="dx-keep-group">
+        <h4>
+          Memory in this project <small className="dx-muted">Socria Memory is shared by every Socria product, and yours to see and change</small>
+        </h4>
+        {pm ? (
+          !pm.enabled ? (
+            <p className="dx-muted">Memory is switched off for your account: nothing is learnt or used anywhere.</p>
+          ) : (
+            <>
+              <select aria-label="How memory works in this project" value={pm.mode} onChange={(e) => p.onProjectMode(e.target.value as ProjectMemoryMode)}>
+                {PROJECT_MODES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+              {pm.paused ? <p className="dx-muted">Learning is paused for your account: what is already remembered is still used.</p> : null}
+            </>
+          )
+        ) : (
+          <p className="dx-muted">This project’s memory setting could not be read just now.</p>
+        )}
+        <p>
+          <a href="/memory#socria-memory" target="_blank" rel="noopener">
+            See and change everything Socria remembers
+          </a>
+        </p>
+      </section>
+      <section className="dx-keep-group">
+        <h4>
+          Linked work <small className="dx-muted">a Logos project this belongs with: memory for one is available in the other, and nowhere else</small>
+        </h4>
+        {p.links === undefined ? (
+          <p className="dx-muted">Reading linked work…</p>
+        ) : p.links === null ? (
+          <p className="dx-muted">Linked work could not be read just now.</p>
+        ) : (
+          <>
+            {linkedLogos.size ? (
+              <ul>
+                {(p.links?.links ?? []).map((l) => (
+                  <li key={l.id} className="dx-keep-item">
+                    <span>{l.refs.filter((r) => r.startsWith('logos:')).map((r) => logosName(r.slice(6))).join(', ') || l.label}</span>
+                    <span className="dx-pf-acts">
+                      <button type="button" className="dx-link" onClick={() => p.onUnlink(l.id)}>
+                        Unlink
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {(p.links?.logos ?? []).some((l) => !linkedLogos.has(l.id)) ? (
+              <select
+                aria-label="Link to a Logos project"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) p.onLink(e.target.value);
+                }}
+              >
+                <option value="">Link to a Logos project…</option>
+                {(p.links?.logos ?? [])
+                  .filter((l) => !linkedLogos.has(l.id))
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+            ) : !linkedLogos.size ? (
+              <p className="dx-muted">You have no Logos projects to link to yet.</p>
+            ) : null}
+          </>
+        )}
+      </section>
       {MEMORY_KINDS.map((k) => {
         const list = p.entries.filter((e) => e.kind === k.id);
         return (
@@ -130,7 +240,7 @@ export function MemoryPanel(p: { entries: MemoryEntry[]; company: string | null;
                     <small>
                       {e.from ? `from ${e.from}` : ''}
                       {e.seen > 1 ? ` · ${e.seen} times` : ''}
-                      {e.muted ? ' · muted: not told to the designer' : ''}
+                      {e.muted ? ' · muted: not told to the designer, nor used by memory' : e.sync ? ` · ${SYNC_SAID[e.sync]}` : ''}
                     </small>
                     <span className="dx-pf-acts">
                       <button type="button" className="dx-link" onClick={() => setEditing(e.id)}>
@@ -172,7 +282,7 @@ export function MemoryPanel(p: { entries: MemoryEntry[]; company: string | null;
         </button>
       </form>
       <details className="dx-told">
-        <summary>What the designer is told ({told.length} {told.length === 1 ? 'line' : 'lines'})</summary>
+        <summary>What goes from this browser with each request ({told.length} {told.length === 1 ? 'line' : 'lines'})</summary>
         {told.length ? (
           <ul>
             {told.map((t, i) => (
@@ -180,8 +290,9 @@ export function MemoryPanel(p: { entries: MemoryEntry[]; company: string | null;
             ))}
           </ul>
         ) : (
-          <p className="dx-muted">Nothing: the designer works from this brief alone.</p>
+          <p className="dx-muted">Nothing from this browser.</p>
         )}
+        <p className="dx-muted">What Socria Memory holds is told from there — decided things for this project or brand honoured, your taste only offered — and each design says what it used, under “Memory used”.</p>
       </details>
     </div>
   );

@@ -30,6 +30,25 @@ import { isIncognito,
   getProject, listProjects, listSources, loadGraph, persistGraph, touchNodes,
 } from './store';
 import { MAX_EDGES, MAX_NODES, type MindGraph, type ProvenanceSurface } from './types';
+import { filterGraph, memoryGate, type Gate } from '../memory/gate';
+import { screenCandidates } from '../memory/mind';
+import { modeOfBits } from '../memory/settings';
+import { linkedRefsFor } from '../memory/store';
+import type { MemoryContext } from '../memory/types';
+
+/**
+ * Socria Memory's reference for a Logos Project. Memories a product scoped to one of the person's projects carry it
+ * (lib/memory/types.ts projectRefFor), and a link the person made between this Project and work in another product
+ * is found by it.
+ */
+export function logosProjectRef(projectId: string | null | undefined): string | null {
+  return typeof projectId === 'string' && /^[A-Za-z0-9][A-Za-z0-9_\-.]{0,95}$/.test(projectId) ? `logos:${projectId}` : null;
+}
+
+/** What Logos and Core 4 may do with memory this turn: Socria Memory's gate, read from the person's own settings. */
+function mindGate(userId: string, projectId: string | null | undefined, conversationId: string | undefined): Promise<Gate> {
+  return memoryGate(userId, 'logos', { projectRef: logosProjectRef(projectId), sessionRef: conversationId ?? null });
+}
 
 /**
  * How much of the graph reaches a conversation.
@@ -130,6 +149,7 @@ export async function recall(
     // listProjects throws when mind_projects is missing — a database that
     // has not re-run schema.sql since Projects arrived. That must cost this
     // turn its Projects, not its memory, so it is caught on its own.
+    const projectRef = logosProjectRef(opts.projectId);
     const loaded = await withTimeout(
       Promise.all([
         loadGraph(userId),
@@ -137,12 +157,33 @@ export async function recall(
         opts.projectId
           ? listSources(userId, { projectId: opts.projectId }).catch(() => [])
           : Promise.resolve([]),
+        mindGate(userId, opts.projectId, opts.conversationId),
+        projectRef ? linkedRefsFor(userId, projectRef) : Promise.resolve([] as string[]),
       ]),
       RECALL_TIMEOUT_MS,
       null
     );
     if (!loaded) return empty;
-    const [graph, projects, files] = loaded;
+    const [whole, projects, files, gate, linkedRefs] = loaded;
+
+    // SOCRIA MEMORY'S POLICY, BEFORE ANYTHING IS ACTIVATED (lib/memory/gate.ts): memory switched off for Logos, for
+    // this Project or this conversation; a category switched off; sharing from another product turned off; another
+    // product's project memory with no link to this Project; anything sensitive. Settings that could not be read mean
+    // no memory this turn — their "off" may be exactly what could not be read. The Project frame is their own words
+    // and is built either way.
+    const ctx: MemoryContext = {
+      userId,
+      orgId: null,
+      orgRole: null,
+      product: 'logos',
+      projectRef,
+      linkedRefs,
+      brandRef: null,
+      sessionRef: opts.conversationId ?? null,
+      mode: modeOfBits(gate.bits),
+    };
+    const anchorIds = new Set(projects.map((p) => p.nodeId));
+    const graph = filterGraph(whole, ctx, gate.settings, gate.ok ? gate.bits : { learn: false, use: false, history: false }, opts.now, anchorIds);
 
     const present = new Set(graph.nodes.map((n) => n.id));
     const anchors = new Set(projects.map((p) => p.nodeId).filter((id) => present.has(id)));
@@ -273,6 +314,13 @@ export async function remember(
     if (opts.conversationId && (await isIncognito(userId, opts.conversationId))) {
       return { report: null, persisted: false };
     }
+    // THEIR SETTINGS, read on the server (lib/memory/gate.ts): memory off, learning paused, Logos not to learn, this
+    // Project or conversation kept off the record. A file they chose to read into Memory is their own act rather than
+    // something learned in passing, so only memory being off altogether stops it. Settings that cannot be read stop
+    // everything: their "off" may be exactly what could not be read.
+    const gate = await mindGate(userId, opts.projectId, opts.conversationId);
+    if (!gate.ok || !gate.settings.enabled) return { report: null, persisted: false };
+    if (opts.surface !== 'file' && !gate.bits.learn) return { report: null, persisted: false };
     const [before, project] = await Promise.all([
       loadGraph(userId),
       // Scoped to the owner inside getProject, so a foreign id is null here.
@@ -323,6 +371,13 @@ export async function remember(
       // this one's aliases (apply.ts).
       candidates.nodes.unshift(nameCandidate(name));
     }
+
+    // WHAT MUST NEVER BECOME MEMORY, by the rules every product's writes pass (lib/memory/mind.ts): secrets,
+    // instructions dressed as memory (from a file, anything addressed to the assistant), a category they switched off,
+    // and sensitive facts about them that they did not ask to be kept. Other people's contact details are taken out.
+    const screened = screenCandidates(candidates.nodes, candidates.edges, { trusted: opts.surface !== 'file', settings: gate.settings });
+    candidates.nodes = screened.nodes;
+    candidates.edges = screened.edges;
 
     if (!candidates.nodes.length && !candidates.edges.length) {
       return { report: null, persisted: false };

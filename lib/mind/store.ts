@@ -20,6 +20,9 @@ import 'server-only';
 // meaningless. Only what actually changed is sent.
 
 import { supabaseAdmin } from '../supabase';
+import { META_COLUMNS, metaColumns, metaFromRow, widensWithoutColumns } from '../memory/classify';
+import { forgetCached } from '../memory/cache';
+import { derivedGone } from '../memory/store';
 import type { ProjectContainer } from './projects';
 import {
   EMPTY_GRAPH, classifyStoreError,
@@ -83,9 +86,14 @@ export async function loadGraph(userId: string): Promise<MindGraph> {
     throw new MindStoreError(reason, `${table}: ${res.error.message}`);
   }
 
+  // A memory being deleted, or past its expiry, is gone from the moment it is marked — to every reader, before the
+  // deletion of the row and everything derived from it has finished (lib/memory/service.ts forget).
+  const now = Date.now();
+  const live = (nodes.data ?? []).map(rowToNode).filter((n: MindNode) => liveNode(n, now));
+  const liveIds = new Set(live.map((n: MindNode) => n.id));
   return {
-    nodes: (nodes.data ?? []).map(rowToNode),
-    edges: (edges.data ?? []).map(rowToEdge),
+    nodes: live,
+    edges: (edges.data ?? []).map(rowToEdge).filter((e: MindEdge) => liveIds.has(e.sourceId) && liveIds.has(e.targetId)),
     tombstones: (tombs.data ?? []).map((r: { fingerprint: string }) => r.fingerprint),
     pending: (pending.data ?? []).map(rowToPending),
   };
@@ -123,8 +131,7 @@ export async function persistGraph(
     .filter((n) => {
       const before = prevNodes.get(n.id);
       return !before || before.updatedAt !== n.updatedAt || before.lastAccessed !== n.lastAccessed;
-    })
-    .map((n) => nodeToRow(userId, n));
+    });
 
   const edgeUpserts = next.edges
     .filter((e) => {
@@ -183,10 +190,15 @@ export async function persistGraph(
     if (goneNodes.length) {
       const { error } = await db.from('mind_nodes').delete().eq('user_id', userId).in('id', goneNodes);
       if (error) return fail(error);
+      // what was derived from them goes with them: earlier versions, embeddings, and any context assembled from them
+      // and cached, in this process or another (lib/memory/store.ts derivedGone). Best-effort; the background pass
+      // sweeps what this could not reach.
+      await derivedGone(userId, goneNodes, Date.now()).catch(() => false);
     }
     if (nodeUpserts.length) {
-      const { error } = await db.from('mind_nodes').upsert(nodeUpserts, { onConflict: 'user_id,id' });
+      const error = await upsertNodeRows(userId, nodeUpserts);
       if (error) return fail(error);
+      forgetCached(userId);
     }
     if (edgeUpserts.length) {
       const { error } = await db.from('mind_edges').upsert(edgeUpserts, { onConflict: 'user_id,id' });
@@ -632,6 +644,7 @@ export async function detachFromProject(
 // ── rows ────────────────────────────────────────────────────────────
 
 function rowToNode(r: Record<string, unknown>): MindNode {
+  const meta = metaFromRow(r);
   return {
     id: r.id as string,
     type: r.type as string,
@@ -649,18 +662,108 @@ function rowToNode(r: Record<string, unknown>): MindNode {
     createdAt: Number(r.created_at ?? 0),
     updatedAt: Number(r.updated_at ?? 0),
     lastAccessed: Number(r.last_accessed ?? 0),
+    ...(meta ? { meta } : {}),
   };
 }
 
-function nodeToRow(userId: string, n: MindNode) {
+function nodeToRow(userId: string, n: MindNode, withMeta: boolean) {
   return {
     user_id: userId, id: n.id, type: n.type, label: n.label, content: n.content,
     aliases: n.aliases, status: n.status, confidence: n.confidence, certainty: n.certainty,
     importance: n.importance, activation: n.activation, seen: n.seen, private: n.private,
     provenance: n.provenance, created_at: n.createdAt, updated_at: n.updatedAt,
     last_accessed: n.lastAccessed,
+    ...(withMeta ? metaColumns(n) : {}),
   };
 }
+
+/** Whether a node is visible at all: not being deleted, not past its expiry. */
+export function liveNode(n: MindNode, now: number): boolean {
+  const m = n.meta;
+  if (!m) return true;
+  if (m.deletedAt) return false;
+  return !(typeof m.expiresAt === 'number' && m.expiresAt <= now);
+}
+
+/**
+ * Whether mind_nodes has the Socria Memory columns (supabase/memory.sql). Assumed until a write says otherwise;
+ * then remembered for the life of the process, and said once on the server.
+ */
+let metaColumnsMissing = false;
+let warnedMetaColumns = false;
+
+/**
+ * Write nodes with every Socria Memory column. On a database the migration has not reached, write them again
+ * without those columns — except a node the missing columns would WIDEN (a project memory read back as personal, a
+ * pending organisation contribution as approved): that one is not written until the columns exist, and the miss
+ * is said on the server. Returns the error, or null.
+ */
+async function upsertNodeRows(userId: string, nodes: readonly MindNode[]): Promise<{ message: string; code?: string } | null> {
+  if (!nodes.length) return null;
+  const db = supabaseAdmin();
+  if (!metaColumnsMissing) {
+    const { error } = await db.from('mind_nodes').upsert(nodes.map((n) => nodeToRow(userId, n, true)), { onConflict: 'user_id,id' });
+    if (!error) return null;
+    if (!missingColumn(error)) return error;
+    metaColumnsMissing = true;
+  }
+  if (!warnedMetaColumns) {
+    warnedMetaColumns = true;
+    console.error(
+      '[socria/mind] mind_nodes has no Socria Memory columns — apply supabase/memory.sql. Memories that need a scope, ' +
+        'a product restriction or approval are not written until it is; everything else is.'
+    );
+  }
+  const safe = nodes.filter((n) => !widensWithoutColumns(n));
+  if (!safe.length) return null;
+  const { error } = await db.from('mind_nodes').upsert(safe.map((n) => nodeToRow(userId, n, false)), { onConflict: 'user_id,id' });
+  return error ?? null;
+}
+
+/**
+ * Every live node an owner has, without edges or the pending ledger: what Socria Memory reads for a person's
+ * memories, and the whole of an organisation's (which has no edges).
+ */
+/**
+ * Every live memory row of an owner (a person, or 'org:<id>'). `all`: expired and deleted rows too — for the
+ * background pass that removes them, and nothing else (no reader may see them).
+ */
+export async function loadNodes(owner: string, opts: { all?: boolean } = {}): Promise<MindNode[]> {
+  const { data, error } = await supabaseAdmin().from('mind_nodes').select('*').eq('user_id', owner);
+  if (error) {
+    const reason = classifyStoreError(error);
+    console.error(`[socria/mind] cannot read mind_nodes (${reason}): ${error.message}`);
+    throw new MindStoreError(reason, `mind_nodes: ${error.message}`);
+  }
+  const now = Date.now();
+  const nodes = (data ?? []).map(rowToNode);
+  return opts.all ? nodes : nodes.filter((n: MindNode) => liveNode(n, now));
+}
+
+/** Write nodes for an owner (Socria Memory's own writes; the Mind Graph writes through persistGraph). */
+export async function upsertNodes(owner: string, nodes: readonly MindNode[]): Promise<boolean> {
+  try {
+    const error = await upsertNodeRows(owner, nodes);
+    if (error) console.error(`[socria/mind] memory write failed (${classifyStoreError(error)}): ${error.message}`);
+    return !error;
+  } catch (e) {
+    console.error('[socria/mind] memory write failed', e instanceof Error ? e.message : 'unknown');
+    return false;
+  }
+}
+
+/** For tests: whether the store has concluded the memory columns are missing. */
+export function memoryColumnsMissing(): boolean {
+  return metaColumnsMissing;
+}
+/** For tests: start again, as a fresh process would. */
+export function resetMemoryColumnCheck(): void {
+  metaColumnsMissing = false;
+  warnedMetaColumns = false;
+}
+
+/** The Socria Memory columns, re-exported for callers that select them by name. */
+export const MEMORY_COLUMNS = META_COLUMNS;
 
 function rowToEdge(r: Record<string, unknown>): MindEdge {
   return {

@@ -447,6 +447,33 @@ export function L5Message(p: L5MessageProps) {
         </details>
       )}
 
+      {/* what memory this reply was given — names and the ranking's reasons, each the person's to change */}
+      {m.role === 'assistant' && !!(m.memory?.graph.length || m.memory?.elsewhere.length) && (
+        <details className="l5-web l5-memory">
+          <summary>
+            Memory used · {(m.memory?.graph.length ?? 0) + (m.memory?.elsewhere.length ?? 0)}
+          </summary>
+          <ul className="l5-web-list">
+            {m.memory!.graph.map((g, i) => (
+              <li key={`g${i}`}>{g}</li>
+            ))}
+            {m.memory!.elsewhere.map((e, i) => (
+              <li key={`e${i}`}>
+                {e.label}
+                <span className="l5-web-site">
+                  {' '}
+                  — from {e.product}
+                  {e.why.length ? ` · ${e.why.join('; ')}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a className="l5-memory-link" href="/memory#socria-memory" target="_blank" rel="noopener">
+            See or change what Socria remembers
+          </a>
+        </details>
+      )}
+
       {m.role === 'assistant' && p.offer && (
         <div className="l5-offer" role="group" aria-label="Something that could be made from this">
           <span className="l5-offer-s">{p.offer.said}</span>
