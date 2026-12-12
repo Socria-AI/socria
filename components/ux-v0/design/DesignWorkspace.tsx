@@ -37,6 +37,7 @@ import {
   type DesignAsset,
   type DesignDoc,
   type DesignFinding,
+  type DesignFont,
   type DesignState,
 } from '@/lib/ux-v0/design/doc';
 import { applyHandEdit, elementFacts, labelOf, prepareFragment, type HandEdit } from '@/lib/ux-v0/design/elements';
@@ -72,6 +73,8 @@ import { Chat } from './Chat';
 import { BranchCompare, CompareModal, HistoryPanel } from './Versions';
 import { PreflightPanel } from './Preflight';
 import { TOOLS, ToolDrawer, type Tool } from './Tools';
+import { ExchangePanel, type ExchangeTab } from './Exchange';
+import { contentForLink } from '@/lib/ux-v0/dsi/link';
 import { preflightArtboard, type PreflightItem } from '@/lib/ux-v0/design/preflight';
 import { FORMAT_SETS, batchWords, scaledCopy, scaledSaid, setFormats } from '@/lib/ux-v0/design/batch';
 import { GENERATORS, coloursOf, genOf, placeGenerated, redrawGenerated } from '@/lib/ux-v0/design/procedural';
@@ -105,7 +108,7 @@ type Busy = { phase: 'writing' | 'looking' | 'fixing' | 'reviewing'; say: string
 
 const withDesign = (p: DesignProject): DesignProject => (p.design ? p : { ...p, medium: 'design', design: emptyState('graphic', undefined, p.intent ?? '') });
 
-export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBrand }: { initial: DesignProject; signedIn: boolean; onExit: () => void; startIntent?: string; /** draw a design system out of what is approved here (the Design System Manager's import, from this project) */ onBrand?: () => void }) {
+export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBrand, onOpenProject }: { initial: DesignProject; signedIn: boolean; onExit: () => void; startIntent?: string; /** draw a design system out of what is approved here (the Design System Manager's import, from this project) */ onBrand?: () => void; /** a Palette bundle brought in to open as a project of its own */ onOpenProject?: (name: string, state: DesignState) => void }) {
   const [project, setProject] = useState(() => withDesign(initial));
   const s = project.design!;
   const cur = useRef(project);
@@ -159,9 +162,14 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   }, []);
   // the company's and the brand's own font files: from here on every frame and export draws with them
   const [fontsKey, setFontsKey] = useState('');
+  // (the brand's and the company's, as files a package or a bundle carries: Exchange.tsx)
+  const sharedFontFiles = useRef<OwnFont[]>([]);
+  const projectFonts = s.fonts ?? [];
+  const projectFontsKey = projectFonts.map((f) => f.id).join(',');
   useEffect(() => {
     let live = true;
     const files = [...(brand?.fonts ?? []), ...(company ? company.library.filter((i) => i.asset.kind === 'font' && !i.retired).map((i) => i.asset) : [])];
+    const mine = cur.current.design!.fonts ?? [];
     void (async () => {
       const out: OwnFont[] = [];
       const seen = new Set<string>();
@@ -176,6 +184,16 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
         const f = ownFontOf(a, data);
         if (f) out.push(f);
       }
+      sharedFontFiles.current = [...out];
+      // the project's own fonts (brought in with Import): drawn like the company's, the newest file of a face winning
+      for (const f of mine) {
+        let data = f.src;
+        if (data.startsWith('upload:')) {
+          const rec = await getArtifact(data.slice('upload:'.length)).catch(() => null);
+          data = rec ? await toDataUrl(rec.data).catch(() => '') : '';
+        }
+        if (data.startsWith('data:')) out.push({ family: f.family, weight: f.weight, italic: f.italic, data, format: f.format, licence: f.licence });
+      }
       if (!live) return;
       setOwnFonts(out);
       setFontsKey(out.map((f) => `${f.family}:${f.weight}:${f.italic ? 'i' : 'n'}`).join(','));
@@ -183,7 +201,12 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
     return () => {
       live = false;
     };
-  }, [brand, company]);
+  }, [brand, company, projectFontsKey]);
+  const sharedFonts = useCallback(
+    async (): Promise<DesignFont[]> =>
+      sharedFontFiles.current.map((f, i) => ({ id: `shared${i}`, family: f.family, weight: f.weight, italic: f.italic, format: f.format, src: f.data, file: `${f.family}-${f.weight}${f.italic ? '-italic' : ''}`, bytes: Math.round((f.data.length - f.data.indexOf(',') - 1) * 0.75), sha256: '', licence: f.licence, at: 0 })),
+    []
+  );
   const assetsKey = `${s.assets.map((a) => a.id).join(',')}|${shared.map((a) => a.id).join(',')}|${fontsKey}`;
   const [assets, setAssets] = useState<Map<string, string>>(new Map());
   useEffect(() => {
@@ -209,6 +232,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   );
   // the first request waits for the system a project is built in, so the first design is made in it
   const [brandReady, setBrandReady] = useState(!initial.systemLink);
+  const systemRec = useRef<{ name: string; json: unknown } | null>(null);
   const linked = useLinkedSystem(project.systemLink);
   useEffect(() => {
     const link = project.systemLink;
@@ -224,6 +248,8 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       if (!live) return;
       setBrandReady(true);
       if (!rec) return;
+      const pinned = contentForLink(rec, link.pin);
+      systemRec.current = pinned ? { name: rec.name, json: { format: 'palette.linked-system', version: 1, id: rec.id, name: rec.name, systemVersion: pinned.version, content: pinned.content } } : null;
       const b = brandForDesign(rec, link);
       setBrand(b);
       // the system's tokens become the shared styles of a design that has none yet
@@ -835,6 +861,16 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   // the tools beside the canvas, one at a time in the drawer (components/ux-v0/design/Tools.tsx)
   const [tool, setTool] = useState<Tool | null>(null);
   const [toolsMenu, setToolsMenu] = useState(false);
+  // import, export and hand off: one panel in the drawer (Exchange.tsx); files dropped anywhere on the workspace go to it
+  const [exTab, setExTab] = useState<ExchangeTab>('import');
+  const [dropped, setDropped] = useState<{ files: File[]; at: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const openExchange = (t: ExchangeTab) => {
+    setExTab(t);
+    setTool('exchange');
+    setExportMenu(false);
+  };
+  const hasFiles = (e: { dataTransfer: DataTransfer | null }) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
   // preflight: every artboard measured as drawn, sorted for the person (lib/ux-v0/design/preflight.ts)
   const [pf, setPf] = useState<{ items: PreflightItem[] | null; running: string | null; at: number | null }>({ items: null, running: null, at: null });
   const runPreflight = async () => {
@@ -1542,7 +1578,37 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
   };
 
   return (
-    <div className="dx sb">
+    <div
+      className="dx sb"
+      onDragEnter={(e) => {
+        if (hasFiles(e)) setDragging(true);
+      }}
+    >
+      {dragging ? (
+        <div
+          className="dx-dropping"
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+          }}
+          onDragLeave={(e) => {
+            if (e.currentTarget === e.target) setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const files = Array.from(e.dataTransfer.files);
+            if (!files.length) return;
+            setDropped({ files, at: Date.now() });
+            openExchange('import');
+          }}
+        >
+          <p>
+            <b>Drop to import</b>
+            <span>Pictures, SVG, PDF, fonts, web pages, tokens, briefs and Palette projects. Nothing changes until you choose what each becomes.</span>
+          </p>
+        </div>
+      ) : null}
       <header className="dx-head">
         <button type="button" className="dx-home" onClick={onExit} aria-label="All designs">
           <img src="/socria-mark.png" alt="" width={20} height={20} />
@@ -1602,12 +1668,12 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
             Guides
           </button>
           <div className="dx-pop">
-            <button type="button" className={`dx-btn dx-ghost${tool ? ' is-on' : ''}`} onClick={() => setToolsMenu((m) => !m)} aria-expanded={toolsMenu} aria-haspopup="menu">
+            <button type="button" className={`dx-btn dx-ghost${tool && tool !== 'exchange' ? ' is-on' : ''}`} onClick={() => setToolsMenu((m) => !m)} aria-expanded={toolsMenu} aria-haspopup="menu">
               Tools
             </button>
             {toolsMenu && (
               <div className="dx-menu" role="menu" aria-label="Tools">
-                {TOOLS.map((t) => (
+                {TOOLS.filter((t) => t.id !== 'exchange').map((t) => (
                   <button
                     key={t.id}
                     type="button"
@@ -1625,12 +1691,25 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
             )}
           </div>
           <div className="dx-pop">
-            <button type="button" className="dx-btn" onClick={() => setExportMenu((m) => !m)} disabled={!count || !!exporting} aria-expanded={exportMenu}>
-              {exporting || 'Export'}
+            <button type="button" className={`dx-btn${tool === 'exchange' ? ' is-on' : ''}`} onClick={() => setExportMenu((m) => !m)} disabled={!!exporting} aria-expanded={exportMenu} aria-haspopup="menu">
+              {exporting || 'Import / Export'}
             </button>
             {exportMenu && (
-              <div className="dx-menu" role="menu" aria-label="Export everything">
-                {(() => {
+              <div className="dx-menu" role="menu" aria-label="Import, export and hand off">
+                <button type="button" role="menuitem" onClick={() => openExchange('import')}>
+                  <b>Import…</b>
+                  <small>Pictures, SVG, PDF, fonts, web pages, design tokens, briefs, Palette projects — or work back from a coding agent.</small>
+                </button>
+                <button type="button" role="menuitem" onClick={() => openExchange('export')} disabled={!count}>
+                  <b>Export…</b>
+                  <small>Every format, with its settings: an element, artboards, or the whole project.</small>
+                </button>
+                <button type="button" role="menuitem" onClick={() => openExchange('handoff')} disabled={!count}>
+                  <b>Hand off to a coding agent…</b>
+                  <small>A package Claude Code, Codex or any agent builds the design from, and the prompt to start it.</small>
+                </button>
+                {count ? <div className="dx-menu-rule" role="separator" /> : null}
+                {count ? (() => {
                   const all = s.doc.artboards.map((a) => a.id);
                   const print = s.doc.artboards.filter((a) => a.medium === 'print').map((a) => a.id);
                   const proto = s.doc.artboards.some((a) => /\sdata-go="/.test(a.html));
@@ -1660,7 +1739,7 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
                       </button>
                     </>
                   );
-                })()}
+                })() : null}
               </div>
             )}
           </div>
@@ -1991,7 +2070,28 @@ export function DesignWorkspace({ initial, signedIn, onExit, startIntent, onBran
       )}
 
       {tool ? (
-        <ToolDrawer tool={tool} onClose={() => setTool(null)}>
+        <ToolDrawer tool={tool} onClose={() => setTool(null)} wide={tool === 'exchange'}>
+          {tool === 'exchange' ? (
+            <ExchangePanel
+              tab={exTab}
+              onTab={setExTab}
+              state={s}
+              current={() => cur.current.design!}
+              name={project.name}
+              selection={{ artboard: sel.artboard, element: selPick && sel.artboard ? { id: selPick.id, label: labelOf({ id: selPick.id, tag: selPick.tag, text: selPick.text, classes: selPick.classes, style: '' }), box: selPick.box } : null }}
+              assets={assets}
+              assetsNow={assetsNow}
+              shared={shared}
+              sharedFonts={sharedFonts}
+              linkedSystem={systemRec.current}
+              parse={parseHtml}
+              dropped={dropped}
+              onApply={update}
+              onMade={(ids) => setSel({ artboard: ids[ids.length - 1] ?? null, element: null })}
+              onOpenProject={(name, state) => (onOpenProject ? onOpenProject(name, state) : setError('This bundle can be opened as a project from Palette’s home.'))}
+              onMotion={(kind, ids) => void doExport(kind, ids)}
+            />
+          ) : null}
           {tool === 'preflight' ? (
             <PreflightPanel
               items={pf.items}

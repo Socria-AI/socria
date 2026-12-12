@@ -259,6 +259,16 @@ export function V0App({ signedIn }: { signedIn: boolean }) {
     return null;
   };
 
+  /** A Palette bundle brought in with Import (lib/ux-v0/exchange/bundle.ts): a project of its own, opened. */
+  const openBundled = async (name: string, design: NonNullable<DesignProject['design']>) => {
+    const now = Date.now();
+    const companyId = currentCompanyId();
+    const p: DesignProject = { ...makeProject('create', name.slice(0, 120) || 'Imported project', now), medium: 'design', design, ...(companyId ? { companyId } : {}) };
+    await putProject(p);
+    passage(() => setOpen({ p }));
+    window.history.pushState(null, '', `/ux-v0?p=${encodeURIComponent(p.id)}`);
+  };
+
   /** A new project built in a registry design system: linked (identity from the system), then opened. */
   /** Brand guidelines written from a system (lib/ux-v0/design/guidelines.ts): a design project of its pages, no model asked. */
   const writeGuidelines = async (rec: SystemRecord, draft: boolean) => {
@@ -397,6 +407,7 @@ export function V0App({ signedIn }: { signedIn: boolean }) {
           window.history.pushState(null, '', '/ux-v0');
         }}
         onBrand={() => toSystems({ kind: 'project', files: [], url: '', projectId: open.p.id, parts: [] })}
+        onOpenProject={(name, design) => void openBundled(name, design)}
       />
     );
   }

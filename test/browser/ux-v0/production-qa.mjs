@@ -98,7 +98,7 @@ const save = async (click, name, timeout = 120000) => {
   return { path: p, suggested: d.suggestedFilename(), bytes: readFileSync(p) };
 };
 const menu = async (label) => {
-  await page.locator('.dx-head button:text-is("Export")').click();
+  await page.locator('.dx-head button:text-is("Import / Export")').click();
   await settle(200);
   return page.locator(`.dx-menu button:has(b:text-is("${label}"))`);
 };

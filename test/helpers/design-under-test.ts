@@ -56,3 +56,15 @@ export * as seen from '@/lib/ux-v0/design/seen';
 export * as modules from '@/lib/ux-v0/studio/modules';
 export * as brief from '@/lib/ux-v0/studio/brief';
 export * as discoverModel from '@/lib/ux-v0/studio/discover-model';
+// Palette's import, export and agent handoff (lib/ux-v0/exchange)
+export * as xfiles from '@/lib/ux-v0/exchange/files';
+export * as xarchive from '@/lib/ux-v0/exchange/archive';
+export * as xweb from '@/lib/ux-v0/exchange/web';
+export * as xtokens from '@/lib/ux-v0/exchange/tokens';
+export * as xbundle from '@/lib/ux-v0/exchange/bundle';
+export * as xbrief from '@/lib/ux-v0/exchange/brief';
+export * as xagents from '@/lib/ux-v0/exchange/agents';
+export * as xagent from '@/lib/ux-v0/exchange/agent';
+export * as xbehaviour from '@/lib/ux-v0/exchange/behaviour';
+export * as ximporter from '@/lib/ux-v0/exchange/importer';
+export * as xregistry from '@/lib/ux-v0/exchange/registry';

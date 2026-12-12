@@ -1664,7 +1664,7 @@ function pageOf(a: DesignArtboard, tokensCss: string, parse: Parse, asset: (id: 
 const specimen = (face: string) => `https://fonts.google.com/specimen/${encodeURIComponent(face).replace(/%20/g, '+')}`;
 const FONT_EXT: Record<OwnFont['format'], string> = { truetype: 'ttf', opentype: 'otf', woff: 'woff', woff2: 'woff2' };
 
-interface FaceUse {
+export interface FaceUse {
   name: string;
   by: 'library' | 'own' | 'fallback';
   note: string;
@@ -1672,7 +1672,7 @@ interface FaceUse {
 }
 
 /** The faces the design is set in (the first of each font list), where each is used, and what really draws it. */
-function facesUsed(doc: DesignDoc): FaceUse[] {
+export function facesUsed(doc: DesignDoc): FaceUse[] {
   const where = new Map<string, Set<string>>();
   for (const a of doc.artboards) for (const f of faceHeads({ html: effectiveCss(a, doc.tokens) }, '')) where.set(f, (where.get(f) ?? new Set()).add(a.name));
   for (const f of faceHeads({ html: '' }, doc.tokens)) if (!where.has(f)) where.set(f, new Set());

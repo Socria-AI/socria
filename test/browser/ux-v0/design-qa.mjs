@@ -249,7 +249,7 @@ const pngBytes = readFileSync(pngPath);
 const pw = pngBytes.readUInt32BE(16);
 const ph = pngBytes.readUInt32BE(20);
 ok('PNG export: drawn at print resolution (A3 at 300 dpi)', pw === Math.round(1123 * 300 / 96) && ph === Math.round(1587 * 300 / 96), `${pw}×${ph}`);
-await page.locator('.dx-head button:text-is("Export")').click();
+await page.locator('.dx-head button:text-is("Import / Export")').click();
 const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('.dx-menu button:has-text("Export PDF")').click()]);
 const pdfPath = `${OUT}export.pdf`;
 await pdf.saveAs(pdfPath);

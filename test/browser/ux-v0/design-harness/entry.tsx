@@ -26,7 +26,14 @@ createRoot(document.getElementById('root')!).render(
     // the company page on its own (it is kept in this browser like everything else; no account here)
     <CompanyApp signedIn={false} initialId={null} onExit={() => ((window as any).__EXITED__ = true)} onOpenProject={(id) => ((window as any).__OPENED__ = id)} onOpenSystems={(id) => ((window as any).__SYSTEMS__ = id ?? '')} />
   ) : (
-    <DesignWorkspace initial={project} signedIn={cfg.signedIn !== false} onExit={() => ((window as any).__EXITED__ = true)} startIntent={cfg.startIntent} />
+    <DesignWorkspace
+      initial={project}
+      signedIn={cfg.signedIn !== false}
+      onExit={() => ((window as any).__EXITED__ = true)}
+      startIntent={cfg.startIntent}
+      // a Palette bundle opened as a project of its own: kept for the check to read
+      onOpenProject={(name, state) => ((window as any).__OPENED_BUNDLE__ = { name, state })}
+    />
   )
 );
 

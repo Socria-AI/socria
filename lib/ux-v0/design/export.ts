@@ -106,10 +106,13 @@ async function drawn(svg: string, w: number, h: number, background: string | nul
   return { canvas, ctx };
 }
 
-/** An SVG drawn into a canvas of the given size, as a PNG or JPEG. */
-export async function rasterize(svg: string, w: number, h: number, type: 'image/png' | 'image/jpeg', quality = 0.92, background: string | null = null): Promise<Blob> {
+/** An SVG drawn into a canvas of the given size, as a PNG, JPEG or WebP. */
+export async function rasterize(svg: string, w: number, h: number, type: 'image/png' | 'image/jpeg' | 'image/webp', quality = 0.92, background: string | null = null): Promise<Blob> {
   const { canvas } = await drawn(svg, w, h, background ?? (type === 'image/jpeg' ? '#ffffff' : null));
-  return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('The picture could not be written.'))), type, quality));
+  const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('The picture could not be written.'))), type, quality));
+  // (a browser that cannot write WebP gives PNG instead: said, never passed off under the wrong name)
+  if (type === 'image/webp' && blob.type !== 'image/webp') throw new Error('This browser cannot write WebP pictures: export PNG instead.');
+  return blob;
 }
 
 /** Every word left out of the drawing (its place kept): what remains is what the words sit on. */
@@ -140,8 +143,8 @@ export interface Pictured {
   fontsSubstituted: boolean;
 }
 
-/** One artboard as a PNG or JPEG: at its export size (print at its resolution), times `scale`, at most `maxSide`. */
-export async function artboardPicture(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, o: { type: 'image/png' | 'image/jpeg'; scale?: number; maxSide?: number; quality?: number; transparent?: boolean }): Promise<Pictured> {
+/** One artboard as a PNG, JPEG or WebP: at its export size (print at its resolution), times `scale`, at most `maxSide`. */
+export async function artboardPicture(a: DesignArtboard, tokens: string, assets: ReadonlyMap<string, string>, o: { type: 'image/png' | 'image/jpeg' | 'image/webp'; scale?: number; maxSide?: number; quality?: number; transparent?: boolean }): Promise<Pictured> {
   const fonts = await embeddedFonts(facesFor(a, tokens).faces);
   const svg = artboardSvg(a, tokens, { fontCss: fonts.css, assets, background: o.transparent ? null : '#ffffff' });
   const f = formatOf(a.format);

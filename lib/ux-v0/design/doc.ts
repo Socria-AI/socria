@@ -177,6 +177,41 @@ export interface DesignAsset {
   note?: string;
 }
 
+/** A font file brought into the project (Import): every frame and export draws with it; bundles and handoffs carry it. */
+export interface DesignFont {
+  id: string;
+  family: string;
+  weight: number;
+  italic: boolean;
+  format: 'truetype' | 'opentype' | 'woff' | 'woff2';
+  /** upload:<id> (kept in this browser) or a data URL */
+  src: string;
+  /** the file's own name, as it came */
+  file: string;
+  bytes: number;
+  /** SHA-256 of the file, so a bundle can be checked */
+  sha256: string;
+  /** the licence as the file states it ('' when it states none) */
+  licence: string;
+  /** what the file's name table says, when it could be read (WOFF2 keeps its names compressed) */
+  meta?: { fullName?: string; subfamily?: string; version?: string; copyright?: string; licenceUrl?: string };
+  at: number;
+}
+
+/** One time work left or entered Palette: what, which way and where to — shown back to the person as the project's history. */
+export interface ExchangeEntry {
+  at: number;
+  dir: 'import' | 'export' | 'handoff' | 'return';
+  /** what happened, in words ("Exported 3 artboards as PNG") */
+  said: string;
+  /** where it went, for a handoff (claude-code, codex, generic) */
+  to?: string;
+  files?: number;
+}
+
+export const MAX_FONTS = 40;
+export const MAX_EXCHANGE = 40;
+
 export interface DesignState {
   v: 1;
   doc: DesignDoc;
@@ -191,6 +226,10 @@ export interface DesignState {
   kind: string;
   /** the format new artboards are made in unless asked otherwise */
   format: string;
+  /** font files brought into this project */
+  fonts?: DesignFont[];
+  /** imports, exports and handoffs, newest last */
+  exchange?: ExchangeEntry[];
 }
 
 export const MAX_HTML = 300_000;
@@ -372,6 +411,8 @@ export function normalizeDesignState(v: unknown): DesignState | null {
       return { id: idOk(o.id, 'img'), name: str(o.name, 120) || 'image', src, width: Math.round(num(o.width, 1, 20000, 1000)), height: Math.round(num(o.height, 1, 20000, 1000)), ...(note ? { note } : {}) };
     })
     .filter((x): x is DesignAsset => !!x);
+  const fonts = normalizeFonts(r.fonts);
+  const exchange = normalizeExchange(r.exchange);
   const doc = normalizeDoc(r.doc ?? versions.at(-1)?.doc);
   const at = versions.length ? Math.round(num(r.at, 0, versions.length - 1, versions.length - 1)) : -1;
   return {
@@ -391,8 +432,58 @@ export function normalizeDesignState(v: unknown): DesignState | null {
     assets,
     kind: str(r.kind, 40) || 'graphic',
     format: formatOf(str(r.format, 40)) ? str(r.format, 40) : DEFAULT_FORMAT,
+    ...(fonts.length ? { fonts } : {}),
+    ...(exchange.length ? { exchange } : {}),
   };
 }
+
+const FONT_FORMATS = ['truetype', 'opentype', 'woff', 'woff2'] as const;
+const FONT_SRC = /^(upload:[\w-]{1,96}|data:(font\/(ttf|otf|woff2?|sfnt)|application\/(font-woff2?|x-font-(ttf|otf)|vnd\.ms-opentype|octet-stream));base64,[A-Za-z0-9+/=]+)$/;
+
+/** A project's font files held to shape: a family, a weight, a known format and an address it can be read from. */
+export function normalizeFonts(v: unknown): DesignFont[] {
+  const out: DesignFont[] = [];
+  for (const x of Array.isArray(v) ? v.slice(0, MAX_FONTS) : []) {
+    const o = obj(x);
+    const src = str(o.src, 8_000_000);
+    const family = str(o.family, 80).replace(/["'\\{};<>]/g, '').trim();
+    const format = FONT_FORMATS.find((f) => f === o.format);
+    if (!family || !format || !FONT_SRC.test(src)) continue;
+    const m = obj(o.meta);
+    const meta = Object.fromEntries((['fullName', 'subfamily', 'version', 'copyright', 'licenceUrl'] as const).map((k) => [k, str(m[k], 400)]).filter(([, s]) => s)) as DesignFont['meta'];
+    out.push({
+      id: idOk(o.id, 'fnt'),
+      family,
+      weight: Math.round(num(o.weight, 1, 1000, 400)),
+      italic: o.italic === true,
+      format,
+      src,
+      file: str(o.file, 160) || family,
+      bytes: Math.round(num(o.bytes, 0, 50_000_000, 0)),
+      sha256: /^[0-9a-f]{64}$/.test(String(o.sha256)) ? String(o.sha256) : '',
+      licence: str(o.licence, 600),
+      ...(meta && Object.keys(meta).length ? { meta } : {}),
+      at: num(o.at, 0, 1e15, 0),
+    });
+  }
+  return out;
+}
+
+export function normalizeExchange(v: unknown): ExchangeEntry[] {
+  const dirs = ['import', 'export', 'handoff', 'return'] as const;
+  return (Array.isArray(v) ? v.slice(-MAX_EXCHANGE) : [])
+    .map((x) => {
+      const o = obj(x);
+      const dir = dirs.find((d) => d === o.dir);
+      const said = str(o.said, 300);
+      if (!dir || !said) return null;
+      return { at: num(o.at, 0, 1e15, 0), dir, said, ...(str(o.to, 40) ? { to: str(o.to, 40) } : {}), ...(typeof o.files === 'number' ? { files: Math.round(num(o.files, 0, 100000, 0)) } : {}) } as ExchangeEntry;
+    })
+    .filter((x): x is ExchangeEntry => !!x);
+}
+
+/** The project with one more line in its exchange history. */
+export const logged = (s: DesignState, e: Omit<ExchangeEntry, 'at'>, now = Date.now()): DesignState => ({ ...s, exchange: [...(s.exchange ?? []), { ...e, at: now }].slice(-MAX_EXCHANGE) });
 
 /** The version a version was made from, or -1. */
 export const parentOf = (s: Pick<DesignState, 'versions'>, i: number): number => {
